@@ -278,6 +278,17 @@ class _MutableStanding:
     points_lost: int = 0
 
 
+def _unique_recorded_fields(pairs):
+    # Reject conflicting evidence before a JSON decoder can discard an
+    # earlier version, result or Admin order. This applies at every depth.
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError("Duplicate field in recorded group standings")
+        fields[key] = value
+    return fields
+
+
 class TournamentGroupStandingsBuilder:
     """Derive final group order without any hidden fallback."""
 
@@ -527,7 +538,10 @@ class TournamentGroupStandingsBuilder:
             "tournament_group_standings_authority.v4",
         }:
             raise ValueError("Expected an explicit RET-era standings version")
-        recorded = TournamentGroupStandingsAuthority.model_validate_json(recorded_json)
+        # Replay must not normalize ambiguous JSON or coerce a boolean to
+        # position 1. Strict JSON mode still accepts arrays for tuple fields.
+        json.loads(recorded_json, object_pairs_hook=_unique_recorded_fields)
+        recorded = TournamentGroupStandingsAuthority.model_validate_json(recorded_json, strict=True)
         if recorded.schema_version != expected_version:
             raise ValueError("Recorded standings differ from the frozen edition version")
         rebuilt = TournamentGroupStandingsBuilder.build(

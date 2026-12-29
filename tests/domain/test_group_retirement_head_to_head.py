@@ -277,6 +277,44 @@ def test_replay_preserves_the_original_admin_decision_and_rejects_a_valid_altern
     assert table.model_dump_json() == before
 
 
+@pytest.mark.parametrize("version", [V3, V4])
+def test_recorded_table_rejects_duplicate_evidence_and_coerced_position(version):
+    if version == V3:
+        table = _historical_table()
+        receipts = _receipts(_narrowed(), V3)
+    else:
+        receipts = _receipts(_direct(_retirement("A-B", "B")), V4)
+        table = _build(receipts, V4)
+
+    def verify(raw):
+        return TournamentGroupStandingsBuilder.verify_recorded(
+            raw, schedule=schedule_four(), receipts=receipts,
+            command_id="retirement-head-to-head", admin_tie_resolutions=table.admin_tie_resolutions,
+            expected_version=version,
+        )
+
+    data = table.model_dump(mode="json")
+    raw = json.dumps(data, sort_keys=True, indent=2)
+    assert verify(raw.encode()) == table
+    # An ordinary last-key-wins parse discards each of these conflicting facts.
+    fields = {"schema_version": V4 if version == V3 else V3, "position": 2,
+              "result_fingerprint": "0" * 64}
+    if version == V3:
+        fields["ordered_player_ids"] = ["B", "A"]
+    else:
+        fields["rally_count"] = 0
+    for key, earlier in fields.items():
+        marker = json.dumps(key) + ":"
+        damaged = raw.replace(marker, marker + json.dumps(earlier) + "," + marker, 1)
+        assert damaged != raw and json.loads(damaged) == data
+        with pytest.raises(ValueError, match="Duplicate field"):
+            verify(damaged)
+    data["groups"][0]["rows"][0]["position"] = True
+    with pytest.raises(ValueError):
+        verify(json.dumps(data))
+    assert verify(raw).fingerprint == table.fingerprint
+
+
 def test_replay_checks_v4_rally_count_against_independent_receipts():
     receipts = _receipts(_direct(_retirement("A-B", "B")), V4)
     table = _build(receipts, V4)

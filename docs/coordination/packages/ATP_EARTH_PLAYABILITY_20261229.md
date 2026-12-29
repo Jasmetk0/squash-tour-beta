@@ -364,6 +364,10 @@ The [synthetic Managed Admin driver](ATP_EARTH_SYNTHETIC_W52_20261229.md)
 exercises a separate test installation, cold continuation and root Replay.
 It records expected checkpoints separately from observed results.
 
+The [opening and Finals driver](ATP_EARTH_OPENINGS_FINALS_W52_20261229.md)
+combines eight large fields with two Finals, different Main seed counts,
+prior and live publications, and separate Race cutoffs.
+
 ## Historical boundary
 
 See the [2000–01 acceptance record](ATP_EARTH_W52_2000_2001.md) for the

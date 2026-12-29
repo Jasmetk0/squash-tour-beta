@@ -26,14 +26,14 @@ def _feeder_points(view, feeder_ids):
     return points
 
 
-def _check_finals(proof, spec, view, feeder_ids):
+def _check_finals(proof, spec, view, feeder_ids, *, feeder_population=12):
     admission = proof["admission"]
     conf = admission["configuration"]
     assert conf["finals_event_id"] == spec.edition_id
     assert conf["best_n"] == spec.best_n and conf["target_season_index"] == spec.week.season_index
     assert admission["reservation_fingerprint"] == spec.fingerprint
     race = admission["race"]
-    assert race["eligible_result_count"] == 12 * len(feeder_ids)
+    assert race["eligible_result_count"] == feeder_population * len(feeder_ids)
     points = _feeder_points(view, feeder_ids)
     for row in race["rows"]:
         earned = points[row["player_id"]]

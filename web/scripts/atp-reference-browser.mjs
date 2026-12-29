@@ -4,7 +4,7 @@ import {launch} from './phase6-chrome.mjs'
 
 const [origin,run,branch,phase] = process.argv.slice(2)
 assert.match(origin ?? '', /^http:\/\/127\.0\.0\.1:[1-9][0-9]{3,4}$/)
-assert.ok(['stage','recover','inspect'].includes(phase))
+assert.ok(['stage','recover','inspect','viewer'].includes(phase))
 const writes = []
 const reads = []
 const browser = await launch((kind,{request})=>{
@@ -45,7 +45,18 @@ try {
   }
   await choose('Target Run',run)
   await choose('Target Branch',branch)
-  await wait('reviewed preview',()=>!!document.querySelector('.package-apply-approval input:enabled'))
+  if(phase==='viewer'){
+    await wait('unrelated Viewer change',()=>document.body.innerText.includes(
+      'Nelze ověřit, že Working Draft obsahuje pouze změny balíčků.'))
+    assert.ok(await expr(()=>{
+      const approval = document.querySelector('.package-apply-approval input')
+      const buttons = [...document.querySelectorAll('button')]
+      const writes = ['Obnovit Save pro ATP reference','Potvrdit do Working Draftu','Uložit Saved Revision']
+      return approval?.disabled && !buttons.some(b=>writes.includes(b.textContent.trim()) && !b.disabled)
+    }))
+  } else {
+    await wait('reviewed preview',()=>!!document.querySelector('.package-apply-approval input:enabled'))
+  }
   assert.deepEqual(writes,[])
   if(phase==='stage'){
     assert.ok(await expr(()=>[...document.querySelectorAll('button')].some(b=>
@@ -59,7 +70,7 @@ try {
     assert.deepEqual(writes,[])
     await click('Uložit Saved Revision')
     await wait('new Saved revision',()=>document.body.innerText.includes('Nová Saved Revision byla uložena.'))
-  } else {
+  } else if(phase==='inspect'){
     for(const [year,season] of [['2000','S1/'],['2001','S2/']]){
       await choose('ATP ročník pro Run',year)
       await click('Načíst týdny z uloženého ATP balíčku')

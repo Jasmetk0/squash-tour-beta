@@ -189,7 +189,7 @@ The local Chromium 151 test used an isolated same-origin production build,
 the real stock HTTP API and a private SQLite database. At the pinned
 source, Setup v7 had 11 category, 164 series, 2,444 calendar and 23
 sporting records. The test read 65 dated ATP events in each of 2000 and
-2001. Three independent browser and server sessions performed the following
+2001. Four independent browser and server sessions performed the following
 operations.
 
 | Session | Observed writes | Check |
@@ -197,6 +197,7 @@ operations.
 | Stage | One Confirm | Draft +1, still at the original Saved head, five package identities matched |
 | Restart | One manual Save | Recovered the same dirty Draft, new clean revision |
 | Restart again | Zero | Both W52 Saved projections contained 65 rows each, packages and Draft unchanged |
+| Another restart with a pending Viewer change | Zero | Both Confirm and ATP Save were unavailable, Viewer selection and ATP state unchanged |
 
 The read-only Preview endpoint uses POST. The write counts exclude it.
 The companion Vitest selection passed 62 tests including stale reviews,
@@ -209,6 +210,16 @@ must identify the reviewed parent, the package component, its fingerprint
 and the next clean Draft version. Six controls failed before this change.
 All 67 tests in the extended selection passed afterwards.
 
+The server previously accepted a new ATP Confirm (HTTP 200) into a pending
+Viewer change. It now refuses that combination with 409. ATP recovery
+checks the actual command receipt for the complete selection, the transition
+to this Draft version, the Saved parent and its resulting state. A no-op
+after an unrelated change cannot establish a pending ATP installation.
+The new tests also cover an actual partial package completed through the
+atomic ATP action, retries after Save and stale requests. All 14 HTTP
+and adapter tests passed with 299 existing SQLAlchemy warnings. The
+corresponding 74 web tests passed after six new negative cases had failed.
+
 As with the Managed scenarios below, the local test used Playwright to
 launch the isolated browser while keeping the same scenario and assertions.
 This tests the stock reference package path. The current Managed creation
@@ -216,6 +227,9 @@ profiles cannot compose separately approved historical ATP and GS packages.
 There is no historical match credit for this test.
 
 ```sh
+PYTHONPATH=.:src python -m pytest -q \
+  tests/api/test_atp_reference_{draft_recovery,run_packages,calendar_run_packages}.py \
+  tests/api/test_run_package_api.py tests/api/test_run_working_draft_api.py
 npm --prefix web test -- src/pages/admin/ATPCalendarReferenceApplyPage.test.tsx \
   src/pages/admin/ATPReferenceApplyPage.test.tsx src/pages/admin/ATPSavedRunWeekDetails.test.tsx \
   src/api/atpReferenceReceipts.test.ts

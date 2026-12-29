@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 import pytest
 
 from test_simulation_api import ApiServer, _request
+from tests.api.test_atp_reference_draft_recovery import _select_viewer
 from tests.api.test_atp_saved_run_week_preview_api import _make_run
 
 WEB = Path(__file__).resolve().parents[2] / "web"
@@ -87,3 +88,8 @@ def test_reference_calendar_draft_recovery_and_saved_w52_preview(tmp_path):
         assert _browser(server, run, branch, "inspect") == []
         assert _read(server, packages) == installed
         assert _read(server, draft) == saved
+        viewer = _select_viewer(server.base_url + f"/run-containers/{run}/branches", server.base_url + draft)
+    with _server(uri, assets) as server:
+        assert _browser(server, run, branch, "viewer") == []
+        assert _read(server, packages) == installed
+        assert _read(server, draft) == viewer

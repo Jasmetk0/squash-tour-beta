@@ -130,15 +130,21 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
     .filter(item=>item.endsWith(':local_divergence'))
     .map(item=>item.slice(0,-':local_divergence'.length))
   const hardConflicts=(preview?.conflicts??[]).filter(item=>!item.endsWith(':local_divergence'))
+  const scope=preview?.atp_draft_status
+  // An older server can still stage into a clean Draft. A dirty target needs
+  // positive evidence of package changes before offering a combined Save.
+  const packageDraft=draft.data?.status==='clean'
+    ? scope===undefined||scope==='clean'
+    : scope==='package_changes'||scope==='setup_pending'
   const blocked=Boolean(
-    !contextCorrect || (preview?.invalid.length??0)>0 ||
+    !contextCorrect || !packageDraft || (preview?.invalid.length??0)>0 ||
     (preview?.unresolved.length??0)>0 || hardConflicts.length ||
     localDivergences.some(label=>!Object.prototype.hasOwnProperty.call(resolutions,label)||!resolutions[label])
   )
   const canConfirm=Boolean(!blocked&&approved&&!hasApplied&&!pendingSave)
   const stagedATP=source.data?.package_id===setupId&&appliedATPSource(state.data?.state,source.data,runId,branchId)
   const canRecover=Boolean(
-    stagedATP&&settled&&source.isSuccess&&!source.isFetching&&draft.data?.status==='dirty'
+    stagedATP&&contextCorrect&&scope==='setup_pending'&&draft.data?.status==='dirty'
   )
   const saveAllowed=Boolean(
     pendingSave&&settled&&run&&branch&&
@@ -303,9 +309,12 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
         {branch&&draft.isError&&<p role="alert">{formatApiError(draft.error)}</p>}
         {branch&&state.isError&&<p role="alert">{formatApiError(state.error)}</p>}
         {branch&&draft.data?.status==='dirty'&&!pendingSave&&<div className="package-apply-recovery">
+          {contextCorrect&&!packageDraft?<p role="alert" className="error">{cs
+            ? 'Nelze ověřit, že Working Draft obsahuje pouze změny balíčků. Nejdřív ho zkontrolujte ve správě Runu.'
+            : 'Could not verify a package-only Working Draft. Review it in Run management first.'}</p>:
           <p role="status">{cs
             ? 'Tato Branch už má neuložený Working Draft. Save může zahrnout i jiné změny.'
-            : 'This Branch already has an unsaved Working Draft. Save may include other changes.'}</p>
+            : 'This Branch already has an unsaved Working Draft. Save may include other changes.'}</p>}
           <details><summary>{cs?'Prohlédnout balíčky ve Working Draftu':'Inspect packages in the Working Draft'}</summary>
             <pre>{JSON.stringify(state.data?.state,null,2)}</pre></details>
           {stagedATP&&<button type="button" disabled={!canRecover||confirm.isPending} onClick={recover}>

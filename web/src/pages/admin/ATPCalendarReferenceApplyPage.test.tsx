@@ -67,6 +67,7 @@ function stagedState(){
 }
 function preview(){
   return {
+    atp_draft_status:ctx.staged?'package_changes':'clean',
     run_id:'run/1',branch_id:'branch/1',saved_head_revision_id:ctx.previewHead,
     draft_version:ctx.draftVersion,current_state_fingerprint:ctx.stateFingerprint,
     preview_fingerprint:hash('d'),
@@ -319,6 +320,40 @@ describe('ATP reference Apply UI — guarded, explicit Run Save',()=>{
     expect(screen.getByRole('checkbox')).toBeDisabled()
     const recover=screen.queryByRole('button',{name:'Obnovit Save pro ATP reference'})
     if(recover)expect(recover).toBeDisabled()
+    expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
+  })
+
+  it.each(['other_component','package_changes','clean','unknown',undefined])(
+    'does not recover a previously Saved ATP Setup for a dirty Draft with scope %s',async scope=>{
+      ctx.staged=true
+      ctx.draftVersion=3
+      ctx.stateFingerprint=hash('f')
+      api.previewATPCalendarReference.mockResolvedValue({...preview(),atp_draft_status:scope})
+      mount()
+      await selectTarget()
+      const recover=screen.queryByRole('button',{name:'Obnovit Save pro ATP reference'})
+      if(recover)expect(recover).toBeDisabled()
+      if(scope==='package_changes')expect(screen.getByRole('checkbox')).toBeEnabled()
+      else expect(screen.getByRole('checkbox')).toBeDisabled()
+      expect(api.confirmATPCalendarReference).not.toHaveBeenCalled()
+      expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
+    })
+
+  it.each([true,false])('requires a current source preview before ATP Save recovery (fresh=%s)',async fresh=>{
+    ctx.staged=true
+    ctx.draftVersion=1
+    ctx.stateFingerprint=hash('f')
+    if(!fresh)ctx.previewHead='earlier-revision'
+    api.previewATPCalendarReference.mockResolvedValue({...preview(),atp_draft_status:'setup_pending'})
+    mount()
+    await selectTarget()
+    const recover=screen.getByRole('button',{name:'Obnovit Save pro ATP reference'})
+    if(fresh){
+      expect(recover).toBeEnabled()
+      await userEvent.click(recover)
+      expect(screen.getByRole('button',{name:'Uložit Saved Revision'})).toBeEnabled()
+    }else expect(recover).toBeDisabled()
+    expect(api.confirmATPCalendarReference).not.toHaveBeenCalled()
     expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
   })
 

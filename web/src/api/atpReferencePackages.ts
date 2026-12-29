@@ -23,6 +23,7 @@ export type ATPReferenceCatalog = {
   children: ATPReferenceChild[]
 }
 export type ATPReferencePreview = {
+  atp_draft_status?: 'clean'|'setup_pending'|'package_changes'|'other_component'
   run_id: string
   branch_id: string
   saved_head_revision_id: string

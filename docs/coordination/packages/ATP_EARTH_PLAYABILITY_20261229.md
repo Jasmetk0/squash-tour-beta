@@ -91,6 +91,14 @@ and a later ranking were rejected.
 | Live Draw at W1 | −3 | 2,040 |
 | Adopt the pre-start Draw at W1 | −4 | 2,053 |
 
+All 93 selected tests passed across the local runs. The first run
+passed 91. A cold Finals startup and a staggered opening Replay
+exceeded their time limits under concurrent load. The Finals test
+passed on retry. The staggered case passed separately with the
+original 120-second limit for each Replay. That case checked 24 Q and
+58 Main matches, 4,444 rallies, publication at W3, two restores and
+Replay from creation on both the original and the fork.
+
 ```sh
 PYTHONPATH=.:src python -m pytest -q \
   tests/api/test_gen2_template_opening_finals.py \
@@ -255,6 +263,54 @@ passed together (67).
 PYTHONPATH=.:src python -m pytest -q \
   tests/application/test_atp_knockout_award_preview.py \
   tests/domain/test_atp_knockout_profile.py tests/domain/test_knockout_award_template.py
+```
+
+### Play the dated knockout components
+
+The initial Draw can now be checked against the shared
+`OrdinaryKnockoutTemplate`. The comparison revalidates the full
+scheduled plan, then projects the exact edition reference, seed
+counts, seating capacity, Q sections, BYEs and played node count.
+The universal full-field qualification seed plan must reproduce each
+seeded player, section and physical slot. The Q policy comes from
+the initial v3 or v12 Draw Input. A reference profile alone cannot
+establish that historical policy.
+
+The 19 existing v2 knockout profiles produced three distinct initial
+shapes in the component exercise.
+
+| Profiles | Main players | Direct | Main WC | Q places | Main BYEs | Matches each |
+|---:|---:|---:|---:|---:|---:|---:|
+| 12 | 32 | 25 | 3 | 4 | 0 | 43 |
+| 1 | 32 | 24 | 4 | 4 | 0 | 43 |
+| 6 | 28 | 21 | 3 | 4 | 4 | 39 |
+
+Each test field has 16 Q players, four Q seeds and eight Main seeds.
+It uses the verified calendar windows, synthetic people, a fixture
+ranking, Draw seed 555 and explicit round slots. Each of the 19 plans
+was played independently. The checks compared every ordered opponent
+pair with the correct earlier winner, every slot with the proposed
+schedule, and every Q and Main component with the original points
+table. They also checked publication at W+1, the last included week
+at W+52 and expiry at W+53 in an isolated 52-week policy.
+
+The run completed 793 squash matches, 48,548 rallies and 812 player
+results. The initial skill distribution gave 24 first-match losses
+following 24 byes. A separate control kept the Draw and changed
+only the skills of the four fixture seeds receiving byes. Two lost
+their first match and two advanced. That extra control completed 39
+matches, 2,170 rallies and 40 results. The engine and RNG are unchanged.
+
+These are component runs with serialized match recovery between Q and
+Main. They grant no historical entry, native career or season credit.
+All 55 tests below passed together. Two additional comparison controls
+among them cover the initial v3 and a padded v12 Draw,
+including rejection of reversed seed lists, missing qualifiers, a
+foreign event and a changed Draw seed.
+
+```sh
+PYTHONPATH=.:src python -m pytest -q -s tests/application/test_atp_scheduled_profile_play.py \
+  tests/domain/test_ordinary_knockout_template.py
 ```
 
 ### Check a schedule in Admin

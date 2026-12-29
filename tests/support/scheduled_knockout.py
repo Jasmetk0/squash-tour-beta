@@ -66,7 +66,8 @@ def synthetic_phase10c_source():
 
 
 
-def scheduled_plan(entity, *, clock, season, q_week, main_week, seed=555):
+def scheduled_plan(entity, *, clock, season, q_week, main_week, seed=555,
+                   input_schema="tournament_draw_input_authority.v3"):
     profile = parse_sporting_profile(entity.payload)
     assert entity.source_entity_id == profile.occurrence_id
     event = profile.occurrence_id
@@ -92,7 +93,7 @@ def scheduled_plan(entity, *, clock, season, q_week, main_week, seed=555):
     inputs = TournamentDrawInputAuthorityBuilder.build(
         authority=ranking, field=field, field_sequence=1, command_id="input", draw_seed=seed,
         main_seed_count=profile.seeds_count, qualification_seed_count=None,
-        schema_version="tournament_draw_input_authority.v3", wild_card_authority=wc,
+        schema_version=input_schema, wild_card_authority=wc,
     )
     draw = TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id="draw")
 
@@ -116,12 +117,14 @@ def scheduled_plan(entity, *, clock, season, q_week, main_week, seed=555):
     )
 
 
-def play_scheduled(p, *, extend_after_qualification_to=None):
+def play_scheduled(p, *, extend_after_qualification_to=None, base_by_player=None):
     players = sorted({
         *p.draw_input.direct_main_player_ids, *p.draw_input.qualification_player_ids,
         *p.draw_input.wild_card_player_ids,
     })
-    profiles={pid:CalendarCanonicalPlayerSource(player=_player(player_id=pid,base=55+i%25),
+    bases = {} if base_by_player is None else base_by_player
+    assert bases.keys() <= set(players)
+    profiles={pid:CalendarCanonicalPlayerSource(player=_player(player_id=pid,base=bases.get(pid,55+i%25)),
         source_generation_fingerprint=f'explicit-test-{pid}',potential_ability=90) for i,pid in enumerate(players)}
     roster=tuple(derive_bootstrap_record(v,PlayerSportingBootstrapPolicy()) for v in profiles.values())
     matches=()

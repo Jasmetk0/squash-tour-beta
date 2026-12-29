@@ -1,0 +1,846 @@
+{
+  "base": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+  "runtime_tree": "ec61fdb89500e16e25bf80d94c527ec864329960",
+  "measurement_checkout": "47c4e250fc9da07329cfe69714fbd68e964e323f",
+  "probe_commit": "593c80839581e058eaf8316c20e422b6be95e4fe",
+  "probe_blob": "a47ddfa59c6b4b0bfa6f83db8c9489e22c1cccf8",
+  "host": {
+    "machine": "Linux x86_64",
+    "cpu": "AMD EPYC 9V74",
+    "cpu_affinity": [
+      1
+    ],
+    "container_quota_cores": 4,
+    "host_shared": true,
+    "process_address_space_limit_mib": 1024,
+    "cgroup_memory_limit_mib": 16384,
+    "compiler": "GCC 14.2.0",
+    "python_hash_seed": 0
+  },
+  "legs": [
+    {
+      "backend": "python",
+      "binary_sha256": null,
+      "checked_against_reference": false,
+      "contract": "legacy",
+      "machine": "x86_64",
+      "peak_rss_kib": 109468,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "rng": {
+        "branch_first": {
+          "calls": 5000,
+          "samples": [
+            {
+              "cpu_ns": 38053735,
+              "wall_ns": 38048531
+            },
+            {
+              "cpu_ns": 39656545,
+              "wall_ns": 41935595
+            },
+            {
+              "cpu_ns": 37429216,
+              "wall_ns": 37432938
+            }
+          ]
+        },
+        "derive": {
+          "calls": 20000,
+          "samples": [
+            {
+              "cpu_ns": 17737788,
+              "wall_ns": 17735064
+            },
+            {
+              "cpu_ns": 18332170,
+              "wall_ns": 18329123
+            },
+            {
+              "cpu_ns": 26623411,
+              "wall_ns": 26619700
+            }
+          ]
+        },
+        "integer": {
+          "calls": 50000,
+          "samples": [
+            {
+              "cpu_ns": 14882816,
+              "wall_ns": 14880788
+            },
+            {
+              "cpu_ns": 14839332,
+              "wall_ns": 14837722
+            },
+            {
+              "cpu_ns": 14498265,
+              "wall_ns": 14496070
+            }
+          ]
+        },
+        "segment_batch": {
+          "calls": 1000,
+          "samples": [
+            {
+              "cpu_ns": 43554305,
+              "wall_ns": 43550694
+            },
+            {
+              "cpu_ns": 44443836,
+              "wall_ns": 44448249
+            },
+            {
+              "cpu_ns": 43167730,
+              "wall_ns": 43164746
+            }
+          ]
+        },
+        "unit": {
+          "calls": 150000,
+          "samples": [
+            {
+              "cpu_ns": 14920052,
+              "wall_ns": 14916070
+            },
+            {
+              "cpu_ns": 14549932,
+              "wall_ns": 14546797
+            },
+            {
+              "cpu_ns": 14285800,
+              "wall_ns": 14283641
+            }
+          ]
+        }
+      },
+      "schema": "lab.match_dispatch.v2",
+      "stream": null,
+      "system": "Linux",
+      "word_acceleration": true
+    },
+    {
+      "backend": "native",
+      "binary_sha256": "5822eb746d74ec66db48756afe870db902ffcdad7ad04ea7eb4e02c754777859",
+      "checked_against_reference": true,
+      "contract": "legacy",
+      "machine": "x86_64",
+      "peak_rss_kib": 110788,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "rng": {
+        "branch_first": {
+          "calls": 5000,
+          "samples": [
+            {
+              "cpu_ns": 14119263,
+              "wall_ns": 14115280
+            },
+            {
+              "cpu_ns": 14298098,
+              "wall_ns": 14337803
+            },
+            {
+              "cpu_ns": 14070380,
+              "wall_ns": 14066026
+            }
+          ]
+        },
+        "derive": {
+          "calls": 20000,
+          "samples": [
+            {
+              "cpu_ns": 13793669,
+              "wall_ns": 13787910
+            },
+            {
+              "cpu_ns": 14019374,
+              "wall_ns": 14014961
+            },
+            {
+              "cpu_ns": 13698618,
+              "wall_ns": 13693968
+            }
+          ]
+        },
+        "integer": {
+          "calls": 50000,
+          "samples": [
+            {
+              "cpu_ns": 1997427,
+              "wall_ns": 1994708
+            },
+            {
+              "cpu_ns": 1900422,
+              "wall_ns": 1898224
+            },
+            {
+              "cpu_ns": 1967763,
+              "wall_ns": 1963783
+            }
+          ]
+        },
+        "segment_batch": {
+          "calls": 1000,
+          "samples": [
+            {
+              "cpu_ns": 6916223,
+              "wall_ns": 6911976
+            },
+            {
+              "cpu_ns": 7579398,
+              "wall_ns": 7576152
+            },
+            {
+              "cpu_ns": 6819640,
+              "wall_ns": 6816403
+            }
+          ]
+        },
+        "unit": {
+          "calls": 150000,
+          "samples": [
+            {
+              "cpu_ns": 4253789,
+              "wall_ns": 4250109
+            },
+            {
+              "cpu_ns": 4235281,
+              "wall_ns": 4230309
+            },
+            {
+              "cpu_ns": 4248240,
+              "wall_ns": 4244991
+            }
+          ]
+        }
+      },
+      "schema": "lab.match_dispatch.v2",
+      "stream": null,
+      "system": "Linux",
+      "word_acceleration": true
+    },
+    {
+      "backend": "native",
+      "binary_sha256": "5822eb746d74ec66db48756afe870db902ffcdad7ad04ea7eb4e02c754777859",
+      "checked_against_reference": true,
+      "contract": "legacy",
+      "machine": "x86_64",
+      "peak_rss_kib": 110928,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "rng": {
+        "branch_first": {
+          "calls": 5000,
+          "samples": [
+            {
+              "cpu_ns": 15042664,
+              "wall_ns": 17313231
+            },
+            {
+              "cpu_ns": 14190799,
+              "wall_ns": 14187117
+            },
+            {
+              "cpu_ns": 13909851,
+              "wall_ns": 13907437
+            }
+          ]
+        },
+        "derive": {
+          "calls": 20000,
+          "samples": [
+            {
+              "cpu_ns": 14357236,
+              "wall_ns": 14352536
+            },
+            {
+              "cpu_ns": 14363124,
+              "wall_ns": 14359085
+            },
+            {
+              "cpu_ns": 16751222,
+              "wall_ns": 19019989
+            }
+          ]
+        },
+        "integer": {
+          "calls": 50000,
+          "samples": [
+            {
+              "cpu_ns": 1905791,
+              "wall_ns": 1902330
+            },
+            {
+              "cpu_ns": 1948655,
+              "wall_ns": 1945896
+            },
+            {
+              "cpu_ns": 1925580,
+              "wall_ns": 1923091
+            }
+          ]
+        },
+        "segment_batch": {
+          "calls": 1000,
+          "samples": [
+            {
+              "cpu_ns": 9922959,
+              "wall_ns": 9918022
+            },
+            {
+              "cpu_ns": 10428030,
+              "wall_ns": 10423327
+            },
+            {
+              "cpu_ns": 10365236,
+              "wall_ns": 10359453
+            }
+          ]
+        },
+        "unit": {
+          "calls": 150000,
+          "samples": [
+            {
+              "cpu_ns": 4576418,
+              "wall_ns": 4572692
+            },
+            {
+              "cpu_ns": 4404893,
+              "wall_ns": 4399883
+            },
+            {
+              "cpu_ns": 4932056,
+              "wall_ns": 4926973
+            }
+          ]
+        }
+      },
+      "schema": "lab.match_dispatch.v2",
+      "stream": null,
+      "system": "Linux",
+      "word_acceleration": true
+    },
+    {
+      "backend": "python",
+      "binary_sha256": null,
+      "checked_against_reference": false,
+      "contract": "legacy",
+      "machine": "x86_64",
+      "peak_rss_kib": 109480,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "rng": {
+        "branch_first": {
+          "calls": 5000,
+          "samples": [
+            {
+              "cpu_ns": 31150040,
+              "wall_ns": 31146880
+            },
+            {
+              "cpu_ns": 31843250,
+              "wall_ns": 31839676
+            },
+            {
+              "cpu_ns": 31887985,
+              "wall_ns": 31884763
+            }
+          ]
+        },
+        "derive": {
+          "calls": 20000,
+          "samples": [
+            {
+              "cpu_ns": 19579473,
+              "wall_ns": 19575601
+            },
+            {
+              "cpu_ns": 19140651,
+              "wall_ns": 19137280
+            },
+            {
+              "cpu_ns": 17544781,
+              "wall_ns": 17542114
+            }
+          ]
+        },
+        "integer": {
+          "calls": 50000,
+          "samples": [
+            {
+              "cpu_ns": 24173617,
+              "wall_ns": 24169418
+            },
+            {
+              "cpu_ns": 15171816,
+              "wall_ns": 15152952
+            },
+            {
+              "cpu_ns": 15350241,
+              "wall_ns": 15347124
+            }
+          ]
+        },
+        "segment_batch": {
+          "calls": 1000,
+          "samples": [
+            {
+              "cpu_ns": 45950143,
+              "wall_ns": 45946458
+            },
+            {
+              "cpu_ns": 46292762,
+              "wall_ns": 46289937
+            },
+            {
+              "cpu_ns": 45860450,
+              "wall_ns": 45857264
+            }
+          ]
+        },
+        "unit": {
+          "calls": 150000,
+          "samples": [
+            {
+              "cpu_ns": 20284030,
+              "wall_ns": 20286412
+            },
+            {
+              "cpu_ns": 20759375,
+              "wall_ns": 20755130
+            },
+            {
+              "cpu_ns": 20339823,
+              "wall_ns": 20335727
+            }
+          ]
+        }
+      },
+      "schema": "lab.match_dispatch.v2",
+      "stream": null,
+      "system": "Linux",
+      "word_acceleration": true
+    },
+    {
+      "backend": "python",
+      "binary_sha256": null,
+      "checked_against_reference": false,
+      "contract": "v3",
+      "machine": "x86_64",
+      "peak_rss_kib": 109716,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "rng": {
+        "branch_first": {
+          "calls": 5000,
+          "samples": [
+            {
+              "cpu_ns": 29681789,
+              "wall_ns": 33657523
+            },
+            {
+              "cpu_ns": 33794113,
+              "wall_ns": 37793399
+            },
+            {
+              "cpu_ns": 34374670,
+              "wall_ns": 34369596
+            }
+          ]
+        },
+        "derive": {
+          "calls": 20000,
+          "samples": [
+            {
+              "cpu_ns": 26775466,
+              "wall_ns": 30776898
+            },
+            {
+              "cpu_ns": 21305808,
+              "wall_ns": 21301440
+            },
+            {
+              "cpu_ns": 21484001,
+              "wall_ns": 25480194
+            }
+          ]
+        },
+        "integer": {
+          "calls": 50000,
+          "samples": [
+            {
+              "cpu_ns": 13473453,
+              "wall_ns": 13469581
+            },
+            {
+              "cpu_ns": 14604314,
+              "wall_ns": 18600601
+            },
+            {
+              "cpu_ns": 14187333,
+              "wall_ns": 14183747
+            }
+          ]
+        },
+        "segment_batch": {
+          "calls": 1000,
+          "samples": [
+            {
+              "cpu_ns": 40329365,
+              "wall_ns": 44318603
+            },
+            {
+              "cpu_ns": 40299009,
+              "wall_ns": 44297482
+            },
+            {
+              "cpu_ns": 42907734,
+              "wall_ns": 46903468
+            }
+          ]
+        },
+        "unit": {
+          "calls": 150000,
+          "samples": [
+            {
+              "cpu_ns": 7963288,
+              "wall_ns": 7959701
+            },
+            {
+              "cpu_ns": 8311105,
+              "wall_ns": 12311196
+            },
+            {
+              "cpu_ns": 7908287,
+              "wall_ns": 7906802
+            }
+          ]
+        }
+      },
+      "schema": "lab.match_dispatch.v2",
+      "stream": {
+        "numerics": "sport-math.v3.candidate.1",
+        "seed": 803,
+        "version": "sport-rng.v3"
+      },
+      "system": "Linux",
+      "word_acceleration": true
+    },
+    {
+      "backend": "native",
+      "binary_sha256": "5822eb746d74ec66db48756afe870db902ffcdad7ad04ea7eb4e02c754777859",
+      "checked_against_reference": true,
+      "contract": "v3",
+      "machine": "x86_64",
+      "peak_rss_kib": 110892,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "rng": {
+        "branch_first": {
+          "calls": 5000,
+          "samples": [
+            {
+              "cpu_ns": 15217274,
+              "wall_ns": 15212197
+            },
+            {
+              "cpu_ns": 15784837,
+              "wall_ns": 15779040
+            },
+            {
+              "cpu_ns": 14812772,
+              "wall_ns": 14808178
+            }
+          ]
+        },
+        "derive": {
+          "calls": 20000,
+          "samples": [
+            {
+              "cpu_ns": 11608763,
+              "wall_ns": 11603991
+            },
+            {
+              "cpu_ns": 12294232,
+              "wall_ns": 12289404
+            },
+            {
+              "cpu_ns": 11596625,
+              "wall_ns": 11610381
+            }
+          ]
+        },
+        "integer": {
+          "calls": 50000,
+          "samples": [
+            {
+              "cpu_ns": 1943667,
+              "wall_ns": 1941224
+            },
+            {
+              "cpu_ns": 2013080,
+              "wall_ns": 2010338
+            },
+            {
+              "cpu_ns": 1992089,
+              "wall_ns": 1989657
+            }
+          ]
+        },
+        "segment_batch": {
+          "calls": 1000,
+          "samples": [
+            {
+              "cpu_ns": 8088083,
+              "wall_ns": 8083518
+            },
+            {
+              "cpu_ns": 7129240,
+              "wall_ns": 7125504
+            },
+            {
+              "cpu_ns": 7643213,
+              "wall_ns": 7639048
+            }
+          ]
+        },
+        "unit": {
+          "calls": 150000,
+          "samples": [
+            {
+              "cpu_ns": 4263182,
+              "wall_ns": 4259006
+            },
+            {
+              "cpu_ns": 4081453,
+              "wall_ns": 4078525
+            },
+            {
+              "cpu_ns": 4224014,
+              "wall_ns": 4219066
+            }
+          ]
+        }
+      },
+      "schema": "lab.match_dispatch.v2",
+      "stream": {
+        "numerics": "sport-math.v3.candidate.1",
+        "seed": 803,
+        "version": "sport-rng.v3"
+      },
+      "system": "Linux",
+      "word_acceleration": true
+    },
+    {
+      "backend": "native",
+      "binary_sha256": "5822eb746d74ec66db48756afe870db902ffcdad7ad04ea7eb4e02c754777859",
+      "checked_against_reference": true,
+      "contract": "v3",
+      "machine": "x86_64",
+      "peak_rss_kib": 110740,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "rng": {
+        "branch_first": {
+          "calls": 5000,
+          "samples": [
+            {
+              "cpu_ns": 13878986,
+              "wall_ns": 13876114
+            },
+            {
+              "cpu_ns": 14226892,
+              "wall_ns": 14221945
+            },
+            {
+              "cpu_ns": 13872987,
+              "wall_ns": 13870265
+            }
+          ]
+        },
+        "derive": {
+          "calls": 20000,
+          "samples": [
+            {
+              "cpu_ns": 11125586,
+              "wall_ns": 11121895
+            },
+            {
+              "cpu_ns": 11055161,
+              "wall_ns": 11050898
+            },
+            {
+              "cpu_ns": 10966740,
+              "wall_ns": 10964127
+            }
+          ]
+        },
+        "integer": {
+          "calls": 50000,
+          "samples": [
+            {
+              "cpu_ns": 2338874,
+              "wall_ns": 2336500
+            },
+            {
+              "cpu_ns": 3316406,
+              "wall_ns": 3312170
+            },
+            {
+              "cpu_ns": 3351869,
+              "wall_ns": 3348204
+            }
+          ]
+        },
+        "segment_batch": {
+          "calls": 1000,
+          "samples": [
+            {
+              "cpu_ns": 7039667,
+              "wall_ns": 7036060
+            },
+            {
+              "cpu_ns": 6923545,
+              "wall_ns": 6920456
+            },
+            {
+              "cpu_ns": 7570836,
+              "wall_ns": 7551256
+            }
+          ]
+        },
+        "unit": {
+          "calls": 150000,
+          "samples": [
+            {
+              "cpu_ns": 4236593,
+              "wall_ns": 4231995
+            },
+            {
+              "cpu_ns": 5327854,
+              "wall_ns": 5320605
+            },
+            {
+              "cpu_ns": 4130176,
+              "wall_ns": 4122100
+            }
+          ]
+        }
+      },
+      "schema": "lab.match_dispatch.v2",
+      "stream": {
+        "numerics": "sport-math.v3.candidate.1",
+        "seed": 803,
+        "version": "sport-rng.v3"
+      },
+      "system": "Linux",
+      "word_acceleration": true
+    },
+    {
+      "backend": "python",
+      "binary_sha256": null,
+      "checked_against_reference": false,
+      "contract": "v3",
+      "machine": "x86_64",
+      "peak_rss_kib": 109464,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "rng": {
+        "branch_first": {
+          "calls": 5000,
+          "samples": [
+            {
+              "cpu_ns": 36587707,
+              "wall_ns": 36581699
+            },
+            {
+              "cpu_ns": 36034525,
+              "wall_ns": 36029457
+            },
+            {
+              "cpu_ns": 37257652,
+              "wall_ns": 37252950
+            }
+          ]
+        },
+        "derive": {
+          "calls": 20000,
+          "samples": [
+            {
+              "cpu_ns": 36602088,
+              "wall_ns": 36596461
+            },
+            {
+              "cpu_ns": 34252938,
+              "wall_ns": 34248343
+            },
+            {
+              "cpu_ns": 32788193,
+              "wall_ns": 32782936
+            }
+          ]
+        },
+        "integer": {
+          "calls": 50000,
+          "samples": [
+            {
+              "cpu_ns": 20517376,
+              "wall_ns": 20512461
+            },
+            {
+              "cpu_ns": 20500882,
+              "wall_ns": 20495816
+            },
+            {
+              "cpu_ns": 20952653,
+              "wall_ns": 20947758
+            }
+          ]
+        },
+        "segment_batch": {
+          "calls": 1000,
+          "samples": [
+            {
+              "cpu_ns": 36100914,
+              "wall_ns": 36096328
+            },
+            {
+              "cpu_ns": 35119616,
+              "wall_ns": 35115960
+            },
+            {
+              "cpu_ns": 35396847,
+              "wall_ns": 35392617
+            }
+          ]
+        },
+        "unit": {
+          "calls": 150000,
+          "samples": [
+            {
+              "cpu_ns": 13214178,
+              "wall_ns": 13206976
+            },
+            {
+              "cpu_ns": 12858159,
+              "wall_ns": 12852472
+            },
+            {
+              "cpu_ns": 12716209,
+              "wall_ns": 12711720
+            }
+          ]
+        }
+      },
+      "schema": "lab.match_dispatch.v2",
+      "stream": {
+        "numerics": "sport-math.v3.candidate.1",
+        "seed": 803,
+        "version": "sport-rng.v3"
+      },
+      "system": "Linux",
+      "word_acceleration": true
+    }
+  ]
+}

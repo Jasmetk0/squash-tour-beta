@@ -779,6 +779,26 @@ class L5Runtime(L2Runtime):
             return model.model_validate_json(text)
         return TypeAdapter(model).validate_json(text)
 
+    def _checkpoint_rows(self, digests, decoded):
+        """After Restore, prove each row of the exact window already decoded on this store."""
+        if (not decoded or list(decoded) != digests or any(event is None for event in decoded.values())
+                or verified_heads.mode() != "process" or type(self.store) is not L5Store
+                or os.environ.get(archive_facts.FLAG) != "1"):
+            return self.store.iter_utf8_bytes(digests)
+        facts = self.store.archive_facts
+        if (facts is None or not facts.knows_encodings(digests)
+                or archive_facts.archive_facts(self) is not facts):
+            return self.store.iter_utf8_bytes(digests)
+
+        def proven():
+            for digest in digests:
+                # Read again after COMMIT. Changed encodings must inflate and
+                # authenticate to the same already validated UTF-8 bytes.
+                facts.prove_row(self.store, digest)
+                yield digest, None
+
+        return proven()
+
     @with_paused_cyclic_gc
     def _decode_cp(self, manifest, part):
         from beta_engine.domain.tournaments.calendar_global_slots import (
@@ -792,7 +812,7 @@ class L5Runtime(L2Runtime):
             self._field_sets = sets  # it owns the name sets which these events share
         field_sets = self._ready_field_sets()
         events = []
-        for digest, raw in self.store.iter_utf8_bytes(part["window"]):
+        for digest, raw in self._checkpoint_rows(part["window"], decoded):
             event = decoded.get(digest)
             # Most of this graph stays live until the next closing. Avoid
             # repeatedly scanning it as the window grows. Re-enter the shared

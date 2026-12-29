@@ -82,6 +82,10 @@ class ArchiveFacts:
             self._packed.clear()
         self._packed[digest] = packed
 
+    def knows_encodings(self, digests):
+        """A scheduling hint only. Each current row still needs its own proof."""
+        return not self.verify and all(digest in self._packed for digest in digests)
+
     def prove_row(self, store, digest):
         """Read the row again and prove that it still holds exactly this text."""
         body = store._read_blob_body(digest)

@@ -13,6 +13,7 @@ import sys
 import pytest
 
 from tests.experiment_gen2.test_gen2_hybrid_handoff import _copy, _execute, _migrate
+from tests.experiment_gen2.test_grouped_finals_match_history import archive  # noqa: F401
 
 READERS = 4
 
@@ -22,6 +23,94 @@ def career(tmp_path_factory):
     """One migrated career with two playable slots. A platform job must build the extension first."""
     pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
     return _migrate(tmp_path_factory.mktemp("compact"))
+
+
+def test_archived_match_read_keeps_full_logs_and_does_not_share_returned_models(
+    career, tmp_path, archive, monkeypatch,  # noqa: F811
+):
+    """A real played slot in the isolated SQLite directory used by grouped read tests."""
+    from beta_engine.domain.canonical_records import canonical_bytes
+    from beta_engine.domain.players.calendar_continuation_match import (
+        _result_observer,
+        observe_validated_results,
+    )
+    from beta_engine.experiment_gen2 import (
+        history_lookup,
+        runtime_l5,
+        shared_field_sets,
+    )
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.portable.runtime_env import (
+        configured_l5_verification_env,
+    )
+
+    path = tmp_path / "slot.sqlite"
+    _copy(career, path)
+    with (
+        configured_l5_verification_env(),
+        closing(L5Store(path, run_id="run")) as store,
+        closing(runtime_l5.L5Runtime.open(store, "run", "branch")) as rt,
+    ):
+        _execute(rt, "step-0")
+        event = next(e for e in rt.cp.events if len(getattr(e, "accepted", ()) or ()) > 1)
+
+    reader, _ = archive
+    seq = reader.closed["cp.events"]
+    digest = reader.store.put_blob(canonical_bytes(event.model_dump(mode="json")).decode())
+    keys = ["match:" + m.match_id for m in event.accepted]
+    seq.append(reader.store, [digest], keys, start=0)
+    first, *others = event.accepted
+    seen = []
+    real = shared_field_sets.FieldSets.share
+
+    def read():
+        return history_lookup.grouped_matches(reader, (first.match_id,), runtime_l5._event_model)[0]
+
+    def share(names, result):
+        seen.append(result.match_id)
+        return real(names, result)
+
+    monkeypatch.setattr(shared_field_sets.FieldSets, "share", share)
+    for mode in ("0", "1", "verify"):
+        monkeypatch.setenv(shared_field_sets.FLAG, mode)
+        seen.clear()
+        found = read()
+        assert canonical_bytes(found.model_dump(mode="json")) == canonical_bytes(first.model_dump(mode="json"))
+        assert found.result.rally_log.events and found.result.timeline_log.events
+        assert found.result.stamina_log.transitions
+        assert seen == ([] if mode == "0" else [match.match_id for match in others])
+        assert _result_observer.get() is None
+
+    # An existing slot observer retains its original coverage.
+    seen.clear()
+    observed = []
+    with observe_validated_results(observed.append):
+        assert read() == first
+    assert [r.match_id for r in observed] == [m.match_id for m in event.accepted]
+    assert not seen
+
+    # A nested public read during compaction must not inherit the outer
+    # selection. Its caller gets an ordinary independent model graph.
+    nested = []
+
+    def reenter(names, result):
+        if not nested:
+            nested.append(history_lookup.closed_match(reader, result.match_id, runtime_l5._event_model))
+        return real(names, result)
+
+    monkeypatch.setattr(shared_field_sets.FieldSets, "share", reenter)
+    assert read() == first and nested == [others[0]]
+    fields = [model.model_fields_set for model in shared_field_sets._models(nested[0].result)]
+    assert len(fields) == len({id(names) for names in fields}) > 1
+
+    def fail(names, result):
+        raise MemoryError("interrupted sharing")
+
+    monkeypatch.setattr(shared_field_sets.FieldSets, "share", fail)
+    with pytest.raises(MemoryError, match="interrupted sharing"):
+        read()
+    monkeypatch.setattr(shared_field_sets.FieldSets, "share", real)
+    assert _result_observer.get() is None and read() == first
 
 
 def _child(database, action, mode="1"):

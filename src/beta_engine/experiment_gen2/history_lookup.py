@@ -263,10 +263,13 @@ def _hinted_event_model(text):
     return None
 
 
-def decode_event(text, select_model):
+def decode_event(text, select_model, *, observer=None):
     """Use canonical member order as a parser hint only, never as schema evidence."""
     model = _hinted_event_model(text) or select_model(json.loads(text))
-    event = model.model_validate_json(text)
+    if observer is None:
+        event = model.model_validate_json(text)
+    else:
+        event = model.model_validate_json(text, context=observer)
     if "schema_version" not in event.model_fields_set:
         raise G2IntegrityError("Closed event lacks an explicit schema version")
     return event
@@ -327,11 +330,30 @@ def _own_memos():
         yield
 
 
-def _accepted(rt, text, select_model):
+def _accepted(rt, text, select_model, *, observer=None):
     with _own_memos():
-        event = decode_event(text, select_model)
+        event = decode_event(text, select_model, observer=observer)
     owned(rt, getattr(event, "advance", event))
     return getattr(event, "accepted", ()) or ()
+
+
+def _group_accepted(rt, text, select_model, keep):
+    """Share field names only in discarded results of a single closed slot."""
+    from beta_engine.domain.players.calendar_continuation_match import (
+        ClosedResultObserver,
+    )
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+    from beta_engine.experiment_gen2.runtime_l5 import _event_model
+    from beta_engine.experiment_gen2.shared_field_sets import configured_field_sets
+
+    if select_model is _event_model and _hinted_event_model(text) is GlobalSlot:
+        names = configured_field_sets()
+        if names is not None:
+            observer = ClosedResultObserver(keep, names.share)
+            accepted = _accepted(rt, text, select_model, observer=observer)
+            names.require_unchanged()
+            return accepted
+    return _accepted(rt, text, select_model)
 
 
 def _events(rt, match_id, select_model, known_absent, *, accepted=None):
@@ -750,13 +772,14 @@ def grouped_matches(rt, match_ids, select_model, *, named_only=False):
     facts = archive_facts(rt)
     learn_answers(rt, facts, select_model, [digest for _, elements in groups for digest in elements])
     direct = os.environ.get(DIRECT_FLAG) if named_only and not rt._replay else None
+    keep = frozenset(ids)
 
     def collect(remaining, texts):
         for digest, text, whole in texts:
             # One synchronous event at a time. Release the temporary graph
             # before resuming automatic cyclic collection.
             with paused_cyclic_gc():
-                accepted = _accepted(rt, text, select_model)
+                accepted = _group_accepted(rt, text, select_model, keep)
                 if facts is not None and whole:
                     facts.learn_event(rt, select_model, digest, (record.match_id for record in accepted))
                 for record in accepted:

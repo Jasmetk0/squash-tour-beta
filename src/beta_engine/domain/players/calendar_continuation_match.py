@@ -10,7 +10,7 @@ from threading import get_ident
 from types import SimpleNamespace
 from typing import ClassVar, Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, ValidationInfo, model_validator
 
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.matches.health import EffectiveMatchHealthSnapshot
@@ -34,6 +34,18 @@ from beta_engine.domain.simulation_slots import (
 
 
 _result_observer = ContextVar("continuation_result_observer", default=None)
+
+
+class ClosedResultObserver:
+    """Local to one JSON validation. Never inherited by another history read."""
+
+    def __init__(self, keep, observe):
+        self.keep = keep
+        self.observe = observe
+
+    def offer(self, result):
+        if _result_observer.get() is None and result.match_id not in self.keep:
+            self.observe(result)
 
 
 @contextmanager
@@ -121,6 +133,13 @@ class CalendarContinuationMatch(FrozenInput):
         observer = _result_observer.get()
         if observer is not None:
             observer(result)
+        return self
+
+    @model_validator(mode="after")
+    def _closed_result(self, info: ValidationInfo):
+        # All checks above have succeeded, including the result's match ID.
+        if type(info.context) is ClosedResultObserver and info.mode == "json" and self.sealed_bytes is None:
+            info.context.offer(self.result)
         return self
 
     @property

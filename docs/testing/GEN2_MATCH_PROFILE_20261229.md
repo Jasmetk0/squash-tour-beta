@@ -6,6 +6,8 @@
 `593c80839581e058eaf8316c20e422b6be95e4fe` se stejným stromem `src`
 a stejným blobem nástroje jako v izolovaném měření. Tabulky zachycují
 už integrované přepínače. Nastavení produktu zůstává stejné.
+[Další měření a kontrola aritmetiky v3](GEN2_MATCH_TRIALS_20261229.md)
+oddělují vliv druhého překladu a samotné matematiky.
 
 ## Kde se tráví čas
 

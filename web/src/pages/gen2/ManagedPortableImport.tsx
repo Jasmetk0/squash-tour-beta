@@ -10,7 +10,9 @@ import {
   formatArchiveBytes,
   matchesImportReview,
   previewManagedArchiveImport,
+  readManagedImportPreview,
   startManagedImportConfirmJob,
+  startManagedImportPreviewJob,
   waitForArchiveJob,
   type ArchiveImportPreview,
   type ArchiveImportReceipt,
@@ -27,7 +29,7 @@ function importReceipt(job: ArchiveJobSnapshot): ArchiveImportReceipt {
 }
 
 function isCommitLocked(job?: ArchiveJobSnapshot): boolean {
-  return Boolean(job && (job.commit_entered || job.cancellable === false))
+  return Boolean(job?.kind === 'import_confirm' && (job.commit_entered || job.cancellable === false))
 }
 
 function cancellationReachedCommit(reason: unknown): boolean {
@@ -41,12 +43,19 @@ type Props = {
   onImported: (receipt: ArchiveImportReceipt) => void
 }
 
+type ImportOperation = {
+  kind: 'import_preview' | 'import_confirm'
+  id?: string
+  cancelRequested: boolean
+  discard: boolean
+}
+
 export function ManagedPortableImport({ capability, cs, onImported }: Props): JSX.Element {
   const [file, setFile] = useState<File | null>(null)
   const [mode, setMode] = useState<ImportMode>('new')
   const [targetName, setTargetName] = useState('')
   // Repeating confirmation after a lost response must query the original command.
-  const [review, setReview] = useState<{ preview: ArchiveImportPreview; commandId: string }>()
+  const [review, setReview] = useState<{ preview: ArchiveImportPreview; commandId: string; uncertain?: boolean }>()
   const preview = review?.preview
   const [replaceConfirmed, setReplaceConfirmed] = useState(false)
   const [receipt, setReceipt] = useState<ArchiveImportReceipt>()
@@ -55,21 +64,22 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
   const [notice, setNotice] = useState<string>()
   const [error, setError] = useState<string>()
   const abortRef = useRef<AbortController | null>(null)
-  const activeJobIdRef = useRef<string | null>(null)
-  const startingRef = useRef<{ cancelRequested: boolean } | null>(null)
+  const operationRef = useRef<ImportOperation | null>(null)
   const commitLockedRef = useRef(false)
 
   useEffect(() => () => {
     abortRef.current?.abort()
     abortRef.current = null
-    if (activeJobIdRef.current && !commitLockedRef.current) {
-      void cancelArchiveJob(activeJobIdRef.current).catch(() => {})
+    const active = operationRef.current
+    if (active?.id && !active.cancelRequested && !commitLockedRef.current) {
+      void cancelArchiveJob(active.id).catch(() => {})
     }
-    activeJobIdRef.current = null
+    operationRef.current = null
   }, [])
 
   function updateJob(next: ArchiveJobSnapshot | undefined) {
-    commitLockedRef.current = isCommitLocked(next)
+    // A poll started before a cancellation reply must not reopen a committed job.
+    commitLockedRef.current = !!next && (commitLockedRef.current || isCommitLocked(next))
     setJob(next)
   }
 
@@ -87,38 +97,43 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
 
   async function handleCancel() {
     if (commitLockedRef.current) return
-    if (startingRef.current) {
-      // Aborting this POST can lose the job ID after the server has already accepted the import.
-      startingRef.current.cancelRequested = true
+    const active = operationRef.current
+    if (active) {
+      if (active.cancelRequested) return
+      active.cancelRequested = true
+      active.discard = active.kind === 'import_preview'
+      if (active.id) {
+        await requestImportCancellation(active, active.id)
+        return
+      }
       setNotice(cs
         ? 'Čekám na ID importu, abych mohl požádat o zrušení.'
         : 'Waiting for the import job ID to request cancellation.')
       return
     }
-    const id = activeJobIdRef.current
-    if (id) {
-      await requestImportCancellation(id)
-      return
-    }
     abortRef.current?.abort()
     abortRef.current = null
     setBusy(false)
-    setNotice(cs ? 'Ověřování archivu bylo přerušeno.' : 'Archive validation stopped.')
+    setNotice(cs ? 'Náhled byl zahozen. Server může ověření dokončovat.'
+      : 'Review discarded. The server may still be validating the archive.')
   }
 
-  async function requestImportCancellation(id: string) {
+  async function requestImportCancellation(active: ImportOperation, id: string) {
+    setNotice(cs ? 'Čekám na výsledek žádosti o zrušení.' : 'Waiting for the cancellation result.')
     try {
       const cancelled = await cancelArchiveJob(id)
-      if (activeJobIdRef.current !== id || cancelled.kind !== 'import_confirm') return
+      if (operationRef.current !== active) return
+      if (cancelled.kind !== active.kind) throw new Error('Unconfirmed cancellation')
       if (cancelled.status !== 'cancelled') updateJob(cancelled)
     } catch (reason) {
-      if (activeJobIdRef.current !== id) return
-      if (cancellationReachedCommit(reason)) {
+      if (operationRef.current !== active) return
+      if (active.kind === 'import_confirm' && cancellationReachedCommit(reason)) {
         commitLockedRef.current = true
         setNotice(cs
           ? 'Operace překročila hranici commitu — nelze ji zrušit, dokončuje se bezpečná publikace.'
           : 'Operation has passed the commit boundary and can no longer be cancelled; waiting for completion.')
       } else {
+        active.cancelRequested = false
         setNotice(cs ? 'Zrušení se nepodařilo potvrdit. Sleduji stav importu.' : 'Cancellation could not be confirmed. Waiting for the import status.')
       }
     }
@@ -136,11 +151,17 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
     setReview(undefined)
     updateJob(undefined)
     try {
-      const result = await previewManagedArchiveImport(
-        file,
-        { mode: nextMode, targetDisplayName: nextName.trim() || undefined },
-        controller.signal,
-      )
+      const options = { mode: nextMode, targetDisplayName: nextName.trim() || undefined }
+      const archive = file
+      let result: ArchiveImportPreview
+      if (capability.jobs) {
+        const final = await followImport('import_preview',
+          () => startManagedImportPreviewJob(archive, options), controller.signal)
+        if (!final) return
+        result = readManagedImportPreview(final, archive, options)
+      } else {
+        result = await previewManagedArchiveImport(archive, options, controller.signal)
+      }
       if (!controller.signal.aborted) {
         setMode(nextMode)
         setReview({ preview: result, commandId: newCommandId() })
@@ -148,6 +169,7 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
       }
     } catch (reason) {
       if (!controller.signal.aborted) {
+        setNotice(undefined)
         setError(reason instanceof Error ? reason.message : String(reason))
       }
     } finally {
@@ -158,31 +180,50 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
     }
   }
 
-  async function followImport(started: ArchiveJobSnapshot, signal: AbortSignal, cancelRequested: boolean) {
-    const running = started.status === 'queued' || started.status === 'running'
-    const canCancel = running && !isCommitLocked(started)
-    if (signal.aborted) {
-      if (canCancel) void cancelArchiveJob(started.job_id).catch(() => {})
-      return
+  async function followImport(
+    kind: ImportOperation['kind'], start: () => Promise<ArchiveJobSnapshot>, signal: AbortSignal,
+  ) {
+    const active: ImportOperation = { kind, cancelRequested: false, discard: false }
+    operationRef.current = active
+    try {
+      // Keep the acknowledgement observable across route changes. A late ID
+      // is needed to cancel an accepted job even after the panel unmounts.
+      const started = await start()
+      const running = started.status === 'queued' || started.status === 'running'
+      const canCancel = running && !isCommitLocked(started)
+      if (signal.aborted) {
+        if (canCancel) void cancelArchiveJob(started.job_id).catch(() => {})
+        return
+      }
+      active.id = started.job_id
+      const completion = waitForArchiveJob(started, signal, next => {
+        if (!signal.aborted) updateJob(next)
+      })
+      if (active.cancelRequested && canCancel) void requestImportCancellation(active, started.job_id)
+      const final = await completion
+      if (signal.aborted) return
+      // A late validation may be discarded, but a committed import must still show its receipt.
+      if (kind === 'import_preview' && (active.discard || final.status === 'cancelled')) {
+        setNotice(cs ? 'Náhled archivu byl zahozen.' : 'Archive validation discarded.')
+        return
+      }
+      return final
+    } catch (reason) {
+      if (active.id && kind === 'import_preview' && !active.cancelRequested && !signal.aborted) {
+        void cancelArchiveJob(active.id).catch(() => {})
+      }
+      throw reason
+    } finally {
+      if (operationRef.current === active) operationRef.current = null
     }
-    activeJobIdRef.current = started.job_id
-    const completion = waitForArchiveJob(started, signal, next => {
-      if (!signal.aborted) updateJob(next)
-    })
-    if (cancelRequested && canCancel) {
-      setNotice(cs ? 'Čekám na výsledek žádosti o zrušení.' : 'Waiting for the cancellation result.')
-      void handleCancel()
-    } else {
-      setNotice(undefined)
-    }
-    const finalJob = await completion
-    activeJobIdRef.current = null
-    return signal.aborted ? undefined : readCompletedImport(finalJob)
   }
 
   function readCompletedImport(finalJob: ArchiveJobSnapshot) {
     if (finalJob.status !== 'cancelled') return importReceipt(finalJob)
-    setNotice(cs ? 'Import byl bezpečně zrušen.' : 'Import was safely cancelled.')
+    setNotice(review?.uncertain
+      ? cs ? 'Zrušen byl pouze poslední pokus. V seznamu kariér ověřte, zda se předchozí import dokončil.'
+        : 'Only this retry was cancelled. Check the career list to see if the earlier import completed.'
+      : cs ? 'Import byl bezpečně zrušen.' : 'Import was safely cancelled.')
     return undefined
   }
 
@@ -195,13 +236,8 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
       commitLockedRef.current = true
       return confirmManagedArchiveImport(archive, options, signal)
     }
-    const pending = { cancelRequested: false }
-    startingRef.current = pending
-    // Keep the acknowledgement observable across route changes. A late job ID
-    // is needed to request server-side cancellation even after unmount.
-    const started = await startManagedImportConfirmJob(archive, options)
-    startingRef.current = null
-    return followImport(started, signal, pending.cancelRequested)
+    const final = await followImport('import_confirm', () => startManagedImportConfirmJob(archive, options), signal)
+    return final && readCompletedImport(final)
   }
 
   async function handleConfirm() {
@@ -235,12 +271,11 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
       onImported(confirmed)
     } catch (reason) {
       if (!controller.signal.aborted) {
+        setReview(current => current?.commandId === options.commandId ? { ...current, uncertain: true } : current)
         setNotice(undefined)
         setError(reason instanceof Error ? reason.message : String(reason))
       }
     } finally {
-      startingRef.current = null
-      activeJobIdRef.current = null
       commitLockedRef.current = false
       if (abortRef.current === controller) {
         abortRef.current = null
@@ -289,7 +324,8 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
           {cs ? 'Validovat archiv' : 'Validate archive'}
         </button>{' '}
         {busy && (
-          <button type="button" disabled={commitLocked} onClick={() => { void handleCancel() }}>
+          <button type="button" disabled={commitLocked || operationRef.current?.cancelRequested}
+            onClick={() => { void handleCancel() }}>
             {commitLocked
               ? cs ? 'Commit nelze zrušit' : 'Committing (cannot cancel)'
               : cs ? 'Zrušit operaci' : 'Cancel operation'}
@@ -300,7 +336,8 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
       {busy && (
         <div role="status" aria-live="polite">
           <p>
-            {cs ? 'Probíhá import' : 'Import in progress'}: {job ? `${job.stage} (${job.progress.percent} %)` : '…'}
+            {preview ? (cs ? 'Probíhá import' : 'Import in progress')
+              : (cs ? 'Ověřuji archiv' : 'Validating archive')} · {job ? `${job.stage} (${job.progress.percent} %)` : '…'}
           </p>
           {commitLocked && (
             <p role="note">

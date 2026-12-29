@@ -4,6 +4,7 @@ import {readClosedEdition, readDeferredSeasons, type ClosedEdition, type Edition
 import type {ManagedTour} from '../../api/gen2ManagedTour'
 import {SectionCard} from '../../components/RunScopedUi'
 import {GroupTieDecisions} from './ManagedGroupTie'
+import {ManagedPlayedMatches} from './ManagedPlayedMatches'
 import {useManagedOperation} from './managedOperation'
 
 /** Matches of finished tournaments are read only after an Edition is opened. */
@@ -41,18 +42,11 @@ export function ManagedClosedSeasons({current, names, cs}: {
     {operation.busy && <p role="status">{cs ? 'Načítám a ověřuji zápasy…' : 'Loading and verifying matches…'}</p>}
     {operation.error && <p role="alert">{operation.error}</p>}
     {opened && <section aria-label={opened.edition.name}>
-      <table>
-        <caption>{opened.edition.name}</caption>
-        <thead><tr><th scope="col">Slot</th><th scope="col">{cs ? 'Zápas' : 'Match'}</th>
-          <th scope="col">{cs ? 'Vítěz' : 'Winner'}</th><th scope="col">{cs ? 'Výměny' : 'Rallies'}</th></tr></thead>
-        <tbody>{opened.evidence.matches.map(match => <tr key={match.match_id}>
-          <td>{match.slot}</td><td>{who(match.player_a_id)} : {who(match.player_b_id)}</td>
-          <td>{who(match.winner_player_id)}</td><td>{match.rally_count}</td>
-        </tr>)}</tbody>
-      </table>
+      <ManagedPlayedMatches title={opened.edition.name} matches={opened.evidence.matches} who={who} cs={cs}/>
       <GroupTieDecisions decisions={opened.evidence.group_tie_decisions} edition={opened.edition.name} names={names} cs={cs}/>
       <ul aria-label={cs ? 'Body za turnaj' : 'Tournament points'}>{opened.evidence.results.map(result => <li key={result.player_id}>
-        {who(result.player_id)}: {result.main_points + result.qualification_points}
+        <span>{who(result.player_id)}: {result.main_points + result.qualification_points}</span>{' '}
+        <span>({cs ? 'kvalifikace' : 'qualifying'} {result.qualification_points}, {cs ? 'hlavní los' : 'main'} {result.main_points})</span>
       </li>)}</ul>
     </section>}
   </SectionCard>

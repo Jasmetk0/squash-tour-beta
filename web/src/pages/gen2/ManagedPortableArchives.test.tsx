@@ -73,7 +73,7 @@ const exportReview = {
 }
 
 const importReview = {
-  ...exportReview, mode: 'new', target_display_name: exportReview.display_name,
+  ...exportReview, archive_size_bytes: 7, mode: 'new', target_display_name: exportReview.display_name,
   preview_fingerprint: HASH_P, conflicts: [], can_import: true, same_run_diff: null,
 }
 
@@ -117,6 +117,27 @@ function delayedReply() {
   return { pending, reply }
 }
 
+const validating = {
+  job_id: 'archjob-validate', kind: 'import_preview', status: 'running', stage: 'checking',
+  cancellable: true, commit_entered: false, progress: { percent: 35 },
+}
+
+function validated(result: unknown) {
+  return json({ ...validating, result, status: 'completed', stage: 'completed',
+    cancellable: false, progress: { percent: 100 } }, 202)
+}
+
+async function beginValidation() {
+  const onImported = vi.fn()
+  const view = renderRoute(
+    <ManagedPortableImport cs={false} capability={portableCap.portable_archives} onImported={onImported} />,
+  )
+  const user = userEvent.setup()
+  await user.upload(screen.getByLabelText('Archive file (.sqg2)'), new File(['archive'], 'validate.sqg2'))
+  await user.click(screen.getByRole('button', { name: 'Validate archive' }))
+  return { user, onImported, ...view }
+}
+
 async function cancelBeforeJobId(pollJobId = 'archjob-late') {
   let reply!: (response: Response) => void
   const pending = new Promise<Response>(resolve => { reply = resolve })
@@ -125,8 +146,8 @@ async function cancelBeforeJobId(pollJobId = 'archjob-late') {
   const request: { signal?: AbortSignal | null; commandId?: string } = {}
   const cancelled = { job_id: 'archjob-late', kind: 'import_confirm', status: 'cancelled', stage: 'cancelled', progress: { percent: 0 } }
   vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => {
-    if (url.includes('/import/preview?')) return json({
-      ...importReview, display_name: 'Delayed', target_display_name: 'Delayed', archive_size_bytes: 64,
+    if (url.includes('/jobs/import/preview?')) return validated({
+      ...importReview, display_name: 'Delayed', target_display_name: 'Delayed',
     })
     if (url.includes('/jobs/import/confirm?')) {
       request.signal = init?.signal
@@ -402,9 +423,11 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     const ids: string[] = []
     const onImported = vi.fn()
     vi.stubGlobal('fetch', vi.fn((url: string) => {
-      if (url.includes('/import/preview?')) return json({
-        ...importReview, ...importedTourRun, target_display_name: importedTourRun.display_name, archive_size_bytes: 64,
-      })
+      if (url.includes('/import/preview?')) {
+        expect(url.includes('/jobs/import/preview?')).toBe(jobs)
+        const review = { ...importReview, ...importedTourRun, target_display_name: importedTourRun.display_name }
+        return jobs ? validated(review) : json(review)
+      }
       if (!url.includes('/import/confirm?')) throw new Error('Unexpected URL ' + url)
       const id = importCommandId(url)
       ids.push(id)
@@ -437,6 +460,25 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     await waitFor(() => expect(onImported).toHaveBeenCalledTimes(1))
     expect(ids).toHaveLength(3)
     expect(ids[2]).not.toBe(ids[0])
+  })
+
+  it('does not claim that cancelling a retry undid an earlier unacknowledged import', async () => {
+    const ids: string[] = []
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url.includes('/jobs/import/preview?')) return validated(importReview)
+      ids.push(importCommandId(url))
+      if (ids.length === 1) throw new Error('Lost confirmation response')
+      return json({ ...validating, kind: 'import_confirm', status: 'cancelled', cancellable: false }, 202)
+    }))
+    const { user, onImported } = await beginValidation()
+    const button = await screen.findByRole('button', { name: 'Confirm career import' })
+    await user.click(button)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Lost confirmation response')
+    await user.click(button)
+    await screen.findByText(/Only this retry was cancelled/)
+    expect(ids).toEqual([expect.any(String),ids[0]])
+    expect(screen.queryByText('Import was safely cancelled.')).not.toBeInTheDocument()
+    expect(onImported).not.toHaveBeenCalled()
   })
 
   it('waits for the import job ID and confirmed cancellation before allowing a retry', async () => {
@@ -512,9 +554,147 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     expect(onImported).not.toHaveBeenCalled()
   })
 
+  it('shows validation progress and waits for the reviewed file before enabling a separate confirmation', async () => {
+    const response = delayedReply()
+    const request = vi.fn((url: string, init?: RequestInit) => {
+      if (url.includes('/jobs/import/preview?mode=new')) {
+        expect(init?.method).toBe('POST')
+        return json(validating, 202)
+      }
+      if (url.endsWith('/jobs/archjob-validate')) return response.pending
+      throw new Error('Unexpected request ' + url)
+    })
+    vi.stubGlobal('fetch', request)
+    const { onImported } = await beginValidation()
+    expect(await screen.findByRole('status')).toHaveTextContent('checking (35 %)')
+    expect(screen.queryByRole('button', { name: 'Confirm career import' })).not.toBeInTheDocument()
+    response.reply(validated(importReview))
+    expect(await screen.findByRole('button', { name: 'Confirm career import' })).toBeEnabled()
+    expect(request).toHaveBeenCalledTimes(2)
+    expect(onImported).not.toHaveBeenCalled()
+  })
+
+  it.each(['cancel', 'leave', 'already completed'])('handles a late validation ID after %s', async choice => {
+    const start = delayedReply()
+    const cancel = vi.fn()
+    const cancelled = { ...validating, status: 'cancelled', cancellable: false, stage: 'cancelled' }
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url.includes('/jobs/import/preview?')) return start.pending
+      if (url.endsWith('/jobs/archjob-validate/cancel')) {
+        cancel()
+        return json(cancelled)
+      }
+      if (url.endsWith('/jobs/archjob-validate')) return json(cancelled)
+      throw new Error('Unexpected request ' + url)
+    }))
+    const { user, onImported, unmount } = await beginValidation()
+    if (choice === 'leave') unmount()
+    else await user.click(screen.getByRole('button', { name: 'Cancel operation' }))
+    expect(cancel).not.toHaveBeenCalled()
+    start.reply(choice === 'already completed' ? validated(importReview) : json(validating, 202))
+    if (choice !== 'already completed') await waitFor(() => expect(cancel).toHaveBeenCalledTimes(1))
+    if (choice !== 'leave') {
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Validate archive' })).toBeEnabled())
+      expect(screen.queryByRole('button', { name: 'Confirm career import' })).not.toBeInTheDocument()
+      expect(screen.getByText('Archive validation discarded.')).toBeInTheDocument()
+    }
+    expect(onImported).not.toHaveBeenCalled()
+  })
+
+  it.each(['transport', 'foreign job'])('cancels the known preview ID after a polling error (%s)', async failure => {
+    const cleanup = vi.fn()
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url.includes('/jobs/import/preview?')) return json(validating, 202)
+      if (url.endsWith('/cancel')) {
+        cleanup(url)
+        return json({ ...validating, cancel_requested: true })
+      }
+      if (failure === 'transport') throw new Error('Offline')
+      return json({ ...validating, job_id: 'other-job' })
+    }))
+    const { onImported } = await beginValidation()
+    await screen.findByRole('alert')
+    expect(cleanup).toHaveBeenCalledTimes(1)
+    expect(cleanup).toHaveBeenCalledWith(expect.stringMatching(/\/jobs\/archjob-validate\/cancel$/))
+    expect(screen.queryByRole('button', { name: 'Confirm career import' })).not.toBeInTheDocument()
+    expect(onImported).not.toHaveBeenCalled()
+  })
+
+  it.each(['import_confirm', 'import_preview'])('a lost cancel reply permits a new request for %s', async kind => {
+    const status = delayedReply()
+    const active = { ...validating, kind, job_id: 'same-job' }
+    const stopped = { ...active, status: 'cancelled', cancellable: false, stage: 'cancelled' }
+    const cancel = vi.fn()
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url.includes('/jobs/import/preview?') && kind === 'import_confirm') return validated(importReview)
+      if (url.includes('/jobs/import/')) return json(active, 202)
+      if (url.endsWith('/jobs/same-job/cancel')) {
+        cancel()
+        if (cancel.mock.calls.length === 1) throw new Error('Network failed')
+        return json(stopped)
+      }
+      if (url.endsWith('/jobs/same-job')) return status.pending
+      throw new Error('Unexpected request ' + url)
+    }))
+    const { user, onImported } = await beginValidation()
+    if (kind === 'import_confirm') await user.click(await screen.findByRole('button', { name: 'Confirm career import' }))
+    const button = await screen.findByRole('button', { name: 'Cancel operation' })
+    await user.click(button)
+    await screen.findByText(/Cancellation could not be confirmed/)
+    expect(button).toBeEnabled()
+    await user.click(button)
+    expect(cancel).toHaveBeenCalledTimes(2)
+    status.reply(kind === 'import_confirm' ? json(stopped) : json({
+      ...active, result: importReview, status: 'completed', cancellable: false, progress: { percent: 100 },
+    }))
+    await screen.findByText(kind === 'import_confirm' ? 'Import was safely cancelled.' : 'Archive validation discarded.')
+    if (kind === 'import_preview') expect(screen.queryByRole('button', {name:'Confirm career import'})).not.toBeInTheDocument()
+    expect(onImported).not.toHaveBeenCalled()
+  })
+
+  it.each(['cancelled', 'completed'])('discards a cancelled review when the server has %s', async status => {
+    const request = delayedReply()
+    const cancel = vi.fn()
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url.includes('/jobs/import/preview?')) return json(validating, 202)
+      if (url.endsWith('/jobs/archjob-validate/cancel')) {
+        cancel()
+        return status === 'completed'
+          ? json({ code: 'cancel_already_completed', message: 'Already completed' }, 409)
+          : json({ ...validating, cancel_requested: true })
+      }
+      if (url.endsWith('/jobs/archjob-validate')) return request.pending
+      throw new Error('Unexpected request ' + url)
+    }))
+    const { user, onImported } = await beginValidation()
+    await user.click(await screen.findByRole('button', { name: 'Cancel operation' }))
+    expect(cancel).toHaveBeenCalledTimes(1)
+    request.reply(status === 'completed' ? validated(importReview) : json({ ...validating, status }))
+    expect(await screen.findByText('Archive validation discarded.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Confirm career import' })).not.toBeInTheDocument()
+    expect(onImported).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    { kind: 'import_confirm' }, { job_id: 'other' }, { commit_entered: true },
+    { result: null }, { result: { ...importReview, target_display_name: 'Other' } },
+    { status: 'failed', error: { message: 'Invalid payload' } },
+  ])('cannot confirm an invalid validation result %j', async changes => {
+    const invalid = { ...validating, status: 'completed', result: importReview, ...changes }
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url.includes('/jobs/import/preview?')) return json(validating, 202)
+      if (url.endsWith('/jobs/archjob-validate')) return json(invalid)
+      throw new Error('Unexpected request ' + url)
+    }))
+    const { onImported } = await beginValidation()
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Archive job response|Invalid import preview|Invalid payload/)
+    expect(screen.queryByRole('button', { name: 'Confirm career import' })).not.toBeInTheDocument()
+    expect(onImported).not.toHaveBeenCalled()
+  })
+
   it('never enables confirmation when the server previews a different import mode', async () => {
     const onImported = vi.fn()
-    vi.stubGlobal('fetch', vi.fn(() => json({
+    vi.stubGlobal('fetch', vi.fn(() => validated({
       ...importReview, mode: 'replace_existing', target_display_name: 'Unexpected mode', same_run_diff: replaceDiff,
     })))
     renderRoute(
@@ -532,12 +712,12 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     { target_display_name: 'Unexpected target' },
     { can_import: 'false' }, { can_import: 1 }, { conflicts: undefined }, { conflicts: [null], can_import: false },
     { conflicts: [{ code: 'same_run_id', message: 'Already present' }] },
-    { preview_fingerprint: 'short' }, { archive_digest: 'wrong' }, { branches: [null] },
+    { preview_fingerprint: 'short' }, { archive_digest: 'wrong' }, { branches: [null] }, { archive_size_bytes: 8 },
     { expected_branch_heads: { 'branch-main': ['unreviewed', HASH_B] } },
     { same_run_diff: { run_id: importReview.run_id, branches: [] } },
   ])('does not present malformed import data for confirmation %j', async changes => {
     const onImported = vi.fn()
-    vi.stubGlobal('fetch', vi.fn(() => json({ ...importReview, ...changes })))
+    vi.stubGlobal('fetch', vi.fn(() => validated({ ...importReview, ...changes })))
     renderRoute(
       <ManagedPortableImport cs={false} capability={portableCap.portable_archives} onImported={onImported} />,
     )
@@ -601,9 +781,9 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
 
   it('only offers a separate copy when a local ID has another sporting owner', async () => {
     const onImported = vi.fn()
-    vi.stubGlobal('fetch', vi.fn(() => json({
+    vi.stubGlobal('fetch', vi.fn(() => validated({
       ...importReview, run_id: 'same-local-id',
-      display_name: 'Archive', target_display_name: 'Archive', archive_size_bytes: 64,
+      display_name: 'Archive', target_display_name: 'Archive',
       can_import: false, conflicts: [{ code: 'sporting_identity_conflict', message: 'Different owner' }],
       same_run_diff: {
         run_id: 'same-local-id', local_display_name: 'Local', overall_relation: 'diverged', branches: [],
@@ -673,8 +853,8 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
       if (url.endsWith('/capabilities')) return json(portableCap)
       if (url.endsWith('/runs/pending')) return json({ pending: [] })
       if (url.endsWith('/runs')) return json({ runs: [] })
-      if (url.includes('/archives/import/preview?mode=new')) {
-        return json({
+      if (url.includes('/archives/jobs/import/preview?mode=new')) {
+        return validated({
           format: 'gen2_l5_full_archive.v1',
           scope: 'full_saved_run',
           archive_digest: HASH_A,
@@ -729,8 +909,8 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
           preview_fingerprint: HASH_P,
         })
       }
-      if (url.includes('/archives/import/preview?mode=independent_copy')) {
-        return json({
+      if (url.includes('/archives/jobs/import/preview?mode=independent_copy')) {
+        return validated({
           format: 'gen2_l5_full_archive.v1',
           scope: 'full_saved_run',
           archive_digest: HASH_A,
@@ -814,7 +994,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     renderRoute(<ManagedGen2CatalogPage />)
     const user = userEvent.setup()
     const fileInput = await screen.findByLabelText('Archive file (.sqg2)')
-    await user.upload(fileInput, new File([new Uint8Array([80, 75, 5, 6])], 'alpha.sqg2'))
+    await user.upload(fileInput, new File([new Uint8Array(204800)], 'alpha.sqg2'))
     await user.click(screen.getByRole('button', { name: 'Validate archive' }))
 
     expect(await screen.findByText(/same_run_id/)).toBeInTheDocument()
@@ -976,8 +1156,8 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
       if (url.endsWith('/capabilities')) return json(portableCap)
       if (url.endsWith('/runs')) return json({ runs: [] })
       if (url.endsWith('/runs/pending')) return json({ pending: [] })
-      if (url.includes('/archives/import/preview')) {
-        return json({
+      if (url.includes('/archives/jobs/import/preview')) {
+        return validated({
           format: 'gen2_l5_full_archive.v1',
           scope: 'full_saved_run',
           archive_digest: HASH_A,
@@ -1095,7 +1275,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     renderRoute(<ManagedGen2CatalogPage />)
     const user = userEvent.setup()
     const fileInput = await screen.findByLabelText('Archive file (.sqg2)')
-    await user.upload(fileInput, new File([new Uint8Array([80, 75, 5, 6])], 'tx.sqg2'))
+    await user.upload(fileInput, new File([new Uint8Array(51200)], 'tx.sqg2'))
     await user.click(screen.getByRole('button', { name: 'Validate archive' }))
     await user.click(await screen.findByRole('button', { name: 'Confirm career import' }))
 

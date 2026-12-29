@@ -584,6 +584,42 @@ receipt the client accepted the original and rejected all seven altered
 variants. These are client consistency checks. The server already verified
 the copy policies.
 
+### Cancellable validation and reopened matches
+
+On servers advertising archive jobs, Admin now submits validation
+to the existing `import_preview` worker. It keeps the job ID even if
+the user leaves before the server acknowledges the upload. A pending
+cancel targets that exact job. Discarding a preview prevents confirmation
+even if validation finishes first. A failed cancellation can be retried.
+A lost validation poll triggers cleanup using the original ID. The
+legacy synchronous path explains that discarding the review may leave
+server work in progress. Both paths check the archive size against
+the selected file as well as the reviewed identity and target.
+
+Import confirmation remains separate. It retains its command ID if
+the result is unknown. A completed installation still shows the receipt
+when cancellation arrives too late. Cancelling a retry cannot establish
+what happened on a previous attempt. Check the career list before
+starting a new import. The portable owner should review cancellation
+during receipt lookup in `portable/managed.py` and `portable/jobs.py`.
+An existing receipt can return without entering a new commit. The job
+manager can then report cancellation of that lookup. A committed
+installation is unaffected. No changes were made to the worker or
+transaction protocol for this review.
+
+Admin displays the played match count and total rallies from the same
+rows as the detailed table for both a selected tournament and an opened
+closed season. Rows with duplicate match IDs, invalid opponents or
+winner, or unsafe counts cannot contribute to a displayed total.
+
+The local eight-file browser-client selection passed 236 tests, including
+the two cancellation retry cases and two polling failures reproduced
+before the fix. With a built Admin and Chromium the small pre-start
+transfer passed all six stages including validation and confirmation
+jobs, 39 ordinary matches, 15 Finals matches, cold reopen and 29-step
+Replay from creation. This used the same local Playwright transport
+as the other browser checks.
+
 ## Reviewed templates and Wild Cards
 
 The [private artifact checks](ATP_EARTH_TEMPLATE_ARTIFACTS_20261229.md)

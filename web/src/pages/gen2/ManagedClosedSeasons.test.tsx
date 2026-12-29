@@ -51,11 +51,39 @@ describe('finished tournaments on demand', () => {
   it('reads one Edition only after it is opened and does not offer that Edition again', async () => {
     const network = await openSeason(() => json(detail))
     expect(await screen.findByText('Alex : gone')).toBeInTheDocument()
+    expect(screen.getByText('Played matches: 1')).toBeInTheDocument()
+    expect(screen.getByText('Rallies: 77')).toBeInTheDocument()
     expect(screen.getByText('gone: 12')).toBeInTheDocument()
+    expect(screen.getByText('(qualifying 2, main 10)')).toBeInTheDocument()
     expect(screen.getByRole('list', {name:'Decided group ties: Old Cup'})).toHaveTextContent('Group 2: gone, Alex. Reason: Checked')
     expect(screen.getByText(/selected tournament is finished/)).toBeInTheDocument()
     expect(network.mock.calls.map(call => call[0])).toEqual([root, root + '/closed-history?edition_id=old-cup'])
     expect(screen.getByRole('button', {name:/Adopt ranked field/})).toBeDisabled()
+  })
+
+  it('totals only the selected evidence, including different opponents in the same slot', async () => {
+    const row = detail.edition_evidence['old-cup']
+    const other = { ...row.matches[0], match_id:'old-cup:R2', player_a_id:'first', player_b_id:'second',
+      winner_player_id:'first', rally_count:53 }
+    const network = await openSeason(() => json({...detail, edition_evidence:{
+      'old-cup':{...row, matches:[...row.matches, other]},
+    }}))
+    expect(await screen.findByText('Played matches: 2')).toBeInTheDocument()
+    expect(screen.getByText('Rallies: 130')).toBeInTheDocument()
+    expect(network).toHaveBeenCalledTimes(2)
+  })
+
+  it.each([
+    {match_id:'old-cup:R1'}, {rally_count:-1}, {rally_count:1.5}, {rally_count:Number.MAX_SAFE_INTEGER},
+    {winner_player_id:'missing'}, {player_a_id:'gone'}, {slot:0},
+  ])('does not present a total for inconsistent match evidence %j', async changes => {
+    const row = detail.edition_evidence['old-cup']
+    const other = { ...row.matches[0], match_id:'old-cup:R2', slot:4, ...changes }
+    await openSeason(() => json({...detail, edition_evidence:{
+      'old-cup':{...row, matches:[...row.matches, other]},
+    }}))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid match history')
+    expect(screen.queryByText(/Played matches:|Rallies:/)).not.toBeInTheDocument()
   })
 
   it.each([
@@ -77,6 +105,7 @@ describe('finished tournaments on demand', () => {
     render(<MemoryRouter><LanguageProvider><ManagedTourCareer run={run} branch={branch}
       profile={{...profile, edition_id:'this-cup'}}/></LanguageProvider></MemoryRouter>)
     expect(await screen.findByText('Played matches: 1')).toBeInTheDocument()
+    expect(screen.getByText('Rallies: 77')).toBeInTheDocument()
     expect(screen.getByRole('heading', {name:'Tournament points'})).toBeInTheDocument()
     expect(screen.queryByText(/selected tournament is finished/)).not.toBeInTheDocument()
     expect(network.mock.calls.map(call => call[0])).toEqual([root, root + '/closed-history?edition_id=this-cup'])

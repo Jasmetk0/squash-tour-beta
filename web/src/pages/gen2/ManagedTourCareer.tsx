@@ -27,6 +27,7 @@ import {ManagedPortableExport} from './ManagedPortableExport'
 import {managedViewerEntryPage} from './managedViewerRoute'
 import {ManagedSavedHistory} from './ManagedSavedHistory'
 import {ManagedClosedSeasons} from './ManagedClosedSeasons'
+import {ManagedPlayedMatches} from './ManagedPlayedMatches'
 import {ManagedEditionDrafts} from './ManagedEditionDrafts'
 import {editionName, GroupTieDecisions, groupTies, ManagedGroupTie, ManagedGroupTieReview, type GroupTie} from './ManagedGroupTie'
 import {ManagedPreDrawWithdrawal, ManagedPreDrawWithdrawalReview} from './ManagedPreDrawWithdrawal'
@@ -123,16 +124,8 @@ function TourInspection({view, profile, finished, cs, names}: {
     {evidence && !view.groups?.[profile.edition_id] && <GroupTieDecisions decisions={evidence.group_tie_decisions}
       edition={profile.label} names={names} cs={cs}/>}
     {evidence?.matches.length > 0 && <SectionCard title={cs ? 'Odehrané zápasy' : 'Played matches'}>
-      <p>{cs ? 'Odehrané zápasy' : 'Played matches'}: {evidence.matches.length}</p>
-      <table>
-        <caption>{edition?.edition.name ?? profile.edition_id}</caption>
-        <thead><tr><th scope="col">Slot</th><th scope="col">{cs ? 'Zápas' : 'Match'}</th>
-          <th scope="col">{cs ? 'Vítěz' : 'Winner'}</th><th scope="col">{cs ? 'Výměny' : 'Rallies'}</th></tr></thead>
-        <tbody>{evidence.matches.map(match => <tr key={match.match_id}>
-          <td>{match.slot}</td><td>{who(match.player_a_id)} : {who(match.player_b_id)}</td>
-          <td>{who(match.winner_player_id)}</td><td>{match.rally_count}</td>
-        </tr>)}</tbody>
-      </table>
+      <ManagedPlayedMatches title={edition?.edition.name ?? profile.edition_id}
+        matches={evidence.matches} who={who} cs={cs}/>
     </SectionCard>}
     {evidence?.results.length > 0 && <SectionCard title={cs ? 'Body za turnaj' : 'Tournament points'}>
       <ul>{evidence.results.map(result => <li key={result.player_id}>

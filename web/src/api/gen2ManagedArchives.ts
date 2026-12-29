@@ -465,20 +465,46 @@ function validArchivePreviewContent(preview: ArchiveImportPreview): boolean {
     && Array.isArray(preview.omitted_branch_ids) && matchesArchiveHeads(preview)
 }
 
-export async function previewManagedArchiveImport(
-  file: Blob,
-  options: { mode: ImportMode; targetDisplayName?: string },
-  signal?: AbortSignal,
-): Promise<ArchiveImportPreview> {
+type ImportPreviewOptions = { mode: ImportMode; targetDisplayName?: string }
+
+function importPreviewParams(options: ImportPreviewOptions) {
   const params = new URLSearchParams({ mode: options.mode })
   if (options.targetDisplayName?.trim()) params.set('target_display_name', options.targetDisplayName.trim())
-  const value = await uploadArchivePost(`${ARCHIVE_ROOT}/import/preview?${params.toString()}`, file, signal)
+  return params.toString()
+}
+
+function checkedImportPreview(value: unknown, file: Blob, options: ImportPreviewOptions): ArchiveImportPreview {
   const preview = value as ArchiveImportPreview
   if (!record(value) || value.mode !== options.mode || !validImportPreview(preview)
+    || preview.archive_size_bytes !== file.size
     || preview.target_display_name !== (options.targetDisplayName?.trim() || preview.display_name)) {
     throw new Error('Invalid import preview response')
   }
   return preview
+}
+
+export async function previewManagedArchiveImport(
+  file: Blob, options: ImportPreviewOptions, signal?: AbortSignal,
+): Promise<ArchiveImportPreview> {
+  const path = `${ARCHIVE_ROOT}/import/preview?${importPreviewParams(options)}`
+  return checkedImportPreview(await uploadArchivePost(path, file, signal), file, options)
+}
+
+export async function startManagedImportPreviewJob(
+  file: Blob, options: ImportPreviewOptions,
+): Promise<ArchiveJobSnapshot> {
+  const path = `${ARCHIVE_ROOT}/jobs/import/preview?${importPreviewParams(options)}`
+  return acceptedArchiveJob(await uploadArchivePost(path, file), 'import_preview')
+}
+
+export function readManagedImportPreview(
+  job: ArchiveJobSnapshot, file: Blob, options: ImportPreviewOptions,
+): ArchiveImportPreview {
+  if (job.kind !== 'import_preview' || job.status !== 'completed' || job.commit_entered
+      || job.error || job.download_ready) {
+    throw new Error(job.error?.message || 'Invalid import preview job result')
+  }
+  return checkedImportPreview(job.result, file, options)
 }
 
 export async function confirmManagedArchiveImport(

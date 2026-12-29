@@ -90,6 +90,12 @@ async function checkHistory(editions){
       return true
     },id)
     await text('Played matches: '+count)
+    await wait('rallies of '+id,n=>[...document.querySelectorAll('[data-played-matches]')].some(section=>{
+      if (section.querySelector('[data-played-count]')?.textContent!=='Played matches: '+n)return false
+      const games=[...section.querySelectorAll('tbody tr')]
+      const total=games.reduce((sum,row)=>sum+Number(row.cells[3].textContent),0)
+      return games.length===n && total>0 && section.querySelector('[data-rallies]')?.textContent==='Rallies: '+total
+    }),count)
   }
 }
 
@@ -237,7 +243,8 @@ try {
   }
   assert.ok(writes.every(url=>url.origin===origin))
   const tour=writes.filter(url=>url.pathname.includes('/calendar-tour/'))
-  if(!importing)assert.equal(writes.length,tour.length)
+  const transfers=writes.filter(url=>!tour.includes(url)).map(url=>url.pathname)
+  assert.deepEqual(transfers,importing?['preview','confirm'].map(step=>'/admin/gen2/archives/jobs/import/'+step):[])
   const [run,branch]=await expr(()=>location.pathname.split('/').slice(-2))
   const base='/admin/gen2/runs/'+run+'/branches/'+branch+'/calendar-tour/'
   const steps=phase==='draft'?['preview','execute']:actions.flatMap((_,i)=>

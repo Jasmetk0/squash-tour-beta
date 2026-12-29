@@ -354,23 +354,7 @@ def _reviewed_w52_generation(origin) -> bool:
     )
 
 
-def imported_w52_binding(runtime, *, labelled_w52=False):
-    """Recover the reviewed controls from a verified opening, never from an archive label."""
-    from beta_engine.experiment_gen2.managed_w52_campaign import SOURCE
-
-    if runtime.clock != SEASON_PROFILE.clock:
-        return None
-    origin = runtime.summary["facts"].get("native_creation", {})
-    # Older catalogues could retain this key from the archive label alone.
-    # A foreign pool stays inspectable and transferable without ATP controls.
-    if labelled_w52 and _reviewed_w52_generation(origin):
-        return None
-    source = origin.get("edition_package")
-    if (not isinstance(source, dict) or source.get("source_fingerprint") != SOURCE
-            or origin.get("calendar") != SEASON_PROFILE.clock.to_metadata()
-            or runtime.native_qmain is None
-            or (canonical_hash(source), runtime.native_qmain.fingerprint) != _season_identity()):
-        return None
+def _w52_status(runtime, origin, reviewed_generation):
     # validate_origin authenticates both creation and compact roots. Only
     # the original creation is a usable ancestor for the first Schedule.
     chain = runtime.store.authenticated_lineage(
@@ -378,14 +362,42 @@ def imported_w52_binding(runtime, *, labelled_w52=False):
     )
     root_id, _, root = chain[-1]
     ready = root["kind"] == NATIVE_CREATION and root_id == origin["revision_id"]
-    status = "saved_ancestry_required"
-    if ready:
-        status = "ready" if _reviewed_w52_generation(origin) else "unreviewed_generation"
+    if not ready:
+        return "saved_ancestry_required"
+    return "ready" if reviewed_generation else "unreviewed_generation"
+
+
+def imported_w52_binding(runtime, *, labelled_w52=False):
+    """Recover the reviewed controls from a verified opening, never from an archive label."""
+    from beta_engine.experiment_gen2.managed_atp_templates import match_template
+    from beta_engine.experiment_gen2.managed_w52_campaign import SOURCE
+
+    origin = runtime.summary["facts"].get("native_creation", {})
+    source = origin.get("edition_package")
+    if not labelled_w52 and (template := match_template(runtime, origin)):
+        generation = canonical_hash(origin["command"]["generation"])
+        return {
+            "schema_version": "managed_w52_template_binding.v1",
+            "profile_id": template.profile,
+            "source_fingerprint": source["source_fingerprint"],
+            "status": _w52_status(runtime, origin, generation == template.generation),
+        }
+    if runtime.clock != SEASON_PROFILE.clock:
+        return None
+    # Older catalogues could retain this key from the archive label alone.
+    # A foreign pool stays inspectable and transferable without ATP controls.
+    if labelled_w52 and _reviewed_w52_generation(origin):
+        return None
+    if (not isinstance(source, dict) or source.get("source_fingerprint") != SOURCE
+            or origin.get("calendar") != SEASON_PROFILE.clock.to_metadata()
+            or runtime.native_qmain is None
+            or (canonical_hash(source), runtime.native_qmain.fingerprint) != _season_identity()):
+        return None
     return {
         "schema_version": "managed_w52_binding.v1",
         "profile_id": W52_CAMPAIGN,
         "source_fingerprint": SOURCE,
-        "status": status,
+        "status": _w52_status(runtime, origin, _reviewed_w52_generation(origin)),
     }
 
 

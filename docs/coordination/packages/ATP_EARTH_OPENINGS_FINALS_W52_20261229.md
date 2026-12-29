@@ -66,3 +66,78 @@ ranking rows. The cold match reader checked 51,712 ordinary rallies and
 `f92930ca7f2961eda458f9beb4694b581ac9e9edbba87d89e9d1f08e466297d2`.
 This is a receipt from that copy. Installation-specific identities may
 affect the digest in a new run.
+
+At the second stop the new server reopened S3 W1 with 839 ranking
+rows and 1,942 completed matches. The reader rechecked both seasons.
+S2 had 54,083 ordinary rallies and 600 Finals rallies, bringing both
+years to 107,074. The first season retained the same digest. The S2
+digest was `5fd99ef113f8c1bda4f4d26e7c194f1da5b73da767ff22b7826995403899a3c0`.
+These cold reads are distinct from the original-root Replay.
+
+## Importable synthetic branches
+
+The local developer command creates a new, private Full archive before
+Schedule. It refuses to overwrite a file or write into the checkout.
+Use a fresh destination for each generated file.
+
+```sh
+set -eu
+private=$(mktemp -d)
+export PYTHONPATH=.:src
+for case_name in prestart live two-seasons
+do
+  python -m tests.support.atp_template_archive "$case_name" "$private/$case_name.sqg2"
+done
+python -m pytest -q tests/api/test_gen2_imported_atp_templates.py
+```
+
+In the local Admin, open `/admin/gen2` and **Import portable career**.
+Choose an archive and a distinct target name. Validate the preview and
+confirm the import into a new career. Review, execute and separately
+save Schedule. Keep the original creation history for future transfers.
+The three exact portfolios share these checks.
+
+| Fixture | First live action after Schedule | Further play |
+|---|---|---|
+| `prestart` | Adopt the already sealed W1 Draw | Q16 in W1, M28 in W2, Finals in W11 |
+| `live` | Draw from the previously frozen commitments in W1 | Q16 in W2, M28 in W3, Finals in W11 |
+| `two-seasons` | Adopt the W1 Draw for the first M128 | 64, 32 and 16 Q matches, then Main. See the two-year checks above. |
+
+These are internal test inputs. They remain `imported-native-v1` and
+add no option to the creation catalogue. Only an authenticated original
+root, matching source, edition evidence, graph, calendar and generation
+enable automatic Entry. Names and archive labels grant no authority.
+The UI distinguishes the Saved roster from the immediate result of an
+unsaved Schedule or adoption. A Draft can be recovered and saved after
+restart. Compact cannot preserve the required ancestry.
+
+Seven checks passed using a fresh Full transfer for each case. Each one
+scheduled the portfolio, transferred the Saved schedule as an independent
+copy to another installation, verified the still pending Draw, saved it,
+reopened it cold and audited both commands from the original creation.
+The two pre-start Draws retained their exact inputs. The W1 live Draw
+correctly had no Q slot to play until W2. Both installations refused
+Compact. The Web contract and component selection passed 196 checks.
+
+The ATP controls show the Saved Finals selection at cutoff. Each seed
+is shown with the player, Race rank, points and route to the field.
+The evidence is separate from the later Official publication. The
+second Finals must have its own admission before drawing groups.
+Current slot checks use the live Draw and round positions. Selecting
+an earlier event for history does not authorize play in a later week.
+
+The local Chromium test on the first implementation recovered an
+unsaved Schedule in a new server, saved it and adopted the W1 Draw.
+The six phases saved 2, 10, 8 and 9 actions between the initial Draft
+and final read-only restart. Saved history contained 39 knockout
+matches, 40 results, 15 Finals matches and eight Finals results.
+The S1 W12 ranking matched their combined points. The audit verified
+29 commands without an anchor. The local sandbox used Playwright to
+launch the system Chromium and drive the same browser assertions.
+The nomination table checks were added after this first run.
+
+```sh
+npm --prefix web run build
+SQUASH_MANAGED_BROWSER=1 CHROME_BIN=/usr/bin/chromium PYTHONPATH=.:src python -m pytest -q -s \
+  tests/api/test_gen2_imported_atp_browser.py
+```

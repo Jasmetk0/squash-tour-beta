@@ -38,6 +38,23 @@ it('binds exact portfolio slots to the Run position and keeps them separate from
   expect(() => readPendingPortfolioEntry({...draw,edition_id:'synthetic-portfolio-b'},6)).toThrow('exact Run position')
 })
 
+it('binds pre-start adoption to the original Draw command at the first W52 position', () => {
+  const command = (edition_id='synthetic-template-open') => ({
+    edition_id,stage:'adopt-draw',command_id:'native-portfolio:draw:'+edition_id,
+    data:{schema_version:'native_entry_portfolio_slot.v1',stage:'adopt-draw',ordinal:1,edition_id},
+  })
+  const valid=command()
+  expect(readPendingPortfolioEntry(valid,0)).toEqual({command_id:valid.command_id,data:valid.data})
+  expect(() => readPendingPortfolioEntry(valid,1)).toThrow('exact Run position')
+  for (const bad of [command('FAX-V03-B01'), {...valid,stage:'draw'},
+    {...valid,command_id:'native-portfolio:adopt-draw:synthetic-template-open'},
+    {...valid,edition_id:'synthetic-other'}, {...valid,data:{...valid.data,ordinal:2}},
+    {...valid,data:{...valid.data,schema_version:'native_entry_portfolio_slot.v2'}},
+    {...valid,data:{...valid.data,player_ids:[]}}]) {
+    expect(() => readPendingPortfolioEntry(bad,0)).toThrow('exact Run position')
+  }
+})
+
 it('summarizes signed portfolio application origins without exposing per-player internals', () => {
   const row = {edition_id:'synthetic-portfolio-a',draw_outcome:'insufficient_applications',
     applications:[{player_id:'applicant-1',origin:'main',status:'provisional'},

@@ -1,13 +1,16 @@
 import {validateTourPreview, validateTourView, type TourCommand, type TourPreview, type TourView} from './calendarTour'
 import {digest, managedBranchApi, managedRequestWithHeaders, ownedEditionId, readImportedW52, record, type ImportedW52} from './gen2Managed'
 import {readDeferredSeasons} from './gen2ClosedSeasons'
+import {readATPTemplate} from './gen2ATPTemplates'
+import {readATPFinals, type ATPAdmission} from './gen2ATPFinals'
+import type {TourProfile} from './gen2Managed'
 import {inspectManagedDraftPromotionStatus} from './gen2ManagedDraftPromotion'
 import {readWithdrawalOptions, type WithdrawalOptions} from './gen2ManagedWithdrawal'
 
 export type AutoEntryStage = 'announce' | 'main' | 'qualification' | 'draw'
 export type PendingAutoEntry = {edition_id:string; stage:AutoEntryStage; command_id:string}
 export type AutoEntryOutcome = {edition_id:string; stage:'draw'; outcome:'drawn' | 'insufficient_applications'}
-const portfolioStages = ['schedule', 'decide', 'draw', 'finals-admission', 'finals-draw'] as const
+const portfolioStages = ['schedule', 'decide', 'draw', 'adopt-draw', 'finals-admission', 'finals-draw'] as const
 export type PortfolioStage = typeof portfolioStages[number]
 export type PendingPortfolioEntry = {command_id:string; data:{
   schema_version:'native_entry_portfolio_slot.v1'|'native_entry_portfolio_slot.v2'; stage:PortfolioStage; ordinal:number; edition_id:string | null
@@ -32,6 +35,7 @@ export function readManagedDraftRecovery(value: unknown, view: Pick<TourView,'sa
   return {status:value.status,entries:value.entries}
 }
 export type ManagedTour = {view: TourView; snapshot: string; importedW52?:ImportedW52; pendingAutoEntry?:PendingAutoEntry; withdrawalOptions?:WithdrawalOptions;
+  templateProfile?:TourProfile; templateFinals?:ATPAdmission[];
   pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome; commitmentAttention?:EntryCommitmentNotice[]; draftRecovery?:ManagedDraftRecovery}
 
 export function readPendingAutoEntry(value: unknown): PendingAutoEntry | undefined {
@@ -54,8 +58,9 @@ export function readPendingPortfolioEntry(value: unknown, runOrdinal: number): P
     || typeof data.ordinal !== 'number' || !Number.isSafeInteger(data.ordinal) || data.ordinal < 1 || data.ordinal > 8
     || data.stage !== value.stage || Object.keys(data).length !== 4
     || !Number.isSafeInteger(runOrdinal) || runOrdinal < 0) throw invalid()
-  if (data.stage === 'draw'
+  if (data.stage === 'draw' || data.stage === 'adopt-draw'
     ? (!ownedEditionId(data.edition_id)
+      || (data.stage === 'adopt-draw' && (runOrdinal !== 0 || !data.edition_id.startsWith('synthetic-')))
       || data.ordinal !== 1 || value.edition_id !== data.edition_id
       || value.command_id !== `native-portfolio:draw:${data.edition_id}`)
     : (data.edition_id !== null || (data.stage !== 'decide' && data.ordinal !== 1) || value.edition_id !== 'entry-portfolio'
@@ -158,9 +163,14 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
   const pendingAutoEntry = pendingPortfolioEntry ? undefined : readPendingAutoEntry(value.pending_auto_entry)
   const portfolioRead = readPortfolio(value.entry_portfolio)
   const pendingId = pendingPortfolioEntry?.data.edition_id
-  const importedW52 = readImportedW52(value.imported_w52, week.calendar,
-    portfolioRead && !pendingAutoEntry && !pendingPortfolioEntry?.data.stage.startsWith('finals-') ? [
-      ...view.state.editions.map(item => item.edition.edition_id),
+  const installed = view.state.editions.map(item => item.edition.edition_id)
+  const template = record(value.imported_w52) && value.imported_w52.schema_version === 'managed_w52_template_binding.v1'
+    ? readATPTemplate(value.imported_w52,week,installed,pendingAutoEntry ? undefined : portfolioRead,pendingPortfolioEntry,view.saved)
+    : undefined
+  const importedW52 = template?.status ?? readImportedW52(value.imported_w52, week.calendar,
+    portfolioRead && !pendingAutoEntry && pendingPortfolioEntry?.data.stage !== 'adopt-draw'
+    && !pendingPortfolioEntry?.data.stage.startsWith('finals-') ? [
+      ...installed,
       ...portfolioRead.editions.map(item => item.edition_id),
       ...(pendingId ? [pendingId] : []),
     ] : undefined)
@@ -172,6 +182,8 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
     throw Error('Withdrawal availability does not match the owned pending Draw')
   }
   return {view, snapshot, ...(importedW52 ? {importedW52} : {}),
+    ...(template?.profile ? {templateProfile:template.profile,
+      templateFinals:readATPFinals(value.entry_portfolio,week,pendingPortfolioEntry?.data.stage,view.saved)} : {}),
     ...(draftRecovery ? {draftRecovery} : {}), ...(withdrawalOptions ? {withdrawalOptions} : {}), ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
     ...(pendingPortfolioEntry ? {pendingPortfolioEntry} : {}), ...(portfolioRead ? {portfolioRead} : {}),
     ...(autoEntryOutcome ? {autoEntryOutcome} : {}), ...(commitmentAttention ? {commitmentAttention} : {})}

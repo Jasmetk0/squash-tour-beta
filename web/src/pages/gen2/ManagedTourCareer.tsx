@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import {Link} from 'react-router-dom'
 
 import {newCommandId} from '../../admin/branchSimulation'
-import type {TourAction, TourCommand, TourPreview, TourResult, TourView} from '../../api/calendarTour'
+import type {TourAction, TourCommand, TourPreview, TourResult, TourRoundSlot, TourView} from '../../api/calendarTour'
 import {
   atpSeasonId, importedProfileFor, IMPORTED_NATIVE_PROFILE_ID, isFaxReference, managedBranchPage, type PortableArchivesCapability, type TourProfile,
 } from '../../api/gen2Managed'
 import {inspectManagedDraftPromotionStatus} from '../../api/gen2ManagedDraftPromotion'
+import {isATPTemplateSlot} from '../../api/gen2ATPFinals'
 import {
   executeManagedFork, previewManagedFork, proposeManagedBranchName,
   type ManagedBranchDirectory, type ManagedForkReview, type VerifiedBranch,
@@ -51,6 +52,7 @@ const portfolioLabels: Record<PortfolioStage, readonly [string, string]> = {
   schedule:['Naplánovat ověřené turnaje','Schedule reviewed portfolio Editions'],
   decide:['Vyhodnotit společné přihlášky','Process portfolio applications'],
   draw:['Sestavit ověřený los','Draw the portfolio Edition'],
+  'adopt-draw':['Převzít předstartovní los','Adopt the pre-start Draw'],
   'finals-admission':['Určit účastníky Finals','Admit the Finals field'],
   'finals-draw':['Rozlosovat skupiny Finals','Draw the Finals groups'],
 }
@@ -67,6 +69,11 @@ const MANY_ENTRY_LISTS = 8
 
 function resultPoints(result: TourResult): number { return result.main_points + result.qualification_points }
 
+function roundLabel(position: TourRoundSlot): string {
+  if (typeof position === 'number') return String(position)
+  return `S${position.week.season_index + 1} W${position.week.week} #${position.slot}`
+}
+
 function TourInspection({view, profile, finished, cs, names}: {
   view: TourView; profile: TourProfile; finished?: EditionEvidence; cs: boolean; names: Map<string, string>
 }): JSX.Element | null {
@@ -76,15 +83,17 @@ function TourInspection({view, profile, finished, cs, names}: {
   const edition = state.editions.find(item => item.edition.edition_id === profile.edition_id)
   const evidence = view.edition_evidence[profile.edition_id] ?? finished
   const schedule = edition?.canonical_binding?.schedule
-  const phase = (slot: number) => schedule?.qualification.includes(slot) ? (cs ? 'Kvalifikace' : 'Qualification')
-    : schedule?.main.includes(slot) ? (cs ? 'Hlavní los' : 'Main draw') : (cs ? 'Fáze není dostupná' : 'Stage unavailable')
+  const atSlot = (slot: number) => (pos: TourRoundSlot) => typeof pos === 'number' ? pos === slot
+    : pos.slot === slot && pos.week.season_index === state.week.season_index && pos.week.week === state.week.week
+  const phase = (slot: number) => schedule?.qualification.some(atSlot(slot)) ? (cs ? 'Kvalifikace' : 'Qualification')
+    : schedule?.main.some(atSlot(slot)) ? (cs ? 'Hlavní los' : 'Main draw') : (cs ? 'Fáze není dostupná' : 'Stage unavailable')
   const ranking = state.rankings[state.rankings.length - 1]
   return <>
     {edition && <SectionCard title={edition.edition.name}>
       <p>{cs ? 'Přihlášky' : 'Applications'}: {edition.submissions.length}. {edition.result_confirmed
         ? (cs ? 'Výsledek potvrzen.' : 'Result confirmed.') : (cs ? 'Výsledek dosud nepotvrzen.' : 'Result not yet confirmed.')}</p>
-      {schedule && !profile.campaign && <p>{cs ? 'Kvalifikační sloty' : 'Qualification slots'}: {schedule.qualification.join(', ')}.
-        {' '}{cs ? 'Sloty hlavního losu' : 'Main draw slots'}: {schedule.main.join(', ')}.</p>}
+      {schedule && !profile.campaign && <p>{cs ? 'Kvalifikační sloty' : 'Qualification slots'}: {schedule.qualification.map(roundLabel).join(', ')}.
+        {' '}{cs ? 'Sloty hlavního losu' : 'Main draw slots'}: {schedule.main.map(roundLabel).join(', ')}.</p>}
       {edition.canonical_binding && <p>{cs ? 'Přihlášení do kvalifikace' : 'Qualification entrants'}:{' '}
         {edition.canonical_binding.draw_input.qualification_player_ids.map(who).join(', ')}</p>}
       {edition.draw?.main?.slots && <ol aria-label={cs ? 'Hlavní los' : 'Main draw'}>
@@ -172,9 +181,10 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
   const binding = imported || catalogueProfile.id === atpSeasonId ? current?.importedW52 : undefined
   const unreviewed = binding === 'unreviewed_generation'
   const fallback = unreviewed ? importedProfileFor(IMPORTED_NATIVE_PROFILE_ID) : undefined
-  const profile = fallback?.kind === 'tour' ? fallback
-    : binding === 'ready' && w52Profile?.id === atpSeasonId ? w52Profile : catalogueProfile
-  const unresolved = binding === 'saved_ancestry_required' || (binding === 'ready' && profile.id !== atpSeasonId)
+  const template = imported && binding === 'ready' ? current?.templateProfile : undefined
+  const profile = template ?? (fallback?.kind === 'tour' ? fallback
+    : binding === 'ready' && !current?.templateProfile && w52Profile?.id === atpSeasonId ? w52Profile : catalogueProfile)
+  const unresolved = binding === 'saved_ancestry_required' || (binding === 'ready' && !template && profile.id !== atpSeasonId)
   const requireHistory = profile.id === atpSeasonId || Boolean(binding)
   const forkOpen = Boolean(fork)
   const duplicateForkName = Boolean(fork && directory?.branches.some(row => row.display_name === fork.name.trim()))
@@ -229,6 +239,7 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
   // The Finals slots wait for the admitted field and its reviewed Draw.
   const finalsNotDrawn = current?.pendingPortfolioEntry?.data.stage.startsWith('finals-')
   const mayPlay = Boolean(view?.next_slot?.remaining && !finalsNotDrawn && !view.next_slot.blockers?.length && !view.next_slot.conflicts?.length
+    && (!template || isATPTemplateSlot(view,current?.templateFinals ?? []))
     && view.next_slot.matches.every(match => portfolioMember ? portfolioIds.has(match.edition_id) : member
       ? campaignMembers.some(candidate => candidate.edition_id === match.edition_id)
       : match.edition_id === target.edition_id))
@@ -249,7 +260,8 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
   const automaticResult = profile.auto_entry && current?.autoEntryOutcome?.edition_id === target.edition_id
     ? current.autoEntryOutcome : undefined
   const portfolio = current?.pendingPortfolioEntry
-  const pendingPortfolio = portfolioMember && portfolio && (portfolio.data.edition_id === null
+  const pendingPortfolio = portfolioMember && portfolio && (portfolio.data.stage !== 'adopt-draw' || template)
+    && (portfolio.data.edition_id === null
     || portfolioIds.has(portfolio.data.edition_id)) ? portfolio : undefined
   const mayResolveEntry = Boolean(view?.saved && (pendingEntry || pendingPortfolio))
   const portfolioRead = current?.portfolioRead
@@ -301,7 +313,7 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
   }
 
   function prepareGroupTie({editionId, tie}: GroupTie, order: string[], reason: string) {
-    if (!current || !view?.saved || !view.checkpoint_fingerprint || operationLocked) return
+    if (!current || !view?.saved || !view.checkpoint_fingerprint || operationLocked || unresolved) return
     const command: TourCommand = {
       action:'resolve-group-tie', command_id:newCommandId(), seed:231, operator_label:'Admin', audit_reason:reason,
       expected_saved_head:view.saved_head_revision_id, expected_checkpoint_fingerprint:view.checkpoint_fingerprint,
@@ -393,6 +405,9 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
       capability={requireHistory || (imported && !current)
         ? {...portable.capability, compact_snapshot:false} : portable.capability} />}
     <p>{profile.label} · Run <code>{run}</code> · Branch <code>{branch}</code></p>
+    {template && <p role="note">{cs
+      ? 'Syntetický test šablon ATP. Historická pravidla ani edice se tím neschvalují.'
+      : 'Synthetic ATP template test. This grants no historical rule or edition approval.'}</p>}
     {binding && <p><Link to={managedViewerEntryPage(run)}>
       {cs ? 'Otevřít uloženou kariéru ve Vieweru' : 'Open Saved career in Viewer'}
     </Link></p>}
@@ -472,6 +487,24 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
         </fieldset>}
         {portfolioMember && portfolioRead?.past !== undefined && <ManagedPastEntries key={view.saved_head_revision_id}
           view={view} count={portfolioRead.past} locked={operationLocked}/>}
+        {template && current?.templateFinals?.map(field=><details key={field.editionId}
+          open={!field.drawn || target.edition_id===field.editionId}>
+          <summary>{cs?'Uložená nominace Finals':'Saved Finals field'} · S{field.season+1} W{field.week}</summary>
+          <table>
+            <caption>{cs?'Nasazení a způsob postupu při uzávěrce':'Seeding and qualification at the cutoff'}</caption>
+            <thead><tr>
+              <th scope="col">{cs?'Nasazení':'Seed'}</th><th scope="col">{cs?'Hráč':'Player'}</th>
+              <th scope="col">{cs?'Pořadí Race':'Race rank'}</th><th scope="col">{cs?'Body Race':'Race points'}</th>
+              <th scope="col">{cs?'Postup':'Qualification'}</th>
+            </tr></thead>
+            <tbody>{field.seats.map(s=><tr key={s.playerId}>
+              <td>{s.seed}</td><th scope="row">{names.get(s.playerId) ?? s.playerId}</th>
+              <td>{s.rank}</td><td>{s.points}</td>
+              <td>{s.direct ? <>{cs?'Vítěz turnaje':'Event winner'} · {portfolioMembers.find(
+                item=>item.edition_id===s.direct)?.label ?? s.direct}</> : 'Race'}</td>
+            </tr>)}</tbody>
+          </table>
+        </details>)}
         {mayAdopt && <p>{cs ? 'Hráči z uloženého žebříčku' : 'Players from the Saved ranking'}: {entrants.map(id => names.get(id) ?? id).join(', ')}</p>}
         {view.transition_blockers.length > 0 && <details>
           <summary>{cs ? 'Co brání posunu týdne' : 'Week advance blockers'}</summary>
@@ -497,7 +530,7 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
         {withdrawalOptions && <ManagedPreDrawWithdrawal key={view.saved_head_revision_id}
           options={withdrawalOptions} names={names} cs={cs} locked={operationLocked} onReview={prepareWithdrawal}/>}
         {groupTies(view).map(item => <ManagedGroupTie key={view.saved_head_revision_id + item.editionId + item.tie.group_index}
-          item={item} names={names} cs={cs} locked={operationLocked} saved={view.saved} onReview={prepareGroupTie}/>)}
+          item={item} names={names} cs={cs} locked={operationLocked || unresolved} saved={view.saved} onReview={prepareGroupTie}/>)}
         {Object.entries(view.groups ?? {}).map(([id, progress]) => <GroupTieDecisions key={id} edition={editionName(view, id)}
           decisions={progress.standings?.admin_tie_resolutions} names={names} cs={cs}/>)}
         {automaticResult?.outcome === 'insufficient_applications' && <p role="status">{cs

@@ -8,7 +8,9 @@ import pytest
 
 from tests.api.test_gen2_bound_main_seeds import _four_dates, _request_with_tiers, _resolve_draw
 from tests.api.test_gen2_ordinary_template_full_fields import FULL128
-from tests.api.test_gen2_ordinary_template_package import EVENT, _check_lineages, _create, _entry, _inspect, _play
+from tests.api.test_gen2_ordinary_template_package import (
+    EVENT, SMALL as FINALS_FEEDER, _check_lineages, _create, _entry, _inspect, _play,
+)
 
 SMALL = (16, 12, 2, 2, 8, 4, 4, 16, 8)
 # A smaller full field keeps six independent final-round losses affordable.
@@ -16,6 +18,13 @@ MULTIPLE = (32, 20, 4, 8, 8, 8, 16, 32, 8)
 
 
 def _selection(shape, main_seeds):
+    if shape == FINALS_FEEDER:
+        from tests.api.test_gen2_ordinary_template_finals import _mixed
+        from tests.api.test_gen2_ordinary_template_package import CLOCK, _selection as select, _source, format_template
+
+        fmt = format_template(shape, qualification_seed_policy="template-count.v2", revision=2)
+        feeder = select(_source(CLOCK, shape), shape, format_template=fmt)
+        return _mixed().model_copy(update={"editions": (feeder,)})
     if shape in (MULTIPLE, FULL128):
         return _request_with_tiers(shape, main_seeds, explicit=main_seeds < shape[5])
     return _four_dates(_request_with_tiers(SMALL, main_seeds), SMALL)
@@ -60,7 +69,7 @@ def _read(path, run, owner, size, main_seeds):
     from beta_engine.experiment_gen2.template_seat_preview import preview_template_seats
     from tests.support.template_seats import _window
 
-    shape = {"16": SMALL, "32": MULTIPLE, "128": FULL128}[size]
+    shape = {"6": FINALS_FEEDER, "16": SMALL, "32": MULTIPLE, "128": FULL128}[size]
     request = _selection(shape, int(main_seeds))
     with closing(L5Store(path, run_id=run)) as store, closing(L5Runtime.open(store, run, owner, pointer=owner)) as rt:
         target = rt.history_edition(EVENT)
@@ -116,7 +125,7 @@ def _commit(career, data):
         assert recovered["saved_head_revision_id"] == dirty["saved_head_revision_id"]
         assert recovered["tour_fingerprint"] == dirty["tour_fingerprint"]
         saved = tour.save()
-        row, = saved["state"]["editions"]
+        row, = [e for e in saved["state"]["editions"] if e["edition"]["edition_id"] == EVENT]
         repair = row["canonical_binding"]["main_repair"]
         assert response["template_seats"] == repair
         assert [s["previous"]["slot_index"] for s in repair["seats"]] == [
@@ -143,9 +152,11 @@ def _finish(career, schedule, saved):
 
 
 def _check_successor(before, saved):
-    old, = before["state"]["editions"]
-    current, = saved["state"]["editions"]
-    _check_repaired_edition(old, current)
+    for old, current in zip(before["state"]["editions"], saved["state"]["editions"], strict=True):
+        if old["edition"]["edition_id"] == EVENT:
+            _check_repaired_edition(old, current)
+        else:
+            assert current == old
 
 
 def _check_repaired_edition(old, current):
@@ -214,6 +225,68 @@ def _check_played(main, published, repair, shape):
     print("LL played", len(evidence["matches"]), sum(m["rally_count"] for m in evidence["matches"]), flush=True)
 
 
+def _seat_command(career, shape, main_seeds):
+    return json.loads(subprocess.check_output(
+        [sys.executable, "-m", "tests.api.test_gen2_saved_template_seats", str(career.database),
+         career.run, career.source, str(shape[0]), str(main_seeds)], text=True, timeout=90,
+    ))
+
+
+def _check_effective_field(saved, cut):
+    from beta_engine.api.gen2_saved_player_results import _entrants
+    from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
+    from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
+    from beta_engine.experiment_gen2.native_finals_admission import _award_entrants
+
+    row, = [e for e in saved["state"]["editions"] if e["edition"]["edition_id"] == EVENT]
+    draw = TournamentDrawAuthority.model_validate_json(json.dumps(row["draw"]))
+    binding = NativeCanonicalDrawBinding.model_validate_json(json.dumps(row["canonical_binding"]))
+    expected = {r["player_id"] for r in cut["edition_evidence"][EVENT]["results"]}
+    assert _entrants(row) == _award_entrants(binding, draw) == expected
+    broken = binding.main_repair.model_copy(update={"previous_draw": "0"*64})
+    with pytest.raises(ValueError, match="LL_ORIGINAL_DRAW_CHANGED"):
+        _award_entrants(binding.model_copy(update={"main_repair": broken}), draw)
+    return row["canonical_binding"]
+
+
+@pytest.mark.smoke
+def test_finals_after_a_direct_and_a_qualified_main_withdrawal(tmp_path):
+    from tests.api.test_gen2_ordinary_template_finals import _advance_to_feeder_draw, _play_finals, _qualify_finals
+    from tests.api.test_gen2_ordinary_template_package import _draw
+
+    request = _selection(FINALS_FEEDER, 2)
+    spec, = request.finals
+    schedule = request.editions[0].source.schedule
+    career = _create(tmp_path, request)
+    with career.serve() as tour:
+        _advance_to_feeder_draw(tour)
+        _draw(tour)
+        tour.step("transition", "open-q")
+        tour.save()
+        assert [len(row) for row in _play(tour, schedule.qualification)] == [4, 2]
+        before = tour.view()
+    saved, repair = _commit(career, _seat_command(career, FINALS_FEEDER, 2))
+    _check_successor(before, saved)
+    main, cut = _finish(career, schedule, saved)
+    _check_played(main, cut, repair, FINALS_FEEDER)
+    binding = _check_effective_field(saved, cut)
+    with career.serve() as tour:
+        drawn = _qualify_finals(tour, spec, cut, eligible_results=11)
+    with career.serve() as tour:
+        assert tour.view()["tour_fingerprint"] == drawn["tour_fingerprint"]
+        finals, published = _play_finals(tour, spec)
+    with career.serve() as tour:
+        cold = tour.view()
+        assert cold["tour_fingerprint"] == published["tour_fingerprint"]
+        assert cold["edition_evidence"][EVENT] == cut["edition_evidence"][EVENT]
+        matches = cold["edition_evidence"][spec.edition_id]["matches"]
+        assert {m["match_id"] for m in matches} == set(finals)
+        assert all(m["rally_count"] > 0 for m in matches)
+    assert career.audit()["head"] == published["saved_head_revision_id"]
+    formats = tuple((mid, spec.group_best_of if i < 12 else spec.knockout_best_of) for i, mid in enumerate(finals))
+    _inspect(career, career.source, request, published, binding, group_formats=formats)
+
+
 @pytest.mark.smoke
 @pytest.mark.parametrize("shape,players,main_seeds", [
     pytest.param(SMALL, 80, 2, id="small"),
@@ -226,10 +299,7 @@ def test_saved_main_replacements(tmp_path, shape, players, main_seeds):
     schedule = request.editions[0].source.schedule
     career = _create(tmp_path, request, players=players)
     before = _at_boundary(career, schedule, shape, main_seeds)
-    data = json.loads(subprocess.check_output(
-        [sys.executable, "-m", "tests.api.test_gen2_saved_template_seats", str(career.database),
-         career.run, career.source, str(shape[0]), str(main_seeds)], text=True, timeout=90,
-    ))
+    data = _seat_command(career, shape, main_seeds)
     saved, repair = _commit(career, data)
     assert repair["revision_id"] == before["saved_head_revision_id"]
     _check_successor(before, saved)

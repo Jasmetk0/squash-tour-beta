@@ -289,6 +289,21 @@ def _passed_over(race, winners, selection, unavailable):
                  if row.player_id in unavailable and (row.rank < last or row.player_id in champions))
 
 
+def _award_entrants(binding, draw):
+    if binding.main_repair is None:
+        original = binding.draw_input
+        return {*original.direct_main_player_ids, *original.wild_card_player_ids, *original.qualification_player_ids}
+    # A template LL changes Main after Q. Use the same verified successor
+    # as canonical scoring. A withdrawn qualifier keeps their Q result,
+    # a withdrawn direct entrant has none, and an LL is counted only once.
+    effective = binding.plan(draw).effective_draw
+    return {
+        slot.player_id
+        for bracket in (effective.main, *effective.qualification_brackets)
+        for slot in bracket.slots if slot.entrant_kind == "player"
+    }
+
+
 def _awards(rt, source, terminal, contributions, authority):
     eid = source.edition_id
     if (authority is None or authority.edition.edition_id != eid or not authority.result_confirmed
@@ -307,8 +322,7 @@ def _awards(rt, source, terminal, contributions, authority):
         or terminal.get("fingerprint") != authority.tournament_fingerprint
     ):
         raise ValueError(f"Finals source differs from owned Edition: {eid}")
-    draw = binding.draw_input
-    entrants = {*draw.direct_main_player_ids, *draw.wild_card_player_ids, *draw.qualification_player_ids}
+    entrants = _award_entrants(binding, authority.draw)
     awards = tuple(TournamentPlayerPointAwardAuthority.model_validate_json(json.dumps(a))
                    for a in terminal.get("prepared_awards", ()))
     if not entrants or len(awards) != len(entrants) or {a.player_id for a in awards} != entrants:

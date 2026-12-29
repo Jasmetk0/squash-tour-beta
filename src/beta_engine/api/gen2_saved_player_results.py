@@ -36,7 +36,9 @@ def _draw_players(draw):
 
 def _entrants(authority):
     binding = authority.get("canonical_binding")
-    if binding is None:
+    # Frozen template seats keep the original input alongside the effective
+    # draw. A withdrawn direct entrant has no result in the latter.
+    if binding is None or binding.get("main_repair") is not None:
         return _draw_players(authority["draw"])
     source = binding["draw_input"]
     return set(source["direct_main_player_ids"]) | set(source.get("wild_card_player_ids", ())) | set(source["qualification_player_ids"])

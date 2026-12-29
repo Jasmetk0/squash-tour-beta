@@ -141,14 +141,14 @@ def _played_feeder(tour, edition):
     return cut, binding
 
 
-def _qualify_finals(tour, spec, cut):
+def _qualify_finals(tour, spec, cut, *, eligible_results=12):
     tour.review("draw", "manual-finalists-forbidden", edition_id=spec.edition_id, expected=409)
     admitted, drawn = finish_due(tour, 11)
     assert (admitted["stage"], drawn["stage"]) == ("finals-admission", "finals-draw")
     admission = admitted["admission"]
     assert admission["reservation_fingerprint"] == spec.fingerprint
     assert admission["source_saved_head"] == cut["saved_head_revision_id"]
-    assert admission["race"]["eligible_result_count"] == 12
+    assert admission["race"]["eligible_result_count"] == eligible_results
     ranking = cut["state"]["rankings"][-1]["rows"]
     official = {row["player_id"]: row["points"] for row in ranking}
     assert all(row["race_points"] == official.get(row["player_id"], 0) for row in admission["race"]["rows"])

@@ -1,3 +1,10 @@
+# ATP Earth playability · 29 December 2026 · isolated review
+
+[Coordination #2476](https://github.com/Jasmetk0/squash-tour-beta/issues/2476)
+records the merge of #2478 to `buuk` at `a67574fa6`. The candidate HOLD below
+is historical. [ATP Earth work and local evidence](docs/coordination/packages/ATP_EARTH_PLAYABILITY_20261229.md)
+start at that merge. Historical playability and pre-alpha acceptance remain open.
+
 # Gen II central integration candidate · 27 December 2026 · local HOLD
 
 The [P0 acceptance plan for #2478](docs/testing/GEN2_P0_2478_ACCEPTANCE.md)

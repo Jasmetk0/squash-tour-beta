@@ -1,0 +1,1107 @@
+{
+  "allocations": {
+    "alloc-gcc-w06": {
+      "affinity": [
+        0
+      ],
+      "bytes_at_high_watermark": 237781085,
+      "checkpoint": "5bb53944ffe79bcb57fee72cf7bb323ddb60c0857d0f2e62162a5bf24401637d",
+      "largest_live_stacks": [
+        {
+          "allocated_bytes": 203811952,
+          "stack": [
+            [
+              "l5store.py",
+              "_authenticated_bytes",
+              138
+            ],
+            [
+              "thread.py",
+              "run",
+              59
+            ],
+            [
+              "thread.py",
+              "_worker",
+              93
+            ]
+          ]
+        },
+        {
+          "allocated_bytes": 11279408,
+          "stack": [
+            [
+              "l5store.py",
+              "_read_blob_body",
+              459
+            ],
+            [
+              "l5store.py",
+              "iter_utf8_bytes",
+              369
+            ],
+            [
+              "l5audit.py",
+              "extend",
+              71
+            ]
+          ]
+        }
+      ],
+      "memray": "1.21.0",
+      "mode": "AGGREGATED_ALLOCATIONS"
+    },
+    "alloc-gcc-w61": {
+      "affinity": [
+        2
+      ],
+      "bytes_at_high_watermark": 281783410,
+      "checkpoint": "fe824020e063e423da863f897da38257eea6dbcdacad724c7c224050c5ca0d44",
+      "largest_live_stacks": [
+        {
+          "allocated_bytes": 236377594,
+          "stack": [
+            [
+              "l5store.py",
+              "_authenticated_bytes",
+              138
+            ],
+            [
+              "thread.py",
+              "run",
+              59
+            ],
+            [
+              "thread.py",
+              "_worker",
+              93
+            ]
+          ]
+        },
+        {
+          "allocated_bytes": 14280171,
+          "stack": [
+            [
+              "l5store.py",
+              "_read_blob_body",
+              459
+            ],
+            [
+              "l5store.py",
+              "iter_utf8_bytes",
+              369
+            ],
+            [
+              "l5audit.py",
+              "extend",
+              71
+            ]
+          ]
+        }
+      ],
+      "memray": "1.21.0",
+      "mode": "ALL_ALLOCATIONS"
+    },
+    "alloc-stream-w06": {
+      "affinity": [
+        0
+      ],
+      "bytes_at_high_watermark": 113821390,
+      "checkpoint": "5bb53944ffe79bcb57fee72cf7bb323ddb60c0857d0f2e62162a5bf24401637d",
+      "largest_live_stacks": [
+        {
+          "allocated_bytes": 77750817,
+          "stack": [
+            [
+              "l5_blocks.py",
+              "_zlib_blocks",
+              27
+            ],
+            [
+              "checkpoint_events.py",
+              "_blocks",
+              28
+            ],
+            [
+              "checkpoint_events.py",
+              "_batch",
+              45
+            ]
+          ]
+        },
+        {
+          "allocated_bytes": 11279408,
+          "stack": [
+            [
+              "l5store.py",
+              "_read_blob_body",
+              459
+            ],
+            [
+              "checkpoint_events.py",
+              "_ordered_reads",
+              123
+            ],
+            [
+              "checkpoint_events.py",
+              "extend",
+              112
+            ]
+          ]
+        }
+      ],
+      "memray": "1.21.0",
+      "mode": "AGGREGATED_ALLOCATIONS"
+    },
+    "alloc-stream-w61": {
+      "affinity": [
+        2
+      ],
+      "bytes_at_high_watermark": 138888701,
+      "checkpoint": "fe824020e063e423da863f897da38257eea6dbcdacad724c7c224050c5ca0d44",
+      "largest_live_stacks": [
+        {
+          "allocated_bytes": 93478155,
+          "stack": [
+            [
+              "l5_blocks.py",
+              "_zlib_blocks",
+              27
+            ],
+            [
+              "checkpoint_events.py",
+              "_blocks",
+              28
+            ],
+            [
+              "checkpoint_events.py",
+              "_batch",
+              45
+            ]
+          ]
+        },
+        {
+          "allocated_bytes": 14280171,
+          "stack": [
+            [
+              "l5store.py",
+              "_read_blob_body",
+              459
+            ],
+            [
+              "checkpoint_events.py",
+              "_ordered_reads",
+              123
+            ],
+            [
+              "checkpoint_events.py",
+              "extend",
+              112
+            ]
+          ]
+        }
+      ],
+      "memray": "1.21.0",
+      "mode": "ALL_ALLOCATIONS"
+    }
+  },
+  "baseline": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+  "binary_sha256": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+  "schema": "gen2.lab.audit_series.v1",
+  "series": [
+    {
+      "affinity": [
+        1,
+        2
+      ],
+      "checkpoint_events_sha256": "b0db8cfde35afd5258c84d480d89eed4c071fa74b186ea2e15d73f6d1f4d9aa9",
+      "common": {
+        "counters": {
+          "blobs_read": 153,
+          "bytes_read": 900930817,
+          "headers_read": 1
+        },
+        "cpus": 2,
+        "db_bytes": 149417984,
+        "head": [
+          "rev-000115",
+          "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1"
+        ],
+        "operation": "audit",
+        "python": "3.12.14",
+        "result": {
+          "events": 87,
+          "fingerprint": "5bb53944ffe79bcb57fee72cf7bb323ddb60c0857d0f2e62162a5bf24401637d",
+          "revision_id": "rev-000115"
+        },
+        "schema": "gen2.lab.checkpoint.v1",
+        "source_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+        "sqlite": "3.53.1",
+        "zlib": "1.3.2"
+      },
+      "input_kib": 128,
+      "max_blocks": 96,
+      "metrics": {
+        "cpu_ns": {
+          "change_pct": -14.7561,
+          "median_a": 4032228598.5,
+          "median_b": 3437230165.0,
+          "paired_pct": [
+            -18.9228,
+            -5.5944,
+            -14.1503,
+            -6.4823
+          ],
+          "raw": [
+            4199835030,
+            3405108487,
+            3798187534,
+            4023264791,
+            3469351843,
+            4041192406,
+            3605292558,
+            3371586417
+          ]
+        },
+        "peak_kib": {
+          "change_pct": -57.5541,
+          "median_a": 333752.0,
+          "median_b": 141664.0,
+          "paired_pct": [
+            -58.3255,
+            -56.6051,
+            -55.6905,
+            -56.9848
+          ],
+          "raw": [
+            339248,
+            141380,
+            148532,
+            342280,
+            141948,
+            320356,
+            328256,
+            141200
+          ]
+        },
+        "wall_ns": {
+          "change_pct": -16.4547,
+          "median_a": 2660569388.0,
+          "median_b": 2222780843.0,
+          "paired_pct": [
+            -13.9957,
+            -12.1661,
+            -20.8533,
+            -12.0586
+          ],
+          "raw": [
+            2759699171,
+            2373460350,
+            2366480514,
+            2694267036,
+            2079081172,
+            2626871740,
+            2278470592,
+            2003719054
+          ]
+        }
+      },
+      "order": "ABBABAAB",
+      "output_kib": 256,
+      "schema": "gen2.lab.pairs.v1",
+      "week": "w06"
+    },
+    {
+      "affinity": [
+        1,
+        2
+      ],
+      "checkpoint_events_sha256": "b0db8cfde35afd5258c84d480d89eed4c071fa74b186ea2e15d73f6d1f4d9aa9",
+      "common": {
+        "counters": {
+          "blobs_read": 244,
+          "bytes_read": 2275040454,
+          "headers_read": 1
+        },
+        "cpus": 2,
+        "db_bytes": 330858496,
+        "head": [
+          "rev-000258",
+          "b198d726fe9638232e09ce75194cda03773e9d7810c156c08ecc25516d902ad0"
+        ],
+        "operation": "audit",
+        "python": "3.12.14",
+        "result": {
+          "events": 176,
+          "fingerprint": "c4c12b2bbff791f99165d3a0aeca9d71eda54501e8e99b17deacdbb810eaa642",
+          "revision_id": "rev-000258"
+        },
+        "schema": "gen2.lab.checkpoint.v1",
+        "source_sha256": "926b668c361334458744157e2b768cd3a274bb7a9834915647d813623f845a44",
+        "sqlite": "3.53.1",
+        "zlib": "1.3.2"
+      },
+      "input_kib": 128,
+      "max_blocks": 96,
+      "metrics": {
+        "cpu_ns": {
+          "change_pct": -3.9616,
+          "median_a": 9059474604.5,
+          "median_b": 8700574424.5,
+          "paired_pct": [
+            -8.7449,
+            -6.1366,
+            8.992,
+            -8.8756
+          ],
+          "raw": [
+            9108264322,
+            8311757003,
+            9089391846,
+            9683643129,
+            9210683522,
+            8450785354,
+            9010684887,
+            8210933807
+          ]
+        },
+        "peak_kib": {
+          "change_pct": -52.717,
+          "median_a": 362828.0,
+          "median_b": 171556.0,
+          "paired_pct": [
+            -48.9298,
+            -52.3645,
+            -54.88,
+            -53.0641
+          ],
+          "raw": [
+            340488,
+            173888,
+            169224,
+            355248,
+            167128,
+            370408,
+            377988,
+            177412
+          ]
+        },
+        "wall_ns": {
+          "change_pct": -3.175,
+          "median_a": 6227514497.5,
+          "median_b": 6029790454.5,
+          "paired_pct": [
+            -5.8152,
+            -10.5746,
+            13.9093,
+            -20.8855
+          ],
+          "raw": [
+            5970409906,
+            5623217722,
+            6436363187,
+            7197467839,
+            6515109598,
+            5719561134,
+            6484619089,
+            5130273178
+          ]
+        }
+      },
+      "order": "ABBABAAB",
+      "output_kib": 256,
+      "schema": "gen2.lab.pairs.v1",
+      "week": "w18"
+    },
+    {
+      "affinity": [
+        1,
+        2
+      ],
+      "checkpoint_events_sha256": "b0db8cfde35afd5258c84d480d89eed4c071fa74b186ea2e15d73f6d1f4d9aa9",
+      "common": {
+        "counters": {
+          "blobs_read": 510,
+          "bytes_read": 5853043158,
+          "headers_read": 1
+        },
+        "cpus": 2,
+        "db_bytes": 863637504,
+        "head": [
+          "rev-000628",
+          "94670709da143176754598c7ec5ec6134641a983b6f85f6fb73bbeefe4f5470a"
+        ],
+        "operation": "audit",
+        "python": "3.12.14",
+        "result": {
+          "events": 425,
+          "fingerprint": "fe824020e063e423da863f897da38257eea6dbcdacad724c7c224050c5ca0d44",
+          "revision_id": "rev-000628"
+        },
+        "schema": "gen2.lab.checkpoint.v1",
+        "source_sha256": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559",
+        "sqlite": "3.53.1",
+        "zlib": "1.3.2"
+      },
+      "input_kib": 128,
+      "max_blocks": 96,
+      "metrics": {
+        "cpu_ns": {
+          "change_pct": -7.8547,
+          "median_a": 22262672672.0,
+          "median_b": 20514015282.5,
+          "paired_pct": [
+            -14.797,
+            -7.8226,
+            13.3847,
+            -6.0425
+          ],
+          "raw": [
+            22850010855,
+            19468886332,
+            20321672847,
+            22046254162,
+            25487850321,
+            22479091182,
+            22037993240,
+            20706357718
+          ]
+        },
+        "peak_kib": {
+          "change_pct": -57.588,
+          "median_a": 425912.0,
+          "median_b": 180638.0,
+          "paired_pct": [
+            -55.6456,
+            -57.3577,
+            -58.7912,
+            -57.1025
+          ],
+          "raw": [
+            422560,
+            187424,
+            183048,
+            429264,
+            178228,
+            432500,
+            409376,
+            175612
+          ]
+        },
+        "wall_ns": {
+          "change_pct": -16.4121,
+          "median_a": 15973131569.5,
+          "median_b": 13351600235.5,
+          "paired_pct": [
+            -15.5709,
+            -13.8513,
+            17.8864,
+            -19.9372
+          ],
+          "raw": [
+            16205469724,
+            13682131457,
+            12923750016,
+            15001685892,
+            18556258153,
+            15740793415,
+            16263575618,
+            13021069014
+          ]
+        }
+      },
+      "order": "ABBABAAB",
+      "output_kib": 256,
+      "schema": "gen2.lab.pairs.v1",
+      "week": "w61"
+    },
+    {
+      "affinity": [
+        1
+      ],
+      "checkpoint_events_sha256": "b0db8cfde35afd5258c84d480d89eed4c071fa74b186ea2e15d73f6d1f4d9aa9",
+      "common": {
+        "counters": {
+          "blobs_read": 153,
+          "bytes_read": 900930817,
+          "headers_read": 1
+        },
+        "cpus": 1,
+        "db_bytes": 149417984,
+        "head": [
+          "rev-000115",
+          "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1"
+        ],
+        "operation": "audit",
+        "python": "3.12.14",
+        "result": {
+          "events": 87,
+          "fingerprint": "5bb53944ffe79bcb57fee72cf7bb323ddb60c0857d0f2e62162a5bf24401637d",
+          "revision_id": "rev-000115"
+        },
+        "schema": "gen2.lab.checkpoint.v1",
+        "source_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+        "sqlite": "3.53.1",
+        "zlib": "1.3.2"
+      },
+      "input_kib": 128,
+      "max_blocks": 96,
+      "metrics": {
+        "cpu_ns": {
+          "change_pct": -8.5837,
+          "median_a": 3857551518.5,
+          "median_b": 3526431631.0,
+          "paired_pct": [
+            -28.6203,
+            -9.1055,
+            -1.5973,
+            2.7912
+          ],
+          "raw": [
+            4275087541,
+            3051543483,
+            3303042958,
+            3633929763,
+            4002142524,
+            4067105320,
+            3647997717,
+            3749820304
+          ]
+        },
+        "peak_kib": {
+          "change_pct": -58.2217,
+          "median_a": 341608.0,
+          "median_b": 142718.0,
+          "paired_pct": [
+            -58.2734,
+            -58.2524,
+            -58.191,
+            -58.1942
+          ],
+          "raw": [
+            343052,
+            143144,
+            142568,
+            341500,
+            142868,
+            341716,
+            340460,
+            142332
+          ]
+        },
+        "wall_ns": {
+          "change_pct": -2.0471,
+          "median_a": 3936261699.0,
+          "median_b": 3855683287.0,
+          "paired_pct": [
+            -28.6829,
+            -10.0538,
+            15.7753,
+            19.8975
+          ],
+          "raw": [
+            4284035574,
+            3055250624,
+            3310762295,
+            3680824762,
+            4852949751,
+            4191698636,
+            3670304965,
+            4400604279
+          ]
+        }
+      },
+      "order": "ABBABAAB",
+      "output_kib": 256,
+      "schema": "gen2.lab.pairs.v1",
+      "week": "w06"
+    },
+    {
+      "affinity": [
+        1,
+        2
+      ],
+      "checkpoint_events_sha256": "453956264e6882ffc2c57e7130af63ce33120b43b9d99cd9206fc0f518737da9",
+      "common": {
+        "counters": {
+          "blobs_read": 153,
+          "bytes_read": 900930817,
+          "headers_read": 1
+        },
+        "cpus": 2,
+        "db_bytes": 149417984,
+        "head": [
+          "rev-000115",
+          "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1"
+        ],
+        "operation": "audit",
+        "python": "3.12.14",
+        "result": {
+          "events": 87,
+          "fingerprint": "5bb53944ffe79bcb57fee72cf7bb323ddb60c0857d0f2e62162a5bf24401637d",
+          "revision_id": "rev-000115"
+        },
+        "schema": "gen2.lab.checkpoint.v1",
+        "source_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+        "sqlite": "3.53.1",
+        "zlib": "1.3.2"
+      },
+      "input_kib": 64,
+      "max_blocks": 32,
+      "metrics": {
+        "cpu_ns": {
+          "change_pct": -19.7872,
+          "median_a": 4007283541.5,
+          "median_b": 3214352425.0,
+          "paired_pct": [
+            -26.7644,
+            -23.7436,
+            -18.2566,
+            -7.0731
+          ],
+          "raw": [
+            4410003955,
+            3229691385,
+            3109060422,
+            4077112287,
+            3218609595,
+            3937454796,
+            3454430863,
+            3210095255
+          ]
+        },
+        "peak_kib": {
+          "change_pct": -69.1825,
+          "median_a": 342636.0,
+          "median_b": 105592.0,
+          "paired_pct": [
+            -70.395,
+            -65.6054,
+            -69.9387,
+            -68.6653
+          ],
+          "raw": [
+            342240,
+            101320,
+            112788,
+            327924,
+            103696,
+            344948,
+            343032,
+            107488
+          ]
+        },
+        "wall_ns": {
+          "change_pct": -23.2956,
+          "median_a": 3574580241.0,
+          "median_b": 2741860579.5,
+          "paired_pct": [
+            -33.0399,
+            -29.2738,
+            -20.9556,
+            10.5944
+          ],
+          "raw": [
+            4144346462,
+            2775057348,
+            2632709218,
+            3722395877,
+            2708663811,
+            3426764605,
+            2772190545,
+            3065888150
+          ]
+        }
+      },
+      "order": "ABBABAAB",
+      "output_kib": 256,
+      "schema": "gen2.lab.pairs.v1",
+      "week": "w06"
+    },
+    {
+      "affinity": [
+        1,
+        2
+      ],
+      "checkpoint_events_sha256": "453956264e6882ffc2c57e7130af63ce33120b43b9d99cd9206fc0f518737da9",
+      "common": {
+        "counters": {
+          "blobs_read": 244,
+          "bytes_read": 2275040454,
+          "headers_read": 1
+        },
+        "cpus": 2,
+        "db_bytes": 330858496,
+        "head": [
+          "rev-000258",
+          "b198d726fe9638232e09ce75194cda03773e9d7810c156c08ecc25516d902ad0"
+        ],
+        "operation": "audit",
+        "python": "3.12.14",
+        "result": {
+          "events": 176,
+          "fingerprint": "c4c12b2bbff791f99165d3a0aeca9d71eda54501e8e99b17deacdbb810eaa642",
+          "revision_id": "rev-000258"
+        },
+        "schema": "gen2.lab.checkpoint.v1",
+        "source_sha256": "926b668c361334458744157e2b768cd3a274bb7a9834915647d813623f845a44",
+        "sqlite": "3.53.1",
+        "zlib": "1.3.2"
+      },
+      "input_kib": 64,
+      "max_blocks": 32,
+      "metrics": {
+        "cpu_ns": {
+          "change_pct": -13.3935,
+          "median_a": 9590485315.0,
+          "median_b": 8305982590.5,
+          "paired_pct": [
+            -16.7267,
+            -8.6092,
+            -13.5205,
+            -15.9849
+          ],
+          "raw": [
+            9073997083,
+            7556216796,
+            7871508050,
+            8613024228,
+            8740457131,
+            10106973547,
+            10723349420,
+            9009230172
+          ]
+        },
+        "peak_kib": {
+          "change_pct": -65.5227,
+          "median_a": 363996.0,
+          "median_b": 125496.0,
+          "paired_pct": [
+            -64.1322,
+            -62.4669,
+            -67.8091,
+            -67.1855
+          ],
+          "raw": [
+            357680,
+            128292,
+            131504,
+            350368,
+            122700,
+            381164,
+            370312,
+            121516
+          ]
+        },
+        "wall_ns": {
+          "change_pct": -5.1453,
+          "median_a": 7254486316.5,
+          "median_b": 6881221153.0,
+          "paired_pct": [
+            -25.4478,
+            -1.8827,
+            -7.5424,
+            -8.356
+          ],
+          "raw": [
+            9645524567,
+            7190954080,
+            7060875588,
+            7196361252,
+            6092332317,
+            6589322439,
+            7312611381,
+            6701566718
+          ]
+        }
+      },
+      "order": "ABBABAAB",
+      "output_kib": 256,
+      "schema": "gen2.lab.pairs.v1",
+      "week": "w18"
+    },
+    {
+      "affinity": [
+        1,
+        2
+      ],
+      "checkpoint_events_sha256": "453956264e6882ffc2c57e7130af63ce33120b43b9d99cd9206fc0f518737da9",
+      "common": {
+        "counters": {
+          "blobs_read": 510,
+          "bytes_read": 5853043158,
+          "headers_read": 1
+        },
+        "cpus": 2,
+        "db_bytes": 863637504,
+        "head": [
+          "rev-000628",
+          "94670709da143176754598c7ec5ec6134641a983b6f85f6fb73bbeefe4f5470a"
+        ],
+        "operation": "audit",
+        "python": "3.12.14",
+        "result": {
+          "events": 425,
+          "fingerprint": "fe824020e063e423da863f897da38257eea6dbcdacad724c7c224050c5ca0d44",
+          "revision_id": "rev-000628"
+        },
+        "schema": "gen2.lab.checkpoint.v1",
+        "source_sha256": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559",
+        "sqlite": "3.53.1",
+        "zlib": "1.3.2"
+      },
+      "input_kib": 64,
+      "max_blocks": 32,
+      "metrics": {
+        "cpu_ns": {
+          "change_pct": -2.5977,
+          "median_a": 21743008554.0,
+          "median_b": 21178194064.0,
+          "paired_pct": [
+            -4.1144,
+            -18.4623,
+            6.4516,
+            -1.3558
+          ],
+          "raw": [
+            22082194535,
+            21173634494,
+            21182753634,
+            25979100844,
+            22784705025,
+            21403822573,
+            20979286233,
+            20694853170
+          ]
+        },
+        "peak_kib": {
+          "change_pct": -69.2682,
+          "median_a": 418648.0,
+          "median_b": 128658.0,
+          "paired_pct": [
+            -67.7996,
+            -68.6965,
+            -70.9563,
+            -69.6481
+          ],
+          "raw": [
+            403784,
+            130020,
+            130816,
+            417896,
+            123352,
+            424712,
+            419400,
+            127296
+          ]
+        },
+        "wall_ns": {
+          "change_pct": 6.9495,
+          "median_a": 14180693222.0,
+          "median_b": 15166173634.0,
+          "paired_pct": [
+            5.6572,
+            -17.4482,
+            31.6412,
+            2.0943
+          ],
+          "raw": [
+            14297120042,
+            15105936829,
+            15226410439,
+            18444678602,
+            18176978342,
+            13807968266,
+            14064266402,
+            14358819196
+          ]
+        }
+      },
+      "order": "ABBABAAB",
+      "output_kib": 256,
+      "schema": "gen2.lab.pairs.v1",
+      "week": "w61"
+    },
+    {
+      "affinity": [
+        1
+      ],
+      "checkpoint_events_sha256": "453956264e6882ffc2c57e7130af63ce33120b43b9d99cd9206fc0f518737da9",
+      "common": {
+        "counters": {
+          "blobs_read": 153,
+          "bytes_read": 900930817,
+          "headers_read": 1
+        },
+        "cpus": 1,
+        "db_bytes": 149417984,
+        "head": [
+          "rev-000115",
+          "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1"
+        ],
+        "operation": "audit",
+        "python": "3.12.14",
+        "result": {
+          "events": 87,
+          "fingerprint": "5bb53944ffe79bcb57fee72cf7bb323ddb60c0857d0f2e62162a5bf24401637d",
+          "revision_id": "rev-000115"
+        },
+        "schema": "gen2.lab.checkpoint.v1",
+        "source_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+        "sqlite": "3.53.1",
+        "zlib": "1.3.2"
+      },
+      "input_kib": 64,
+      "max_blocks": 32,
+      "metrics": {
+        "cpu_ns": {
+          "change_pct": -14.9739,
+          "median_a": 4786315412.0,
+          "median_b": 4069615304.5,
+          "paired_pct": [
+            0.5602,
+            -1.0649,
+            -24.0034,
+            -27.015
+          ],
+          "raw": [
+            4323200178,
+            4347417217,
+            5037102991,
+            5091321660,
+            3791813392,
+            4989454379,
+            4583176445,
+            3345029353
+          ]
+        },
+        "peak_kib": {
+          "change_pct": -68.5206,
+          "median_a": 347808.0,
+          "median_b": 109488.0,
+          "paired_pct": [
+            -71.5216,
+            -67.2617,
+            -69.2839,
+            -67.7325
+          ],
+          "raw": [
+            358264,
+            102028,
+            112976,
+            345088,
+            106000,
+            345096,
+            350520,
+            113104
+          ]
+        },
+        "wall_ns": {
+          "change_pct": -13.4274,
+          "median_a": 4790388769.5,
+          "median_b": 4147163367.5,
+          "paired_pct": [
+            3.1539,
+            -0.0817,
+            -23.6737,
+            -26.9756
+          ],
+          "raw": [
+            4345067008,
+            4482107801,
+            5096112092,
+            5100278632,
+            3812218934,
+            4994635005,
+            4586142534,
+            3349002320
+          ]
+        }
+      },
+      "order": "ABBABAAB",
+      "output_kib": 256,
+      "schema": "gen2.lab.pairs.v1",
+      "week": "w06"
+    }
+  ],
+  "with_proofs": {
+    "checkpoint_events_sha256": "102e0dd69faf87b69623b640fbb6ed518bc5e2b6f38e6b13ca0589b23315380d",
+    "malloc_arena_max": 2,
+    "w05": {
+      "affinity": [
+        0
+      ],
+      "common": {
+        "checkpoint": {
+          "events": 79,
+          "fingerprint": "e90844d8b4a7e37b8c5d5e26433889f6138be3d589d26dc6d7dbe5752c6b2479",
+          "revision_id": "rev-000104"
+        },
+        "counters": {
+          "blob_exact_reuses": 0,
+          "blobs_read": 145,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 733180860,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        },
+        "head": [
+          "rev-000104",
+          "4dd25617bc2ff5e01fcac9a7453a3be77ff3b06f5463dc77726ab39324d0537b"
+        ],
+        "ordered_proofs_sha256": "68040938111e984e40dd5e79aa0bd8632946c58867d70f5cef3a5d17a0232580",
+        "proofs": 145,
+        "sqlite_sha256": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+        "trace_ids": 145,
+        "trace_sha256": "c4bfff6b0fd9f4b980df9ea8cb32091792144483c7d3d65bbdb0a0e08e3427e7"
+      },
+      "peak_kib": [
+        222056,
+        114648
+      ]
+    },
+    "w61": {
+      "affinity": [
+        1
+      ],
+      "common": {
+        "checkpoint": {
+          "events": 425,
+          "fingerprint": "fe824020e063e423da863f897da38257eea6dbcdacad724c7c224050c5ca0d44",
+          "revision_id": "rev-000628"
+        },
+        "counters": {
+          "blob_exact_reuses": 0,
+          "blobs_read": 510,
+          "blobs_written": 0,
+          "bloom_positive": 0,
+          "bytes_read": 5853043158,
+          "bytes_written": 0,
+          "headers_read": 1,
+          "index_hits": 0,
+          "index_misses": 0,
+          "scans": 0,
+          "segments_loaded": 0
+        },
+        "head": [
+          "rev-000628",
+          "94670709da143176754598c7ec5ec6134641a983b6f85f6fb73bbeefe4f5470a"
+        ],
+        "ordered_proofs_sha256": "a724a456427b6a43ce558af9addba3fb5ff66a8ff24872659e24ebd9af7a2bcd",
+        "proofs": 510,
+        "sqlite_sha256": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559",
+        "trace_ids": 510,
+        "trace_sha256": "1455c210f24a1f21482095410860c5a806b066bf356e4d9958b7a00874241478"
+      },
+      "peak_kib": [
+        347132,
+        170356
+      ]
+    }
+  }
+}

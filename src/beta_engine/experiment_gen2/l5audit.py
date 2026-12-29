@@ -33,6 +33,7 @@ from __future__ import annotations
 import hashlib
 import json
 
+from beta_engine.experiment_gen2 import checkpoint_events
 from beta_engine.experiment_gen2.l2 import CP_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash, checkpoint_suffix
 from beta_engine.experiment_gen2.l5store import (
@@ -62,17 +63,6 @@ def audit_checkpoint(store, run_id, revision_id, root):
     state = hashlib.sha256(b'{"branch_id":' + _canon(frame["branch_id"]) + b',"competition_root":')
     state.update(store.get_utf8_bytes(manifest["root_cp"]))
     state.update(b',"events":[')
-    count = 0
-
-    def extend(digests):
-        # A segment/window can hold many complete rally logs. Keep a few
-        # inflated events at a time and hash every occurrence in Saved order.
-        nonlocal count
-        for _, raw in store.iter_utf8_bytes(digests):
-            if count:
-                state.update(b",")
-            state.update(raw)
-            count += 1
 
     def closed_events():
         # Check every segment before any of its events is read.
@@ -85,7 +75,7 @@ def audit_checkpoint(store, run_id, revision_id, root):
             start += len(segment["elements"])
             yield from segment["elements"]
 
-    extend(closed_events())
+    state, count = checkpoint_events.extend(store, closed_events(), state, 0)
     if count != seq.base:
         raise G2IntegrityError(f"{revision_id}: closed events do not add up to their base")
     suffix = checkpoint_suffix(type("F", (), frame))
@@ -94,7 +84,7 @@ def audit_checkpoint(store, run_id, revision_id, root):
     boundary.update(suffix)
     if saved.closed != count or saved.base.copy().update(suffix).hexdigest() != boundary.hexdigest():
         raise G2IntegrityError(f"{revision_id}: stored checkpoint hash state differs from the closed events")
-    extend(part["window"])
+    state, count = checkpoint_events.extend(store, part["window"], state, count)
     actual = state.copy()
     actual.update(suffix)
     if actual.hexdigest() != header["checkpoint_fingerprint"]:

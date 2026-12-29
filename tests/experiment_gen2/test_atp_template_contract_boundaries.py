@@ -9,7 +9,10 @@ from beta_engine.domain.finals import (
 )
 from beta_engine.domain.rankings.official import OfficialRankingPolicy
 from beta_engine.domain.tournaments.award_template_period import AwardTemplatePeriod
+from beta_engine.domain.tournaments.calendar_groups import group_point_policy
+from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
 from beta_engine.domain.tournaments.configured_qmain import CATEGORY
+from beta_engine.domain.tournaments.hybrid_ranking_policy_authority import hybrid_phase_point_components
 from beta_engine.experiment_gen2.native_creation import _read_edition_document
 from beta_engine.experiment_gen2.native_finals_admission import eligible_sources
 from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
@@ -20,6 +23,28 @@ from tests.domain.test_world_tour_finals_participant_selection import configurat
 from tests.domain.test_world_tour_finals_race import result, source
 
 pytestmark = pytest.mark.pr_critical
+
+
+@pytest.mark.parametrize(("wins", "stage", "expected"), [
+    (0, None, 0), (1, None, 7), (2, "semifinal", 14),
+    (2, "finalist", 25), (2, "champion", 38), (3, "champion", 45),
+])
+def test_finals_compose_played_group_wins_with_one_cumulative_knockout_value(wins, stage, expected):
+    # Synthetic increments. The authored champion stage must already
+    # include the win in the semifinal, since KO is a single component.
+    reservation = _spec(EVENT, 0, 11).model_copy(update={
+        "group_win_points": 7, "knockout_points": {"semifinal": 0, "finalist": 11, "champion": 11 + 13},
+    })
+    edition = reservation.planned_edition(run_id="r", branch_id="b", command_id="schedule")
+    authority = CalendarEditionAuthority(edition=edition, created_command_id="schedule", created_saved_head="creation")
+    components = hybrid_phase_point_components(
+        policy=group_point_policy(authority), played_group_wins=wins, knockout_reached_stage=stage,
+    )
+    assert components[0].component_id == "group_played_wins" and components[0].units == wins
+    assert len(components) == (1 if stage is None else 2)
+    if stage is not None:
+        assert components[1].component_id == "knockout_finish" and components[1].units == 1
+    assert sum(c.points_awarded for c in components) == expected
 
 
 def test_v1_free_best_n_and_disciplinary_zero_do_not_select_a_mandatory_result():

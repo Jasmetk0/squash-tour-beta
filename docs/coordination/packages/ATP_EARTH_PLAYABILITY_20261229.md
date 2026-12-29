@@ -161,11 +161,17 @@ identify the corresponding decisions.
 | A single configured champion ranks 13 or 21 out of 22 | Both direct entries take seed 8 from rank 8. The first outcome alone cannot verify a rank ceiling. |
 | Two feeders with separately dated award categories | Both publish the same configured Q/Main event category. Restricting Finals to one of the award category IDs fails compilation. |
 
-The four new cases and the related domain tests passed together (48).
+Six additional synthetic Finals cases exercise the reservation and
+the native group award policy. With seven points per group win and
+increments of 11 and 13 for semifinal and final wins, the champion
+stage must already contain 24. Two and three group wins then give 38
+and 45. A semifinal loss adds zero. The ten boundary cases, related
+domain tests and three ATP table checks passed together (57).
 
 ```sh
 PYTHONPATH=.:src python -m pytest -q \
   tests/experiment_gen2/test_atp_template_contract_boundaries.py \
+  tests/application/test_atp_knockout_award_preview.py \
   tests/domain/test_calendar_official_ranking.py \
   tests/domain/test_world_tour_finals_{race,participant_selection,race_replacement}.py
 ```

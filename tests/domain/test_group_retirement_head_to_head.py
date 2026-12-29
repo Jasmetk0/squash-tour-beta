@@ -75,7 +75,7 @@ def _receipts(results, version):
             result=results[m.match_id],
             result_fingerprint=canonical_hash(results[m.match_id].model_dump(mode="json")),
             retirement_policy=True,
-            retirement_head_to_head=version == V4,
+            **({"retirement_head_to_head": True} if version == V4 else {}),
         )
         for m in schedule_four().matches
     )
@@ -172,3 +172,106 @@ def test_v4_retirement_cannot_be_inferred_before_first_rally():
     assert partial.rally_log is None
     with pytest.raises(ValueError, match="requires a played rally"):
         _receipts(_direct(partial), V4)
+
+
+@pytest.mark.parametrize("damage", ["missing_version", "legacy_version", "zero", "boolean", "missing_count"])
+def test_v4_json_requires_explicit_played_retirement_evidence(damage):
+    import json
+
+    table = _build(_receipts(_direct(_retirement("A-B", "B")), V4), V4)
+    body = json.loads(table.model_dump_json())
+    receipt = next(r for r in body["source_results"] if r["match_id"] == "A-B")
+    assert receipt["schema_version"] == "tournament_group_retirement_receipt.v2"
+    if damage == "missing_version":
+        del receipt["schema_version"]
+    elif damage == "legacy_version":
+        receipt["schema_version"] = "tournament_group_retirement_receipt.v1"
+    elif damage == "missing_count":
+        del receipt["rally_count"]
+    else:
+        receipt["rally_count"] = True if damage == "boolean" else 0
+    with pytest.raises(ValueError):
+        TournamentGroupStandingsAuthority.model_validate_json(json.dumps(body))
+
+
+def test_v4_cannot_remove_a_completed_match_from_ratios_by_relabelling_it_ret():
+    completed = MatchEngine(rng=DeterministicRng(31415)).simulate(MatchContext(
+        match_id="A-B",
+        best_of=3,
+        player_a=MatchParticipantContext(player=_player(player_id="A", base=84)),
+        player_b=MatchParticipantContext(player=_player(player_id="B", base=83)),
+    ))
+    assert max(completed.sets_won.values()) == 2
+    invalid = completed.model_copy(update={
+        "termination_reason": MatchTerminationReason.RETIREMENT,
+        "retired_player_id": completed.loser_player_id,
+    })
+    with pytest.raises(ValueError, match="decisive game"):
+        _receipts(_direct(invalid), V4)
+
+
+def _historical_table():
+    # Keep this path callable on the unmodified pre-v4 checkout as well.
+    receipts = _receipts(_narrowed(), V3)
+    with pytest.raises(TournamentGroupStandingsUnresolvedTie) as caught:
+        _build(receipts, V3)
+    decision = TournamentGroupTieResolutionDecision(
+        case=caught.value.case, ordered_player_ids=("A", "B"), admin_reason="Historical decision",
+    )
+    return _build(receipts, V3, (decision,))
+
+
+def _verify_capture(capture):
+    historical = TournamentGroupStandingsAuthority.model_validate_json(capture["json"])
+    assert historical.schema_version == V3
+    assert [row.player_id for row in historical.groups[0].rows] == ["D", "C", "A", "B"]
+    assert historical.fingerprint == capture["fingerprint"]
+    assert historical.model_dump_json() == capture["json"]
+    _roundtrip(historical)
+    rebuilt = _historical_table()
+    assert rebuilt.model_dump_json() == capture["json"]
+    assert rebuilt.fingerprint == capture["fingerprint"]
+
+
+def test_rebuild_detects_changed_historical_order_even_with_contiguous_positions():
+    original = _historical_table()
+    _verify_capture({"json": original.model_dump_json(), "fingerprint": original.fingerprint})
+    group, = original.groups
+    d, c, a, b = group.rows
+    rows = (d, c, b.model_copy(update={"position": 3}), a.model_copy(update={"position": 4}))
+    altered = original.model_copy(update={"groups": (group.model_copy(update={"rows": rows}),)})
+    # A self-consistent rehash alone cannot prove that the order follows the Admin decision.
+    loaded = TournamentGroupStandingsAuthority.model_validate_json(altered.model_dump_json())
+    assert loaded.fingerprint == altered.fingerprint != original.fingerprint
+    rebuilt = _build(loaded.source_results, V3, loaded.admin_tie_resolutions)
+    assert rebuilt == original and rebuilt != loaded
+
+
+if __name__ == "__main__":
+    # Run this same file twice with PYTHONPATH=src:. and python -B -P, first
+    # from a clean a67574fa checkout (capture), then the candidate (verify).
+    import hashlib
+    import json
+    import sys
+    from pathlib import Path
+
+    from beta_engine.domain.tournaments import group_standings_authority as authority
+
+    if not __debug__:
+        raise SystemExit("Assertions required")
+    source = Path(authority.__file__).resolve()
+    if source != Path("src/beta_engine/domain/tournaments/group_standings_authority.py").resolve():
+        raise SystemExit("Imported standings from outside selected checkout")
+    raw = source.read_bytes().replace(b"\r\n", b"\n")
+    blob = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()
+    baseline = "a99b0b8f7f3713f3933522237af0e89ee890a718"
+    if sys.argv[1:] == ["capture"] and blob == baseline:
+        table = _historical_table()
+        print(json.dumps({"blob": blob, "json": table.model_dump_json(), "fingerprint": table.fingerprint}))
+    elif sys.argv[1:] == ["verify"] and blob != baseline:
+        evidence = json.load(sys.stdin)
+        assert evidence["blob"] == baseline
+        _verify_capture(evidence)
+        print("Verified historical v3", evidence["fingerprint"], "on", blob)
+    else:
+        raise SystemExit("Use capture on a67574fa or verify on the candidate")

@@ -154,7 +154,7 @@ class TournamentGroupRetirementReceipt(TournamentGroupResultReceipt):
 class TournamentGroupPlayedRetirementReceipt(TournamentGroupRetirementReceipt):
     """V4 only. The source fingerprint still binds the original match evidence."""
 
-    schema_version: Literal["tournament_group_retirement_receipt.v2"] = "tournament_group_retirement_receipt.v2"
+    schema_version: Literal["tournament_group_retirement_receipt.v2"] = Field(...)
     rally_count: int = Field(strict=True, ge=1)
 
 
@@ -320,7 +320,10 @@ class TournamentGroupStandingsBuilder:
                     raise ValueError("Group RET belongs to a different scheduled match")
                 if result.rally_log is None or not result.rally_log.events:
                     raise ValueError("Group RET head-to-head requires a played rally")
+                if max(result.sets_won.values()) >= best_of // 2 + 1:
+                    raise ValueError("Group RET cannot follow a decisive game")
                 return TournamentGroupPlayedRetirementReceipt(
+                    schema_version="tournament_group_retirement_receipt.v2",
                     match_id=result.match_id, group_index=scheduled_match.group_index,
                     result_fingerprint=result_fingerprint, winner_player_id=result.winner_player_id,
                     loser_player_id=result.loser_player_id, best_of=best_of,

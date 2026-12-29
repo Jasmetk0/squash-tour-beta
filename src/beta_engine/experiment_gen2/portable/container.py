@@ -57,6 +57,11 @@ class _MemberWindowHashStream(io.RawIOBase):
         self._buf = bytearray()
         self._tail = b""
         self._write_failed = False
+        self._in_sink = False
+
+    def _check_access(self) -> None:
+        if self._in_sink:
+            raise io.UnsupportedOperation("Cannot change a ZIP window from its sink callback")
 
     def writable(self) -> bool:
         return True
@@ -71,6 +76,7 @@ class _MemberWindowHashStream(io.RawIOBase):
         return len(self._buf) + len(self._tail)
 
     def seek(self, offset: int, whence: int = io.SEEK_SET) -> int:
+        self._check_access()
         end = self._base_offset + self._window_size()
         if whence == io.SEEK_SET:
             target = offset
@@ -86,6 +92,7 @@ class _MemberWindowHashStream(io.RawIOBase):
         return self._pos
 
     def write(self, b: bytes | bytearray | memoryview) -> int:
+        self._check_access()
         data = memoryview(b)
         rel = self._pos - self._base_offset
         end = rel + len(data)
@@ -110,6 +117,7 @@ class _MemberWindowHashStream(io.RawIOBase):
         return len(data)
 
     def commit_window(self) -> None:
+        self._check_access()
         if self._write_failed:
             fail("storage_unavailable", "Cannot resume an incomplete archive write")
         size = self._window_size()
@@ -118,28 +126,46 @@ class _MemberWindowHashStream(io.RawIOBase):
         # Include the central directory committed by finalize(), not just payloads.
         if self._base_offset + size > DEFAULT_MAX_ARCHIVE_BYTES:
             fail("archive_too_large", "Archive exceeds supported size budget")
-        parts = (self._buf, self._tail)
         if self._sink is not None:
             # A partial write may already have advanced the sink. Never retry
             # that window or issue a digest for bytes that did not reach it.
             self._write_failed = True
-            for part in parts:
-                if part and self._sink.write(part) != len(part):
-                    fail("storage_unavailable", "Incomplete portable archive write")
-            self._write_failed = False
-        for part in parts:
+            self._in_sink = True
+            try:
+                # A callback between the two writes must not patch the header.
+                with memoryview(self._buf).toreadonly() as prefix:
+                    for part in (prefix, self._tail):
+                        if part and self._sink.write(part) != len(part):
+                            fail("storage_unavailable", "Incomplete portable archive write")
+            except BaseException:
+                # ZipFile.close still writes the directory while unwinding.
+                # Let it use a fresh window at the same logical position without
+                # copying the failed payload or hiding the original exception.
+                self._base_offset = self._pos
+                self._buf = bytearray()
+                self._tail = b""
+                raise
+            finally:
+                self._in_sink = False
+        for part in (self._buf, self._tail):
             if part:
                 self._hasher.update(part)
-        self._base_offset += size
-        self._buf.clear()
+        self._buf = bytearray()
         self._tail = b""
+        self._base_offset += size
+        self._write_failed = False
 
     def finalize(self) -> tuple[int, str]:
+        self._check_access()
         if self._window_size() > MAX_ZIP_DIRECTORY_BYTES:
             fail("archive_too_large", "ZIP directory exceeds its size budget")
         self.commit_window()
         if self._sink is not None:
-            self._sink.flush()
+            self._in_sink = True
+            try:
+                self._sink.flush()
+            finally:
+                self._in_sink = False
         return self._base_offset, self._hasher.hexdigest()
 
 

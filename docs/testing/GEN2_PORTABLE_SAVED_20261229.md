@@ -142,3 +142,16 @@ done
 1. Změřit odděleně sémantické načtení právě aktivních událostí těsně před uzavřením a po něm se stejnou historií. U každé změřit fyzické načtení, obnovu objektů a audit úplných logů. Vždy porovnat všechny výsledky, seed, hlavy a seskupení logů.
 2. Na vyhrazeném stroji opakovat exportní páry s měřením jednotlivých dokončení zápisu a čekání na úložiště. Ověřit i Windows a vliv častějšího zápisu menších hlaviček vedle těla.
 3. Na více větvích profilovat podíl opakovaně ověřovaných společných revizí. Před případnou změnou doložit stejné odmítnutí poškozených i neúplných archivů. Ponechat všechna ověření povinná v Portable v1.
+
+## Zápis při chybě média a vnořeném volání
+
+Nezávislá kontrola na `671733afc` doložila dvě chyby. Po selhání zápisu se standardní `ZipFile.close` ještě pokouší zapsat adresář, čímž znovu zkopíroval celé nezapsané tělo. Původní výjimka prošla a chybný archiv nedostal otisk. V samostatném testu mohl umělý zapisovač se zpětným přístupem k soukromému oknu mezi dvěma zápisy změnit jeho obsah. V tomto případě už se mohl lišit otisk od skutečného výstupu. Běžnému souborovému zapisovači se takový přístup nepředává.
+
+Oprava při chybě ponechá jen neplatné okno pro úklid ve stejné logické pozici. Další commit ani vystavení otisku nejsou možné. Při zápisu a flush nelze ze zpětného volání editovat okno ani je předčasně potvrdit. Zapisovač dostane pohled na záhlaví pouze pro čtení a velké tělo jako původní neměnné bajty.
+
+| Velikost nezapsaného těla | Maximum sledovaných alokací během zápisu a úklidu před opravou | Po opravě |
+|---|---:|---:|
+| 1 MiB | 1 183 092 B | 3 697 B |
+| 8 MiB | 9 440 413 B | 3 482 B |
+
+Samostatná sonda spustila `tracemalloc.start()` po vytvoření těla, okna a cíle a před otevřením archivu. Pro soubor `blobs/` s 64 znaky za lomítkem vyvolá `BytesIO.write` záměrný `OSError` u těla. Zaznamená se `tracemalloc.get_traced_memory()[1]` po opuštění kontextu archivu. Měří se alokace Pythonu po startu sondy, bez vstupu a bez vlivu nativních alokací na RSS. [Regresní testy](../../tests/experiment_gen2/test_gen2_portable_member_window.py) ověřují velikost mezilehlého bufferu, výjimku a nepřítomnost otisku po chybě. Neobsahují časový limit ani závislost na konkrétním alokátoru.

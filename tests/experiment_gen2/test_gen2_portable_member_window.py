@@ -166,3 +166,88 @@ def test_limit_includes_large_payload_before_any_sink_io(monkeypatch, budget):
         stream.finalize()
     assert error.value.code == "archive_too_large"
     assert sink.getvalue() == b""
+
+
+@pytest.mark.parametrize("operation", ["write", "seek", "commit_window", "finalize"])
+@pytest.mark.parametrize("during", ["header", "body", "flush"])
+def test_sink_cannot_reenter_member_window(operation, during):
+    """The two sink writes must cover precisely the bytes hashed."""
+    body = b"b" * (512 * 1024)
+    attempts = []
+
+    class Sink(io.BytesIO):
+        def attempt(self):
+            attempts.append(operation)
+            args = {"write": (b"x",), "seek": (0,)}.get(operation, ())
+            with pytest.raises(io.UnsupportedOperation, match="ZIP"):
+                getattr(stream, operation)(*args)
+
+        def write(self, data):
+            size = super().write(data)
+            if during == ("body" if data is body else "header"):
+                self.attempt()
+            return size
+
+        def flush(self):
+            if during == "flush":
+                self.attempt()
+            super().flush()
+
+    sink = Sink()
+    stream = container._MemberWindowHashStream(sink)
+    stream.write(b"H")
+    stream.write(body)
+    stream.commit_window()
+    assert stream.finalize() == _result(b"H" + body)
+    assert attempts == [operation]
+    assert stream.tell() == sink.tell()
+    assert sink.getvalue() == b"H" + body
+
+
+def test_sink_cannot_patch_the_header_before_the_hash():
+    body = b"x" * (512 * 1024)
+
+    class Sink(io.BytesIO):
+        def write(self, data):
+            size = super().write(data)
+            if data is not body:
+                with pytest.raises(TypeError):
+                    data[0] = 0
+            return size
+
+    sink = Sink()
+    stream = container._MemberWindowHashStream(sink)
+    stream.write(b"H")
+    stream.write(body)
+    stream.commit_window()
+    assert stream.finalize() == _result(sink.getvalue())
+
+
+@pytest.mark.parametrize("fail_body", [False, True])
+def test_zipfile_close_after_a_sink_error_does_not_copy_the_payload(fail_body):
+    body = b"d" * (1024 * 1024)
+    disk_full = OSError("no space left")
+    sizes = []
+
+    class Sink(io.BytesIO):
+        def write(self, data):
+            if (data is body) == fail_body:
+                raise disk_full
+            return super().write(data)
+
+    class Window(container._MemberWindowHashStream):
+        def write(self, data):
+            result = super().write(data)
+            sizes.append(len(self._buf))
+            return result
+
+    sink = Sink()
+    stream = Window(sink)
+    with pytest.raises(OSError) as exc, zipfile.ZipFile(stream, mode="w") as archive:
+        container.write_zip_member(archive, "blobs/" + "a" * 64, body, window=stream)
+    assert exc.value is disk_full
+    assert max(sizes) < 4096
+    assert not stream._tail
+    with pytest.raises(PortableArchiveError, match="Cannot resume"):
+        stream.finalize()
+    assert len(sink.getvalue()) < 512

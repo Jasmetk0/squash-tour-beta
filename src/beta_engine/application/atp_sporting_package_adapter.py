@@ -3,6 +3,7 @@ import json
 
 from beta_engine.application.atp_reference_package_adapter import ATP_SOURCE, CATEGORY_ID, CATEGORY_KIND
 from beta_engine.application.atp_historical_calendar_source import CALENDAR_ID
+from beta_engine.application.atp_knockout_award_preview import LL_BLOCKER, qualified_exceeds_ll
 from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEntity, PackageType, SourceReference
 from beta_engine.domain.tournaments.atp_sporting_profile import ATPSportingProfile
 from beta_engine.domain.tournaments.atp_knockout_profile import ATPKnockoutProfile
@@ -30,6 +31,11 @@ def build_atp_sporting_package(source_root=ATP_SOURCE):
             or type(raw["source_version"]) is not int or raw["source_version"] < 1):
         raise ValueError("Unsupported ATP sporting profiles source")
     profiles = [parse_sporting_profile(p) for p in raw["profiles"]]
+    # Enforce §18 when preparing a new package. Preserve the exact decoder
+    # for old Saved profiles, including those that need a blocked review.
+    for profile in profiles:
+        if isinstance(profile, ATPKnockoutProfile) and not qualified_exceeds_ll(profile):
+            raise ValueError(f"{LL_BLOCKER}: {profile.occurrence_id}")
     return CanonicalPackageDocument(
         package_type=PackageType.CATEGORY, package_id=SPORTING_PACKAGE_ID, source_version=raw["source_version"],
         explicit_scope=(SPORTING_SCOPE,),

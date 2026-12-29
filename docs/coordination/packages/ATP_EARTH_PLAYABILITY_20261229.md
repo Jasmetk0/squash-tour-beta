@@ -143,6 +143,11 @@ PYTHONPATH=.:src python -m pytest -q \
    bind each complete match format to its knockout round. The existing
    reservation has one knockout setting. Keep its semantics for Saved
    records. Route any shared runtime extension through the coordinator.
+7. Master §18 requires the Qualification winner's Q component to exceed
+   the LL's Q component. The shared fixed-stage template allows equal
+   descending values. Review the general adoption gate separately from
+   historical decoding. This branch checks new ATP reference packages
+   and reports existing exceptions without changing the universal decoder.
 
 ### Executable limits of the current contracts
 
@@ -163,6 +168,34 @@ PYTHONPATH=.:src python -m pytest -q \
   tests/experiment_gen2/test_atp_template_contract_boundaries.py \
   tests/domain/test_calendar_official_ranking.py \
   tests/domain/test_world_tour_finals_{race,participant_selection,race_replacement}.py
+```
+
+## Saved ATP knockout tables
+
+The ATP adapter reproduced a missing Master §18 guard. A synthetic
+eight-place Q section paying 7, 7, 2 and 2 in descending order was
+accepted even though a final-round loser entering as LL retained the
+same Q amount as a qualifier. New ATP reference builds now reject that
+case. A complete 8, 7, 2, 2 table passes. Matching lower stages remain
+legal. Missing Q values still block validation. The Saved decoder is
+unchanged.
+
+The comparison uses the universal `KnockoutAwardTemplate` and the
+existing scheduled-result mapping. The 19 available 2024–25 knockout
+profiles have 19 distinct projections and two fixed tables, used by
+13 and six events. All match stage by stage. The format reference is
+only the authenticated ATP geometry for this comparison. It carries
+no schedule, Entry, timing, publication or approval authority. Distinct
+early Q values that would collapse into one result stage stay visible
+with `Q_STAGE_COLLISION` and no canonical distribution.
+
+The three new checks and the profile and universal template tests
+passed together (67).
+
+```sh
+PYTHONPATH=.:src python -m pytest -q \
+  tests/application/test_atp_knockout_award_preview.py \
+  tests/domain/test_atp_knockout_profile.py tests/domain/test_knockout_award_template.py
 ```
 
 ## Admin reference Calendar

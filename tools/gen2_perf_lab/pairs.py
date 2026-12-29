@@ -148,6 +148,11 @@ def _sample(report):
             "Expected a time-only Admin open, checkpoint audit or FAX window"
         )
     identity = _fields(report, "identity writer_context")
+    if "file_cache" in report:
+        cache = report["file_cache"]
+        if cache["mode"] != "linux-mincore" or cache["resident_after"] != 0:
+            raise ValueError("Unconfirmed page-cache eviction")
+        identity["file_cache"] = _fields(cache, "mode page_bytes pages resident_after")
     values = {}
     for name in ("fresh", "inspect"):
         phase = report["samples"][name]

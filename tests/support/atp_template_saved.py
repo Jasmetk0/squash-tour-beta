@@ -4,7 +4,43 @@ import json
 import sys
 
 
-def _draws(runtime, request, bindings):
+def check_feeders(plans, positions, matches, *, pending=False):
+    """Verify every ordered pair against the exact saved Q section or Main feeder."""
+    ids = {p.match_id for p in plans}
+    assert len(plans) == len(ids) and ids == positions.keys()
+    if pending:
+        assert ids.isdisjoint(matches)
+        return
+    for node in plans:
+        row, _, season, week, finals = matches[node.match_id]
+        pos = positions[node.match_id]
+        assert finals is None and row["match_id"] == node.match_id
+        assert (season, week, row["slot"]) == (pos.week.season_index, pos.week.week, pos.slot)
+        players = []
+        for source in node.participant_sources:
+            kind, key = source.split(":", 1)
+            if kind == "player":
+                players.append(key)
+            else:
+                assert kind == "winner" and key in ids
+                before = positions[key]
+                assert (before.week.ordinal, before.slot) < (pos.week.ordinal, pos.slot)
+                players.append(matches[key][0]["winner_player_id"])
+        assert players == [row["player_a_id"], row["player_b_id"]]
+
+
+def _check_bound_matches(binding, draw, payload):
+    from beta_engine.domain.tournaments.native_cross_week import expected_positions
+
+    positions = expected_positions(binding, draw)
+    graph = binding.plan(draw).topology
+    assert set(graph.bye_match_ids).isdisjoint(payload["matches"])
+    cutoff = max(int(n) for n in payload["rankings"])
+    start = binding.schedule.qualification[0].week.ordinal
+    check_feeders(graph.plans, positions, payload["matches"], pending=start >= cutoff)
+
+
+def _draws(runtime, request, payload):
     from beta_engine.domain.calendar.prestart_week import entry_position
     from beta_engine.domain.run_packages import canonical_hash
     from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
@@ -13,7 +49,7 @@ def _draws(runtime, request, bindings):
     from tests.support.ordinary_template_audit import _check_role_snapshots
 
     by_id = {item.source.edition_id: item for item in request.editions}
-    for eid, raw in bindings.items():
+    for eid, raw in payload["bindings"].items():
         binding = NativeCanonicalDrawBinding.model_validate_json(json.dumps(raw))
         item = by_id[eid]
         assert binding.draw_input.event_id == eid and binding.schedule == item.source.schedule
@@ -31,6 +67,7 @@ def _draws(runtime, request, bindings):
             assert evidence.publication.ranking_snapshot == prior
         else:
             _check_role_snapshots(runtime, item, evidence.publication, binding.draw_input)
+        _check_bound_matches(binding, evidence.draw, payload)
         draw = evidence.draw.model_dump(mode="json")
         _check_format(draw, raw["draw_input"], item.components.format_template)
         _check_seats(draw, raw["draw_input"])
@@ -64,7 +101,7 @@ def _finals(runtime, request, payload, played):
             assert slot == row["slot"] and players == (row["player_a_id"], row["player_b_id"])
 
 
-def main(path, run, owner):
+def main(path, run, owner, *, check_draws=_draws):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     configure_internal_runtime()
@@ -80,7 +117,7 @@ def main(path, run, owner):
         for ordinal, digest in payload["rankings"].items():
             saved = runtime.ranking_at(int(ordinal))
             assert canonical_hash(saved.model_dump(mode="json")) == digest
-        _draws(runtime, request, payload["bindings"])
+        check_draws(runtime, request, payload)
         counts = [{"matches": {"ordinary": 0, "finals": 0}, "rallies": {"ordinary": 0, "finals": 0}}
                   for _ in payload["rankings"]]
         played = {}

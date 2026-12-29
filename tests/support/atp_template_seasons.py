@@ -41,12 +41,15 @@ SOURCE = "2c1bee6f810d7ab715e5ca592377ef0fa4a9db1f78bdbac253da952cdfd71763"
 
 
 def _opening():
-    # Keep the named fixture, rebind every calendar reference for the S3 W1 stop.
     sample, players = _pair(LARGE, 16)
-    old = sample.editions[0]
-    source = _source(HORIZON, LARGE, event=FEATURE, week=1)
+    return rebind_prestart(sample.editions[0], LARGE), players
+
+
+def rebind_prestart(old, shape):
+    """Keep the named fixture and rebind every calendar reference for the S3 W1 stop."""
+    source = _source(HORIZON, shape, event=old.source.edition_id, week=1)
     parts = old.components
-    item = _selection(source, LARGE, format_template=parts.format_template,
+    item = _selection(source, shape, format_template=parts.format_template,
                       timing_template=parts.timing_template, award_template=parts.award_template)
     item = item.model_copy(update={"profile": old.profile})
     timing = project_prestart_timing(
@@ -61,7 +64,7 @@ def _opening():
     evidence = notice.model_copy(update={
         "timing": timing, "selection_fingerprint": item.notice_target, "prior": prior, "commitment": commitment,
     })
-    return item.model_copy(update={"opening_notice": evidence}), players
+    return item.model_copy(update={"opening_notice": evidence})
 
 
 def _finals(item, season, n):

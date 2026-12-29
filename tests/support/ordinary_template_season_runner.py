@@ -64,13 +64,18 @@ def _joint_slot_counts(specs):
 
 
 def _planned_slot_counts(specs, finals):
-    if not finals and any(getattr(spec, "joint_entry", None) for spec in specs):
-        return _joint_slot_counts(specs)
     planned = defaultdict(list)
-    ordinary = chain.from_iterable(map(_ordinary_occupancy, specs))
-    finals_slots = chain.from_iterable(map(_finals_occupancy, finals))
-    for week, number, count in chain(ordinary, finals_slots):
-        planned[week].append((number, count))
+    if any(getattr(spec, "joint_entry", None) for spec in specs):
+        planned.update(_joint_slot_counts(specs))
+    else:
+        for week, number, count in chain.from_iterable(map(_ordinary_occupancy, specs)):
+            planned[week].append((number, count))
+    for spec in finals:
+        # confirm_week assigns all matches in this fixture's Finals week
+        # to one Finals. Never report ordinary matches as Finals evidence.
+        assert spec.week.ordinal + 1 not in planned
+        for week, number, count in _finals_occupancy(spec):
+            planned[week].append((number, count))
     for slots in planned.values():
         assert len({number for number, _ in slots}) == len(slots)
         slots.sort()

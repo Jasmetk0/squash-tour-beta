@@ -79,8 +79,14 @@ def check_finals_results(spec, proof, current):
         wins.update(_round(matches, ids))
         pairs.update(frozenset((m["player_a_id"], m["player_b_id"])) for m in matches)
     assert len(pairs) == 12
+    # Three matches each can also form a single eight-player graph.
+    # Check that every player met exactly the other three of their group.
+    groups = {frozenset().union(*(pair for pair in pairs if pid in pair)) for pid in ids}
+    assert len(groups) == 2 and all(len(group) == 4 for group in groups)
+    assert set().union(*groups) == ids
     sf, final = spec.slot_schedule.knockout_slots
     semis = by_slot.pop(sf)
+    assert all(frozenset((m["player_a_id"], m["player_b_id"])) not in pairs for m in semis)
     qualified = {m[key] for m in semis for key in ("player_a_id", "player_b_id")}
     assert len(qualified) == 4 and qualified <= ids
     finalists = _round(semis, qualified)

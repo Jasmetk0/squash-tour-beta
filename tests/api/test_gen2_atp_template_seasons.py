@@ -129,6 +129,17 @@ def test_finals_require_credited_wins_and_knockout_stages_by_player_even_if_all_
         check_finals_results(spec, proof, evidence)
 
 
+@pytest.mark.parametrize("a,b", [(0, 2), (12, 13)])
+def test_finals_require_disjoint_round_robins_then_cross_group_semifinals(a, b):
+    spec = selection()[0].finals[0]
+    proof, evidence = _mini_finals(spec)
+    left, right = (evidence["matches"][i] for i in (a, b))
+    # Keep every player, win, point and match ID. Swap only the opponents.
+    left["player_b_id"], right["player_b_id"] = right["player_b_id"], left["player_b_id"]
+    with pytest.raises(AssertionError):
+        check_finals_results(spec, proof, evidence)
+
+
 def test_expected_details_preserve_slot_specific_formats_and_original_order_without_reusing_ids():
     request, _ = selection()
     spec = request.finals[0]

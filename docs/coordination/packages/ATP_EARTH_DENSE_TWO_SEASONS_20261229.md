@@ -1,0 +1,105 @@
+# Synthetic load exercise for a 138-event W52 milestone
+
+## Scope
+
+This workload uses a fictional 2030 start, seed 802 and 384 generated
+players. It compares with the [existing 2000–01 reference](ATP_EARTH_W52_2000_2001.md)
+only by total number of events, occupied weeks, number of parallel
+weeks and peak number of sites. Historical reference windows do not
+include the missing Q dates. This exercise counts the simulated Q weeks.
+The dates, draw sizes, sites, seeds, eligibility, cutoffs, awards and
+policies below are independent test choices. A pass grants zero
+historical credit.
+
+## Capacity
+
+Both seasons contain the following synthetic events. One player is
+counted once in the initial field of each event. A player qualifying
+into Main does not count as a second entrant.
+
+| Fixtures per season | Number | Planned matches |
+|---|---:|---:|
+| Opening pair M28/Q16 and M32/Q32 | 2 | 98 |
+| M32/Q32 in W6–7 | 1 | 59 |
+| M128/Q128 | 4 | 956 |
+| M56/Q28 | 9 | 684 |
+| Nineteen pairs M6/Q8 and M6/Q6 with byes | 38 | 380 |
+| Third sites M28/Q16 | 9 | 351 |
+| Third sites M8/Q8 | 5 | 65 |
+| Finals, two groups of four, semifinals and final | 1 | 15 |
+| Total | 69 | 2,608 |
+
+The compiled graph contains 136 ordinary events and two Finals. Its
+source fingerprint is `1ee204f9aa730a6d5f363b1848f28f60c922c183bef81a1f4177c8d22f5118c1`.
+It plans 45 weeks of play in S1 and 43 in S2, with 21 weeks of
+overlapping sites each time and a maximum of three sites. The total
+capacity is 5,216 matches. No number here is a historical target.
+
+The fixture uses the existing versioned ordinary, pre-start, joint
+Entry, phase ranking, Main and Q seeding, award and Finals templates.
+The first six M128 have 16 Main seeds and the last two have 32. Each
+uses 16 Q sections, eight Main WC and eight Q WC. A different dated
+phase policy applies at sites without nomination reviews. S1 opens
+with two pre-start Draws. Only one undergoes post-Q withdrawals and
+two Lucky Loser replacements. S2 W1 instead uses two live Draws due
+in S1 W52. Race counts 15 then 12 results, with one direct champion.
+Official uses Best 15 with a 52-week lifetime.
+
+The test runner formerly treated any Finals reservation as excluding
+joint slots throughout the career. It now sums the expected matches
+of the concurrent sites and keeps the separate Finals weeks. The
+runner still refuses to attribute mixed results to a single Finals.
+This is a test limitation. The [separate overlap case](ATP_EARTH_PLAYABILITY_20261229.md#parallel-main-and-finals)
+covers simultaneous Main and Finals in the engine.
+
+## Reproduction
+
+Use a fresh private directory and the repository's locked Python 3.12
+environment. The normal focused selection compiles this workload. The
+long CLI runs only when invoked explicitly. It can take hours.
+
+```sh
+set -eu
+private=$(mktemp -d)
+export PYTHONPATH=.:src
+python -m pytest -q tests/api/test_gen2_{atp_dense_schedule,atp_template_seasons,dense_w52}.py
+python -I tools/build_gen2_canonical.py
+python -I tools/build_gen2_canonical.py --check
+SQUASH_GEN2_PROFILE=fast SQUASH_GEN2_HISTORY_ON_DEMAND=0 SQUASH_GEN2_MATCH_WORKERS=0 \
+  python -m tests.support.atp_dense_seasons --private-run "$private/dense"
+```
+
+The exercise starts through a local native server, uses explicit
+Preview, Execute and Save, then continues with the existing native
+season runner. Each new process checks the prior head and the Saved
+selection. Checkpoint numbers are one-based across all years. The
+rollovers at 53 and 105 correspond to ordinals 52 and 104. A stopped
+SQLite backup and a fresh HTTP server verify each rollover. An
+independent reader checks the actual pair and slot of each match
+against the Saved feeder plan and reads the rally log. A second cold
+read must reproduce the first season's results. Only `summary.json`
+carries the audit from the original creation revision without an anchor.
+
+The independent check reconstructs the eligible professional roster for
+each rollover. It orders tied totals by the fifteen scores, their dates,
+the previous Official ranking and the player's tie-break token. It
+matches every expected joint decision slot to a signed receipt on the
+same portfolio and checks the ordered reason counts for each group.
+Individual AI preferences are outside this comparison.
+
+## Observations
+
+The creation preview and confirmation matched the source fingerprint.
+The opening reached S1 W3 after 20 Saves across three server sessions.
+Publication included 98 matches and 5,161 rallies. The repaired M28
+had 40 entrants and 39 results. The M32 had 60 entrants and 60 results.
+Both replacements took the vacated slots. An independent check against
+the signed feeder plans matched all 39 and 59 ordered pairs and slots.
+
+The run reached W11 with 236 matches and W15 with 551, including a
+M56/Q28 and the first M128/Q128. A separate cold reader checked all
+346 ranks in W3 and all 347 in W8, W11 and W15, including ties. It
+matched 12 joint reviews for four groups to the Saved decisions.
+The three focused test modules passed together (53 tests), including
+swapped opponents, malformed group play, reordered reviews and incorrect
+rank order among tied players. These are intermediate checks.

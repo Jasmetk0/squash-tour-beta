@@ -451,6 +451,10 @@ The [opening and Finals driver](ATP_EARTH_OPENINGS_FINALS_W52_20261229.md)
 combines eight large fields with two Finals, different Main seed counts,
 prior and live publications, and separate Race cutoffs.
 
+The [138-event synthetic exercise](ATP_EARTH_DENSE_TWO_SEASONS_20261229.md)
+adds overlapping sites, joint Entry, frozen replacements, Best 15 and
+two live S2 opening Draws prepared in S1. It uses no source dates.
+
 ## Historical boundary
 
 See the [2000–01 acceptance record](ATP_EARTH_W52_2000_2001.md) for the

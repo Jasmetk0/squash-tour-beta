@@ -1,0 +1,89 @@
+# Synthetic W52 · Managed Admin acceptance
+
+The [historical check](ATP_EARTH_W52_2000_2001.md) is a separate gate.
+This fixture cannot approve a historical rule or count towards 138 Editions.
+It extends the [Managed HTTP diagnostic](https://github.com/Jasmetk0/squash-tour-beta/blob/6fdb2533d29f4b01ac0a8823591994942e2e73b1/tests/support/managed_w52_acceptance.py)
+with an explicit stopped copy at each boundary, continuation in the same
+new server that validated the copy, independent points checks, private
+receipts, frozen seats and an audit from the original creation revision.
+
+## Reproduce locally
+
+Use the locked Python 3.12 environment. The following commands create a
+private directory per experiment. Keep these test installations outside
+the repository. They include local IDs, databases and receipts. Omitting
+`--private-run` uses temporary storage. The long driver runs by explicit
+invocation only. It never accepts a real installation as input.
+
+```sh
+set -eu
+private=$(mktemp -d)
+export PYTHONPATH=.:src
+python -m pytest -q tests/api/test_managed_w52_acceptance_driver.py \
+  tests/api/test_gen2_managed_auto_runner.py
+python -I tools/build_gen2_canonical.py
+python -I tools/build_gen2_canonical.py --check
+SQUASH_GEN2_PROFILE=fast python -m tests.support.managed_w52_acceptance split \
+  --private-run "$private/split"
+SQUASH_GEN2_PROFILE=fast python -m tests.support.managed_w52_acceptance atp-first \
+  --private-run "$private/first"
+SQUASH_GEN2_PROFILE=fast python -m tests.support.managed_w52_acceptance atp-full \
+  --private-run "$private/full"
+```
+
+Each leg uses Admin's reviewed profile with Preview, Execute and Save over
+loopback. After the server stops, the test backs up the catalogue and its
+single career with SQLite and checks both. The new server must return
+the same head and stable Saved position. The previous Viewer page remains
+pinned to its revision while every page of the latest ranking is compared
+with Saved. The loopback client allows 30 minutes per cold request. No
+server, storage or performance settings are changed in product code.
+[Replay ignores the performance profile](../../GEN2_PERFORMANCE_PROFILE.md).
+
+On POSIX the driver retains a receipt after each successful Save. Each
+`leg-*.json` records the actions. Each `verified-*.json` records the cold
+read. Only `summary.json` includes the final original-root audit and all
+verified boundaries. A copied directory becomes the next working directory,
+so its final head can be later than the name suggests. This test exercises
+restart and continuation. Portable import and explicit Restore have their
+own checks.
+
+## Sporting boundaries
+
+The small `split` profile checks independent Entry phases. The ATP profile
+`synthetic-w52-atp-two-seasons-v1` is pinned to source
+`6daba78f03543e241799c58c0058cf25df75461c30cabf286620c6213f667b77`.
+It has ten ordinary events. Seven M128/Q128 and one M128/Q192 use eight
+Wild Cards in each lane. Two M6/Q6 fields exercise BYEs. A signed S1 W52
+ranking feeds the first S2 Draw after Main applications in S1 W51.
+The large title changes from 100 to 111 points. The ten events cannot
+exhaust Best 15. This profile contains no Finals or historical Slams.
+
+| Zero-based ordinal | Saved week | Expected cumulative matches | Check |
+|---:|---|---:|---|
+| 8 | S1 W9 | 0 | Main and Q places, nominations, seeds and S1 W5 ranking |
+| 10 | S1 W11 | 239 | First Q, Main and published awards |
+| 52 | S2 W1 | 965 | Save, shutdown and second-season restart |
+| 55 | S2 W4 | 965 | Draw uses last season's pinned publication |
+| 57 | S2 W6 | 1,204 | Revised points and previous awards |
+| 61 | S2 W10 | 1,204 | First S1 title still counts |
+| 62 | S2 W11 | 1,204 | S1 title expires, S2 title remains |
+| 104 | S3 W1 | 1,986 | All ten events and second rollover |
+
+For each completed event, reconstruct the Main and Q points per player
+from the winners, losers, scheduled rounds and source table. Check every
+counted result, completion, publication and expiry against the ranking.
+Each match ID must be unique with positive rally evidence. A future event
+must expose no additional Entry history. The final audit must consume
+exactly the saved command count without an anchor.
+
+## Observed locally
+
+* `split` reached S2 W2 with 11 matches, 517 rallies and 67 audited steps.
+* `atp-first` reached S1 W11 with 239 matches, 12,421 rallies, 521 ranking
+  rows and 31 audited steps. The first Draw input digest was
+  `435c3dacd803fcd6402856e5f0727c9e3ed9d103e0ea2480ed55d96d9e67090a`.
+  The published ranking digest at W11 was
+  `be7db88cda12302bea33b4a4f582dabcba6a6aa8bc452088b546f8ed64c79680`.
+* The expected counts above are acceptance assertions. They do not
+  establish a complete run in the absence of the final audit.

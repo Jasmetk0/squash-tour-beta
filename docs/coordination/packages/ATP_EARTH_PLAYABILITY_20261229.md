@@ -115,7 +115,8 @@ check still applies. These changes do not discard or repair that journal.
 The independent transfer matrix used real Managed HTTP on this branch
 before the guard. The post-change selection passed five real HTTP and
 SQLite tests, including two tests generating old bytes with the unmodified
-merge. In the example below, `BASELINE` is a clean separate checkout of
+merge. A further 19 Admin, fork, archive and deferred Draft checks passed
+with 174 legacy SQLAlchemy warnings. In the example below, `BASELINE` is a clean separate checkout of
 `a67574fa6f28b89820ff3126b68d9f07d05cae7f`.
 
 ```sh
@@ -183,6 +184,12 @@ PYTHONPATH=.:src python -m pytest -q \
   tests/api/test_gen2_template_finals_policy.py \
   tests/api/test_gen2_ordinary_template_{policy_review,finals_review,review,periods,seed_review,ranking_periods}.py
 ```
+
+## W52 continuation
+
+The [synthetic Managed Admin driver](ATP_EARTH_SYNTHETIC_W52_20261229.md)
+exercises a separate test installation, cold continuation and root Replay.
+It records expected checkpoints separately from observed results.
 
 ## Historical boundary
 

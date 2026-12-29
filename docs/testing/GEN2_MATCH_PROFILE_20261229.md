@@ -14,7 +14,7 @@ oddělují vliv druhého překladu a samotné matematiky.
 Jedno opakování hraje 24 různých zápasů z
 [`match_set`](../../scripts/benchmark_match_engine.py) se čtyřmi BO3 a dvaceti BO5.
 Každý vstup projde skutečnou funkcí `calendar_global_slots._simulate_slot_match`
-se seedem, kotvou snapshotu a Health. Čas zahrnuje vytvoření kompletních
+se seedem, kotvou snapshotu a zdravými profily hráčů. Čas zahrnuje vytvoření kompletních
 výsledků a všech logů včetně kontrol a otisků. Příprava vstupů, kontrolní
 serializace výsledků a výpočet statistik jsou mimo časovač. Samostatný slot
 obsahuje i další práci s hráči, validaci, kompakci, historii a Save.

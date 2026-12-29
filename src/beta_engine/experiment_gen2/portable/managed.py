@@ -667,7 +667,7 @@ class ManagedPortableArchiveService:
             review.require_confirmation(confirmation.fingerprint)
             copy_provenance = review.stage_copy_identity(mode, command_id, staging)
             profile_key = resolve_import_profile_key(
-                review.manifest, review.display_name, is_independent_copy=mode == "independent_copy"
+                review.manifest, review.display_name, staging=staging, is_independent_copy=mode == "independent_copy"
             )
             publication = _PreparedPublication(confirmation, review, staging, profile_key, copy_provenance)
             return self._publish_reviewed_import(publication, hooks, progress)

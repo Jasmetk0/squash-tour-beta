@@ -293,6 +293,7 @@ def resolve_import_profile_key(
     manifest: PortableArchiveManifest,
     target_display_name: str,
     *,
+    staging: Path,
     is_independent_copy: bool = False,
 ) -> str:
     """Choose the managed catalogue profile_key for an imported Gen II career."""
@@ -306,6 +307,12 @@ def resolve_import_profile_key(
     if manifest.profile_key and target_display_name == manifest.display_name:
         try:
             profiles.resolve_profile(manifest.profile_key)
+            if manifest.profile_key == profiles.W52_CAMPAIGN:
+                # The exporting installation supplies the label. Only a
+                # verified, matching opening can select the ATP recipe.
+                profiles.inspect_identity(
+                    staging, target_display_name, manifest.profile_key, require_reviewed_generation=True,
+                )
             return manifest.profile_key
         except ValueError:
             pass

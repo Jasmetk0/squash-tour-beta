@@ -51,6 +51,8 @@ describe('W52 controls for imported careers', () => {
     expect(readImportedW52(undefined, calendar, ids)).toBeUndefined()
     expect(readImportedW52({...binding, status:'saved_ancestry_required'}, calendar, []))
       .toBe('saved_ancestry_required')
+    expect(readImportedW52({...binding, status:'unreviewed_generation'}, calendar, []))
+      .toBe('unreviewed_generation')
   })
   it.each([
     {schema_version:'v2'}, {profile_id:'foreign'}, {source_fingerprint:'0'.repeat(64)}, {status:'unchecked'},

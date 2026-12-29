@@ -102,14 +102,15 @@ const atpEditions = [0, 1].flatMap(s => [
   `synthetic-large-${s}-1`, `synthetic-padded-${s}`, ...[2, 3, 4].map(n => `synthetic-large-${s}-${n}`),
 ])
 
-export type ImportedW52 = 'ready' | 'saved_ancestry_required'
+export type ImportedW52 = 'ready' | 'saved_ancestry_required' | 'unreviewed_generation'
 
 /** The live Admin has checked the original sporting owner and the Saved root.
  * The archive name, catalogue key and individual Edition IDs are insufficient. */
 export function readImportedW52(value: unknown, calendar: unknown, members?: string[]): ImportedW52 | undefined {
   if (value === undefined) return
   if (!record(value) || value.schema_version !== 'managed_w52_binding.v1' || value.profile_id !== atpSeasonId
-    || value.source_fingerprint !== atpSource || (value.status !== 'ready' && value.status !== 'saved_ancestry_required')
+    || value.source_fingerprint !== atpSource
+    || (value.status !== 'ready' && value.status !== 'saved_ancestry_required' && value.status !== 'unreviewed_generation')
     || !record(calendar) || calendar.schema_version !== 'run_calendar.v1' || calendar.weeks_per_year !== 52
     || calendar.season_start_year_week !== 1 || calendar.start_year !== 2030 || calendar.season_count !== 3
     || !members || members.some(id => !atpEditions.includes(id))) {

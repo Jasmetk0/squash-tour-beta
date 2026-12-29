@@ -31,6 +31,12 @@ def require_w52_ancestry(native_origin: dict[str, Any]) -> None:
         )
 
 
+def check_w52_archive_root(root: dict[str, Any]) -> None:
+    """A later Full or Custom export cannot restore missing Compact ancestry."""
+    if root["kind"] == COMPACT_SNAPSHOT_BASE:
+        require_w52_ancestry(root["change_summary"]["compact_snapshot_origin"]["native_creation"])
+
+
 def verify_saved_branch_metadata(
     store: L5Store,
     manifest: PortableArchiveManifest,
@@ -53,8 +59,7 @@ def verify_saved_branch_metadata(
 
     if branch.branch_id == manifest.primary_branch_id:
         _verify_representative_metadata(store, manifest, root, head)
-        if root["kind"] == COMPACT_SNAPSHOT_BASE:
-            require_w52_ancestry(root["change_summary"]["compact_snapshot_origin"]["native_creation"])
+        check_w52_archive_root(root)
 
 
 def _verify_compact_origin(manifest: PortableArchiveManifest, head: dict[str, Any]) -> None:

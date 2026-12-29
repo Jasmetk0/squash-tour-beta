@@ -346,13 +346,25 @@ def _season_identity():
     return canonical_hash(_edition_evidence(document, graph)), graph.fingerprint
 
 
-def imported_w52_binding(runtime):
+def _reviewed_w52_generation(origin) -> bool:
+    # Bind the whole initial pool request. The recorded weekly RNG belongs
+    # to the individual Run and is verified by native Replay separately.
+    return canonical_hash(origin["command"]["generation"]) == canonical_hash(
+        SEASON_PROFILE.generation.model_dump(mode="json"),
+    )
+
+
+def imported_w52_binding(runtime, *, labelled_w52=False):
     """Recover the reviewed controls from a verified opening, never from an archive label."""
     from beta_engine.experiment_gen2.managed_w52_campaign import SOURCE
 
     if runtime.clock != SEASON_PROFILE.clock:
         return None
     origin = runtime.summary["facts"].get("native_creation", {})
+    # Older catalogues could retain this key from the archive label alone.
+    # A foreign pool stays inspectable and transferable without ATP controls.
+    if labelled_w52 and _reviewed_w52_generation(origin):
+        return None
     source = origin.get("edition_package")
     if (not isinstance(source, dict) or source.get("source_fingerprint") != SOURCE
             or origin.get("calendar") != SEASON_PROFILE.clock.to_metadata()
@@ -366,13 +378,14 @@ def imported_w52_binding(runtime):
     )
     root_id, _, root = chain[-1]
     ready = root["kind"] == NATIVE_CREATION and root_id == origin["revision_id"]
-    if ready and origin["command"]["generation"] != SEASON_PROFILE.generation.model_dump(mode="json"):
-        return None
+    status = "saved_ancestry_required"
+    if ready:
+        status = "ready" if _reviewed_w52_generation(origin) else "unreviewed_generation"
     return {
         "schema_version": "managed_w52_binding.v1",
         "profile_id": W52_CAMPAIGN,
         "source_fingerprint": SOURCE,
-        "status": "ready" if ready else "saved_ancestry_required",
+        "status": status,
     }
 
 
@@ -474,11 +487,13 @@ def opening(destination, name, key, *, confirmation=None):
                   edition_package=package(profile), confirmation=confirmation)
 
 
-def inspect_identity(path: Path, name: str, key: str | None):
+def inspect_identity(path: Path, name: str, key: str | None, *, require_reviewed_generation=False):
     """Check the exact native root origin without writing to the candidate.
 
     This binds catalogue ownership, not authority to execute/show sporting
     data. Each child then opens its authenticated L5 runtime in the usual way.
+    A new import checks the pool before retaining the reviewed ATP key.
+    Legacy catalogue entries remain available for inspection and export.
     """
     from beta_engine.experiment_gen2.managed_registry import ManagedIdentity
 
@@ -556,6 +571,8 @@ def inspect_identity(path: Path, name: str, key: str | None):
                     raise ValueError("Catalogue does not match the reviewed synthetic package")
                 if origin["calendar"] != profile.clock.to_metadata():
                     raise ValueError("Catalogue has a foreign synthetic calendar")
+                if require_reviewed_generation and key == W52_CAMPAIGN and not _reviewed_w52_generation(origin):
+                    raise ValueError("Unreviewed ATP W52 generation")
             if not db.execute("SELECT 1 FROM l5_branches WHERE branch_id=?", (branch_id,)).fetchone():
                 raise ValueError("Opening branch is unavailable")
     except (sqlite3.DatabaseError, KeyError, TypeError) as exc:

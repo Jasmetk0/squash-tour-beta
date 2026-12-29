@@ -28,7 +28,11 @@ from beta_engine.experiment_gen2.portable.blobs import (
     extract_provenance_and_rng,
 )
 from beta_engine.experiment_gen2.portable.identity import read_store_identity
-from beta_engine.experiment_gen2.portable.manifest_review import archive_viewer_branch, require_w52_ancestry
+from beta_engine.experiment_gen2.portable.manifest_review import (
+    archive_viewer_branch,
+    check_w52_archive_root,
+    require_w52_ancestry,
+)
 from beta_engine.experiment_gen2.portable.models import (
     COMPACT_OMITTED_AREAS,
     COMPACT_SNAPSHOT_FORMAT,
@@ -145,6 +149,7 @@ def _open_verified_source(
             if not branch_rows:
                 fail("invalid_source_store", "Source Gen II store has no Saved branches")
             chains, primary_branch, root_header = _authenticate_source_chains(store, sporting_run_id, branch_rows)
+            check_w52_archive_root(root_header)
             store.assert_same_file()
         finally:
             if store.db.in_transaction:

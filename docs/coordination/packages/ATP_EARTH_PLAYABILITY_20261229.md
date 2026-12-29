@@ -107,16 +107,23 @@ The local test installations use the pinned, **synthetic** ATP W52 profile.
 | Compact at S1 W1 on the merge | Export and import succeeded, then Schedule returned 409 and left an unusable Draft. A zero-step audit on the compact base did not prove continuation. |
 | Compact on this branch | Refused before export of the exact ATP package, even at birth or on a fork. Imports rooted in that Compact are refused before replacement. Already installed clean legacy bases remain readable. The tests confirmed one Saved revision and zero Draft rows after rejected writes and restart. |
 | Copy and source at identical Saved heads | The copy's preview previously executed on the original via HTTP 201. Managed Tour freshness now includes the local Run identity. Swapped Execute and Save requests returned 409 in both directions. The copy's own lost-reply retry remained idempotent. |
+| Restore on Independent Copy | Restored the creation revision after Schedule. A cross-Run request, a stale Draft counter and a repeated stale restore were refused. Fresh preflight, Restore, a new Schedule, W2, another Full transfer and original-root Replay succeeded. The source stayed unchanged. |
+| Same package, different population seed | An unrenamed Full labelled ATP admitted seed 803 as the 802 recipe on the earlier branch. The checked opening now controls profile retention. Seed 803 stays a generic native import and old mislabelled installations remain readable and exportable without the ATP controls. Seed 802 retained the reviewed profile with its recorded weekly RNG v3. |
+| Re-export from an old Compact | Older code produced Full and Custom archives the same installation could not import. Export now checks the authenticated base for every format. A later wrapper cannot recover the missing ancestry. |
 
 Use Full or Custom from the original installation. If an earlier failed
 Schedule already left an invalid Working Draft, the existing recovery
 check still applies. These changes do not discard or repair that journal.
 
 The independent transfer matrix used real Managed HTTP on this branch
-before the guard. The post-change selection passed five real HTTP and
-SQLite tests, including two tests generating old bytes with the unmodified
-merge. A further 19 Admin, fork, archive and deferred Draft checks passed
-with 174 legacy SQLAlchemy warnings. In the example below, `BASELINE` is a clean separate checkout of
+before the guard. The extended selection covers nine real HTTP and SQLite
+tests, including three tests generating old installations with the unmodified
+merge. Eight passed together. Switching the active Run cold-opened the
+copy and reset the in-memory Draft counter. The Restore test now asserts
+the 409, refreshes the preflight and passed separately. The audit consumed
+three commands and four revisions including Restore. A further 19 Admin,
+fork, archive and deferred Draft checks passed with 174 legacy SQLAlchemy
+warnings. In the example below, `BASELINE` is a clean separate checkout of
 `a67574fa6f28b89820ff3126b68d9f07d05cae7f`.
 
 ```sh

@@ -475,8 +475,10 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 raise G2ConflictError("Managed file changed during open")
             if tour:
                 child.state.managed_run_id = run_id
-                if opened.run.package_key == profiles.IMPORTED_NATIVE:
-                    child.state.imported_w52 = profiles.imported_w52_binding(runtime)
+                if opened.run.package_key in {profiles.IMPORTED_NATIVE, profiles.W52_CAMPAIGN}:
+                    child.state.imported_w52 = profiles.imported_w52_binding(
+                        runtime, labelled_w52=opened.run.package_key == profiles.W52_CAMPAIGN,
+                    )
             opened_version = (
                 runtime.store.db.execute("PRAGMA data_version").fetchone()[0] if tour else None
             )

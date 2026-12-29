@@ -4,7 +4,7 @@ import {Link} from 'react-router-dom'
 import {newCommandId} from '../../admin/branchSimulation'
 import type {TourAction, TourCommand, TourPreview, TourResult, TourView} from '../../api/calendarTour'
 import {
-  atpSeasonId, IMPORTED_NATIVE_PROFILE_ID, isFaxReference, managedBranchPage, type PortableArchivesCapability, type TourProfile,
+  atpSeasonId, importedProfileFor, IMPORTED_NATIVE_PROFILE_ID, isFaxReference, managedBranchPage, type PortableArchivesCapability, type TourProfile,
 } from '../../api/gen2Managed'
 import {inspectManagedDraftPromotionStatus} from '../../api/gen2ManagedDraftPromotion'
 import {
@@ -169,9 +169,12 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
   const view = current?.view
   const state = view?.state
   const imported = catalogueProfile.id === IMPORTED_NATIVE_PROFILE_ID
-  const binding = imported ? current?.importedW52 : undefined
-  const profile = binding === 'ready' && w52Profile?.id === atpSeasonId ? w52Profile : catalogueProfile
-  const unresolved = Boolean(binding && profile.id !== atpSeasonId)
+  const binding = imported || catalogueProfile.id === atpSeasonId ? current?.importedW52 : undefined
+  const unreviewed = binding === 'unreviewed_generation'
+  const fallback = unreviewed ? importedProfileFor(IMPORTED_NATIVE_PROFILE_ID) : undefined
+  const profile = fallback?.kind === 'tour' ? fallback
+    : binding === 'ready' && w52Profile?.id === atpSeasonId ? w52Profile : catalogueProfile
+  const unresolved = binding === 'saved_ancestry_required' || (binding === 'ready' && profile.id !== atpSeasonId)
   const requireHistory = profile.id === atpSeasonId || Boolean(binding)
   const forkOpen = Boolean(fork)
   const duplicateForkName = Boolean(fork && directory?.branches.some(row => row.display_name === fork.name.trim()))
@@ -396,6 +399,9 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
     {binding === 'saved_ancestry_required' ? <p role="alert">{cs
       ? 'Tento kompaktní snapshot nemá původní historii pro rozpis W52. K pokračování použijte úplný nebo vlastní archiv původní kariéry.'
       : 'This Compact snapshot lacks the Saved history required to schedule W52. Continue from a Full or Custom archive of the original career.'}</p>
+      : unreviewed ? <p role="alert">{cs
+        ? 'Výchozí soubor hráčů se liší od ověřeného profilu ATP W52. K dispozici jsou běžné nástroje importované kariéry.'
+        : 'The initial player pool differs from the reviewed ATP W52 profile. Standard imported career controls are available.'}</p>
       : unresolved ? <p role="alert">{cs
         ? 'Profil ATP W52 se nepodařilo ověřit. Před pokračováním stránku znovu načtěte.'
         : 'The ATP W52 profile could not be verified. Reload the page before continuing.'}</p>

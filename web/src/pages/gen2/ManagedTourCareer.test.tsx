@@ -43,6 +43,32 @@ describe('managed synthetic tournament UI', () => {
   })
   afterEach(() => {cleanup(); vi.unstubAllGlobals()})
 
+  it.each([atpSeasonId, IMPORTED_NATIVE_PROFILE_ID])(
+    'keeps Saved history without offering a reviewed Schedule for a foreign pool (%s)', async id => {
+      const current = view(1)
+      current.state.week.calendar = {...clock, season_count:3}
+      const imported_w52 = {schema_version:'managed_w52_binding.v1', profile_id:atpSeasonId,
+        source_fingerprint:'6daba78f03543e241799c58c0058cf25df75461c30cabf286620c6213f667b77',
+        status:'unreviewed_generation'}
+      const get = vi.fn(async () => json({...current, imported_w52, entry_portfolio:{saved_slot:null,edition_lists:[]},
+        pending_auto_entry:{edition_id:'entry-portfolio', stage:'schedule', command_id:'native-portfolio:schedule:0:1',
+          data:{schema_version:'native_entry_portfolio_slot.v1',stage:'schedule',ordinal:1,edition_id:null}},
+        transition_blockers:['native_auto_entry:schedule'],
+      },'proof'))
+      vi.stubGlobal('fetch',get)
+      const catalogue: TourProfile = {id, label:'ATP test key', kind:'tour', edition_id:'entry-portfolio',
+        entry_count:0, adoption_schema:'native_qmain_auto_entry.v1', auto_entry:true,
+        entryPortfolio:[{edition_id:'synthetic-large-0-1', label:'Test tournament'}]}
+      page(undefined,undefined,catalogue)
+      await screen.findByText('S1 · W1 · Saved')
+      expect(screen.getByRole('alert')).toHaveTextContent('initial player pool differs')
+      expect(screen.queryByRole('button',{name:/Schedule reviewed/})).not.toBeInTheDocument()
+      expect(screen.getByRole('button',{name:'Load Saved revisions'})).toBeEnabled()
+      expect(screen.getByRole('link',{name:/Open Saved career/})).toHaveAttribute('href','/viewer/gen2/runs/'+run)
+      expect(get).toHaveBeenCalledTimes(1)
+    },
+  )
+
   it.each([undefined, 'ready', 'saved_ancestry_required'])(
     'does not adopt an empty field or invent a missing W52 profile for an import (%s)', async status => {
       const current = view(1)

@@ -152,6 +152,27 @@ def _change(client, url, key, action, *, data=None, edition_id=None, save=True):
     return current.json()
 
 
+def _assert_open_pages(read, url, last_slot_id, confirmed_id, matches):
+    # The final slot and confirmation are separate Saved revisions in the same week.
+    counts = Counter(pid for m in matches for pid in (m["player_a_id"], m["player_b_id"]))
+    (player_id, count), = counts.most_common(1)
+    assert count > 1
+    own = [m for m in matches if player_id in (m["player_a_id"], m["player_b_id"])]
+    expected = sorted(own, key=lambda m: (m["slot"], m["match_id"]), reverse=True)
+    query = "/sport-history?" + urlencode({"kind": "player-open-matches", "player_id": player_id, "limit": 1})
+    source = f"{url}/saved-revisions/{last_slot_id}"
+    for offset, match in enumerate(expected):
+        page = read(source, f"{query}&offset={offset}")
+        assert page["total_rows"] == count and page["offset"] == offset
+        assert page["next_offset"] == (offset + 1 if offset + 1 < count else None)
+        assert page["rows"] == [match | {
+            "edition_id": EDITION, "edition_name": f"Generated {EDITION}", "season_index": 0, "week": 4,
+        }]
+    read(source, f"{query}&offset={count}", 409)
+    closed = read(f"{url}/saved-revisions/{confirmed_id}", query)
+    assert closed["rows"] == [] and closed["total_rows"] == 0 and closed["next_offset"] is None
+
+
 @pytest.mark.parametrize("kept_reader", [False, True], ids=["reopened", "kept-reader"])
 def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_path, monkeypatch, kept_reader):
     monkeypatch.setenv(saved_reader.FLAG, str(int(kept_reader)))
@@ -171,8 +192,8 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         first_slot = _change(client, url, "slot-1", "next-slot")
         first_slot_id = first_slot["saved_head_revision_id"]
         for slot in range(2, 5):
-            _change(client, url, f"slot-{slot}", "next-slot")
-        _change(client, url, "confirm", "confirm-result", edition_id=EDITION)
+            last_slot_id = _change(client, url, f"slot-{slot}", "next-slot")["saved_head_revision_id"]
+        confirmed_id = _change(client, url, "confirm", "confirm-result", edition_id=EDITION)["saved_head_revision_id"]
         state = _change(client, url, "w5", "transition")
         final_id = state["saved_head_revision_id"]
         saved = f"{url}/saved-revisions/{final_id}"
@@ -237,6 +258,24 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         old_match = f"{url}/saved-revisions/{first_slot_id}"
         first_details = read(old_match, params(first_id))["matches"]
         assert first_details == batch["matches"][1:]
+        open_player = first_details[0]["player_a_id"]
+        open_query = "/sport-history?" + urlencode({"kind": "player-open-matches", "player_id": open_player})
+        from tests.api.test_gen2_managed_viewer_entries import _saved_bytes
+
+        before_open = _saved_bytes(root)
+        _assert_open_pages(read, url, last_slot_id, confirmed_id, matches)
+        open_page = read(old_match, open_query)
+        assert _saved_bytes(root) == before_open
+        assert open_page["total_rows"] == 1
+        (open_row,) = open_page["rows"]
+        assert open_row == by_match[first_id] | {
+            "edition_id": EDITION, "edition_name": f"Generated {EDITION}", "season_index": 0, "week": 4,
+        }
+        assert read(early, open_query)["rows"] == []
+        assert read(saved, open_query)["rows"] == []
+        read(old_match, open_query + "&offset=1", 409)
+        read(old_match, "/sport-history?kind=player-open-matches&player_id=foreign-player", 409)
+        read(old_match, "/sport-history?kind=player-open-matches", 422)
         read(old_match, params(first_id, later_id), 409)
         read(early, params(first_id), 409)
         results = read(saved, f"/sport-history?kind=results&edition_id={EDITION}")["rows"]
@@ -296,6 +335,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         fork_url = route(fork, "calendar-tour")
         fork_history = f"{fork_url}/saved-revisions/"
         assert read(fork_history + first_slot_id, params(first_id))["matches"] == first_details
+        assert read(fork_history + first_slot_id, open_query)["rows"] == open_page["rows"]
         read(fork_history + final_id, params(later_id), 409)
         read(fork_history + final_id, contributions_query, 409)
         read(fork_history + final_id, player_history, 409)
@@ -304,7 +344,14 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         assert read(fork_history + first_slot_id, result_query)["rows"] == []
         assert read(fork_history + first_slot_id, player_history)["rows"][0]["week"] == 4
         assert not read(fork_history + first_slot_id, contributions_query)["rows"]
-        fork_snapshot = call(client, "GET", fork_url, 200).headers[POS]
+        fork_view = call(client, "GET", fork_url, 200)
+        own_id = fork_view.json()["saved_head_revision_id"]
+        fork_page = read(fork_history + own_id, open_query)
+        assert fork_page["revision_id"] == own_id
+        assert fork_page["branch_id"] == fork["branch_id"] != open_page["branch_id"]
+        assert fork_page["rows"] == open_page["rows"]
+        read(fork_history + final_id, open_query, 409)
+        fork_snapshot = fork_view.headers[POS]
         restore_at = fork_history + initial["saved_head_revision_id"]
         restore = read(restore_at, "/restore-preflight")["review"]
         restored = call(client, "POST", restore_at + "/restore", 201, snapshot=fork_snapshot, data={
@@ -315,6 +362,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         read(fork_history + restored, contributions_query, 409)
         read(fork_history + restored, player_matches, 409)
         assert read(fork_history + restored, result_query)["rows"] == []
+        assert read(fork_history + restored, open_query)["rows"] == []
         assert read(fork_history + restored, player_history)["rows"] == read(early, player_history)["rows"]
         assert read(saved, contributions_query) == breakdown
 
@@ -325,14 +373,17 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         read(foreign_revision, player_matches, 409)
         read(foreign_revision, player_history, 409)
         read(foreign_revision, result_query, 409)
+        read(foreign_revision, open_query, 409)
         assert _change(client, url, "dirty-w6", "transition", save=False)["state"]["week"]["week"] == 6
         assert read(saved, "/ranking?limit=3") == later_first
         assert read(saved, player_matches) == played
         assert read(saved, player_history)["total_rows"] == 5
         assert read(saved, result_query) == result_page
+        assert read(old_match, open_query) == open_page
 
     with serve_managed(root) as (client, _, __):
         assert call(client, "GET", saved + "/ranking?limit=3", 200).json() == later_first
+        assert read(old_match, open_query) == open_page
         assert read(saved, params(later_id, first_id)) == batch
         assert read(saved, player_matches) == played
         assert read(saved, player_history)["rows"][0]["fingerprint"] == breakdown["ranking_fingerprint"]

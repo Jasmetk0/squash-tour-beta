@@ -349,3 +349,60 @@ it.each(['valid','foreign player','unranked award'])('shows separately recorded 
   await click('Back · Players in Saved world')
   expect(await screen.findByRole('button',{name:'Simulated history · history-player'})).toBeInTheDocument()
 })
+
+
+it.each(['valid','foreign','empty','duplicate','wrong-week'])('checks Saved unconfirmed matches (%s)', async scenario => {
+  const foreign = scenario === 'foreign'
+  const pid = 'history-player'
+  const network = vi.fn((path:string) => {
+    const params = new URL(path,'http://127.0.0.1').searchParams
+    if (path.includes('/match-details?')) {
+      const match = {
+        ...matches[0],player_a_id:pid,winner_player_id:pid,season_index:0,week:5,
+        sets_a:3,sets_b:0,termination_reason:'COMPLETED',rally_count:1,rally_offset:0,next_rally_offset:null,
+        games:[{number:1,points_a:11,points_b:7,ended_by_retirement:false}],
+        rallies:[{index:1,set:1,winner_player_id:pid,points_a:1,points_b:0,call:'POINT_AWARDED',event_hash:'e'.repeat(64)}],
+      }
+      return new Response(JSON.stringify({...envelope,schema_version:'gen2_managed_saved_match_details.v1',
+        matches:[match]}),{headers:{'Content-Type':'application/json'}})
+    }
+    const kind = params.get('kind')
+    const rows = kind === 'players' ? [{player_id:pid,display_name:'Simulated history'}]
+      : kind === 'player-publications' ? [] : [{
+        ...matches[0],player_a_id:foreign ? 'stranger' : pid,winner_player_id:foreign ? 'stranger' : pid,
+        edition_id:'edition-open',edition_name:'Open Cup',season_index:0,week:4,slot:1,
+        rally_count:scenario === 'empty' ? 0 : 1,
+      }]
+    const data = kind === 'player-open-matches' && scenario === 'duplicate' ? [...rows,...rows] : rows
+    return new Response(JSON.stringify({...envelope,schema_version:'gen2_managed_saved_sport_history.v1',
+      kind,edition_id:params.get('edition_id'),player_id:params.get('player_id'),offset:0,
+      next_offset:null,total_rows:data.length,rows:data}),{headers:{'Content-Type':'application/json'}})
+  })
+  vi.stubGlobal('fetch',network)
+  localStorage.setItem('squash-engine-language-v1','en')
+  render(<LanguageProvider><ManagedSavedSport view={view} row={row} locked={false}/></LanguageProvider>)
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button',{name:'Players in Saved world'}))
+  await user.click(await screen.findByRole('button',{name:'Simulated history · history-player'}))
+  await user.click(await screen.findByRole('button',{name:'Matches in unconfirmed tournaments'}))
+  if (foreign || scenario === 'empty' || scenario === 'duplicate') {
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved sport history')
+    expect(screen.queryByText(/Open Cup/)).not.toBeInTheDocument()
+    return
+  }
+  expect(await screen.findByText(/Open Cup · S1 · W4 · Slot 1/)).toBeInTheDocument()
+  expect(screen.getByRole('checkbox')).toBeInTheDocument()
+  const query = new URL(network.mock.calls[2][0],'http://127.0.0.1').searchParams
+  expect(query.get('kind')).toBe('player-open-matches')
+  expect(query.get('player_id')).toBe(pid)
+  expect(query.get('edition_id')).toBeNull()
+  if (scenario === 'wrong-week') {
+    await user.click(screen.getByRole('checkbox'))
+    await user.click(screen.getByRole('button',{name:'Load selected match details (1/8)'}))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Saved match detail differs from the selected match')
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+    return
+  }
+  await user.click(screen.getByRole('button',{name:'Back · Player’s Official ranking history'}))
+  expect(screen.getByRole('button',{name:'Confirmed tournament history'})).toBeInTheDocument()
+})

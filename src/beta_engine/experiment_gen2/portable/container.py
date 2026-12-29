@@ -37,6 +37,8 @@ from beta_engine.experiment_gen2.portable.models import (
 )
 from beta_engine.experiment_gen2.portable.packed_blob import verify_packed_blob
 
+_RETAIN_BYTES_AT = 256 * 1024
+
 
 class _MemberWindowHashStream(io.RawIOBase):
     """Seekable single-member window stream that hashes and forwards ZIP bytes in one pass.
@@ -53,6 +55,7 @@ class _MemberWindowHashStream(io.RawIOBase):
         self._base_offset = 0
         self._pos = 0
         self._buf = bytearray()
+        self._tail = b""
         self._write_failed = False
 
     def writable(self) -> bool:
@@ -64,8 +67,11 @@ class _MemberWindowHashStream(io.RawIOBase):
     def tell(self) -> int:
         return self._pos
 
+    def _window_size(self) -> int:
+        return len(self._buf) + len(self._tail)
+
     def seek(self, offset: int, whence: int = io.SEEK_SET) -> int:
-        end = self._base_offset + len(self._buf)
+        end = self._base_offset + self._window_size()
         if whence == io.SEEK_SET:
             target = offset
         elif whence == io.SEEK_CUR:
@@ -83,6 +89,17 @@ class _MemberWindowHashStream(io.RawIOBase):
         data = memoryview(b)
         rel = self._pos - self._base_offset
         end = rel + len(data)
+        # ZIP_STORED sends a packed body and then patches its local header.
+        # Retain only immutable bytes, as a read-only suffix of the window.
+        if type(b) is bytes and len(b) >= _RETAIN_BYTES_AT and not self._tail and rel == len(self._buf):
+            self._tail = b
+            self._pos += len(data)
+            return len(data)
+
+        # Revert to one mutable buffer for a different write pattern.
+        if self._tail and (end > len(self._buf) or type(b) is not bytes):
+            self._buf.extend(self._tail)
+            self._tail = b""
         if rel > len(self._buf):
             self._buf.extend(b"\x00" * (rel - len(self._buf)))
         if rel == len(self._buf):
@@ -95,25 +112,30 @@ class _MemberWindowHashStream(io.RawIOBase):
     def commit_window(self) -> None:
         if self._write_failed:
             fail("storage_unavailable", "Cannot resume an incomplete archive write")
-        if not self._buf:
+        size = self._window_size()
+        if not size:
             return
         # Include the central directory committed by finalize(), not just payloads.
-        if self._base_offset + len(self._buf) > DEFAULT_MAX_ARCHIVE_BYTES:
+        if self._base_offset + size > DEFAULT_MAX_ARCHIVE_BYTES:
             fail("archive_too_large", "Archive exceeds supported size budget")
+        parts = (self._buf, self._tail)
         if self._sink is not None:
             # A partial write may already have advanced the sink. Never retry
             # that window or issue a digest for bytes that did not reach it.
             self._write_failed = True
-            written = self._sink.write(self._buf)
-            if written != len(self._buf):
-                fail("storage_unavailable", "Incomplete portable archive write")
+            for part in parts:
+                if part and self._sink.write(part) != len(part):
+                    fail("storage_unavailable", "Incomplete portable archive write")
             self._write_failed = False
-        self._hasher.update(self._buf)
-        self._base_offset += len(self._buf)
+        for part in parts:
+            if part:
+                self._hasher.update(part)
+        self._base_offset += size
         self._buf.clear()
+        self._tail = b""
 
     def finalize(self) -> tuple[int, str]:
-        if len(self._buf) > MAX_ZIP_DIRECTORY_BYTES:
+        if self._window_size() > MAX_ZIP_DIRECTORY_BYTES:
             fail("archive_too_large", "ZIP directory exceeds its size budget")
         self.commit_window()
         if self._sink is not None:

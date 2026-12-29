@@ -155,3 +155,14 @@ Oprava při chybě ponechá jen neplatné okno pro úklid ve stejné logické po
 | 8 MiB | 9 440 413 B | 3 482 B |
 
 Samostatná sonda spustila `tracemalloc.start()` po vytvoření těla, okna a cíle a před otevřením archivu. Pro soubor `blobs/` s 64 znaky za lomítkem vyvolá `BytesIO.write` záměrný `OSError` u těla. Zaznamená se `tracemalloc.get_traced_memory()[1]` po opuštění kontextu archivu. Měří se alokace Pythonu po startu sondy, bez vstupu a bez vlivu nativních alokací na RSS. [Regresní testy](../../tests/experiment_gen2/test_gen2_portable_member_window.py) ověřují velikost mezilehlého bufferu, výjimku a nepřítomnost otisku po chybě. Neobsahují časový limit ani závislost na konkrétním alokátoru.
+
+### Opakování po ošetření chyb při zápisu
+
+[Všech osm nových průchodů W61](../../tools/gen2_perf_lab/results/20261229/portable/zip-final-w61.json) v pořadí A B B A B A A B. A je původní engine, B obsahuje i opravu selhaného okna (`53f97abd8`). Stejný procesor 3, samostatné procesy pro Preview a Export. Jiné úlohy využívaly zbytek kvóty. Všech osm výsledků má při shodě celého Preview, uložené hlavy a skutečného výstupu totožný archiv 857 527 915 B s SHA-256 `709bcd50cae90f56e9609813b14df9f784320a8d52e7596402e236ba299adf6c`.
+
+| W61, mediány | RSS A → B v KiB | Změna | Wall A → B v s | CPU A → B v s |
+|---|---:|---:|---:|---:|
+| Preview | 101 566 → 81 304 | −19,95 % | 24,00 → 22,91 | 23,12 → 22,23 |
+| Export | 101 546 → 81 068 | −20,17 % | 25,90 → 27,43 | 24,21 → 26,36 |
+
+Každý průchod B měl nižší RSS než kterýkoliv průchod A. V této sérii byl medián wall exportu o 5,92 % vyšší a CPU o 8,89 % vyšší. V jednom páru se doba exportu zhoršila o 47,45 %. Původní kratší série vyšla časově příznivěji. Rozhodnutí o paměti vychází z opakovaných špiček, pro čas exportu je třeba zohlednit i toto zhoršení.

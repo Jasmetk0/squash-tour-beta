@@ -1,0 +1,190 @@
+{
+  "affinity": [
+    3
+  ],
+  "archive_bytes": 857527915,
+  "archive_readers": 0,
+  "archive_sha256": "709bcd50cae90f56e9609813b14df9f784320a8d52e7596402e236ba299adf6c",
+  "base": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+  "candidate": "53f97abd8",
+  "heads": {
+    "branch-007d03923e486c4cd3d973031ce07a0a": [
+      "rev-000628",
+      "94670709da143176754598c7ec5ec6134641a983b6f85f6fb73bbeefe4f5470a"
+    ]
+  },
+  "metrics": {
+    "export": {
+      "cpu_ns": {
+        "change_pct": 8.888,
+        "median_a": 24208661694.0,
+        "median_b": 26360261393.0,
+        "paired_pct": [
+          8.85,
+          54.223,
+          13.822,
+          3.475
+        ]
+      },
+      "peak_rss_kib": {
+        "change_pct": -20.166,
+        "median_a": 101546.0,
+        "median_b": 81068.0,
+        "paired_pct": [
+          -19.931,
+          -19.329,
+          -21.559,
+          -20.146
+        ]
+      },
+      "wall_ns": {
+        "change_pct": 5.921,
+        "median_a": 25897413180.0,
+        "median_b": 27430826889.5,
+        "paired_pct": [
+          -0.197,
+          47.45,
+          12.066,
+          2.184
+        ]
+      }
+    },
+    "preview": {
+      "cpu_ns": {
+        "change_pct": -3.862,
+        "median_a": 23120600060.0,
+        "median_b": 22227694232.0,
+        "paired_pct": [
+          3.615,
+          27.247,
+          -0.9,
+          -9.615
+        ]
+      },
+      "peak_rss_kib": {
+        "change_pct": -19.95,
+        "median_a": 101566.0,
+        "median_b": 81304.0,
+        "paired_pct": [
+          -19.145,
+          -20.206,
+          -19.689,
+          -19.84
+        ]
+      },
+      "wall_ns": {
+        "change_pct": -4.558,
+        "median_a": 24002220867.5,
+        "median_b": 22908094626.0,
+        "paired_pct": [
+          3.549,
+          21.953,
+          -1.993,
+          -9.646
+        ]
+      }
+    }
+  },
+  "observations": [
+    {
+      "export": {
+        "cpu_ns": 23485550110,
+        "peak_rss_kib": 101572,
+        "wall_ns": 25953010695
+      },
+      "preview": {
+        "cpu_ns": 20191475244,
+        "peak_rss_kib": 100452,
+        "wall_ns": 20294805981
+      }
+    },
+    {
+      "export": {
+        "cpu_ns": 25564100374,
+        "peak_rss_kib": 81328,
+        "wall_ns": 25901768016
+      },
+      "preview": {
+        "cpu_ns": 20921359933,
+        "peak_rss_kib": 81220,
+        "wall_ns": 21015058329
+      }
+    },
+    {
+      "export": {
+        "cpu_ns": 39093105123,
+        "peak_rss_kib": 81068,
+        "wall_ns": 39480859988
+      },
+      "preview": {
+        "cpu_ns": 29095294305,
+        "peak_rss_kib": 81096,
+        "wall_ns": 29304528369
+      }
+    },
+    {
+      "export": {
+        "cpu_ns": 25348476211,
+        "peak_rss_kib": 100492,
+        "wall_ns": 26775726857
+      },
+      "preview": {
+        "cpu_ns": 22865265463,
+        "peak_rss_kib": 101632,
+        "wall_ns": 24029401786
+      }
+    },
+    {
+      "export": {
+        "cpu_ns": 27156422412,
+        "peak_rss_kib": 80032,
+        "wall_ns": 28959885763
+      },
+      "preview": {
+        "cpu_ns": 23165588731,
+        "peak_rss_kib": 81596,
+        "wall_ns": 24153772441
+      }
+    },
+    {
+      "export": {
+        "cpu_ns": 23858608080,
+        "peak_rss_kib": 102028,
+        "wall_ns": 25841815665
+      },
+      "preview": {
+        "cpu_ns": 23375934657,
+        "peak_rss_kib": 101600,
+        "wall_ns": 24644942676
+      }
+    },
+    {
+      "export": {
+        "cpu_ns": 24558715308,
+        "peak_rss_kib": 101520,
+        "wall_ns": 25303601220
+      },
+      "preview": {
+        "cpu_ns": 23554561797,
+        "peak_rss_kib": 101532,
+        "wall_ns": 23975039949
+      }
+    },
+    {
+      "export": {
+        "cpu_ns": 25412170471,
+        "peak_rss_kib": 81068,
+        "wall_ns": 25856211377
+      },
+      "preview": {
+        "cpu_ns": 21289799733,
+        "peak_rss_kib": 81388,
+        "wall_ns": 21662416811
+      }
+    }
+  ],
+  "order": "ABBABAAB",
+  "profile": "fast",
+  "readers": 1,
+  "source_sha256": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559"
+}

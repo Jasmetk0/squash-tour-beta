@@ -422,7 +422,6 @@ class StaminaTransition(BaseModel):
             raise ValueError("stamina transition hash mismatch")
         return self
 
-
     @classmethod
     def _validate_player_step(
         cls,

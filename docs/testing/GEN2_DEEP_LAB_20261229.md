@@ -97,6 +97,8 @@ Obě kopie srovnávejte na stejné sadě CPU. Příkaz `python -m tools.compare_
 
 ### Serializace skutečných modelů
 
+[Rozpad každého Save](GEN2_LAB_SAVE_20261229.md) spojuje nezávislé časovače komprese, volání SQLite a převzetí stavu s počty skutečně vložených těl. Používá stejný FAX runner.
+
 [W06, všechna čtyři měření](../../tools/gen2_perf_lab/results/20261229/storage/writer-w06.json) vznikla v pořadí Python, nativní, nativní, Python. Každý proces nejprve úplně otevřel stejnou kariéru s profilem `fast`. V intervalech kódování zpracoval 7 slotů a 2 přechody z aktivního okna, celkem 175 357 460 B. Po každé operaci mimo interval porovnal každý bajt proti znovu načtené a ověřené uložené události. V nativním průchodu zapsal všech devět modelů přímo. Jde o již existující schopnost základu.
 
 | Operace | Průměr wall s | Průměr CPU s | Souhrnná propustnost MiB/s | Špičky procesů MiB |

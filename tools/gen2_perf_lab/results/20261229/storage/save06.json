@@ -1,0 +1,1078 @@
+{
+  "actual_increments": {
+    "index.inserted": 13,
+    "inserted.body_bytes": 20120081,
+    "inserted.count": 67,
+    "revisions": 11
+  },
+  "command_digest": "f7bfaea0e7d30b56508d9381708b8af36bfb5b244e615e54ab0572fdb99f75e3",
+  "hash_seed": "0",
+  "indexed_destination": "w06",
+  "indexed_source": "w05",
+  "output_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+  "peak_rss_kib": 637896,
+  "runtime": {
+    "affinity": [
+      0,
+      4
+    ],
+    "native_binary_sha256": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+    "python": "3.12.14",
+    "settings": {
+      "BETA_ENGINE_MATCH_WORKERS": "0",
+      "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+      "SQUASH_GEN2_ARCHIVE_READERS": "0",
+      "SQUASH_GEN2_COMPACT_HISTORY": "1",
+      "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+      "SQUASH_GEN2_CONTENT_GUARD": "1",
+      "SQUASH_GEN2_CPP_CANONICAL": "on",
+      "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+      "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+      "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+      "SQUASH_GEN2_FINALS_AHEAD": "1",
+      "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+      "SQUASH_GEN2_MATCH_WORKERS": "0",
+      "SQUASH_GEN2_MAX_READERS": "1",
+      "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+      "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+      "SQUASH_GEN2_PROFILE": "fast",
+      "SQUASH_GEN2_SAVED_READER": "1",
+      "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+      "SQUASH_GEN2_SLOT_WORKERS": "1",
+      "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+      "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+      "SQUASH_GEN2_THREADED_DEFLATE": "1",
+      "SQUASH_GEN2_VERIFIED_HEADS": "process",
+      "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+    },
+    "sport_math_available": false,
+    "sport_math_calls": {
+      "fallback": 80,
+      "native": 0,
+      "replay": 0
+    },
+    "sqlite": "3.53.1",
+    "zlib": "1.3.2"
+  },
+  "source_sha256": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+  "summary": {
+    "by_action": {
+      "confirm-result": {
+        "commands": 2,
+        "phase_ns_per_command": {
+          "_after_save": {
+            "calls": 2,
+            "cpu": 56774,
+            "max": 32239,
+            "median": 28353.0,
+            "p95": 32239,
+            "wall": 56706
+          },
+          "_put_utf8": {
+            "calls": 8,
+            "cpu": 1607869,
+            "max": 883120,
+            "median": 804006.5,
+            "p95": 883120,
+            "wall": 1608013
+          },
+          "_save_parts": {
+            "calls": 2,
+            "cpu": 6175252,
+            "max": 3375398,
+            "median": 3085846.5,
+            "p95": 3375398,
+            "wall": 6171693
+          },
+          "compress": {
+            "calls": 8,
+            "cpu": 1392268,
+            "max": 776401,
+            "median": 695623.5,
+            "p95": 776401,
+            "wall": 1391247
+          },
+          "flush": {
+            "calls": 2,
+            "cpu": 1684663,
+            "max": 924774,
+            "median": 842460.0,
+            "p95": 924774,
+            "wall": 1684920
+          },
+          "save": {
+            "calls": 2,
+            "cpu": 9104987,
+            "max": 5400080,
+            "median": 5039050.5,
+            "p95": 5400080,
+            "wall": 10078101
+          },
+          "sql_commit": {
+            "calls": 2,
+            "cpu": 319757,
+            "max": 712885,
+            "median": 645963.5,
+            "p95": 712885,
+            "wall": 1291927
+          },
+          "sql_insert_blob": {
+            "calls": 8,
+            "cpu": 96363,
+            "max": 53582,
+            "median": 48063.0,
+            "p95": 53582,
+            "wall": 96126
+          }
+        },
+        "totals": {
+          "deflate.body_bytes": 23790,
+          "deflate.raw_bytes": 97203,
+          "index.attempted": 0,
+          "index.inserted": 0,
+          "inserted.body_bytes": 23790,
+          "inserted.count": 8,
+          "inserted.raw_bytes": 97203,
+          "pending.str.chars": 97203,
+          "pending.str.count": 8,
+          "pending.str.object_bytes": 97531,
+          "pending.str.utf8_bytes": 97203,
+          "pending_at_save": 4,
+          "stage.pre_save.new.count": 4,
+          "stage.pre_save.new.str_chars": 75684,
+          "stage.save.duplicate_stored.count": 16,
+          "stage.save.duplicate_stored.str_chars": 4154912,
+          "stage.save.new.count": 4,
+          "stage.save.new.str_chars": 21519
+        }
+      },
+      "next-slot": {
+        "commands": 7,
+        "phase_ns_per_command": {
+          "_after_save": {
+            "calls": 7,
+            "cpu": 3986440,
+            "max": 1000367,
+            "median": 388414,
+            "p95": 1000367,
+            "wall": 3981237
+          },
+          "_put_utf8": {
+            "calls": 37,
+            "cpu": 2309373710,
+            "max": 445229945,
+            "median": 107745066,
+            "p95": 445229945,
+            "wall": 1180964742
+          },
+          "_save_parts": {
+            "calls": 7,
+            "cpu": 22851152,
+            "max": 3521285,
+            "median": 3194845,
+            "p95": 3521285,
+            "wall": 22809138
+          },
+          "compress": {
+            "calls": 37,
+            "cpu": 2288855934,
+            "max": 434045391,
+            "median": 106775322,
+            "p95": 434045391,
+            "wall": 1160419440
+          },
+          "flush": {
+            "calls": 7,
+            "cpu": 2310060898,
+            "max": 445422887,
+            "median": 107813878,
+            "p95": 445422887,
+            "wall": 1181653122
+          },
+          "save": {
+            "calls": 7,
+            "cpu": 2393269273,
+            "max": 511673074,
+            "median": 115932686,
+            "p95": 511673074,
+            "wall": 1313284724
+          },
+          "sql_commit": {
+            "calls": 7,
+            "cpu": 45275281,
+            "max": 59278173,
+            "median": 3329150,
+            "p95": 59278173,
+            "wall": 93684810
+          },
+          "sql_insert_blob": {
+            "calls": 37,
+            "cpu": 19113138,
+            "max": 10862951,
+            "median": 739927,
+            "p95": 10862951,
+            "wall": 19102784
+          }
+        },
+        "totals": {
+          "deflate.body_bytes": 17327237,
+          "deflate.raw_bytes": 160294147,
+          "index.attempted": 0,
+          "index.inserted": 0,
+          "inserted.body_bytes": 17327237,
+          "inserted.count": 37,
+          "inserted.raw_bytes": 160294147,
+          "pending.bytes.count": 7,
+          "pending.bytes.object_bytes": 160088881,
+          "pending.bytes.utf8_bytes": 160088650,
+          "pending.str.chars": 205497,
+          "pending.str.count": 30,
+          "pending.str.object_bytes": 206727,
+          "pending.str.utf8_bytes": 205497,
+          "pending_at_save": 16,
+          "stage.pre_save.duplicate_stored.count": 15,
+          "stage.pre_save.duplicate_stored.str_chars": 586326,
+          "stage.pre_save.new.bytes": 160088650,
+          "stage.pre_save.new.count": 16,
+          "stage.pre_save.new.str_chars": 126166,
+          "stage.save.duplicate_stored.count": 49,
+          "stage.save.duplicate_stored.str_chars": 14534499,
+          "stage.save.new.count": 21,
+          "stage.save.new.str_chars": 79331
+        }
+      },
+      "resolve-live-entry": {
+        "commands": 1,
+        "phase_ns_per_command": {
+          "_after_save": {
+            "calls": 1,
+            "cpu": 45247,
+            "max": 45298,
+            "median": 45298,
+            "p95": 45298,
+            "wall": 45298
+          },
+          "_put_utf8": {
+            "calls": 3,
+            "cpu": 123973389,
+            "max": 64089957,
+            "median": 64089957,
+            "p95": 64089957,
+            "wall": 64089957
+          },
+          "_save_parts": {
+            "calls": 1,
+            "cpu": 4307008,
+            "max": 4304888,
+            "median": 4304888,
+            "p95": 4304888,
+            "wall": 4304888
+          },
+          "compress": {
+            "calls": 3,
+            "cpu": 123264897,
+            "max": 63376653,
+            "median": 63376653,
+            "p95": 63376653,
+            "wall": 63376653
+          },
+          "flush": {
+            "calls": 1,
+            "cpu": 124867366,
+            "max": 64982654,
+            "median": 64982654,
+            "p95": 64982654,
+            "wall": 64982654
+          },
+          "save": {
+            "calls": 1,
+            "cpu": 132632330,
+            "max": 74642854,
+            "median": 74642854,
+            "p95": 74642854,
+            "wall": 74642854
+          },
+          "sql_commit": {
+            "calls": 1,
+            "cpu": 2305544,
+            "max": 4199569,
+            "median": 4199569,
+            "p95": 4199569,
+            "wall": 4199569
+          },
+          "sql_insert_blob": {
+            "calls": 3,
+            "cpu": 510157,
+            "max": 509709,
+            "median": 509709,
+            "p95": 509709,
+            "wall": 509709
+          }
+        },
+        "totals": {
+          "deflate.body_bytes": 1250846,
+          "deflate.raw_bytes": 7255665,
+          "index.attempted": 0,
+          "index.inserted": 0,
+          "inserted.body_bytes": 1250846,
+          "inserted.count": 3,
+          "inserted.raw_bytes": 7255665,
+          "pending.str.chars": 7255665,
+          "pending.str.count": 3,
+          "pending.str.object_bytes": 7255788,
+          "pending.str.utf8_bytes": 7255665,
+          "pending_at_save": 1,
+          "stage.pre_save.new.count": 1,
+          "stage.pre_save.new.str_chars": 7245371,
+          "stage.save.duplicate_stored.count": 8,
+          "stage.save.duplicate_stored.str_chars": 2076987,
+          "stage.save.new.count": 2,
+          "stage.save.new.str_chars": 10294
+        }
+      },
+      "transition": {
+        "commands": 1,
+        "phase_ns_per_command": {
+          "_after_save": {
+            "calls": 1,
+            "cpu": 24952444,
+            "max": 24948688,
+            "median": 24948688,
+            "p95": 24948688,
+            "wall": 24948688
+          },
+          "_put_utf8": {
+            "calls": 19,
+            "cpu": 210018648,
+            "max": 120894757,
+            "median": 120894757,
+            "p95": 120894757,
+            "wall": 120894757
+          },
+          "_save_parts": {
+            "calls": 1,
+            "cpu": 3370947,
+            "max": 3368718,
+            "median": 3368718,
+            "p95": 3368718,
+            "wall": 3368718
+          },
+          "compress": {
+            "calls": 19,
+            "cpu": 208902633,
+            "max": 119762241,
+            "median": 119762241,
+            "p95": 119762241,
+            "wall": 119762241
+          },
+          "flush": {
+            "calls": 1,
+            "cpu": 211753988,
+            "max": 122627291,
+            "median": 122627291,
+            "p95": 122627291,
+            "wall": 122627291
+          },
+          "save": {
+            "calls": 1,
+            "cpu": 242486877,
+            "max": 154867410,
+            "median": 154867410,
+            "p95": 154867410,
+            "wall": 154867410
+          },
+          "sql_commit": {
+            "calls": 1,
+            "cpu": 1490703,
+            "max": 2996326,
+            "median": 2996326,
+            "p95": 2996326,
+            "wall": 2996326
+          },
+          "sql_insert_blob": {
+            "calls": 19,
+            "cpu": 716221,
+            "max": 715899,
+            "median": 715899,
+            "p95": 715899,
+            "wall": 715899
+          }
+        },
+        "totals": {
+          "deflate.body_bytes": 1518208,
+          "deflate.raw_bytes": 9530468,
+          "index.attempted": 13,
+          "index.inserted": 13,
+          "inserted.body_bytes": 1518208,
+          "inserted.count": 19,
+          "inserted.raw_bytes": 9530468,
+          "pending.str.chars": 9530464,
+          "pending.str.count": 19,
+          "pending.str.object_bytes": 10443949,
+          "pending.str.utf8_bytes": 9530468,
+          "pending_at_save": 13,
+          "stage.pre_save.new.count": 13,
+          "stage.pre_save.new.str_chars": 9367075,
+          "stage.save.duplicate_stored.count": 4,
+          "stage.save.duplicate_stored.str_chars": 1950388,
+          "stage.save.new.count": 6,
+          "stage.save.new.str_chars": 163389
+        }
+      }
+    },
+    "max_command": {
+      "deflate.body_bytes": 6690352,
+      "deflate.raw_bytes": 63667132,
+      "index.attempted": 13,
+      "index.inserted": 13,
+      "inserted.body_bytes": 6690352,
+      "inserted.count": 19,
+      "inserted.raw_bytes": 63667132,
+      "largest_body_bytes": 6682150,
+      "largest_raw_bytes": 63638774,
+      "pending.bytes.count": 1,
+      "pending.bytes.object_bytes": 63638807,
+      "pending.bytes.utf8_bytes": 63638774,
+      "pending.str.chars": 9530464,
+      "pending.str.count": 19,
+      "pending.str.object_bytes": 10443949,
+      "pending.str.utf8_bytes": 9530468,
+      "pending_at_save": 13,
+      "stage.pre_save.duplicate_stored.count": 3,
+      "stage.pre_save.duplicate_stored.str_chars": 146627,
+      "stage.pre_save.new.bytes": 63638774,
+      "stage.pre_save.new.count": 13,
+      "stage.pre_save.new.str_chars": 9367075,
+      "stage.save.duplicate_stored.count": 8,
+      "stage.save.duplicate_stored.str_chars": 2077456,
+      "stage.save.new.count": 6,
+      "stage.save.new.str_chars": 163389
+    },
+    "per_command": {
+      "_after_save": {
+        "calls": 11,
+        "cpu": 29040905,
+        "max": 24948688,
+        "median": 364399,
+        "p95": 24948688,
+        "wall": 29031929
+      },
+      "_put_utf8": {
+        "calls": 67,
+        "cpu": 2644973616,
+        "max": 445229945,
+        "median": 65814469,
+        "p95": 445229945,
+        "wall": 1367557469
+      },
+      "_save_parts": {
+        "calls": 11,
+        "cpu": 36704359,
+        "max": 4304888,
+        "median": 3368718,
+        "p95": 4304888,
+        "wall": 36654437
+      },
+      "compress": {
+        "calls": 67,
+        "cpu": 2622415732,
+        "max": 434045391,
+        "median": 64995505,
+        "p95": 434045391,
+        "wall": 1344949581
+      },
+      "flush": {
+        "calls": 11,
+        "cpu": 2648366915,
+        "max": 445422887,
+        "median": 65883304,
+        "p95": 445422887,
+        "wall": 1370947987
+      },
+      "save": {
+        "calls": 11,
+        "cpu": 2777493467,
+        "max": 511673074,
+        "median": 74642854,
+        "p95": 511673074,
+        "wall": 1552873089
+      },
+      "sql_commit": {
+        "calls": 11,
+        "cpu": 49391285,
+        "max": 59278173,
+        "median": 2996326,
+        "p95": 59278173,
+        "wall": 102172632
+      },
+      "sql_insert_blob": {
+        "calls": 67,
+        "cpu": 20435879,
+        "max": 10862951,
+        "median": 603560,
+        "p95": 10862951,
+        "wall": 20424518
+      }
+    },
+    "phases": {
+      "_after_save": {
+        "calls": 11,
+        "cpu_ns": 29040905,
+        "max_command_cpu_ns": 24952444,
+        "max_command_wall_ns": 24948688,
+        "max_wall_ns": 24948688,
+        "other_cpu_ns": 29040905,
+        "other_wall_ns": 29031929,
+        "wall_ns": 29031929
+      },
+      "_put_utf8": {
+        "calls": 67,
+        "cpu_ns": 2644973616,
+        "max_command_cpu_ns": 876015019,
+        "max_command_wall_ns": 445229945,
+        "max_wall_ns": 444322477,
+        "other_cpu_ns": 2122005,
+        "other_wall_ns": 2183370,
+        "wall_ns": 1367557469
+      },
+      "_save_parts": {
+        "calls": 11,
+        "cpu_ns": 36704359,
+        "max_command_cpu_ns": 4307008,
+        "max_command_wall_ns": 4304888,
+        "max_wall_ns": 4304888,
+        "other_cpu_ns": 36704359,
+        "other_wall_ns": 36654437,
+        "wall_ns": 36654437
+      },
+      "compress": {
+        "calls": 67,
+        "cpu_ns": 2622415732,
+        "max_command_cpu_ns": 864834433,
+        "max_command_wall_ns": 434045391,
+        "max_wall_ns": 433553799,
+        "other_cpu_ns": 2622415732,
+        "other_wall_ns": 1344949581,
+        "wall_ns": 1344949581
+      },
+      "finals_ahead.after_save": {
+        "calls": 11,
+        "cpu_ns": 1477174,
+        "max_command_cpu_ns": 343189,
+        "max_command_wall_ns": 342707,
+        "max_wall_ns": 342707,
+        "other_cpu_ns": 1477174,
+        "other_wall_ns": 1475215,
+        "wall_ns": 1475215
+      },
+      "flush": {
+        "calls": 11,
+        "cpu_ns": 2648366915,
+        "max_command_cpu_ns": 876207495,
+        "max_command_wall_ns": 445422887,
+        "max_wall_ns": 445422887,
+        "other_cpu_ns": 3393299,
+        "other_wall_ns": 3390518,
+        "wall_ns": 1370947987
+      },
+      "index_put": {
+        "calls": 11,
+        "cpu_ns": 194026,
+        "max_command_cpu_ns": 87060,
+        "max_command_wall_ns": 87061,
+        "max_wall_ns": 87061,
+        "other_cpu_ns": 86416,
+        "other_wall_ns": 87139,
+        "wall_ns": 194181
+      },
+      "move_branch": {
+        "calls": 11,
+        "cpu_ns": 173919,
+        "max_command_cpu_ns": 37896,
+        "max_command_wall_ns": 37797,
+        "max_wall_ns": 37797,
+        "other_cpu_ns": 173919,
+        "other_wall_ns": 174032,
+        "wall_ns": 174032
+      },
+      "put_revision": {
+        "calls": 11,
+        "cpu_ns": 1293483,
+        "max_command_cpu_ns": 192395,
+        "max_command_wall_ns": 192380,
+        "max_wall_ns": 192380,
+        "other_cpu_ns": 841171,
+        "other_wall_ns": 841528,
+        "wall_ns": 1293720
+      },
+      "read_header": {
+        "calls": 11,
+        "cpu_ns": 716294,
+        "max_command_cpu_ns": 92407,
+        "max_command_wall_ns": 91828,
+        "max_wall_ns": 91828,
+        "other_cpu_ns": 716294,
+        "other_wall_ns": 715386,
+        "wall_ns": 715386
+      },
+      "save": {
+        "calls": 11,
+        "cpu_ns": 2777493467,
+        "max_command_cpu_ns": 905086119,
+        "max_command_wall_ns": 511673074,
+        "max_wall_ns": 511673074,
+        "other_cpu_ns": 10038502,
+        "other_wall_ns": 10115794,
+        "wall_ns": 1552873089
+      },
+      "sql_begin": {
+        "calls": 11,
+        "cpu_ns": 55824,
+        "max_command_cpu_ns": 7561,
+        "max_command_wall_ns": 7822,
+        "max_wall_ns": 7822,
+        "other_cpu_ns": 55824,
+        "other_wall_ns": 56196,
+        "wall_ns": 56196
+      },
+      "sql_commit": {
+        "calls": 11,
+        "cpu_ns": 49391285,
+        "max_command_cpu_ns": 21912697,
+        "max_command_wall_ns": 59278173,
+        "max_wall_ns": 59278173,
+        "other_cpu_ns": 49391285,
+        "other_wall_ns": 102172632,
+        "wall_ns": 102172632
+      },
+      "sql_insert_blob": {
+        "calls": 67,
+        "cpu_ns": 20435879,
+        "max_command_cpu_ns": 10866521,
+        "max_command_wall_ns": 10862951,
+        "max_wall_ns": 10522378,
+        "other_cpu_ns": 20435879,
+        "other_wall_ns": 20424518,
+        "wall_ns": 20424518
+      },
+      "sql_insert_index": {
+        "calls": 11,
+        "cpu_ns": 107610,
+        "max_command_cpu_ns": 75292,
+        "max_command_wall_ns": 75214,
+        "max_wall_ns": 75214,
+        "other_cpu_ns": 107610,
+        "other_wall_ns": 107042,
+        "wall_ns": 107042
+      },
+      "sql_insert_revision": {
+        "calls": 11,
+        "cpu_ns": 452312,
+        "max_command_cpu_ns": 110394,
+        "max_command_wall_ns": 110346,
+        "max_wall_ns": 110346,
+        "other_cpu_ns": 452312,
+        "other_wall_ns": 452192,
+        "wall_ns": 452192
+      },
+      "verified_heads.saved": {
+        "calls": 11,
+        "cpu_ns": 40781,
+        "max_command_cpu_ns": 12349,
+        "max_command_wall_ns": 12298,
+        "max_wall_ns": 12298,
+        "other_cpu_ns": 40781,
+        "other_wall_ns": 41580,
+        "wall_ns": 41580
+      }
+    },
+    "schema": "gen2.lab.save_profile.v1",
+    "selected_commands": [
+      {
+        "action": "resolve-live-entry",
+        "phases": {
+          "_after_save": {
+            "calls": 1,
+            "cpu_ns": 45247,
+            "max_wall_ns": 45298,
+            "other_cpu_ns": 45247,
+            "other_wall_ns": 45298,
+            "wall_ns": 45298
+          },
+          "_put_utf8": {
+            "calls": 3,
+            "cpu_ns": 123973389,
+            "max_wall_ns": 63761132,
+            "other_cpu_ns": 198335,
+            "other_wall_ns": 203595,
+            "wall_ns": 64089957
+          },
+          "_save_parts": {
+            "calls": 1,
+            "cpu_ns": 4307008,
+            "max_wall_ns": 4304888,
+            "other_cpu_ns": 4307008,
+            "other_wall_ns": 4304888,
+            "wall_ns": 4304888
+          },
+          "compress": {
+            "calls": 3,
+            "cpu_ns": 123264897,
+            "max_wall_ns": 63146777,
+            "other_cpu_ns": 123264897,
+            "other_wall_ns": 63376653,
+            "wall_ns": 63376653
+          },
+          "finals_ahead.after_save": {
+            "calls": 1,
+            "cpu_ns": 343189,
+            "max_wall_ns": 342707,
+            "other_cpu_ns": 343189,
+            "other_wall_ns": 342707,
+            "wall_ns": 342707
+          },
+          "flush": {
+            "calls": 1,
+            "cpu_ns": 124867366,
+            "max_wall_ns": 64982654,
+            "other_cpu_ns": 893977,
+            "other_wall_ns": 892697,
+            "wall_ns": 64982654
+          },
+          "index_put": {
+            "calls": 1,
+            "cpu_ns": 21231,
+            "max_wall_ns": 21272,
+            "other_cpu_ns": 8983,
+            "other_wall_ns": 9034,
+            "wall_ns": 21272
+          },
+          "move_branch": {
+            "calls": 1,
+            "cpu_ns": 37896,
+            "max_wall_ns": 37797,
+            "other_cpu_ns": 37896,
+            "other_wall_ns": 37797,
+            "wall_ns": 37797
+          },
+          "put_revision": {
+            "calls": 1,
+            "cpu_ns": 113488,
+            "max_wall_ns": 113531,
+            "other_cpu_ns": 73488,
+            "other_wall_ns": 73521,
+            "wall_ns": 113531
+          },
+          "read_header": {
+            "calls": 1,
+            "cpu_ns": 55633,
+            "max_wall_ns": 55594,
+            "other_cpu_ns": 55633,
+            "other_wall_ns": 55594,
+            "wall_ns": 55594
+          },
+          "save": {
+            "calls": 1,
+            "cpu_ns": 132632330,
+            "max_wall_ns": 74642854,
+            "other_cpu_ns": 518182,
+            "other_wall_ns": 521999,
+            "wall_ns": 74642854
+          },
+          "sql_begin": {
+            "calls": 1,
+            "cpu_ns": 5197,
+            "max_wall_ns": 5247,
+            "other_cpu_ns": 5197,
+            "other_wall_ns": 5247,
+            "wall_ns": 5247
+          },
+          "sql_commit": {
+            "calls": 1,
+            "cpu_ns": 2305544,
+            "max_wall_ns": 4199569,
+            "other_cpu_ns": 2305544,
+            "other_wall_ns": 4199569,
+            "wall_ns": 4199569
+          },
+          "sql_insert_blob": {
+            "calls": 3,
+            "cpu_ns": 510157,
+            "max_wall_ns": 486834,
+            "other_cpu_ns": 510157,
+            "other_wall_ns": 509709,
+            "wall_ns": 509709
+          },
+          "sql_insert_index": {
+            "calls": 1,
+            "cpu_ns": 12248,
+            "max_wall_ns": 12238,
+            "other_cpu_ns": 12248,
+            "other_wall_ns": 12238,
+            "wall_ns": 12238
+          },
+          "sql_insert_revision": {
+            "calls": 1,
+            "cpu_ns": 40000,
+            "max_wall_ns": 40010,
+            "other_cpu_ns": 40000,
+            "other_wall_ns": 40010,
+            "wall_ns": 40010
+          },
+          "verified_heads.saved": {
+            "calls": 1,
+            "cpu_ns": 12349,
+            "max_wall_ns": 12298,
+            "other_cpu_ns": 12349,
+            "other_wall_ns": 12298,
+            "wall_ns": 12298
+          }
+        },
+        "revision": "rev-000105",
+        "volume": {
+          "deflate.body_bytes": 1250846,
+          "deflate.raw_bytes": 7255665,
+          "index.attempted": 0,
+          "index.inserted": 0,
+          "inserted.body_bytes": 1250846,
+          "inserted.count": 3,
+          "inserted.raw_bytes": 7255665,
+          "largest_body_bytes": 1245136,
+          "largest_raw_bytes": 7245371,
+          "pending.str.chars": 7255665,
+          "pending.str.count": 3,
+          "pending.str.object_bytes": 7255788,
+          "pending.str.utf8_bytes": 7255665,
+          "pending_at_save": 1,
+          "stage.pre_save.new.count": 1,
+          "stage.pre_save.new.str_chars": 7245371,
+          "stage.save.duplicate_stored.count": 8,
+          "stage.save.duplicate_stored.str_chars": 2076987,
+          "stage.save.new.count": 2,
+          "stage.save.new.str_chars": 10294
+        }
+      },
+      {
+        "action": "next-slot",
+        "phases": {
+          "_after_save": {
+            "calls": 1,
+            "cpu_ns": 713429,
+            "max_wall_ns": 711804,
+            "other_cpu_ns": 713429,
+            "other_wall_ns": 711804,
+            "wall_ns": 711804
+          },
+          "_put_utf8": {
+            "calls": 5,
+            "cpu_ns": 876015019,
+            "max_wall_ns": 444322477,
+            "other_cpu_ns": 314065,
+            "other_wall_ns": 321603,
+            "wall_ns": 445229945
+          },
+          "_save_parts": {
+            "calls": 1,
+            "cpu_ns": 3013746,
+            "max_wall_ns": 3012543,
+            "other_cpu_ns": 3013746,
+            "other_wall_ns": 3012543,
+            "wall_ns": 3012543
+          },
+          "compress": {
+            "calls": 5,
+            "cpu_ns": 864834433,
+            "max_wall_ns": 433553799,
+            "other_cpu_ns": 864834433,
+            "other_wall_ns": 434045391,
+            "wall_ns": 434045391
+          },
+          "finals_ahead.after_save": {
+            "calls": 1,
+            "cpu_ns": 135842,
+            "max_wall_ns": 135795,
+            "other_cpu_ns": 135842,
+            "other_wall_ns": 135795,
+            "wall_ns": 135795
+          },
+          "flush": {
+            "calls": 1,
+            "cpu_ns": 876207495,
+            "max_wall_ns": 445422887,
+            "other_cpu_ns": 192476,
+            "other_wall_ns": 192942,
+            "wall_ns": 445422887
+          },
+          "index_put": {
+            "calls": 1,
+            "cpu_ns": 12569,
+            "max_wall_ns": 12609,
+            "other_cpu_ns": 10065,
+            "other_wall_ns": 10185,
+            "wall_ns": 12609
+          },
+          "move_branch": {
+            "calls": 1,
+            "cpu_ns": 16455,
+            "max_wall_ns": 16435,
+            "other_cpu_ns": 16455,
+            "other_wall_ns": 16435,
+            "wall_ns": 16435
+          },
+          "put_revision": {
+            "calls": 1,
+            "cpu_ns": 123383,
+            "max_wall_ns": 123366,
+            "other_cpu_ns": 84525,
+            "other_wall_ns": 84537,
+            "wall_ns": 123366
+          },
+          "read_header": {
+            "calls": 1,
+            "cpu_ns": 61812,
+            "max_wall_ns": 61823,
+            "other_cpu_ns": 61812,
+            "other_wall_ns": 61823,
+            "wall_ns": 61823
+          },
+          "save": {
+            "calls": 1,
+            "cpu_ns": 905086119,
+            "max_wall_ns": 511673074,
+            "other_cpu_ns": 2880619,
+            "other_wall_ns": 2889457,
+            "wall_ns": 511673074
+          },
+          "sql_begin": {
+            "calls": 1,
+            "cpu_ns": 4416,
+            "max_wall_ns": 4497,
+            "other_cpu_ns": 4416,
+            "other_wall_ns": 4497,
+            "wall_ns": 4497
+          },
+          "sql_commit": {
+            "calls": 1,
+            "cpu_ns": 21912697,
+            "max_wall_ns": 59278173,
+            "other_cpu_ns": 21912697,
+            "other_wall_ns": 59278173,
+            "wall_ns": 59278173
+          },
+          "sql_insert_blob": {
+            "calls": 5,
+            "cpu_ns": 10866521,
+            "max_wall_ns": 10522378,
+            "other_cpu_ns": 10866521,
+            "other_wall_ns": 10862951,
+            "wall_ns": 10862951
+          },
+          "sql_insert_index": {
+            "calls": 1,
+            "cpu_ns": 2504,
+            "max_wall_ns": 2424,
+            "other_cpu_ns": 2504,
+            "other_wall_ns": 2424,
+            "wall_ns": 2424
+          },
+          "sql_insert_revision": {
+            "calls": 1,
+            "cpu_ns": 38858,
+            "max_wall_ns": 38829,
+            "other_cpu_ns": 38858,
+            "other_wall_ns": 38829,
+            "wall_ns": 38829
+          },
+          "verified_heads.saved": {
+            "calls": 1,
+            "cpu_ns": 3656,
+            "max_wall_ns": 3685,
+            "other_cpu_ns": 3656,
+            "other_wall_ns": 3685,
+            "wall_ns": 3685
+          }
+        },
+        "revision": "rev-000106",
+        "volume": {
+          "deflate.body_bytes": 6690352,
+          "deflate.raw_bytes": 63667132,
+          "index.attempted": 0,
+          "index.inserted": 0,
+          "inserted.body_bytes": 6690352,
+          "inserted.count": 5,
+          "inserted.raw_bytes": 63667132,
+          "largest_body_bytes": 6682150,
+          "largest_raw_bytes": 63638774,
+          "pending.bytes.count": 1,
+          "pending.bytes.object_bytes": 63638807,
+          "pending.bytes.utf8_bytes": 63638774,
+          "pending.str.chars": 28358,
+          "pending.str.count": 4,
+          "pending.str.object_bytes": 28522,
+          "pending.str.utf8_bytes": 28358,
+          "pending_at_save": 2,
+          "stage.pre_save.duplicate_stored.count": 3,
+          "stage.pre_save.duplicate_stored.str_chars": 146627,
+          "stage.pre_save.new.bytes": 63638774,
+          "stage.pre_save.new.count": 2,
+          "stage.pre_save.new.str_chars": 17427,
+          "stage.save.duplicate_stored.count": 7,
+          "stage.save.duplicate_stored.str_chars": 2076357,
+          "stage.save.new.count": 3,
+          "stage.save.new.str_chars": 10931
+        }
+      }
+    ],
+    "sqlite_calls": true,
+    "volume": {
+      "deflate.body_bytes": 20120081,
+      "deflate.raw_bytes": 177177483,
+      "index.attempted": 13,
+      "index.inserted": 13,
+      "inserted.body_bytes": 20120081,
+      "inserted.count": 67,
+      "inserted.raw_bytes": 177177483,
+      "pending.bytes.count": 7,
+      "pending.bytes.object_bytes": 160088881,
+      "pending.bytes.utf8_bytes": 160088650,
+      "pending.str.chars": 17088829,
+      "pending.str.count": 60,
+      "pending.str.object_bytes": 18003995,
+      "pending.str.utf8_bytes": 17088833,
+      "pending_at_save": 34,
+      "stage.pre_save.duplicate_stored.count": 15,
+      "stage.pre_save.duplicate_stored.str_chars": 586326,
+      "stage.pre_save.new.bytes": 160088650,
+      "stage.pre_save.new.count": 34,
+      "stage.pre_save.new.str_chars": 16814296,
+      "stage.save.duplicate_stored.count": 77,
+      "stage.save.duplicate_stored.str_chars": 22716786,
+      "stage.save.new.count": 33,
+      "stage.save.new.str_chars": 274533
+    }
+  },
+  "witness_slice": [
+    104,
+    115
+  ],
+  "worker": {
+    "elapsed": 40.70060193399695,
+    "end": {
+      "anon_mib": 52,
+      "disk_mib": 7005,
+      "free_mib": 15092
+    },
+    "inblock": 0,
+    "outblock": 424616,
+    "peak_kib": 637896,
+    "sampled_peak_mib": 593,
+    "start": {
+      "anon_mib": 52,
+      "disk_mib": 7005,
+      "free_mib": 15091
+    },
+    "status": 0,
+    "sys": 3.426206,
+    "user": 38.21385
+  }
+}

@@ -20,42 +20,13 @@ Vlevo je `fast` bez pomocných procesů, vpravo výchozí `fast` na CPU 0,1,2,3 
 
 Na Linuxu v odděleném měřicím prostředí s `psutil==7.2.2` použijte následující sondu. Vystačí s cestami `BASE`, `LAB` a `D` podle [hlavní zprávy](GEN2_DEEP_LAB_20261229.md). `BASE` má nezměněný runtime `a67574fa`, nástroje čte z `LAB`. Ověřte nejdřív rezervu disku a paměti. Při měření běžel navíc vnější dohled s limity 11 000 MiB pro součet RSS, 1 750 MiB dostupné paměti a 2 150 MiB volného disku. Žádný průchod nenarazil na tyto limity.
 
+[Sonda](../../tools/gen2_perf_lab/tree_sample.py) ukládá samostatný JSON o procesech a předává návratový kód příkazu. `OBSERVER` může ukazovat na jiný interpret s nainstalovaným `psutil`. Výchozí interval je 250 ms. Oproti prvnímu měření rozpoznává potomka Pythonu podle `-c`, `spawn_main(` i `--multiprocessing-fork` a čekání ukončuje ihned s procesem. Rozdíl v celkovém čase může dosáhnout jednoho intervalu. Sonda sama nevynucuje paměťové limity. Spouštějte ji nad dočasnými kopiemi. Při chybě pozorování nebo přerušení ukončí spravovanou skupinu.
+
 ```bash
 set -eu
 cd "$BASE"
 export PYTHONPATH="src:.:$LAB" PYTHONHASHSEED=0 SQUASH_GEN2_PROFILE=fast
 out=$(mktemp -d)
-cat > "$out/watch.py" <<'PY'
-import json, resource, subprocess, sys, time
-import psutil
-peak = [0, 0, 0, 0]
-start = time.perf_counter()
-p = subprocess.Popen(sys.argv[1:])
-while p.poll() is None:
-    try:
-        job = psutil.Process(p.pid)
-        procs = [job] + job.children(recursive=True)
-    except psutil.NoSuchProcess:
-        procs = []
-    rss = pss = workers = 0
-    for m in procs:
-        try:
-            if m.pid != p.pid and "spawn_main" in " ".join(m.cmdline()):
-                workers += 1
-            info = m.memory_full_info()
-            rss += info.rss // 1024
-            pss += info.pss // 1024
-        except (psutil.NoSuchProcess, FileNotFoundError):
-            continue
-    peak = list(map(max, peak, [len(procs), workers, rss, pss]))
-    time.sleep(0.25)
-r = resource.getrusage(resource.RUSAGE_CHILDREN)
-if p.returncode:
-    sys.exit(p.returncode)
-print(json.dumps(dict(elapsed=time.perf_counter()-start, cpu=r.ru_utime+r.ru_stime,
-                      peak_kib=r.ru_maxrss, processes=peak[0], workers=peak[1],
-                      sampled_rss_kib=peak[2], sampled_pss_kib=peak[3])), file=sys.stderr)
-PY
 for kind in admin slot
 do
   n=0
@@ -74,7 +45,8 @@ do
       else
         set -- tools.gen2_perf_lab.fax_window "$D/65/fax.sqlite" --target 66
       fi
-      python "$out/watch.py" taskset -c 0,1,2,3 python -u -m "$@" \
+      "${OBSERVER:-python}" "$LAB/tools/gen2_perf_lab/tree_sample.py" \
+        --json-out "$out/$kind-$n-$arm-tree.json" -- taskset -c 0,1,2,3 python -u -m "$@" \
         > "$out/$kind-$n-$arm.json" 2> "$out/$kind-$n-$arm.log"
     )
   done

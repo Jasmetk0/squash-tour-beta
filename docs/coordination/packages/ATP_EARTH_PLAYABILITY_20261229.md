@@ -397,6 +397,11 @@ the copy policies.
 
 ## Reviewed templates and Wild Cards
 
+The [private artifact checks](ATP_EARTH_TEMPLATE_ARTIFACTS_20261229.md)
+make the files behind each proposed template, component, binding and
+exception available to the independent planner. The scope remains
+synthetic.
+
 The ordinary compiler now accepts explicitly versioned bounded positional
 reserves in the existing reviewed Q-WC edition v7. Each nominee and each
 actual WC place must still be filled. Candidate reserves beyond the frozen

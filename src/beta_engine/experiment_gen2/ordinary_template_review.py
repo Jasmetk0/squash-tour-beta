@@ -17,6 +17,7 @@ from beta_engine.experiment_gen2.ordinary_template_package import (
     OPENING_SCHEDULE_REQUIRED, NativeTemplateInput, NativeTemplatePackage, inspect_native_ordinary_editions,
     verify_native_template_package,
 )
+from beta_engine.experiment_gen2.template_review_artifacts import ReviewDigests
 
 
 class ReviewEdition(FrozenInput):
@@ -36,11 +37,11 @@ class ReviewException(FrozenInput):
     change: bytes = Field(min_length=1)
     evidence: bytes = Field(min_length=1)
 
-    def metadata(self):
-        return {
-            "id": self.id, "change_sha256": sha256(self.change).hexdigest(),
-            "evidence_sha256": sha256(self.evidence).hexdigest(),
-        }
+    def metadata(self, *, digests=None):
+        def identify(data):
+            return digests.raw(data) if digests is not None else sha256(data).hexdigest()
+
+        return {"id": self.id, "change_sha256": identify(self.change), "evidence_sha256": identify(self.evidence)}
 
 
 class EditionReview(FrozenInput):
@@ -91,7 +92,7 @@ def _entry_policy(item: NativeTemplateInput, entity):
     # Event IDs, venues, actual nominees, seeds and absolute dates belong
     # to the individual binding. Rules governing admission belong to the group.
     payload = entity.payload
-    return canonical_hash({
+    return {
         "portfolio_schema": entity.entity_kind,
         **_reservation_rule(item),
         **_entry_options(item.profile),
@@ -104,37 +105,37 @@ def _entry_policy(item: NativeTemplateInput, entity):
         "availability": payload.get("availability_policy"),
         "main_review": _nomination_rule(payload.get("reviewed_initial_main_wild_cards")),
         "q_review": _nomination_rule(payload.get("reviewed_initial_qualification_wild_cards")),
-    })
+    }
 
 
 def _award_rule(item, period):
-    digest = canonical_hash(period) if period else item.components.award_template.fingerprint
+    table = period if period else item.components.award_template.model_dump(mode="json")
     validity = item.profile.result_validity_weeks
     if validity is None:
-        return digest
+        return table
     # Saved Draw and LL verification require the unmodified Official
     # policy digest. Award lifetime is independent of that policy.
-    return canonical_hash({"award": digest, "result_validity_weeks": validity})
+    return {"award": canonical_hash(table), "result_validity_weeks": validity}
 
 
-def _template(item: NativeTemplateInput, entity, review: EditionReview, compiler_digest: str, period):
+def _template(item: NativeTemplateInput, entity, review: EditionReview, digests: ReviewDigests, period):
     parts = item.components
     fmt = parts.format_template
     return {
         "id": review.template_id,
         "version": review.template_version,
-        "template_sha256": canonical_hash({
+        "template_sha256": digests.record({
             **parts.model_dump(mode="json"),
             **({"phase_policy": item.phase_policy.model_dump(mode="json")} if item.phase_policy else {}),
         }),
         "components": {
-            "format": fmt.fingerprint,
-            "award": _award_rule(item, period),
-            "entry": _entry_policy(item, entity),
-            "calendar": canonical_hash(item.source.schedule.calendar.to_metadata()),
-            "compiler": compiler_digest,
-            "ranking": canonical_hash(review.ranking.model_dump(mode="json")),
-            "seeding": canonical_hash({
+            "format": digests.record(fmt.model_dump(mode="json")),
+            "award": digests.record(_award_rule(item, period)),
+            "entry": digests.record(_entry_policy(item, entity)),
+            "calendar": digests.record(item.source.schedule.calendar.to_metadata()),
+            "compiler": digests.compiler,
+            "ranking": digests.record(review.ranking.model_dump(mode="json")),
+            "seeding": digests.record({
                 "schema": fmt.schema_version, "main_seeds": fmt.main_seeds,
                 "qualification_seed_policy": fmt.qualification_seed_policy,
                 "qualification_seeds": fmt.qualification_seeds,
@@ -144,15 +145,15 @@ def _template(item: NativeTemplateInput, entity, review: EditionReview, compiler
     }
 
 
-def _binding(review, selected):
+def _binding(review, selected, digests):
     return {
         "edition_id": review.edition_id,
         "state": "review_candidate",
         "template_id": review.template_id,
         "template_version": review.template_version,
-        "evidence_sha256": sha256(review.evidence).hexdigest(),
-        "binding_sha256": canonical_hash(selected),
-        "exceptions": [e.metadata() for e in review.exceptions],
+        "evidence_sha256": digests.raw(review.evidence),
+        "binding_sha256": digests.record(selected),
+        "exceptions": [e.metadata(digests=digests) for e in review.exceptions],
     }
 
 
@@ -270,12 +271,6 @@ def _exact_reviews(scope, reviews, years):
     return index
 
 
-def _compiler_fingerprint(compiler):
-    if type(compiler) is not bytes or not compiler:
-        raise ValueError("TEMPLATE_REVIEW_COMPILER_REQUIRED")
-    return sha256(compiler).hexdigest()
-
-
 def _review_payload(scope, proposals):
     templates, bindings = {}, []
     for template, binding in proposals:
@@ -322,7 +317,10 @@ def native_template_review_input(
     This entry point requires a complete synthetic scope. Incomplete historical
     slots stay in the planner's existing blocked and not-held inventory.
     """
-    compiler_digest = _compiler_fingerprint(compiler)
+    return _ordinary_review(request, document, scope, reviews, ReviewDigests(compiler))
+
+
+def _ordinary_review(request, document, scope, reviews, digests):
     source = NativeTemplatePackage.model_validate_json(request.model_dump_json())
     if source.finals:
         raise ValueError("ORDINARY_TEMPLATE_REVIEW_REQUIRES_ORDINARY_ONLY")
@@ -333,10 +331,10 @@ def native_template_review_input(
     # or Entry occurs in the previous one.
     years = {item.source.edition_id: _main_year(item) for item in source.editions}
     by_id = _exact_reviews(scope, reviews, years)
-    return _review_payload(scope, _ordinary_proposals(source, trusted, by_id, compiler_digest))
+    return _review_payload(scope, _ordinary_proposals(source, trusted, by_id, digests))
 
 
-def _ordinary_proposals(source, trusted, by_id, compiler_digest):
+def _ordinary_proposals(source, trusted, by_id, digests):
     entities = {e.source_entity_id: e for e in trusted.entities}
     for item in source.editions:
         entity = entities[item.source.edition_id]
@@ -350,5 +348,5 @@ def _ordinary_proposals(source, trusted, by_id, compiler_digest):
         selected.update(_ranking_evidence(source, item, review))
         if source.award_periods:
             selected["award_period"] = source.period_for(item).model_dump(mode="json")
-        template = _template(item, entity, review, compiler_digest, selected.get("award_period"))
-        yield template, _binding(review, selected)
+        template = _template(item, entity, review, digests, selected.get("award_period"))
+        yield template, _binding(review, selected, digests)

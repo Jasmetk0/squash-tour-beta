@@ -56,6 +56,9 @@ Mimo profil podle rozhodnutí Radima: `VERIFIED_HEADS=stored`, `SEALED_MATCHES`,
 a `DENSE_ARCHIVE`. Dále `INSPECTION_FINE_PARTS` a `REPLAY_READ_REUSE`, bez doloženého přínosu
 v tomto složení.
 
+Mimo profil zatím zůstávají i `CLOSING_FACTS` a `WINDOW_READERS` z 29. 12. (zadání #2480). Nejsou změřené na Windows.
+Viz `docs/testing/GEN2_PHASE2_READERS_20261229.md`.
+
 ## Měření 24. 12. 2026
 
 FAX, 1 040 hráčů, seed 2030001, celá S0 a S1 W1 až W12: 196 příkazů, 22 rozlosovaných turnajů, 1 314 zápasů.

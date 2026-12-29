@@ -126,6 +126,11 @@ def configured_match_rng(*, replay=False, stream=None):
     return checked
 
 
+def current_stream():
+    """The saved sporting stream of this scope, or None. A child of this process needs the same."""
+    return getattr(match_rng_source.get(), "sport_rng", None)
+
+
 @contextmanager
 def active_match_rng(*, replay=False, stream=None):
     """Use the configured source for the matches of one step of this thread."""

@@ -211,35 +211,77 @@ export async function saveManagedTour(current: ManagedTour, signal?: AbortSignal
 
 export type ManagedSavedRow = {
   revision_id: string; root: string; revision_branch_id: string; sequence: number;
+  parent_root: string | null; sporting_branch_id: string;
   kind: string; parent_revision_id: string | null; is_shared_revision: boolean; is_branch_head: boolean
 }
-export type ManagedSavedPage = {saved_revisions: ManagedSavedRow[]; next_before_revision_id: string | null; total_count: number}
+export type ManagedSavedPage = {head_root: string; saved_revisions: ManagedSavedRow[]; next_before_revision_id: string | null; total_count: number}
+// Mirror L5 ROOT_KINDS. A compact snapshot can retain a sporting owner
+// distinct from the pointer on which its shortened history starts.
+const savedRoots = new Set(['g2_l5_migration','g2_l5_creation','g2_l5_manual_creation',
+  'g2_l5_fax_setup_creation','g2_l5_compact_snapshot_base'])
+
+function savedEdge(parent: ManagedSavedRow, child: ManagedSavedRow) {
+  if (child.parent_revision_id !== parent.revision_id || child.parent_root !== parent.root
+    || child.sporting_branch_id !== parent.sporting_branch_id) return false
+  // A fork starts its own sequence but retains the original sporting owner.
+  if (child.kind === 'g2_ledger_fork') return child.sequence === 1 && child.revision_branch_id !== parent.revision_branch_id
+  return child.revision_branch_id === parent.revision_branch_id && child.sequence === parent.sequence + 1
+}
+
+function checkSavedChain(rows: ManagedSavedRow[], total: number, cursor: string | null, includesHead: boolean) {
+  const ids = new Set(rows.map(row => row.revision_id))
+  const first = rows[0]
+  if (!first || ids.size !== rows.length || rows.length > total
+    || rows.some((row,i) => row.is_branch_head !== (includesHead && i === rows.length - 1)
+      || (i > 0 && !savedEdge(rows[i-1],row)))
+    || (first.parent_revision_id !== null && ids.has(first.parent_revision_id))
+    || (cursor === null ? first.parent_revision_id !== null : cursor !== first.revision_id || first.parent_revision_id === null)
+    || (includesHead && (cursor === null) !== (rows.length === total))) {
+    throw new Error('Saved history is incomplete or unordered')
+  }
+}
+
+export function prependSavedHistory(current: ManagedSavedPage, older: ManagedSavedPage): ManagedSavedPage {
+  if (current.next_before_revision_id !== current.saved_revisions[0].revision_id
+    || older.head_root !== current.head_root || older.total_count !== current.total_count) {
+    throw new Error('Saved history changed between pages')
+  }
+  const rows = [...older.saved_revisions, ...current.saved_revisions]
+  checkSavedChain(rows,current.total_count,older.next_before_revision_id,true)
+  return {...older, saved_revisions:rows}
+}
+
 export async function inspectManagedSavedHistory(view: TourView, before?: string, signal?: AbortSignal): Promise<ManagedSavedPage> {
   const request = new URLSearchParams({limit:'50'})
   if (before) request.set('before_revision_id', before)
   const {value} = await managedRequestWithHeaders(tourPath(view.run_id, view.branch_id) + '/saved-revisions?' + request, undefined, signal)
   if (!record(value) || value.schema_version !== 'gen2_saved_history.v1' || value.run_id !== view.run_id
     || value.branch_id !== view.branch_id || value.saved_head_revision_id !== view.saved_head_revision_id
+    || typeof value.sporting_branch_id !== 'string' || !value.sporting_branch_id
     || !digest(value.head_root) || typeof value.total_count !== 'number' || !Number.isSafeInteger(value.total_count)
     || !(value.next_before_revision_id === null || typeof value.next_before_revision_id === 'string') || !Array.isArray(value.saved_revisions)) {
     throw new Error('Saved history does not match the loaded career and Branch')
   }
   const rows = value.saved_revisions.map(row => {
-    if (!record(row) || typeof row.revision_id !== 'string' || !digest(row.root) || typeof row.revision_branch_id !== 'string'
-      || typeof row.sequence !== 'number' || !Number.isSafeInteger(row.sequence) || typeof row.kind !== 'string'
-      || !(row.parent_revision_id === null || typeof row.parent_revision_id === 'string')
-      || typeof row.is_shared_revision !== 'boolean' || row.is_branch_head !== (row.revision_id === view.saved_head_revision_id)
-      || (row.is_branch_head && row.root !== value.head_root)) throw new Error('Saved history row is invalid')
+    if (!record(row) || typeof row.revision_id !== 'string' || !row.revision_id || !digest(row.root)
+      || typeof row.revision_branch_id !== 'string' || !row.revision_branch_id || row.sporting_branch_id !== value.sporting_branch_id
+      || typeof row.sequence !== 'number' || !Number.isSafeInteger(row.sequence) || row.sequence < 1
+      || typeof row.kind !== 'string' || !row.kind
+      || savedRoots.has(row.kind) !== (row.parent_revision_id === null)
+      || (row.parent_revision_id === null
+        ? row.parent_root !== null || row.sequence !== 1
+          || (row.kind !== 'g2_l5_compact_snapshot_base' && row.revision_branch_id !== row.sporting_branch_id)
+        : typeof row.parent_revision_id !== 'string' || !row.parent_revision_id || !digest(row.parent_root)
+          || (row.kind === 'g2_ledger_fork') !== (row.sequence === 1))
+      || row.is_shared_revision !== (row.revision_branch_id !== view.branch_id)
+      || row.is_branch_head !== (row.revision_id === view.saved_head_revision_id)
+      || (row.is_branch_head && (row.is_shared_revision || row.root !== value.head_root))) {
+      throw new Error('Saved history row is invalid')
+    }
     return row as ManagedSavedRow
   })
-  if (!rows.length || rows.length > value.total_count
-    || new Set(rows.map(row => row.revision_id)).size !== rows.length
-    || rows.some((row, i) => i > 0 && row.parent_revision_id !== rows[i - 1].revision_id)
-    || (before === undefined && !rows[rows.length - 1].is_branch_head)
-    || (value.next_before_revision_id !== null && value.next_before_revision_id !== rows[0].revision_id)) {
-    throw new Error('Saved history is incomplete or unordered')
-  }
-  return {saved_revisions: rows, next_before_revision_id:value.next_before_revision_id, total_count:value.total_count}
+  checkSavedChain(rows,value.total_count,value.next_before_revision_id,before === undefined)
+  return {head_root:value.head_root, saved_revisions:rows, next_before_revision_id:value.next_before_revision_id, total_count:value.total_count}
 }
 
 export async function inspectManagedSavedRevision(view: TourView, row: ManagedSavedRow, signal?: AbortSignal):
@@ -248,7 +290,10 @@ Promise<{season_index: number; week: number}> {
   const {value} = await managedRequestWithHeaders(path, undefined, signal)
   if (!record(value) || value.schema_version !== 'gen2_saved_history_detail.v1' || value.run_id !== view.run_id
     || value.branch_id !== view.branch_id || value.revision_id !== row.revision_id || value.root !== row.root
-    || value.parent_revision_id !== row.parent_revision_id || value.is_branch_head !== row.is_branch_head
+    || value.parent_revision_id !== row.parent_revision_id || value.parent_root !== row.parent_root
+    || value.sequence !== row.sequence || value.kind !== row.kind || value.revision_branch_id !== row.revision_branch_id
+    || value.sporting_branch_id !== row.sporting_branch_id || value.is_shared_revision !== row.is_shared_revision
+    || value.is_branch_head !== row.is_branch_head
     || !record(value.week) || typeof value.week.season_index !== 'number' || typeof value.week.week !== 'number'
     || !Number.isSafeInteger(value.week.season_index) || !Number.isSafeInteger(value.week.week)
     || value.week.season_index < 0 || value.week.week < 1) {

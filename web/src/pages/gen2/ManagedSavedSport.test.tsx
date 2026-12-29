@@ -10,7 +10,7 @@ import {ManagedSavedSport} from './ManagedSavedSport'
 const view = {run_id:'run',branch_id:'branch'} as TourView
 const row: SavedSportRevision = {
   revision_id:'saved', root:'a'.repeat(64), revision_branch_id:'branch', sequence:2, kind:'save',
-  parent_revision_id:'initial', is_shared_revision:false, is_branch_head:false, season_index:1, week:2,
+  parent_revision_id:'initial', parent_root:'b'.repeat(64), sporting_branch_id:'branch', is_shared_revision:false, is_branch_head:false, season_index:1, week:2,
 }
 const envelope = {run_id:view.run_id,branch_id:view.branch_id,revision_id:row.revision_id,root:row.root}
 const matches = Array.from({length:9},(_,i) => ({

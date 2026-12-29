@@ -326,13 +326,13 @@ describe('managed synthetic tournament UI', () => {
   })
 
   it('keeps Saved history read-only and refuses revision detail from a different branch', async () => {
-    const row = {revision_id:'saved-opening', root:hash('5'), revision_branch_id:branch, sequence:0,
-      kind:'gen2_native_creation', parent_revision_id:null, is_shared_revision:false, is_branch_head:true}
+    const row = {revision_id:'saved-opening', root:hash('5'), revision_branch_id:branch, sporting_branch_id:branch, sequence:1,
+      kind:'g2_l5_creation', parent_revision_id:null, parent_root:null, is_shared_revision:false, is_branch_head:true}
     const network = vi.fn((route:string, init?:RequestInit) => {
       expect(init?.method).toBe('GET')
       if (route === root) return json(view(), 'opening-position')
       if (route === root + '/saved-revisions?limit=50') return json({
-        schema_version:'gen2_saved_history.v1',run_id:run,branch_id:branch,saved_head_revision_id:'saved-opening',
+        schema_version:'gen2_saved_history.v1',run_id:run,sporting_branch_id:branch,branch_id:branch,saved_head_revision_id:'saved-opening',
         head_root:hash('5'),total_count:1,saved_revisions:[row],next_before_revision_id:null,
       })
       return json({schema_version:'gen2_saved_history_detail.v1',run_id:run,branch_id:'other-branch',
@@ -355,12 +355,12 @@ describe('managed synthetic tournament UI', () => {
   })
 })
 
-const restoreEarlier = {revision_id:'saved-earlier', root:hash('6'), revision_branch_id:branch, sequence:1,
-  kind:'gen2_native_creation', parent_revision_id:null, is_shared_revision:false, is_branch_head:false}
-const restoreOldHead = {revision_id:'saved-before-restore', root:hash('7'), revision_branch_id:branch, sequence:2,
-  kind:'branch_saved_revision', parent_revision_id:restoreEarlier.revision_id, is_shared_revision:false, is_branch_head:true}
-const restoreNewHead = {revision_id:'gen2-restore-example', root:hash('9'), revision_branch_id:branch, sequence:3,
-  kind:'branch_restore_saved_revision', parent_revision_id:restoreOldHead.revision_id, is_shared_revision:false, is_branch_head:true}
+const restoreEarlier = {revision_id:'saved-earlier', root:hash('6'), revision_branch_id:branch, sporting_branch_id:branch, sequence:1,
+  kind:'g2_l5_creation', parent_revision_id:null, parent_root:null, is_shared_revision:false, is_branch_head:false}
+const restoreOldHead = {revision_id:'saved-before-restore', root:hash('7'), revision_branch_id:branch, sporting_branch_id:branch, sequence:2,
+  kind:'branch_saved_revision', parent_revision_id:restoreEarlier.revision_id, parent_root:restoreEarlier.root, is_shared_revision:false, is_branch_head:true}
+const restoreNewHead = {revision_id:'gen2-restore-example', root:hash('9'), revision_branch_id:branch, sporting_branch_id:branch, sequence:3,
+  kind:'branch_restore_saved_revision', parent_revision_id:restoreOldHead.revision_id, parent_root:restoreOldHead.root, is_shared_revision:false, is_branch_head:true}
 const restoreEarlierPath = root + '/saved-revisions/' + restoreEarlier.revision_id
 const restoreProof = {expected_head_revision_id:restoreOldHead.revision_id, expected_head_root:restoreOldHead.root,
   expected_draft_version:0, expected_target_root:restoreEarlier.root, expected_review_fingerprint:hash('8')}
@@ -376,7 +376,7 @@ function restoreNetwork(reason?:'dirty'|'target'|'snapshot'|'conflict'|'lineage'
     if (route === root + '/saved-revisions?limit=50') {
       const history = committed ? [restoreEarlier,{...restoreOldHead,is_branch_head:false,root:reason === 'lineage' ? hash('f') : restoreOldHead.root},restoreNewHead]
         : [restoreEarlier,restoreOldHead]
-      return json({schema_version:'gen2_saved_history.v1',run_id:run,branch_id:branch,
+      return json({schema_version:'gen2_saved_history.v1',run_id:run,sporting_branch_id:branch,branch_id:branch,
         saved_head_revision_id:history[history.length - 1].revision_id,head_root:history[history.length - 1].root,
         total_count:history.length,saved_revisions:history,next_before_revision_id:null}, snapshot)
     }
@@ -408,6 +408,62 @@ describe('reviewed managed Tour Restore', () => {
     localStorage.setItem('squash-engine-language-v1', 'en')
   })
   afterEach(() => {cleanup(); vi.unstubAllGlobals()})
+
+  it.each(['valid','head','parent','owner','sequence','count','cursor','detail'])(
+    'checks the Saved lineage across the page boundary (%s)', async scenario => {
+      const network = vi.fn((route:string, init?:RequestInit) => {
+        expect(init?.method).toBe('GET')
+        if (route === root) return json(view(5,true,restoreOldHead.revision_id),'position')
+        const base = {schema_version:'gen2_saved_history.v1',run_id:run,branch_id:branch,sporting_branch_id:branch,
+          saved_head_revision_id:restoreOldHead.revision_id,head_root:restoreOldHead.root,total_count:scenario === 'count' ? 3 : 2}
+        if (route === root + '/saved-revisions?limit=50') return json({...base,
+          saved_revisions:[{...restoreOldHead,sequence:scenario === 'sequence' ? 3 : 2}],
+          next_before_revision_id:restoreOldHead.revision_id})
+        if (route === restoreEarlierPath) return json({schema_version:'gen2_saved_history_detail.v1',
+          run_id:run,branch_id:branch,...restoreEarlier,sequence:scenario === 'detail' ? 2 : 1,week:restoreTarget.week})
+        expect(route).toBe(root + '/saved-revisions?limit=50&before_revision_id=' + restoreOldHead.revision_id)
+        return json({...base,head_root:scenario === 'head' ? hash('f') : base.head_root,
+          saved_revisions:[{...restoreEarlier,root:scenario === 'parent' ? hash('f') : restoreEarlier.root,
+            sporting_branch_id:scenario === 'owner' ? 'foreign' : branch}],
+          next_before_revision_id:scenario === 'cursor' ? restoreEarlier.revision_id : null})
+      })
+      vi.stubGlobal('fetch',network)
+      page()
+      const user = userEvent.setup()
+      await user.click(await screen.findByRole('button',{name:'Load Saved revisions'}))
+      await user.click(await screen.findByRole('button',{name:'Load earlier revisions'}))
+      if (scenario === 'valid' || scenario === 'detail') {
+        await user.click(await screen.findByRole('button',{name:restoreEarlier.revision_id}))
+      }
+      if (scenario === 'valid') {
+        expect(await screen.findByRole('button',{name:'Review Restore'})).toBeInTheDocument()
+      } else {
+        expect(await screen.findByRole('alert')).toHaveTextContent(/Saved history|verified lineage/)
+        expect(screen.queryByRole('button',{name:'Review Restore'})).not.toBeInTheDocument()
+        if (scenario !== 'detail') expect(screen.queryByRole('button',{name:restoreOldHead.revision_id})).not.toBeInTheDocument()
+      }
+      expect(network.mock.calls.every(([,init]) => init?.method === 'GET')).toBe(true)
+    })
+
+  it.each(['g2_l5_creation','g2_l5_compact_snapshot_base'])(
+    'allows a different sporting owner at a shortened root only for a compact snapshot (%s)', async kind => {
+      const row = {...restoreEarlier,kind,is_branch_head:true,sporting_branch_id:'original'}
+      const network = vi.fn((route:string, init?:RequestInit) => {
+        expect(init?.method).toBe('GET')
+        if (route === root) return json(view(2,true,row.revision_id),'position')
+        expect(route).toBe(root + '/saved-revisions?limit=50')
+        return json({schema_version:'gen2_saved_history.v1',run_id:run,branch_id:branch,sporting_branch_id:'original',
+          saved_head_revision_id:row.revision_id,head_root:row.root,total_count:1,saved_revisions:[row],next_before_revision_id:null})
+      })
+      vi.stubGlobal('fetch',network)
+      page()
+      await userEvent.setup().click(await screen.findByRole('button',{name:'Load Saved revisions'}))
+      if (kind === 'g2_l5_creation') {
+        expect(await screen.findByRole('alert')).toHaveTextContent('Saved history row is invalid')
+      } else {
+        expect(await screen.findByRole('button',{name:row.revision_id})).toBeInTheDocument()
+      }
+    })
 
   async function pickEarlier() {
     const user = userEvent.setup()
@@ -488,10 +544,10 @@ describe('reviewed native graphical Fork', () => {
   }]}
   const allBranches = {...directory, branches:[...directory.branches,child]}
   const parentHistory = [restoreEarlier,restoreOldHead]
-  const childHead = {revision_id:child.saved_head_revision_id,root:hash('e'),revision_branch_id:forkId,sequence:2,
-    kind:'g2_ledger_fork',parent_revision_id:restoreEarlier.revision_id,is_shared_revision:false,is_branch_head:true}
+  const childHead = {revision_id:child.saved_head_revision_id,root:hash('e'),revision_branch_id:forkId,sporting_branch_id:branch,sequence:1,
+    kind:'g2_ledger_fork',parent_revision_id:restoreEarlier.revision_id,parent_root:restoreEarlier.root,is_shared_revision:false,is_branch_head:true}
   function history(rows: typeof parentHistory, pointer: string) {
-    return {schema_version:'gen2_saved_history.v1',run_id:run,branch_id:pointer,
+    return {schema_version:'gen2_saved_history.v1',run_id:run,sporting_branch_id:branch,branch_id:pointer,
       saved_head_revision_id:rows[rows.length-1].revision_id,head_root:rows[rows.length-1].root,total_count:rows.length,
       saved_revisions:rows,next_before_revision_id:null}
   }

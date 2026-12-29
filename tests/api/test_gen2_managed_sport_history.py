@@ -390,6 +390,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         assert not read(fork_history + first_slot_id, contributions_query)["rows"]
         fork_view = call(client, "GET", fork_url, 200)
         own_id = fork_view.json()["saved_head_revision_id"]
+        _check_fork_pages(read, fork_history[:-1], own_id, first_slot_id, final_id)
         fork_page = read(fork_history + own_id, open_query)
         assert fork_page["revision_id"] == own_id
         assert fork_page["branch_id"] == fork["branch_id"] != open_page["branch_id"]
@@ -465,6 +466,30 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
     )
 
 
+def _check_fork_pages(read, path, head, inherited, sibling):
+    # Exercise the real read-only routes inside the existing before/after
+    # Saved bytes check. The child sequence restarts at the fork.
+    latest = read(path, "?limit=1")
+    child, = latest["saved_revisions"]
+    assert latest["next_before_revision_id"] == head == child["revision_id"]
+    assert child["kind"] == "g2_ledger_fork" and child["sequence"] == 1
+    assert child["is_branch_head"] and not child["is_shared_revision"]
+    assert child["root"] == latest["head_root"]
+    older = read(path, "?limit=1&" + urlencode({"before_revision_id": head}))
+    parent, = older["saved_revisions"]
+    assert parent["revision_id"] == inherited == child["parent_revision_id"]
+    assert parent["root"] == child["parent_root"]
+    assert parent["is_shared_revision"] and not parent["is_branch_head"]
+    assert parent["revision_branch_id"] != child["revision_branch_id"]
+    assert parent["sporting_branch_id"] == child["sporting_branch_id"] == latest["sporting_branch_id"]
+    for field in ("run_id", "branch_id", "head_root", "saved_head_revision_id", "total_count"):
+        assert older[field] == latest[field]
+    detail = read(path + "/" + inherited, "")
+    assert all(detail[key] == value for key, value in parent.items())
+    read(path, "?limit=1&" + urlencode({"before_revision_id": sibling}), 409)
+    assert read(path, "?limit=1") == latest
+
+
 def _cold_fork_reads(path, run, source, pointer, inherited, own, restored, foreign, player, mid):
     from contextlib import closing
     from pathlib import Path
@@ -494,6 +519,7 @@ def _cold_fork_reads(path, run, source, pointer, inherited, own, restored, forei
                 assert page["branch_id"] == pointer and page["revision_id"] == revision
                 return page["rows"]
 
+            changes = store.db.total_changes
             denied, reads = _guard_history_sql(store.db)
             try:
                 assert read(restored) == []
@@ -504,6 +530,7 @@ def _cold_fork_reads(path, run, source, pointer, inherited, own, restored, forei
                     read(foreign)
                 assert read(restored) == [] and read(own) == rows
                 assert "l5_drafts" in reads and tuple(store.branch_head(run, pointer)) == expected
+                assert store.db.total_changes == changes and not store.db.in_transaction
             finally:
                 store.db.set_authorizer(None)
                 assert not denied, denied

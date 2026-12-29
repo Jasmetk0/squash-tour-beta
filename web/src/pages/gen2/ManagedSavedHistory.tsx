@@ -2,7 +2,7 @@ import {useState} from 'react'
 
 import type {TourView} from '../../api/calendarTour'
 import {
-  inspectManagedSavedHistory, inspectManagedSavedRevision,
+  inspectManagedSavedHistory, inspectManagedSavedRevision, prependSavedHistory,
   type ManagedSavedPage, type ManagedSavedRow, type ManagedSavedSelection,
 } from '../../api/gen2ManagedTour'
 import {SectionCard} from '../../components/RunScopedUi'
@@ -26,11 +26,7 @@ export function ManagedSavedHistory({view, locked, onReviewRestore, onPrepareFor
     void operation.run(async signal => {
       const page = await inspectManagedSavedHistory(view, cursor, signal)
       if (!older || !history) return page
-      if (page.total_count !== history.total_count
-        || history.saved_revisions[0].parent_revision_id !== page.saved_revisions[page.saved_revisions.length - 1].revision_id) {
-        throw new Error('Saved history changed between pages')
-      }
-      return {...page, saved_revisions:[...page.saved_revisions, ...history.saved_revisions]}
+      return prependSavedHistory(history,page)
     }, page => {
       setHistory(page); setSelected(undefined)
     }, () => {setHistory(undefined); setSelected(undefined)})

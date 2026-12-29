@@ -182,7 +182,7 @@ def preflight(slam_calendar, *, private_bundle=None):
     return report, review
 
 
-def _from_local_git(private_bundle):
+def _from_local_git(private_bundle, *, check_slam_sources=False):
     from scripts import atp_earth_w52_pinned_review as pinned
 
     with TemporaryDirectory(prefix="atp-w52-check-") as work:
@@ -191,6 +191,10 @@ def _from_local_git(private_bundle):
         report, review, rows = _reference(pinned.local_slam(directory, SLAM_SHA))
         _write_bundle(directory / "review", review, rows)
         report["independent_review"] = pinned.verify(directory)
+        if check_slam_sources:
+            from scripts import atp_earth_w52_slam_sources
+
+            report["slam_source_check"] = atp_earth_w52_slam_sources.verify(directory, report, rows)
     if private_bundle is not None:
         _write_bundle(private_bundle, review, rows)
     return report, review
@@ -241,14 +245,18 @@ def main(argv=None):
     source.add_argument("--slam-calendar", type=Path, help="Pinned grand_slam_source_evidence.v1 JSON")
     source.add_argument("--local-git", action="store_true",
                         help="Use pinned local Git objects and verify the private plan with Node")
+    parser.add_argument("--check-slam-sources", action="store_true",
+                        help="Also verify the eight pinned Slam research pairs and five partial components")
     private = parser.add_mutually_exclusive_group()
     private.add_argument("--private-review", type=Path, help="New private planner input outside this checkout")
     private.add_argument("--private-bundle", type=Path, help="New private directory with planner input and evidence bytes")
     parser.add_argument("--require-ready", action="store_true", help="Exit 1 when the historical milestone is blocked")
     args = parser.parse_args(argv)
+    if args.check_slam_sources and not args.local_git:
+        parser.error("--check-slam-sources requires --local-git")
     try:
         if args.local_git:
-            report, review = _from_local_git(args.private_bundle)
+            report, review = _from_local_git(args.private_bundle, check_slam_sources=args.check_slam_sources)
         else:
             report, review = preflight(args.slam_calendar, private_bundle=args.private_bundle)
         if args.private_review is not None:

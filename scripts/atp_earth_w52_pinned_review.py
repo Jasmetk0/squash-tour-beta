@@ -21,16 +21,21 @@ MODULES = {
 }
 
 
-def _local_blob(commit, name, digest):
+def _git_blob(commit, name):
     result = subprocess.run(
-        ["git", "--no-replace-objects", "cat-file", "blob", f"{commit}:{name}"],
+        ["git", "--no-lazy-fetch", "--no-replace-objects", "cat-file", "blob", f"{commit}:{name}"],
         cwd=CHECKOUT, capture_output=True, env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"},
     )
     if result.returncode:
         raise ValueError(f"Local Git object unavailable at {commit} for {name}")
-    if sha256(result.stdout).hexdigest() != digest:
-        raise ValueError(f"Unexpected bytes in {name}")
     return result.stdout
+
+
+def _local_blob(commit, name, digest):
+    data = _git_blob(commit, name)
+    if sha256(data).hexdigest() != digest:
+        raise ValueError(f"Unexpected bytes in {name}")
+    return data
 
 
 def _write(directory, name, data):

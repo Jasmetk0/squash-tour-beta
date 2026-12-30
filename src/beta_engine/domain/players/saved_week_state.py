@@ -47,4 +47,10 @@ def _parse_lifecycle_json(raw):
             CalendarTourLifecycleIntakeState,
         )
         return CalendarTourLifecycleIntakeState.model_validate_json(raw)
+    if isinstance(value, dict) and value.get("schema_version") == "player_lifecycle_calendar_state.v5":
+        from beta_engine.domain.players.calendar_opening_intake import (
+            CalendarOpeningIntakeState,
+        )
+
+        return CalendarOpeningIntakeState.model_validate_json(raw)
     return PlayerLifecycleWeekState.model_validate_json(raw)

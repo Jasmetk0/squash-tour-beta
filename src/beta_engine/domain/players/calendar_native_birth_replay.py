@@ -19,6 +19,10 @@ from beta_engine.domain.players.calendar_lifecycle import (
     CalendarTourLifecycleState,
     advance_calendar_lifecycle,
 )
+from beta_engine.domain.players.calendar_opening_intake import (
+    CalendarOpeningIntakeState,
+    admit_opening,
+)
 from beta_engine.domain.players.calendar_prospect_birth import (
     CalendarTourLifecycleIntakeState,
     advance_calendar_lifecycle_with_prospects,
@@ -242,6 +246,14 @@ def verify_calendar_native_birth_history(
     all_previous = states[reused]
     birth_fingerprints = [step[0] for step in steps]
     admitted_ids: set[str] = set(player_id for step in steps for player_id in step[1])
+    # W1 has no transition slot. Its lifecycle fingerprint binds the event
+    # and its arrivals also belong in the admitted set used by K-27.
+    if first.sport_rng is not None:
+        pool = first.initial_pool() if isinstance(first, CalendarOpeningIntakeState) else first
+        if admit_opening(pool, source, world_package_id) != first:
+            raise ValueError("Opening lifecycle differs from the signed intake")
+        if isinstance(first, CalendarOpeningIntakeState):
+            admitted_ids.update(b.player_id for b in first.birth_event.births)
     for current in states[reused + 1:]:
         if (
             not isinstance(current, (CalendarTourLifecycleState, CalendarTourLifecycleIntakeState))

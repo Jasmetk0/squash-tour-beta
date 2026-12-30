@@ -141,6 +141,11 @@ def build_calendar_prospect_birth_event(
     ) or predecessor.week.calendar.season_count > target.calendar.season_count:
         raise ValueError("Native birth cannot reinterpret or shorten the Run calendar")
 
+    return _birth_event(predecessor, target, source, world_package_id)
+
+
+def _birth_event(predecessor, target, source, world_package_id):
+    """Validate all source rows after the caller has checked the time boundary."""
     clock = target.calendar
     original_ids = {p.player_id for p in predecessor.players}
     rows = source.records
@@ -297,8 +302,6 @@ def project_native_birth_sporting_roster(
     checkpoint's persisted provisional bootstrap defaults. Does NOT install
     a checkpoint or claim Health/Saved activation.
     """
-    from beta_engine.domain.players.sporting import PlayerSportingRecord
-
     if (
         (checkpoint.run_id, checkpoint.branch_id)
         != (event.run_id, event.branch_id)
@@ -313,8 +316,15 @@ def project_native_birth_sporting_roster(
         raise ValueError("Native birth sporting proposal disagrees with lifecycle identities")
     if any(b.player_id in sporting_ids for b in event.births):
         raise ValueError("Native birth sporting proposal duplicates an existing athlete")
-    policy = checkpoint.bootstrap_policy
-    newborns = tuple(
+    newborns = birth_sporting_records(event, checkpoint.bootstrap_policy)
+    return tuple(sorted((*checkpoint.players, *newborns), key=lambda p: p.player_id))
+
+
+def birth_sporting_records(event, policy):
+    """Use the same frozen profile and defaults at opening and in later weeks."""
+    from beta_engine.domain.players.sporting import PlayerSportingRecord
+
+    return tuple(
         PlayerSportingRecord(
             player_id=b.player_id,
             attributes=b.sporting_profile.attributes,
@@ -330,4 +340,3 @@ def project_native_birth_sporting_roster(
         )
         for b in event.births
     )
-    return tuple(sorted((*checkpoint.players, *newborns), key=lambda p: p.player_id))

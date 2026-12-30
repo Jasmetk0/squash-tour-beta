@@ -1,4 +1,4 @@
-"""One reviewed, immutable future birthday catalog for native sport-rng.v3."""
+"""One reviewed, immutable birthday catalog for native sport-rng.v3."""
 
 from contextlib import closing
 from copy import deepcopy
@@ -44,15 +44,16 @@ def _builder(world, packages, target):
     )
 
 
-def _generate_rows(build, clock, *, first=0):
+def _generate_rows(build, clock, *, first=0, include_opening=True):
     for season in range(first, clock.season_count):
         cohort = build(clock=clock, season_index=season)
-        # The opening population already owns W1. No backfill or rescheduling.
-        yield from (_row(r) for r in cohort.records if season or r.season_week > 1)
+        # Historical commands omitted S0 W1. Preserve their signed prefix verbatim.
+        yield from (_row(r) for r in cohort.records if include_opening or season or r.season_week > 1)
 
 
-def generate(world, packages, clock, target):
-    return _catalog(world, _generate_rows(_builder(world, packages, target), clock))
+def generate(world, packages, clock, target, *, include_opening=True):
+    rows = _generate_rows(_builder(world, packages, target), clock, include_opening=include_opening)
+    return _catalog(world, rows)
 
 
 def _catalog(world, rows):
@@ -65,11 +66,9 @@ def _catalog(world, rows):
     )
 
 
-def install(opening, packages, origin, target):
-    source = generate(opening.world, packages, opening.clock, target)
-    opening.payload["content"][RUN_PROSPECT_SOURCE_COMPONENT_KEY] = _snapshot_component(source)
+def install(payload, origin, source):
+    payload["content"][RUN_PROSPECT_SOURCE_COMPONENT_KEY] = _snapshot_component(source)
     origin["future_cohort"] = proof(source)
-    return source
 
 
 def proof(source):
@@ -93,7 +92,8 @@ def verify(rt, packages, origin, target):
     _check_review(rt.source, origin, target)
     if target is None or rt.head_id != origin["revision_id"]:
         return
-    if generate(rt.world, packages, rt.clock, target) != rt.source:
+    include = origin["command"].get("opening_intake") is not None
+    if generate(rt.world, packages, rt.clock, target, include_opening=include) != rt.source:
         raise G2IntegrityError("Native cohort cannot be regenerated from the frozen World")
 
 
@@ -112,7 +112,8 @@ def review_extension(rt, season_count):
     packages = load_saved_run_package_state(rt.payload, run_id=rt.run_id, branch_id=rt.branch_id)
     with selected(world_stream(rt.world)):
         build = _builder(rt.world, packages, target)
-        if _catalog(rt.world, _generate_rows(build, rt.clock)) != rt.source:
+        include = origin["command"].get("opening_intake") is not None
+        if _catalog(rt.world, _generate_rows(build, rt.clock, include_opening=include)) != rt.source:
             raise G2IntegrityError("Invalid cohort prefix")
         additional = _generate_rows(build, clock, first=rt.clock.season_count)
         combined = _catalog(rt.world, (*deepcopy(rt.source.records), *additional))

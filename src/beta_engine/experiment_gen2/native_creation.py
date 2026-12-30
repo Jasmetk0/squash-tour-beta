@@ -2,8 +2,9 @@
 
 import os
 from contextlib import closing
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 from tempfile import TemporaryDirectory
 from pydantic import Field, model_validator
 
@@ -31,6 +32,8 @@ from beta_engine.domain.players.calendar_initial_health import (
     build_fresh_calendar_health,
 )
 from beta_engine.domain.players.calendar_lifecycle import CalendarPlayerLifecycleState
+from beta_engine.domain.players.calendar_opening_intake import CalendarOpeningIntakeState, admit_opening
+from beta_engine.domain.players.calendar_prospect_birth import birth_sporting_records
 from beta_engine.domain.players.fax_sporting_root import NativeSportingRoot
 from beta_engine.domain.players.lifecycle import PlayerLifecyclePolicy
 from beta_engine.domain.players.sporting import PlayerSportingBootstrapPolicy
@@ -84,6 +87,8 @@ class NativeSetup(FrozenInput):
     generation: RunCalendarInitialPoolPreviewRequest
     numerics: Numerics | None = Field(default=None, exclude_if=lambda v: v is None)
     cohort_target: int | None = Field(default=None, ge=1, le=2000, exclude_if=lambda v: v is None)
+    # Absence means the original future-only catalog. Never upgrade a Saved command.
+    opening_intake: Literal["opening_intake.v1"] | None = Field(default=None, exclude_if=lambda v: v is None)
     weekly_rng: LogicalWeeklyRng | None = Field(default=None, exclude_if=lambda v: v is None)
     entry_result_format: EntryResultFormat | None = Field(default=None, exclude_if=lambda v: v is None)
     lifecycle_policy: PlayerLifecyclePolicy = PlayerLifecyclePolicy(
@@ -99,6 +104,8 @@ class NativeSetup(FrozenInput):
 
     @model_validator(mode="after")
     def check_contract(self):
+        if self.opening_intake is not None and self.cohort_target is None:
+            raise ValueError("Opening intake requires an explicit cohort")
         if self.weekly_rng != "sport-rng.v3" and (self.cohort_target is not None or self.numerics is not None):
             raise ValueError("Explicit sport-rng.v3 required for cohort or candidate numerics")
         return self
@@ -411,9 +418,18 @@ def _identities(name, clock, setup, source, edition_source):
 def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry_result_format=None,
              cohort_target=None, numerics=None):
     setup = NativeSetup(generation=generation, weekly_rng=weekly_rng, entry_result_format=entry_result_format,
+                        opening_intake="opening_intake.v1" if cohort_target is not None else None,
                         cohort_target=cohort_target, numerics=numerics)
     with selected(selected_stream(weekly_rng, generation.seed, numerics)):
         return _opening(name, clock, setup, edition_package)
+
+
+def _opening_roster(world, life, bootstrap):
+    initial = tuple(derive_bootstrap_record(p, bootstrap) for p in world.players)
+    if not isinstance(life, CalendarOpeningIntakeState):
+        return initial
+    arrivals = birth_sporting_records(life.birth_event, bootstrap)
+    return tuple(sorted((*initial, *arrivals), key=lambda p: p.player_id))
 
 
 def _opening(name, clock, setup, edition_package):
@@ -460,6 +476,15 @@ def _opening(name, clock, setup, edition_package):
     pool = RunCalendarInitialPoolPreviewService.preview_snapshot(adapter, packages, clock, generation)
     world = build_calendar_initial_population(run, branch, setup, pool)
     life = derive_calendar_bootstrap_lifecycle(world)
+    source = None
+    if cohort_target is not None:
+        from beta_engine.experiment_gen2 import native_cohorts
+
+        source = native_cohorts.generate(
+            world, packages, clock, cohort_target, include_opening=setup.opening_intake is not None,
+        )
+        if setup.opening_intake is not None:
+            life = admit_opening(life, source, world.world_package_id)
     health = build_fresh_calendar_health(world, life, setup)
     bootstrap = PlayerSportingBootstrapPolicy.model_validate(world.initial_turn_pro.sporting_bootstrap_policy)
     root = NativeSportingRoot(
@@ -471,7 +496,7 @@ def _opening(name, clock, setup, edition_package):
         source_health_fingerprint=health.fingerprint,
         package_fingerprint=packages.fingerprint,
         bootstrap_policy=bootstrap,
-        players=tuple(derive_bootstrap_record(p, bootstrap) for p in world.players),
+        players=_opening_roster(world, life, bootstrap),
     )
     state, cp = upgrade(initial_tour(clock, root, life, life.week, timeline=timeline), root, head)
     payload = initial_saved_revision_payload(
@@ -513,12 +538,9 @@ def _opening(name, clock, setup, edition_package):
         origin.update(_archived_opening_facts(edition, world, life, cp))
     if edition_source is not None:
         origin["edition_package"] = edition_source
-    opening = Opening(head, clock, payload, world, {0: life}, health, cp, state)
-    if cohort_target is not None:
-        from beta_engine.experiment_gen2 import native_cohorts
-
-        opening = replace(opening, source=native_cohorts.install(opening, packages, origin, cohort_target))
-    return opening, origin
+    if source is not None:
+        native_cohorts.install(payload, origin, source)
+    return Opening(head, clock, payload, world, {0: life}, health, cp, state, source=source), origin
 
 
 def _check_entry_result_format(setup, edition):
@@ -655,12 +677,34 @@ def validate_origin(rt, *, expected_head):
         or setup.generation.world_package_id != rt.world.world_package_id
     ):
         raise G2IntegrityError("Native creation source mismatch")
+    if rt.cp.week.ordinal == 0:
+        _check_opening_intake(rt, root, setup)
     if rt.header["kind"] == NATIVE_CREATION:
         _check_opening(rt, root, origin)
     if not rt.display_only:
         pilot = edition if isinstance(edition, native_qmain.QMAIN_PACKAGES) else None
         verified_heads.check(rt, chain, lambda owned: native_qmain.verify_live_sources(rt, pilot, owned))
     return edition
+
+
+def _check_opening_intake(rt, root, setup):
+    # Also covers W1 Restore and Fork, whose revision IDs differ from creation.
+    if setup.opening_intake is None:
+        if isinstance(rt.lifecycle.get(0), CalendarOpeningIntakeState):
+            raise G2IntegrityError("Unreviewed opening intake")
+        return
+    pool = derive_calendar_bootstrap_lifecycle(rt.world)
+    expected = admit_opening(pool, rt.source, rt.world.world_package_id)
+    bootstrap = PlayerSportingBootstrapPolicy.model_validate(rt.world.initial_turn_pro.sporting_bootstrap_policy)
+    if (
+        len(rt._saved_life) != 1
+        or len(rt._saved_health) != 1
+        or root.bootstrap_policy != bootstrap
+        or rt.lifecycle.get(0) != expected
+        or rt.health != build_fresh_calendar_health(rt.world, expected, setup)
+        or root.players != _opening_roster(rt.world, expected, bootstrap)
+    ):
+        raise G2IntegrityError("Native opening intake differs from its World and signed source")
 
 
 def _check_opening(rt, root, origin):

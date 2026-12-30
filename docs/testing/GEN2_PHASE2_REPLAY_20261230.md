@@ -12,7 +12,7 @@ platí dál. Čtyři z nich jen rychleji nebo úsporněji počítají totéž a 
 | `SQUASH_GEN2_CPP_CANONICAL=on` | kanonický text píše kompilovaný modul | stejné bajty, otisky se počítají znovu |
 | `SQUASH_GEN2_STEP_GC_PAUSE=1` | automatický úklid paměti až mezi kroky | žádná hodnota se nemění |
 | `SQUASH_GEN2_SHARED_FIELD_SETS=1` | stejné množiny názvů polí drží jen jednou | jen úspora paměti |
-| `SQUASH_GEN2_COMPACT_HISTORY=1` | stejné hodnoty rozehraného okna drží jen jednou | jen úspora paměti, bez něj tři procesy přesáhnou 8 GiB |
+| `SQUASH_GEN2_COMPACT_HISTORY=1` | stejné hodnoty rozehraného okna drží jen jednou | jen úspora paměti, jednomu procesu ji sníží na polovinu, bez něj tři přesáhnou 8 GiB |
 
 ```
 SQUASH_GEN2_CPP_CANONICAL=on SQUASH_GEN2_STEP_GC_PAUSE=1 \
@@ -48,6 +48,7 @@ CPython 3.12.3. Každý řádek je jeden běh. Vždy souhlasilo všech 629 reviz
 | `buuk` `a67574fa6` | žádné | 1 | 2 531 s (42 min) | – | 6 026 MiB |
 | `fe018254f` | kompilovaný zápis, pauza úklidu | 1 | 1 147 s (19 min) | −55 % | 5 946 MiB |
 | totéž s novým výpočtem zápasu `c5a9358c` | stejné | 1 | 1 011 s (17 min) | −60 % | 5 829 MiB |
+| spojená větev `24abe47a1` | navíc sdílené množiny polí a `COMPACT_HISTORY` | 1 | 972 s (16 min) | −62 % | **2 928 MiB** |
 | spojená větev `24abe47a1` | navíc sdílené množiny polí | 3 | 380 s | −85 % | 8 609 MiB, celý strom |
 | **spojená větev `24abe47a1`** | navíc `COMPACT_HISTORY` | 3 | **390 s (6,5 min)** | **−85 %** | **5 994 MiB, celý strom** |
 

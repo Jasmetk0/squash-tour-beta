@@ -32,7 +32,8 @@ def _action(view, index, week, runtime, last_week):
                     "edition_id": row["edition"]["edition_id"]}
     if runtime.signed.week.ordinal >= last_week:
         return None
-    return {"action": "transition", "command_id": f"t{index}"}
+    season_ends = "season_transition_required" in view["transition_blockers"]
+    return {"action": "season-transition" if season_ends else "transition", "command_id": f"t{index}"}
 
 
 class Player:

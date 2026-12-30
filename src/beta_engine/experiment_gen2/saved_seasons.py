@@ -65,23 +65,44 @@ def _saved_directory(runtime):
     return prefix
 
 
-def _closed_indices(runtime):
-    prefix = _saved_directory(runtime)
-    rows = (
-        CalendarTourTransition.model_validate_json(runtime.store.get_blob(d))
-        for d in prefix
-    )
-    return completed_season_indices(
-        SimpleNamespace(week=runtime.signed.week, transitions=rows)
-    )
+def _closed_indices(runtime, known):
+    """``(indices, what each closed transition adds to them)``. ``known`` ones are not read again."""
+    rows = {}
+    for digest in _saved_directory(runtime):
+        rows[digest] = known[digest] if digest in known else completed_season_indices(
+            SimpleNamespace(week=runtime.signed.week, transitions=(
+                CalendarTourTransition.model_validate_json(runtime.store.get_blob(digest)),)))
+    return tuple(index for added in rows.values() for index in added), rows
 
 
 class SavedSeasons:
-    """One immutable prefix result per Admin connection. Never cache draft data."""
+    """One immutable prefix result per Admin connection. Never cache draft data.
+
+    There is one transition for every past week. Each Execute and Save ends the
+    result, but ``carry`` keeps what the single transitions said across the
+    successful append of this Admin. The directory is proven again every time.
+    """
 
     def __init__(self):
         self.key = None
         self.indices = ()
+        self.source, self.rows = None, {}
+
+    @staticmethod
+    def _source(runtime):
+        db = runtime.store.db
+        return (db, runtime.run_id, runtime.branch_id, runtime.signed.week.calendar,
+                db.execute("PRAGMA data_version").fetchone()[0], db.total_changes)
+
+    def holds(self, runtime):
+        """Whether nothing was written since the last read."""
+        return self.source is not None and self.source == self._source(runtime)
+
+    def carry(self, runtime):
+        """After a successful append on a source that ``holds``. Any other writer still ends it."""
+        *owner, version, _ = self.source
+        source = self._source(runtime)
+        self.source = source if source[:-1] == (*owner, version) else None
 
     def project(self, runtime, visible):
         db = runtime.store.db
@@ -97,9 +118,10 @@ class SavedSeasons:
             db.total_changes,
         )
         if key != self.key or db.in_transaction:
-            indices = _closed_indices(runtime)
+            indices, rows = _closed_indices(runtime, self.rows if self.holds(runtime) else {})
             if not db.in_transaction:
                 self.indices, self.key = indices, key
+                self.source, self.rows = self._source(runtime), rows
         else:
             indices = self.indices
         # The shared projection already includes signed window and final closure.

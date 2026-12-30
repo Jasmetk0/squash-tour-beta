@@ -350,13 +350,16 @@ class EditionInspection:
         trusted = not db.in_transaction and self._same_source(runtime, self.version)
         scan, self.scanning = self.scanning, None
         observed = scan is not None and scan.matches(runtime)
-        completed = False
+        seasons = self.saved_seasons
+        completed, held = False, not db.in_transaction and seasons.holds(runtime)
         try:
             yield
             completed = True
         finally:
             # Failed appends must not restore a scan or acknowledge local writes.
             if completed and not db.in_transaction:
+                if held:
+                    seasons.carry(runtime)
                 if observed:
                     scan.changes = db.total_changes
                     self.scanning = scan

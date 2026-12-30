@@ -171,6 +171,58 @@ def test_invalid_saved_prefix_is_rejected_even_with_rehashed_header(store, damag
         SavedSeasons().project(_head(store, "broken", 3, damage=damage), ())
 
 
+def _appended(reader, before, after, *, write=None):
+    """One successful append of the Admin, as ``EditionInspection.append_scope`` sees it."""
+    inspection = EditionInspection()
+    inspection.saved_seasons = reader
+    with inspection.append_scope(before):
+        head = after()
+        before.__dict__.update(head.__dict__)
+        if write is not None:
+            write()
+
+
+def test_an_append_reads_only_the_new_transitions(store):
+    rt = _head(store, "saved", 5)
+    reader = SavedSeasons()
+    assert reader.project(rt, ()) == (0, 1)
+    fresh = SavedSeasons()
+    _appended(reader, rt, lambda: _head(store, "next", 7))
+    reads = store.counters.blobs_read
+    assert reader.project(rt, ()) == (0, 1, 2)
+    carried = store.counters.blobs_read - reads
+    assert fresh.project(rt, ()) == (0, 1, 2)
+    assert store.counters.blobs_read - reads - carried == carried + 4  # the four known closed rows
+
+
+@pytest.mark.parametrize("case", ("before", "failed", "external", "restored"))
+def test_only_the_own_successful_append_is_carried(store, case):
+    rt = _head(store, "saved", 5)
+    reader = SavedSeasons()
+    assert reader.project(rt, ()) == (0, 1)
+    digest = rt.closed[NAME].element_digests(store)[0]
+
+    def damage(db=store.db):
+        with db:
+            db.execute("UPDATE l5_blobs SET body=zeroblob(4) WHERE digest=?", (digest,))
+
+    if case == "before":  # an unexpected write of this connection is not acknowledged by a later append
+        damage()
+        _appended(reader, rt, lambda: _head(store, "next", 7))
+    elif case == "failed":
+        with pytest.raises(RuntimeError):
+            _appended(reader, rt, lambda: _head(store, "next", 7),
+                      write=lambda: (damage(), (_ for _ in ()).throw(RuntimeError("lost")))[0])
+    elif case == "external":
+        with closing(sqlite3.connect(store.path)) as other:
+            _appended(reader, rt, lambda: _head(store, "next", 7), write=lambda: damage(other))
+    else:
+        rt.__dict__.update(_head(store, "older", 3).__dict__)  # a Restore is no append
+        damage()
+    with pytest.raises(G2IntegrityError):
+        reader.project(rt, ())
+
+
 @pytest.mark.parametrize("external", [False, True])
 def test_warm_reads_skip_history_until_sqlite_changes(store, external):
     rt = _head(store, "saved", 3)

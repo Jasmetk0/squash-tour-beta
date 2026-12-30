@@ -6,6 +6,17 @@ project development environment. The tested host and package versions are in
 [RESULTS.md](RESULTS.md) and [manifest.json](manifest.json). No new dependencies.
 Run from the root of the Y checkout. Keep the current checkout fixed during a job.
 
+## Y2 · Windows measurement
+
+See [results](Y2_RESULTS.md), [reproduction and status](Y2_RESUME.md),
+[measured series](Y2_manifest.json) and the [short witness](Y2_witness.json).
+The original Y results above apply to the preserved Y branch. Y2 adds
+separate per-leg `--a-engine` and `--b-engine` choices. The default remains
+`python`. `msvc` and the separate experimental `zig` option compile trusted
+local code inside private archives. No installed module is selected.
+Use only trusted commits and toolchains. The controller runs their build
+and target code with your account's permissions.
+
 ## First run
 
 ```sh
@@ -20,8 +31,8 @@ The last line exercises the parent of #2487. Both engine refs default to
 `ecdf78ffa25f32352c27218dd91f1fd3f3369db0`. Set `--a-ref` and `--b-ref` to
 complete **local** commit IDs. There is no network fetch. A pinned build needs
 the same Native Cup, L5, profile and support interfaces. `--a` and `--b`
-accept `off` or `fast`. Both force the Python fallback, one slot worker
-and no external compiled module. The fast profile may use helper processes.
+accept `off` or `fast`. The examples above force Python fallback, set the legacy
+slot-worker value to one and load no external compiled module. The fast profile may use helper processes.
 Use an equivalent sporting and serialization contract on both sides. A difference
 between intentionally different rule versions needs review, not a bug label.
 
@@ -39,7 +50,7 @@ reviewed, path-free evidence. Generating new measurements will change timings.
 | --- | --- | --- |
 | 0 | PASS | Every planned pair completed, independent checks passed, exact equality held. |
 | 1 | FAIL | Sporting invariant failed, observation differed, or a requested failure was reproduced. |
-| 2 | NOT RUN | Initial on-disk status before completion. Argument syntax errors also exit 2. |
+| 2 | NOT RUN | Initial on-disk status or requested native precondition unavailable. Argument syntax errors also exit 2. |
 | 3 | UNSUPPORTED | Scenario, profile, local ref or supported domain precondition unavailable. |
 | 4 | INFRA ERROR | Process crash, filesystem, budget or uncategorized execution error. |
 | 5 | INCONCLUSIVE | Cancellation, timeout, malformed evidence, repeat drift or unstable search. |

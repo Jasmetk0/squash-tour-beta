@@ -7,6 +7,19 @@ Use the branch `lab/phase2-Y2-profile-evidence` on a Windows x64 workstation wit
 the repository's existing CPython 3.12 environment. Work from the checkout root.
 No PR, merge, CI, runtime change, gate change, system installation or release.
 
+[Findings](Y2_RESULTS.md) · [medium manifest](Y2_manifest.json) · [prefix manifest](Y2_witness.json).
+The pool effect and its reproducer are handed to C/I in
+[#2476](https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8231430331).
+No open runtime work belongs to this branch.
+
+**Lab status DONE. Integration HOLD.** Exact measured lab pins are
+`e9da400b00ca6525f1fe7bab0b17b450632ab98b`,
+`89cac7d24e03c0bc47f3a8df9526c8a3f5449fd1` and
+`76ef86f0fcc044d3cff329b1b174b309064ae8be`.
+The latest pin contains all options below. Each manifest entry identifies the
+version that produced its raw report. The optional MSVC measurements remain
+NOT RUN on this host. A machine with MSVC can use the next commands unchanged.
+
 ## What to run
 
 Use one command at a time. Avoid another heavy workload. Use fresh labels and
@@ -45,6 +58,7 @@ python -B -m $lab medium --a-engine zig --b fast --b-engine zig --pairs 2 --name
 python -B -m $lab medium --a fast --b fast --b-engine zig --pairs 2 --name y2_native_fast
 python -B -m $lab medium --b-engine zig --pairs 2 --name y2_native_off
 python -B -m $lab medium --a fast --a-disable MATCH_WORKERS --b fast --b-disable MATCH_WORKERS --b-engine zig --pairs 2 --name y2_serial_fast
+python -B -m $lab medium --a fast --b fast --b-engine zig --without-pool --pairs 2 --name y2_serial_confirm
 python -B -m $lab medium --a fast --b fast --without-pool --a-engine zig --b-engine zig --b-disable CPP_CANONICAL --pairs 2 --name y2_writer
 python -B -m $lab medium --a fast --b fast --without-pool --a-engine zig --b-engine zig --b-disable NATIVE_MATCH_RNG --pairs 2 --name y2_rng
 python -B -m $lab medium --a fast --b fast --a-engine zig --b-engine zig --b-disable MATCH_WORKERS --pairs 2 --name y2_pool_zig
@@ -55,6 +69,11 @@ python -B -m $lab medium --a fast --b fast --a-engine zig --b-engine zig --b-dis
 - Run `python -B -m pytest -p no:cacheprovider -o addopts= -q --tb=short experiments/phase2_y_differential/tests`
   and `python -B -m ruff check --no-cache experiments/phase2_y_differential`.
   Run tests separately from timings. The ordinary suite does not require a compiler.
+  On the last code pin, 298 passed and 4 Windows symlink checks skipped
+  (privilege error 1314). Ruff check and format check passed on 33 files.
+- Six unchanged engine tests passed in a separate run. Set `PYTHONPATH` to
+  `src;.`, `SQUASH_GEN2_NATIVE` to `0` and `BETA_ENGINE_MATCH_WORKERS` to `0`
+  for those controls. Run `python -B -m pytest -p no:cacheprovider -o addopts= -q tests/experiment_gen2/test_gen2_slot_bytes.py tests/experiment_gen2/test_performance_profile.py::test_the_profile_is_exactly_the_reviewed_set tests/experiment_gen2/test_performance_profile.py::test_every_switch_of_the_source_is_listed tests/experiment_gen2/test_performance_profile.py::test_the_runtime_and_its_helper_processes_receive_the_profile`.
 - Reports and sealed pairs stay under `experiments/phase2_y_differential/work/<name>/<key>/`.
   Give the full paths of chosen fresh `report.json` files to
   `python -B -m experiments.phase2_y_differential.evidence`, one case per invocation.

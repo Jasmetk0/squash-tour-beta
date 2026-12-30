@@ -72,6 +72,7 @@
           "engine": "python",
           "profile": "fast",
           "disable": null,
+          "without_pool": false,
           "selection": "a1392546f2b8203af052250ba01e20544e5b76fb53e9e3b33c5b1d5e9a73744a",
           "effective_sha256": "e3958555634eff27ba015996e83172df6c1d71fc6bddc8938d53606e835d5e27"
         },
@@ -81,6 +82,7 @@
           "engine": "python",
           "profile": "fast",
           "disable": "MATCH_WORKERS",
+          "without_pool": false,
           "selection": "1ea1854f5520fe8f94a23e08c678aaf1b3bea82597f5ff4e86eedb1742a1942e",
           "effective_sha256": "37bdca66b91b9c3cdc892039e6dbba11c946160367a7618050ba74894e27d44c"
         }

@@ -1,4 +1,4 @@
-"""Profile-only child boot shim. The stock private wire and checksum are unchanged."""
+"""Child timings are diagnostic only. No wire or persisted payload changes."""
 
 import json
 import os
@@ -22,10 +22,20 @@ def serve(connection):
     with (home / f"worker-{os.getpid()}.jsonl").open(
         "x", encoding="utf-8", buffering=1
     ) as log:
+        send = connection.send_bytes
+
+        def observed(data):
+            if data.startswith(mw._READY):
+                log.write(json.dumps({"hello": perf_counter_ns()}) + "\n")
+            return send(data)
+
+        connection.send_bytes = observed
 
         def timer(name, original):
             def measured(*args, **kwargs):
                 start = perf_counter_ns()
+                if name == "compute_ms":
+                    record["received"] = start
                 result = original(*args, **kwargs)
                 record[name] = (perf_counter_ns() - start) / 1e6
                 if name == "pack_ms":
@@ -41,17 +51,29 @@ def serve(connection):
         mw._serve(connection)
 
 
-def summary(home, native):
-    files = sorted(home.glob("worker-*.jsonl"))
-    timings = [
-        json.loads(line) for path in files for line in path.read_text().splitlines()
-    ]
+def summary(home, native, probe):
     from .prepare import require
 
+    timings, waits, hello = [], [], []
+    for path in home.glob("worker-*.jsonl"):
+        pid = int(path.stem.split("-")[1])
+        frames = [json.loads(line) for line in path.read_text().splitlines()]
+        if not frames:
+            continue
+        hello.append((frames[0]["hello"] - probe.launched[pid]) / 1e6)
+        for sent, t in zip(probe.requests.get(pid, ()), frames[1:]):
+            waits.append((t["received"] - sent) / 1e6)
+            timings.append(t)
+        require(
+            len(frames) - 1 <= len(probe.requests.get(pid, ())), "unrequested response"
+        )
     require(all(t["native"] == native for t in timings), "child import mismatch")
     return dict(
-        started_trace=len(files),
+        started_trace=len(hello),
         completed_pack=len(timings),
+        greeting_ms=hello,
+        discarded=len(timings) - probe.accepted,
+        queue_and_transfer_ms=sum(waits),
         **{
             k: round(sum(t[k] for t in timings), 4)
             for k in ("compute_ms", "fingerprint_ms", "pack_ms", "bytes")

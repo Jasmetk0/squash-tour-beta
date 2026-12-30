@@ -2,7 +2,7 @@
 
 from collections import Counter
 from contextlib import ExitStack
-from time import perf_counter
+from time import perf_counter, perf_counter_ns
 from unittest.mock import patch
 
 from .cup import ms
@@ -15,6 +15,7 @@ class Probe(ExitStack):
 
         self.mw = mw
         self.profile = profile
+        self.launched, self.requests = {}, {}
         self.spawned = self.accepted = 0
         self.slots = []
         self.totals = Counter()
@@ -37,12 +38,16 @@ class Probe(ExitStack):
 
         def timed(obj, *args, **kwargs):
             start = perf_counter()
+            stamp = perf_counter_ns()
             result = original(obj, *args, **kwargs)
             self.times[key] += ms(start)
             self.times[key[:-3] + "_n"] += 1
             if key == "launch_ms":
                 self.spawned += 1
                 obj.r_launch = start
+                self.launched[obj.process.pid] = stamp
+            if key == "send_ms":
+                self.requests.setdefault(obj.process.pid, []).append(stamp)
             if key == "decode_ms":
                 self.accepted += 1
             if key == "receive_ms" and result is None and not self.times["start_ms"]:

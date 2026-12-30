@@ -158,4 +158,5 @@ if __name__ == "__main__":
     parser.add_argument("home", type=Path)
     parser.add_argument("--zig", type=Path)
     args = parser.parse_args()
+    checkout()
     stage(args.home, args.zig)

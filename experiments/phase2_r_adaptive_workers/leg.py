@@ -62,13 +62,18 @@ def run(plan, output):
             probe.enter_context(patch.object(mw, "_serve", child_trace.serve))
         if plan["case"] in batches.SIZES:
             row = batches.run(plan, probe)
+        elif plan["case"] in {"fax1", "fax3"}:
+            from . import fax
+
+            row = fax.run(plan, output.parent / "leg.db", probe)
+            plan.pop("fixture")
         else:
             require(plan["case"] in {"cup", "recovery", "cup8"}, "unknown workload")
             row = cup.run(output.parent / "leg.db", plan["case"], plan["seed"], probe)
         require(not mw._WORKERS, "store left pool open")
         row.update(probe.report())
     if plan["profile"]:
-        row["worker"] = child_trace.summary(output.parent, module_hash)
+        row["worker"] = child_trace.summary(output.parent, module_hash, probe)
         require(
             row["worker"]["completed_pack"] >= row["accepted"], "missing child trace"
         )

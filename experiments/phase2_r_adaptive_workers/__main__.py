@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import sysconfig
 
 from .accounting import run_process
 from .prepare import BASE, LAB, ROOT, require, checkout, sha
@@ -53,20 +54,79 @@ def environment(home, work, mode, native, verify):
 
 
 def verify_engine(home):
+    """Check every archived file against the pinned Git object IDs, including config."""
+    import hashlib
+    import subprocess
+    from .prepare import PARTS, PACKAGE
+
     require(
         home.is_absolute() and home == home.resolve() and ROOT not in home.parents,
         "private engine required",
     )
     pin = json.loads((home / "pin.json").read_text())
-    require(pin["base"] == BASE, "wrong base")
+    require(pin["base"] == BASE and pin["backend"] in {"python", "zig"}, "wrong base")
     files = pin.pop("files")
-    for rel, expected in files.items():
-        path = home / rel
-        if path.suffix in {".py", ".pyd", ".hpp", ".cpp"}:
+    tree = subprocess.check_output(
+        ["git", "ls-tree", "-rz", BASE, "--", *PARTS], cwd=ROOT
+    )
+    expected = {}
+    for entry in tree.split(b"\0"):
+        if entry:
+            mode, kind, rest = entry.split(b" ", 2)
+            oid, rel = rest.split(b"\t", 1)
             require(
-                home in path.resolve().parents and sha(path) == expected,
-                "engine file changed",
+                kind == b"blob" and mode in (b"100644", b"100755"),
+                "unsafe archive member",
             )
+            expected[rel.decode()] = oid.decode()
+    if pin["backend"] == "zig":
+        record = pin["build"]["record"]
+        binary = PACKAGE / ("_g2_canonical" + sysconfig.get_config_var("EXT_SUFFIX"))
+        require(
+            record["module"] == binary.name
+            and sha(home / binary) == record["sha256"]
+            and record
+            == json.loads((home / PACKAGE / "_g2_canonical.build.json").read_text()),
+            "native mismatch",
+        )
+        for extra in (
+            binary,
+            binary.with_suffix(".pdb"),
+            PACKAGE / "_g2_canonical.build.json",
+            PACKAGE / "canonical_writer.lib",
+        ):
+            if (home / extra).exists():
+                expected[extra.as_posix()] = None
+    require(files.keys() == expected.keys(), "incomplete pin")
+    require(
+        {p.name for p in home.iterdir()}
+        <= {*PARTS, "base.zip", "pin.json", "global", "local"},
+        "foreign root",
+    )
+    found = set()
+    for part in PARTS:
+        root = home / part
+        for path in [root] if root.is_file() else root.rglob("*"):
+            require(
+                not path.is_symlink()
+                and not getattr(path, "is_junction", lambda: False)(),
+                "linked source",
+            )
+            if path.is_dir():
+                continue
+            key = path.relative_to(home).as_posix()
+            require(key in expected, "extra engine file")
+            data = path.read_bytes()
+            if expected[key]:
+                blob = b"blob %d\0" % len(data) + data
+                require(
+                    hashlib.sha1(blob, usedforsecurity=False).hexdigest()
+                    == expected[key],
+                    "changed Git file",
+                )
+            require(hashlib.sha256(data).hexdigest() == files[key], "pin drift")
+            found.add(key)
+    require(found == expected.keys(), "missing source")
     return pin
 
 
@@ -81,6 +141,7 @@ def main():
     parser.add_argument("--interval", type=int, default=20)
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--fax", type=Path)
     args = parser.parse_args()
     require(
         all(
@@ -119,6 +180,14 @@ def main():
                         )
                         work = out / f"{case}-{seed}-{block}-{order}"
                         work.mkdir()
+                        if case in {"fax1", "fax3"}:
+                            from .fax import stage
+
+                            require(
+                                args.fax is not None and seed == 2030001,
+                                "FAX fixture contract",
+                            )
+                            plan["fixture"] = stage(args.fax.resolve(), work)
                         output = work / "leg.json"
                         cmd = [
                             sys.executable,
@@ -140,6 +209,7 @@ def main():
                             timeout=60,
                             interval_ms=args.interval,
                         )
+                        plan.pop("fixture", None)
                         row = dict(
                             plan,
                             metrics=run["metrics"],

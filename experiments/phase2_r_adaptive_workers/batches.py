@@ -13,6 +13,7 @@ SIZES = {
     "burst": (64, 8, 2, 1, 16, 32, 8, 2),
     "pause": (32, 16, 2, 32, 4),
     "large": (128,),
+    "medium": (64,),
     "stress": (16, 8, 4, 2, 1) * 7,
     "small": (1, 2, 4, 8, 16, 32),
 }
@@ -34,7 +35,8 @@ def run(plan, probe):
     case, seed = plan["case"], plan["seed"]
     sizes = SIZES[case]
     start = perf_counter()
-    offset = seed % 113
+    require(seed in (802, 803, 804), "select a disjoint batch bank")
+    offset = (seed - 802) * 128
     snapshots = build_cases(max(sizes) + offset)[offset:]
     owner = Owner()
     rt = SimpleNamespace(

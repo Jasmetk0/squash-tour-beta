@@ -72,9 +72,14 @@ def _read_sport(path, run, branch):
         assert rt.world.weekly_rng == "sport-rng.v3"
         archived = (history_lookup.decode_event(history_lookup.read(rt.sink, key), _event_model)
                     for key in rt.closed["cp.events"].element_digests(rt.sink))
-        matches, raw = [], []
+        matches, raw, slots = [], [], []
         for event in chain(archived, rt.cp.events):
-            for match in getattr(event, "accepted", ()):
+            if not getattr(event, "accepted", ()):
+                continue
+            snapshot = event.snapshot_fingerprint
+            slot = [event.week.ordinal, event.number]
+            slots.append((slot, digest([p.model_dump(mode="json") for p in event.players])))
+            for match in event.accepted:
                 result = match.result
                 assert result.rally_log and result.timeline_log and result.stamina_log
                 raw.append(digest(result.model_dump(mode="json")))
@@ -82,6 +87,12 @@ def _read_sport(path, run, branch):
                 inputs = match.model_dump(mode="json", include={
                     "input_context", "canonical_projections", "projection_policy", "state_policy", "effective_health",
                 })
+                # The slot hash includes its Run and Branch. Check the full
+                # owner link locally and compare the dated slot and its roster.
+                assert match.source_checkpoint_fingerprint == snapshot
+                for projection in inputs["canonical_projections"]:
+                    assert projection["source_sporting_fingerprint"] == snapshot
+                    projection["source_sporting_fingerprint"] = slot
                 effects = [effect.model_dump(mode="json", exclude={
                     "source_checkpoint_fingerprint", "result_fingerprint",
                 }) for effect in match.effects]
@@ -106,7 +117,7 @@ def _read_sport(path, run, branch):
         return {
             "raw_result_digest": digest(raw), "head": rt.head_id, "root": rt.head_root, "active_events": len(rt.windows["cp.events"].objs),
             "closed_events": rt.windows["cp.events"].base, "closed_results": rt.closed["tour.results"].base,
-            "sport": {"matches": matches, "rankings": rankings, "players": players},
+            "sport": {"matches": matches, "slots": slots, "rankings": rankings, "players": players},
         }
 
 

@@ -307,7 +307,7 @@ def resolve_import_profile_key(
     if manifest.profile_key and target_display_name == manifest.display_name:
         try:
             profiles.resolve_profile(manifest.profile_key)
-            if manifest.profile_key == profiles.W52_CAMPAIGN:
+            if manifest.profile_key in profiles.W52_KEYS:
                 # The exporting installation supplies the label. Only a
                 # verified, matching opening can select the ATP recipe.
                 profiles.inspect_identity(

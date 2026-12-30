@@ -47,6 +47,8 @@ AUTO_ENTRY = "synthetic-w52-auto-entry-v1"
 ENTRY_PORTFOLIO = "synthetic-w52-entry-portfolio-v1"
 ORDINARY_TEMPLATE = "synthetic-w52-phase-entry-v1"
 W52_CAMPAIGN = "synthetic-w52-atp-two-seasons-v1"
+W52_CHRONOLOGICAL = "synthetic-w52-atp-two-seasons-chronological-v1"
+W52_KEYS = (W52_CAMPAIGN, W52_CHRONOLOGICAL)
 FAX_CLOCK = "synthetic-fax-clock-w61-v1"
 FAX_REFERENCE = "fax-reference-v03-season-v1"
 CAMPAIGN_SCOPE = "native_qmain_reviewed_campaign.v1"
@@ -118,7 +120,7 @@ class ReviewedTourProfile:
             edition.payload["week"]["season_index"], edition.payload["week"]["week"], edition.source_entity_id))
 
     def capability(self):
-        if self.key == W52_CAMPAIGN:
+        if self.key in W52_KEYS:
             return _season_capability(self)
         if self.entry_portfolio:
             document = package(self)
@@ -246,10 +248,10 @@ def _fax_reference_evidence():
 def package(profile=None):
     if profile is None:
         profile = REVIEWED[TOUR]
-    if profile.key == W52_CAMPAIGN:
+    if profile.key in W52_KEYS:
         from beta_engine.experiment_gen2 import managed_w52_campaign
 
-        return managed_w52_campaign.package(profile.clock)
+        return managed_w52_campaign.package(profile.clock, chronological=profile.key == W52_CHRONOLOGICAL)
     if profile.key == ORDINARY_TEMPLATE:
         from beta_engine.experiment_gen2 import managed_ordinary_template
 
@@ -339,9 +341,14 @@ SEASON_PROFILE = ReviewedTourProfile(
 )
 
 
-@lru_cache(maxsize=1)
-def _season_identity():
-    document = package(SEASON_PROFILE)
+CHRONOLOGICAL_PROFILE = replace(
+    SEASON_PROFILE, key=W52_CHRONOLOGICAL, label="ATP Earth · W52 · 2 synthetic seasons (chronological)",
+)
+
+
+@lru_cache(maxsize=2)
+def _season_identity(key):
+    document = package(resolve_profile(key))
     graph = _read_edition_document(document.entities, SEASON_PROFILE.clock, document.explicit_scope)
     return canonical_hash(_edition_evidence(document, graph)), graph.fingerprint
 
@@ -370,7 +377,7 @@ def _w52_status(runtime, origin, reviewed_generation):
 def imported_w52_binding(runtime, *, labelled_w52=False):
     """Recover the reviewed controls from a verified opening, never from an archive label."""
     from beta_engine.experiment_gen2.managed_atp_templates import match_template
-    from beta_engine.experiment_gen2.managed_w52_campaign import SOURCE
+    from beta_engine.experiment_gen2.managed_w52_campaign import CHRONOLOGICAL_SOURCE, SOURCE
 
     origin = runtime.summary["facts"].get("native_creation", {})
     source = origin.get("edition_package")
@@ -388,15 +395,18 @@ def imported_w52_binding(runtime, *, labelled_w52=False):
     # A foreign pool stays inspectable and transferable without ATP controls.
     if labelled_w52 and _reviewed_w52_generation(origin):
         return None
-    if (not isinstance(source, dict) or source.get("source_fingerprint") != SOURCE
-            or origin.get("calendar") != SEASON_PROFILE.clock.to_metadata()
+    fingerprint = source.get("source_fingerprint") if isinstance(source, dict) else None
+    if fingerprint not in (SOURCE, CHRONOLOGICAL_SOURCE):
+        return None
+    key = W52_CAMPAIGN if fingerprint == SOURCE else W52_CHRONOLOGICAL
+    if (origin.get("calendar") != SEASON_PROFILE.clock.to_metadata()
             or runtime.native_qmain is None
-            or (canonical_hash(source), runtime.native_qmain.fingerprint) != _season_identity()):
+            or (canonical_hash(source), runtime.native_qmain.fingerprint) != _season_identity(key)):
         return None
     return {
         "schema_version": "managed_w52_binding.v1",
-        "profile_id": W52_CAMPAIGN,
-        "source_fingerprint": SOURCE,
+        "profile_id": key,
+        "source_fingerprint": fingerprint,
         "status": _w52_status(runtime, origin, _reviewed_w52_generation(origin)),
     }
 
@@ -455,6 +465,8 @@ def resolve_profile(key):
     """Resolve immutable catalogue keys, never a package path or custom rules."""
     if key == W52_CAMPAIGN:
         return SEASON_PROFILE
+    if key == W52_CHRONOLOGICAL:
+        return CHRONOLOGICAL_PROFILE
     if key == ORDINARY_TEMPLATE:
         return ORDINARY_PROFILE
     if key == ENTRY_PORTFOLIO:
@@ -583,7 +595,7 @@ def inspect_identity(path: Path, name: str, key: str | None, *, require_reviewed
                     raise ValueError("Catalogue does not match the reviewed synthetic package")
                 if origin["calendar"] != profile.clock.to_metadata():
                     raise ValueError("Catalogue has a foreign synthetic calendar")
-                if require_reviewed_generation and key == W52_CAMPAIGN and not _reviewed_w52_generation(origin):
+                if require_reviewed_generation and key in W52_KEYS and not _reviewed_w52_generation(origin):
                     raise ValueError("Unreviewed ATP W52 generation")
             if not db.execute("SELECT 1 FROM l5_branches WHERE branch_id=?", (branch_id,)).fetchone():
                 raise ValueError("Opening branch is unavailable")

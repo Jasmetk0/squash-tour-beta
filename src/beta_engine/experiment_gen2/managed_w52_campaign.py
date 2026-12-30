@@ -20,6 +20,7 @@ from beta_engine.experiment_gen2.ordinary_template_package import (
 )
 
 SOURCE = "6daba78f03543e241799c58c0058cf25df75461c30cabf286620c6213f667b77"
+CHRONOLOGICAL_SOURCE = "06338953e9ffcf1b40f263d6e1973e108953a22560e4224fcc9edf2e031696d4"
 _STAGES = ("champion", "finalist", "semifinal", "quarterfinal",
            "round_of_16", "round_of_32", "round_of_64", "round_of_128")
 
@@ -110,7 +111,7 @@ def _edition(start: RunWeekPosition, key, sections):
     )
 
 
-def selection(clock):
+def selection(clock, *, chronological=False):
     items = []
     for season in range(2):
         for number, week in enumerate((4 if season else 9, 20, 33, 50), 1):
@@ -120,21 +121,25 @@ def selection(clock):
         padded = RunWeekPosition(calendar=clock, season_index=season, week=15)
         items.append(_edition(padded, f"synthetic-padded-{season}", 2))
     return NativeTemplatePackage(
+        # Keep the canonical entity list in ID order. Only the versioned
+        # schedule policy changes which completed prefixes can be archived.
+        schema_version=("synthetic_ordinary_chronological_package.v1" if chronological
+                        else "synthetic_ordinary_package.v1"),
         package_id="synthetic-ordinary", revision=1, calendar=clock,
         editions=tuple(sorted(items, key=lambda i: i.source.edition_id)),
         availability_policy=CONCRETE_AVAILABILITY,
     )
 
 
-@lru_cache(maxsize=1)
-def _verified_bytes(clock):
-    document = compile_native_template_package(selection(clock))
-    if document.source_fingerprint != SOURCE:
+@lru_cache(maxsize=2)
+def _verified_bytes(clock, chronological):
+    document = compile_native_template_package(selection(clock, chronological=chronological))
+    if document.source_fingerprint != (CHRONOLOGICAL_SOURCE if chronological else SOURCE):
         raise ValueError("Synthetic W52 selection differs from the frozen review")
     return document.model_dump_json()
 
 
-def package(clock):
+def package(clock, *, chronological=False):
     from beta_engine.domain.run_packages import CanonicalPackageDocument
 
-    return CanonicalPackageDocument.model_validate_json(_verified_bytes(clock))
+    return CanonicalPackageDocument.model_validate_json(_verified_bytes(clock, chronological))

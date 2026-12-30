@@ -250,6 +250,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
     @app.get(BASE + "/capabilities")
     async def capabilities():
         return {"enabled": True, "profiles": profiles.listed_profiles(), "manual_history": True,
+                "w52_chronological_profile": profiles.W52_CHRONOLOGICAL,
                 "calendar_authoring": True, "tour_opening_status": True,
                 "portable_archives": PORTABLE_ARCHIVE_CAPABILITIES}
 
@@ -475,9 +476,9 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 raise G2ConflictError("Managed file changed during open")
             if tour:
                 child.state.managed_run_id = run_id
-                if opened.run.package_key in {profiles.IMPORTED_NATIVE, profiles.W52_CAMPAIGN}:
+                if opened.run.package_key in {profiles.IMPORTED_NATIVE, *profiles.W52_KEYS}:
                     child.state.imported_w52 = profiles.imported_w52_binding(
-                        runtime, labelled_w52=opened.run.package_key == profiles.W52_CAMPAIGN,
+                        runtime, labelled_w52=opened.run.package_key in profiles.W52_KEYS,
                     )
             opened_version = (
                 runtime.store.db.execute("PRAGMA data_version").fetchone()[0] if tour else None

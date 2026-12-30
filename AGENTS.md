@@ -7,7 +7,7 @@ Build a deterministic, data-driven squash manager and simulator, supporting the 
 When sources conflict, use this precedence:
 
 1. explicit newer user/product decisions,
-2. before approval and integration of the split: original v90 in `buuk` plus newer explicit user decisions; after approval and integration: [`SQUASH_ENGINE_MASTER_VISION.md`](SQUASH_ENGINE_MASTER_VISION.md) for universal mechanisms, invariants and product requirements, and [`FAX_MASTER_VISION.md`](FAX_MASTER_VISION.md) for FAX-only world, packages, rules and defaults. Other packages are not governed by FAX. The unchanged historical v90 archive is evidence, not a third canon,
+2. until the approved split is integrated into `buuk`, use [original v90](SQUASH_ENGINE_MASTER_V90_ORIGINAL.md) and newer explicit user decisions. After integration, use [`SQUASH_ENGINE_MASTER_VISION.md`](SQUASH_ENGINE_MASTER_VISION.md) for universal mechanisms, invariants and product requirements and [`FAX_MASTER_VISION.md`](FAX_MASTER_VISION.md) for the FAX world, packages, rules and defaults. [D4A](https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8228156590) approves the split architecture. Merge requires separate owner consent,
 3. `PROJECT_CONSTITUTION_TECHNICAL_PLAN.md` (the active repository constitution, including newer decisions recorded there),
 4. subordinate guidance such as `docs/ENGINE_UX_SPEC.md` and explicit current-version decision specs such as `docs/COUNTRY_ATTRIBUTES_V1.md`,
 5. older documents, handoffs, and current beta behavior as history/implementation evidence only.

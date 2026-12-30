@@ -2,6 +2,8 @@
 
 > Rozdělení nabývá účinnosti po výslovném schválení vlastníkem a začlenění do `buuk`. Do té doby platí [původní v90](SQUASH_ENGINE_MASTER_V90_ORIGINAL.md) a novější výslovná rozhodnutí vlastníka. Archiv zachovává původní znění a číslování v90. Otevřené otázky ani návrhy se převodem nemění v rozhodnutí.
 
+> **[ROZHODNUTO 30. 12. 2026 – D4A]** Radim schválil architekturu rozdělení a dokončení kandidáta k integraci. Autorita se mění až začleněním do `buuk`. Sloučení vyžaduje samostatný souhlas vlastníka. [Rozhodnutí D4A](https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8228156590)
+
 **Rozsah a přednost:** FAX Master vymezuje konkrétní fiktivní svět, oficiální FAX balíčky a reference. Definice statusů, pravidel jejich výkladu, univerzální mechanismy a release brána jsou v [Engine Masteru](SQUASH_ENGINE_MASTER_VISION.md). Po schválení a integraci migrace je tento Master autoritou výhradně pro FAX; jiné sportovní balíčky mu nepodléhají. FAX default není automaticky globální konstanta; nemůže přepsat `ENGINE INVARIANT`. V původních citacích znamená „Official Run“ rozsah podle původního kontextu, nikoliv každý Run. Původní čísla § zůstávají stabilní.
 
 # 3. Kalendář a rozsah referenčního Runu
@@ -89,6 +91,8 @@ Pokud hráč nikdy nenastoupil v závazné oficiální národní reprezentaci, m
 **[ROZHODNUTO PRO PRVNÍ PRE-ALPHA VERZI][OFFICIAL RUN DEFAULT]** `FAX Neutral` používá FAX při suspendaci národní federace, sankčním či integritním opatření nebo jiné výslovně odůvodněné regulační situaci. Není osobní volbou, nesmí se zaměňovat s World a nespotřebuje hráčovu běžnou dobrovolnou změnu. Po ukončení statusu se obnoví předchozí stále platná Country či World reprezentace, není-li současně schválena jiná účinná změna.
 
 Hráči s World i FAX Neutral mohou normálně nastupovat na individuální MSA Tour a mají stejné rankingy, body, prize money, tituly a osobní rekordy jako ostatní. Nemohou být nominováni do národního týmu a nevzniká z nich automatický světový tým. Případný budoucí `World Select` by byl pouze samostatná exhibice, nikoliv země nebo účastník Team World Championship.
+
+Toto je týmová policy FAX. U Neutral se použije její tehdy účinná verze podle [Engine Masteru §10.3](SQUASH_ENGINE_MASTER_VISION.md#103-původ-sporting-representation-a-zařazení-do-tour) a D2A.
 
 **[ROZHODNUTO][OFFICIAL RUN DEFAULT]** Změna reprezentované země je velmi výjimečná událost.
 
@@ -242,9 +246,9 @@ Původ: v90 §14.2; převzato doslovně včetně omezení statusu.
 
 ## 14.3 Rozsah detailní simulace tour
 
-Původní rozhodnutí v70; počty referenčních Editions se při závěrečné migraci musí porovnat s novější schválenou FAX šablonou. Zde se žádný nový počet nekanonizuje.
+Rozsah simulace podle původního rozhodnutí v70. Platný počet edic hlavní reference určuje D3A v §14.4.
 
-**[ROZHODNUTO PRO FAX PRE-ALPHA v70]** Nejvyšší **World Tour se simuluje celá**, včetně jednotlivých zápasů. **Elite Tour, Challenger Tour a Development Tour se v sezonním FAX průchodu nesimulují plně zápas po zápase.** Plná Elite Tour může přijít například v alphě; není podmínkou první pre-alpha. Referenční sezona obsahuje 80 skutečných World Tour Editions, nikoliv 80 turnajů souhrnně ve všech Tours. Počet nižších soutěží se doplní podle potřeb testovacího světa. Elite, Challenger a Development Tour mají souhrnné výsledky a důsledky (původní §28 bod 52).
+**[ROZHODNUTO PRO FAX PRE-ALPHA v70]** Nejvyšší **World Tour se simuluje celá**, včetně jednotlivých zápasů. **Elite Tour, Challenger Tour a Development Tour se v sezonním FAX průchodu nesimulují plně zápas po zápase.** Plná Elite Tour může přijít například v alphě; není podmínkou první pre-alpha. Původní v70 scénář obsahuje 80 skutečných World Tour Editions. D3A ho zachovává jako samostatnou regresní zátěž. Počet nižších soutěží se doplní podle potřeb testovacího světa. Elite, Challenger a Development Tour mají souhrnné výsledky a důsledky (původní §28 bod 52).
 
 ## 14.4 Referenční sezona 76 Editions — v0.3 (18. 12. 2026)
 
@@ -256,7 +260,7 @@ Verze v0.3 obsahuje WC 1, Finals 1, Diamond 3, Emerald 5, Platinum 7, Gold 11, S
 - [Delegované bodování Finals a harmonogram Entry v0.2](https://github.com/Jasmetk0/squash-tour-beta/issues/2271#issuecomment-7853221959): konkrétní testovací politika, nikoliv globální pravidlo.
 - [Oprava v0.3 od vlastníka](https://github.com/Jasmetk0/squash-tour-beta/issues/2271#issuecomment-7853281355): Qualified nesmí převýšit první prohru MD; v tomto profilu 0,8 % hodnoty titulu proti 1 % za první prohru MD. Oznámení všech 76 edic společně před první přihláškou (v konkrétním profilu předchozí SW56), nikoliv univerzální deadline pro všechny Runy. Samostatná Entry okna.
 - 5 258 plánovaných zápasů při plném obsazení (aritmetika návrhu, nikoliv tvrzení o aktuálním runtime).
-- **[OTEVŘENO – POTVRZENÍ VLASTNÍKA]** Sladění formální akceptace v70/v88 (80 Editions, 25 sezon) s rozhodnutím D06. Dosavadní znění brány platí do výslovného rozhodnutí. W80 měří 80 týdnů. [Původní výhrada k akceptaci](https://github.com/Jasmetk0/squash-tour-beta/issues/2271)
+- **[ROZHODNUTO 30. 12. 2026 – D3A]** Hlavní dlouhodobá reference FAX používá 76 edic za sezonu (75 + Finals), alespoň 25 celých sezon a nejméně 1 000 počátečních hráčů. Starší 80ediční scénář je samostatná regresní zátěž. W80 měří 80 týdnů. Ostatní kvalitativní brány určuje Engine Master §31.28/31.41. [Rozhodnutí D3A](https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8228156590)
 
 # 15. Přihlášky a kvalifikace FAX
 
@@ -378,7 +382,7 @@ Možné sekce z předchozího návrhu:
 
 ## 23.5 Veřejné weby a značky
 
-**[ROZHODNUTO]** Pro FAX je hlavní oficiální web MSA; jako poslední Viewer fallback se použije jeho hlavní stránka, pokud je v cílovém Runu dostupná. Obecný fallback bez vazby na značku viz Engine §3.9/27 (původ v90 §3.9).
+**[ROZHODNUTO]** Pro FAX je hlavní oficiální web MSA; jako poslední Viewer fallback se použije jeho hlavní stránka, pokud je v cílovém Runu dostupná. Pokud Run nemá dostupný veřejný web, platí neutrální stav zachovávající kontext podle [Engine Masteru §3.9](SQUASH_ENGINE_MASTER_VISION.md#39-výchozí-run-a-globální-přepínání).
 
 **[ROZHODNUTO]** MSA je oficiální sportovní web a současný hlavní předmět návrhu. Obsah, který by v reálném světě nepatřil světové sportovní organizaci, se nemá bezdůvodně schovávat do MSA. Budoucí samostatné weby mohou zahrnout například sázkový web, `FAX Game`, sportovní média nebo analytický web; jejich přesný seznam, názvy a funkce zatím nejsou rozhodnuté a budou se přidávat postupně.
 
@@ -510,7 +514,7 @@ Starší ligový návrh připouštěl remízy v týmovém výsledku. To není v 
 
 ## 31.19 Minimální FAX testovací šablona pro akceptační průchod
 
-Původ: Engine Master v90 §31.19. Jde o obsahové otázky konkrétní FAX testovací šablony, nikoliv další globální pravidla enginu. Statusy a identifikátory PAQ jsou převzaty beze změny. Obecná release brána, kopírování verzované šablony do editovatelného Runu a PAQ-142 zůstávají v [Engine Masteru](SQUASH_ENGINE_MASTER_VISION.md), §31.19. Odkaz na §9.1 u PAQ-136 zahrnuje FAX pool v tomto dokumentu a tři předstartovní varianty v Engine Masteru §9.1; §14.4 nemění formální 80-edition gate bez schválení vlastníka.
+Původ: Engine Master v90 §31.19. Jde o obsahové otázky konkrétní FAX testovací šablony, nikoliv další globální pravidla enginu. Statusy a identifikátory PAQ jsou převzaty beze změny. Obecná release brána, kopírování verzované šablony do editovatelného Runu a PAQ-142 zůstávají v [Engine Masteru](SQUASH_ENGINE_MASTER_VISION.md), §31.19. Odkaz na §9.1 u PAQ-136 zahrnuje FAX pool v tomto dokumentu a tři předstartovní varianty v Engine Masteru §9.1; PAQ-138 níže cituje původní znění v70 o 80 edicích. Aktuální referenční a regresní scénář určuje D3A v §14.4.
 
 135. **PAQ-135 [PA0][CONTENT] – Jaký World dataset zemí, regionů, časových pásem a populační historie je minimálně úplný?** Příklad: každá země použitá hráčem či turnajem má platnou identitu a potřebná data pro příslušný week.
 136. **PAQ-136 [ČÁSTEČNĚ ROZHODNUTO v70][PA0][CONTENT] – Počáteční hráči a ranking?** Minimum a tři testovací předstartovní varianty určuje 9.1; Race začíná od nuly. Finální roster, matematika a FAX canon nejsou vybrané.

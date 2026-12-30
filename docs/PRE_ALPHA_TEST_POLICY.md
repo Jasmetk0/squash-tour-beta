@@ -260,10 +260,12 @@ The first pre-alpha release gate follows Master §§31.3, 31.28, 31.37 and 31.41
 - correct data selection and dependency handling for full, custom and compact branch exports and independent recovery from a full archive;
 - the modest Windows PC performance measurements specified in Master §31.41. Numerical thresholds follow the first repeatable measurement;
 - the complete regression suite, not only PR-selected tests;
-- one actual automated reference FAX run completing the first 25 seasons (2000/01–2024/25, 61 weeks each) through Season 25 closure, as specified by Master §31.28;
+- one actual automated reference FAX run completing at least the first 25 full seasons (2000/01–2024/25, 61 weeks each) through Season 25 closure, with 76 World Tour editions per season (75 plus Finals) and at least 1,000 initial players, as specified by [Master §31.28](../SQUASH_ENGINE_MASTER_VISION.md#3128-úplná-konsolidace-rozhodnutí-po-v71-2-10-2026-v72) and [D3A](https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8228156590);
 - the Run-calendar and extension compatibility acceptance in Master §31.37.
 
-The 50 × 61 FAX configuration is available for extended validation. Each Run has its own configured horizon.
+The 50 × 61 FAX configuration is available for extended validation. Keep the 80-edition workload as a separate regression and W80 as the distinct 80-week calendar case. Each Run has its own configured horizon.
+
+ATP Earth 2000–2026 is a supplementary long-career reference candidate spanning 27 historical seasons. It requires approved historical templates, rights for the intended use and a complete package. Synthetic runs provide technical evidence. Historical acceptance requires evidence from the historical package. [Master §31.41](../SQUASH_ENGINE_MASTER_VISION.md#3141-rozsah-první-hratelné-pre-alphy--rozhodnutí-v89-a-upřesnění-atp-ve-v90)
 
 Use a small 30-week real integration fixture for fast feedback on simulation, Save/restart and the transition into Season 2. Keep W52 and W61 real-package/reference coverage and W80 nonstandard calendar coverage. The 25-season FAX endurance case is release evidence.
 

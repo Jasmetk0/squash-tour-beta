@@ -3,10 +3,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { inspectLinks, inspectSplit } from './validate_master_split.mjs';
+import { inspectApprovedDecisions, inspectLinks, inspectSplit } from './validate_master_split.mjs';
 
 const BASE = 'a67574fa6f28b89820ff3126b68d9f07d05cae7f';
 const SPLIT = '9d9b39b1884f71fa70258dd859bbf2431e09201b';
+const PRE_APPROVAL = '5c37fae04dd30472d1443fd29954bc9f9d1c0f19';
 const enginePath = 'SQUASH_ENGINE_MASTER_VISION.md';
 const fromGit = (ref, file) => execFileSync('git', ['show', `${ref}:${file}`], {
   encoding: 'utf8',
@@ -16,7 +17,7 @@ const original = fromGit(BASE, enginePath);
 const engine = fromGit(SPLIT, enginePath);
 const fax = fromGit(SPLIT, 'FAX_MASTER_VISION.md');
 const archive = fromGit(SPLIT, 'SQUASH_ENGINE_MASTER_V90_ORIGINAL.md');
-const decisions = JSON.parse(readFileSync(new URL('./master_split_decisions.json', import.meta.url), 'utf8'));
+const decisions = JSON.parse(fromGit(PRE_APPROVAL, 'tools/phase2_d/master_split_decisions.json'));
 
 for (const [kind, changedEngine, changedFax, changedArchive = archive] of [
   ['archive', engine, fax, archive + '\n'],
@@ -64,6 +65,33 @@ test('rejects broken local targets and anchors', () => {
   assert.deepEqual(links.issues.map(entry => entry.kind), [
     'missing-link-target', 'bad-line-anchor', 'missing-heading-anchor', 'bad-link-path', 'bad-link-encoding',
   ]);
+});
+
+const approval = JSON.parse(readFileSync(new URL('./master_split_decisions.json', import.meta.url), 'utf8')).approval;
+const approvedEngine = readFileSync(new URL(`../../${enginePath}`, import.meta.url), 'utf8');
+const approvedFax = readFileSync(new URL('../../FAX_MASTER_VISION.md', import.meta.url), 'utf8');
+
+test('records all four owner decisions in the appropriate Master sections', () => {
+  assert.deepEqual(inspectApprovedDecisions(approvedEngine, approvedFax, approval), []);
+});
+
+for (const [id, before, after] of [
+  ['D1A', 'Zachová Run, čas a kontext.', 'Přepne automaticky na jiný Run.'],
+  ['D2A', 'schválené verzované policy konkrétního balíčku', 'pravidel FAX'],
+  ['D3A', '76 edic World Tour za sezonu (75 + Finals)', '80 edic World Tour za sezonu'],
+  ['D3A', 'vyřešením práv pro zamýšlené použití a dostupností kompletního balíčku', 'syntetickým průchodem'],
+  ['D4A', 'Sloučení vyžaduje samostatný souhlas vlastníka.', 'Sloučení je schválené.'],
+]) {
+  test(`rejects a contradiction to ${id}: ${after}`, () => {
+    const changed = approvedEngine.replace(before, after);
+    assert.notEqual(changed, approvedEngine);
+    const issues = inspectApprovedDecisions(changed, approvedFax, approval);
+    assert.ok(issues.some(issue => issue.kind === 'owner-approval' && issue.detail.startsWith(id)));
+  });
+}
+
+test('rejects a missing approval source', () => {
+  assert.equal(inspectApprovedDecisions(approvedEngine, approvedFax, undefined)[0].kind, 'owner-approval-source');
 });
 
 const cli = fileURLToPath(new URL('./validate_master_split.mjs', import.meta.url));

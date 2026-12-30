@@ -27,10 +27,10 @@
     "PAQ-043": {
       "sourceLine": 5951,
       "variants": [
-        "19a4f4c6accc03e374a3ee3b4e452a895ea82a3344b1d41b63b0a1318aa1edc6"
+        "2b484fa0d9ba47d33182abb4f89af6ab41b99a77b422144576701bcdb78e962a"
       ],
-      "disposition": "Scope terminology; FAX stored identity and existing PAQ preserved. Non-FAX eligibility awaits owner.",
-      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/issues/2486#issuecomment-8218973040"
+      "disposition": "D2A makes Neutral team eligibility package-versioned; historical attribution and the FAX rule remain.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8228156590"
     },
     "PAQ-059": {
       "sourceLine": 5973,
@@ -57,6 +57,22 @@
       ],
       "disposition": "Cross-reference; no status change or RNG default change.",
       "evidence": "https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8169066851"
+    },
+    "PAQ-006": {
+      "sourceLine": 5899,
+      "variants": [
+        "dd6b12f86a47382df14f5bdc067f8c9d0bbe95f91668cf92ad671cf4da80fffd"
+      ],
+      "disposition": "D3A approves the 76-edition FAX reference and retains 80 as a separate regression.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8228156590"
+    },
+    "PAQ-142": {
+      "sourceLine": 6085,
+      "variants": [
+        "29fc3c0e1c555b7d4ac54aae261f2fa045e02691fba5bfac8df83659361f51a8"
+      ],
+      "disposition": "D3A adds the conditional 27-season historical ATP Earth reference candidate.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8228156590"
     }
   },
   "scope": [
@@ -68,8 +84,8 @@
       "sourceText": "hlavní stránka MSA nebo Adminu",
       "engineText": "nejbližší smysluplná nadřazená či související stránka",
       "faxText": "Pro FAX je hlavní oficiální web MSA",
-      "disposition": "Existing fallback order; no-web treatment awaits owner.",
-      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/blob/a67574fa6f28b89820ff3126b68d9f07d05cae7f/SQUASH_ENGINE_MASTER_VISION.md#L579"
+      "disposition": "D1A approves a neutral Viewer state that preserves Run context, with the established FAX MSA fallback.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8228156590"
     },
     {
       "id": "representation",
@@ -79,8 +95,8 @@
       "sourceText": "Sporting Representation",
       "engineText": "Každý start a výsledek uloží snapshot Sporting Representation",
       "faxText": "FAX Neutral` kód `NTL",
-      "disposition": "Historical snapshot and FAX identity retained; other-package eligibility awaits owner.",
-      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/issues/2486#issuecomment-8218973040"
+      "disposition": "D2A approves versioned package authority for Neutral team eligibility and preserves historical attribution and FAX rules.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8228156590"
     },
     {
       "id": "recovery",
@@ -122,9 +138,92 @@
       "fax": "14.4",
       "sourceText": "25",
       "engineText": "25 celých sezon",
-      "faxText": "76 World Tour Editions",
-      "disposition": "D06 approves the 76 reference; formal 80 wording awaits owner reconciliation.",
-      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/docs/coordination/GEN2_COORDINATION_CHECKPOINT_2026_12_22.md#L197-L199"
+      "faxText": "76 edic za sezonu (75 + Finals)",
+      "disposition": "D3A approves 76 editions for the main FAX reference, retains the separate 80-edition regression and adds the conditional historical ATP Earth candidate.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8228156590"
     }
-  ]
+  ],
+  "approval": {
+    "source": "https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8228156590",
+    "decisions": {
+      "D1A": [
+        {
+          "master": "engine",
+          "section": "3.9",
+          "requires": [
+            "neutrální rozcestník nebo výslovný stav nedostupnosti",
+            "Zachová Run, čas a kontext.",
+            "změna Runu vyžaduje výslovnou volbu uživatele",
+            "nejbližší smysluplná nadřazená či související stránka",
+            "dostupný FAX MSA fallback"
+          ]
+        }
+      ],
+      "D2A": [
+        {
+          "master": "engine",
+          "section": "10.3",
+          "requires": [
+            "schválené verzované policy konkrétního balíčku",
+            "Bez schválené policy engine způsobilost neodvozuje",
+            "Historická atribuce vychází z reprezentace zaznamenané"
+          ]
+        }
+      ],
+      "D3A": [
+        {
+          "master": "engine",
+          "section": "31.28",
+          "requires": [
+            "76 edic World Tour za sezonu (75 + Finals), alespoň 25 celých sezon a nejméně 1 000",
+            "80ediční scénář zůstává samostatnou regresní zátěží",
+            "kalendář o 80 týdnech",
+            "Ostatní kvalitativní brány zůstávají"
+          ]
+        },
+        {
+          "master": "engine",
+          "section": "31.41",
+          "requires": [
+            "ATP Earth, doplňkový dlouhodobý referenční kandidát podle D3A",
+            "27 historických sezon 2000–2026",
+            "schválením historických šablon",
+            "vyřešením práv pro zamýšlené použití",
+            "dostupností kompletního balíčku",
+            "Historická akceptace vyžaduje skutečná historická data",
+            "Dosavadní rozsah vydání a dílčí dvousezonní průchod platí dál"
+          ]
+        },
+        {
+          "master": "fax",
+          "section": "14.4",
+          "requires": [
+            "76 edic za sezonu (75 + Finals), alespoň 25 celých sezon a nejméně 1 000",
+            "80ediční scénář je samostatná regresní zátěž",
+            "W80 měří 80 týdnů"
+          ]
+        }
+      ],
+      "D4A": [
+        {
+          "master": "engine",
+          "section": null,
+          "requires": [
+            "schválil architekturu rozdělení",
+            "Autorita se mění až začleněním do `buuk`",
+            "Sloučení vyžaduje samostatný souhlas vlastníka"
+          ]
+        },
+        {
+          "master": "fax",
+          "section": null,
+          "requires": [
+            "schválil architekturu rozdělení",
+            "Autorita se mění až začleněním do `buuk`",
+            "Sloučení vyžaduje samostatný souhlas vlastníka"
+          ]
+        }
+      ]
+    }
+  }
 }

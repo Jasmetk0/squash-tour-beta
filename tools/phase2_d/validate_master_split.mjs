@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -9,6 +8,7 @@ const FAX = 'FAX_MASTER_VISION.md';
 const ARCHIVE = 'SQUASH_ENGINE_MASTER_V90_ORIGINAL.md';
 const V90_BLOB = 'd06f5a96c7dde3f322270f3f9d94c0ddfaeed15c';
 const ORIGINAL_SPLIT = '9d9b39b1884f71fa70258dd859bbf2431e09201b';
+const PRE_APPROVAL_SPLIT = '5c37fae04dd30472d1443fd29954bc9f9d1c0f19';
 const HOLD = 'Rozdělení nabývá účinnosti po výslovném schválení vlastníkem a začlenění do `buuk`';
 const EVIDENCE = 'docs/coordination/PHASE2_D_MASTER_DELTA.md';
 const DECISIONS = 'tools/phase2_d/master_split_decisions.json';
@@ -52,6 +52,32 @@ function sectionText(text, section) {
   const depth = lines[start].indexOf(' ');
   const end = lines.findIndex((line, index) => index > start && new RegExp(`^#{1,${depth}} `).test(line));
   return lines.slice(start, end < 0 ? undefined : end).join('\n');
+}
+
+export function inspectApprovedDecisions(engine, fax, approval) {
+  const issues = [];
+  const masters = { engine, fax };
+  const approved = ['D1A', 'D2A', 'D3A', 'D4A'];
+  const evidence = /^https:\/\/github\.com\/Jasmetk0\/squash-tour-beta\/issues\/2476#issuecomment-\d+$/;
+  if (!evidence.test(approval?.source ?? '')) {
+    return [{ kind: 'owner-approval-source', detail: 'Expected the owner decision in issue #2476.' }];
+  }
+  for (const id of approved) {
+    const checks = approval.decisions?.[id];
+    if (!Array.isArray(checks) || checks.length === 0) {
+      issues.push({ kind: 'owner-approval', detail: id });
+      continue;
+    }
+    for (const { master, section, requires } of checks) {
+      const doc = masters[master] ?? '';
+      const passage = section ? sectionText(doc, section) : doc.split('\n\n').slice(0, 3).join('\n\n');
+      if (!passage.includes(id) || !passage.includes(`(${approval.source})`) ||
+          !Array.isArray(requires) || !requires.length || requires.some(phrase => !passage.includes(phrase))) {
+        issues.push({ kind: 'owner-approval', detail: `${id} ${master} ${section ?? 'preamble'}` });
+      }
+    }
+  }
+  return issues;
 }
 
 export function inspectSplit(v90, engine, fax, archive, decisions, originalSplit = false) {
@@ -251,10 +277,10 @@ export function validateCommits(base, split) {
   const fax = read(split, FAX);
   const archive = read(split, ARCHIVE);
   const originalSplit = split === ORIGINAL_SPLIT;
-  const decisions = JSON.parse(originalSplit
-    ? readFileSync(new URL('./master_split_decisions.json', import.meta.url), 'utf8')
-    : read(split, DECISIONS));
+  const approvedSplit = !originalSplit && split !== PRE_APPROVAL_SPLIT;
+  const decisions = JSON.parse(read(originalSplit ? PRE_APPROVAL_SPLIT : split, DECISIONS));
   const result = inspectSplit(v90, engine, fax, archive, decisions, originalSplit);
+  if (approvedSplit) result.issues.push(...inspectApprovedDecisions(engine, fax, decisions.approval));
   const oldBlob = git('rev-parse', `${base}:${ENGINE}`).toString().trim();
   const archiveBlob = git('rev-parse', `${split}:${ARCHIVE}`).toString().trim();
   if (oldBlob !== V90_BLOB || archiveBlob !== V90_BLOB) {
@@ -288,14 +314,20 @@ export function validateCommits(base, split) {
     const after = read(split, file);
     if (file === 'CLAUDE.md' && originalSplit) continue;
     const opening = after.slice(0, 4000).replace(/\s+/gu, ' ');
-    const hold = /approval(?: and |\/)integration|approved and integrated/iu.test(opening);
+    const approvalSource = decisions.approval?.source;
+    const hold = approvedSplit
+      ? Boolean(approvalSource) && opening.includes('approved split is integrated into `buuk`') &&
+        opening.includes('Merge requires separate owner consent') &&
+        opening.includes(approvalSource)
+      : /approval(?: and |\/)integration|approved and integrated/iu.test(opening);
     const branch = opening.includes('buuk') || (originalSplit && file === 'ROADMAP.md');
     const namesMaster = opening.includes(ENGINE) || file === 'ROADMAP.md';
     if (!hold || !branch || !namesMaster || !opening.includes('v90')) {
       result.issues.push({ kind: 'entrypoint-authority', file });
     }
   }
-  return { base, split, oldBlob, archiveBlob, ...result, linksChecked, external,
+  return { base, split, oldBlob, archiveBlob, ...result,
+    approvedDecisions: approvedSplit ? Object.keys(decisions.approval?.decisions ?? {}) : [], linksChecked, external,
     result: 'Structural validation only. External link availability and semantic approval require review.' };
 }
 

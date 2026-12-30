@@ -6,11 +6,11 @@ branch is `buuk`; Radim owns product decisions and every merge.
 Read these sources before selecting work:
 
 1. `AGENTS.md` — authority, implementation rules and test discipline.
-2. Before explicit owner approval and integration into `buuk`, use
+2. Until the approved split is integrated into `buuk`, use
    [original v90](SQUASH_ENGINE_MASTER_V90_ORIGINAL.md) and newer explicit owner decisions.
-   After both conditions are met, use the [Engine Master](SQUASH_ENGINE_MASTER_VISION.md)
+   After integration, use the [Engine Master](SQUASH_ENGINE_MASTER_VISION.md)
    for universal requirements and the [FAX Master](FAX_MASTER_VISION.md) for FAX only.
-   Preserve each DECIDED / PROVISIONAL / OPEN / DEFERRED label.
+   Preserve each DECIDED / PROVISIONAL / OPEN / DEFERRED label. [D4A](https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8228156590) approves the split architecture. Merge requires separate owner consent.
 3. `CURRENT_STATE.md` and `ROADMAP.md` — implementation evidence and dependency path.
 4. `docs/AI_REVIEW_HANDOFF.md` — current repair assignment, owner clarification,
    review checklist and the one-month experiment ledger.

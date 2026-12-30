@@ -1,7 +1,10 @@
-# First pre-alpha release scope — 21 November 2026, owner scope update 16 December 2026
+# First pre-alpha release scope — owner decisions through 30 December 2026
 
-Engine Master §31.41 sets the product scope. Use original v90 and newer explicit owner decisions until the split is approved and integrated into `buuk`. After migration, FAX Master owns FAX-specific rules and defaults only. The owner requires playable ATP 2000–2026. Preserve the intermediate Admin path from ATP package selection through two complete adjacent W52 seasons, including explicit Save, restart and opening Season 3. Preserve the FAX single-season
-Admin flow, 25-season endurance gate and standalone match. Verify portable
+Engine Master §31.41 sets the product scope. Use [original v90](SQUASH_ENGINE_MASTER_V90_ORIGINAL.md) and newer explicit owner decisions until the approved split is integrated into `buuk`. After integration, [Engine Master](SQUASH_ENGINE_MASTER_VISION.md) owns universal requirements and [FAX Master](FAX_MASTER_VISION.md) owns FAX rules and defaults. Merge requires separate owner consent under [D4A](https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8228156590).
+
+The owner requires playable ATP 2000–2026. Preserve the intermediate Admin path from ATP package selection through two complete adjacent W52 seasons, including explicit Save, restart and opening Season 3. The supplementary ATP Earth long-career candidate spans 27 historical seasons and depends on approved historical templates, rights and a complete package.
+
+Preserve the FAX single-season Admin flow and standalone match. The main FAX endurance reference requires at least 25 full seasons, 76 editions per season (75 plus Finals) and at least 1,000 initial players. Keep the 80-edition regression workload and W80 calendar coverage as separate scenarios. Verify portable
 full, custom and compact branch data exports, historical career and season
 views, and performance on a modest Windows PC. Selective Save and the advanced
 interfaces and analyses named in §31.41 are later milestones.

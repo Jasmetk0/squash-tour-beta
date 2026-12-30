@@ -26,8 +26,16 @@ def test_older_runs_only_check_the_reading_fit():
     large = {"open_and_restore": {"columns": columns, "rows": [[10, 5000]]}}
     one, two = (model.reading(times, old, "open", "open_s") for old in (small, large))
     assert one["modelled_s"] == two["modelled_s"]
-    assert one["modelled_s"][100] == pytest.approx({"low": 5010, "high": 5010})
+    assert one["modelled_s"][100] == pytest.approx({"low": 5010, "middle": 5010, "high": 5010})
     assert (one["holdout"][10]["older_run_s"], two["holdout"][10]["older_run_s"]) == (500, 5000)
+
+
+def test_repeated_scans_start_with_the_second_batch_of_finals():
+    times = {str(n): {"open": {"wall_s": 10 + 50 * n}} for n in (1, 2, 3, 5)}
+    old = {"open_and_restore": {"columns": ["seasons", "open_s"], "rows": []}}
+    flat, again = (model.reading(times, old, "open", "open_s", rescan)["modelled_s"] for rescan in (0, 0.5))
+    assert again[10]["middle"] - flat[10]["middle"] == pytest.approx(0.5 * 10 * 2)  # 4, 4 and 2 Finals
+    assert again[100]["middle"] - flat[100]["middle"] == pytest.approx(0.5 * 100 * 24)
 
 
 def test_mixed_log_is_refused(tmp_path):

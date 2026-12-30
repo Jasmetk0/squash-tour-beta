@@ -24,13 +24,13 @@ def _sport_result(result):
             if "rally_event_hash" in event:
                 event["rally_event_hash"] = labels[event["rally_event_hash"]]
             labels[event["event_hash"]] = event["event_hash"] = f"{kind}-{i}"
-        labels[log["match_log_hash"]] = log["match_log_hash"] = kind
+        log["match_log_hash"] = labels[log["match_log_hash"]]
     stamina["timeline_log_hash"] = labels[stamina["timeline_log_hash"]]
     for i, step in enumerate(stamina["transitions"]):
         for key in ("previous_transition_hash", "source_timeline_event_hash"):
             step[key] = labels[step[key]]
         labels[step["transition_hash"]] = step["transition_hash"] = f"transition-{i}"
-    stamina["match_log_hash"] = "stamina"
+    stamina["match_log_hash"] = labels[stamina["match_log_hash"]]
     return data
 
 

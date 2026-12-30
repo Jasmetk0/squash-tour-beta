@@ -21,11 +21,21 @@ _BATCH = 96
 def _blocks(digest, body):
     """Worker side. Only the private hash copy may see provisional bytes."""
     view = memoryview(body)
-    parts = (view[i : i + _INPUT_BYTES] for i in range(0, len(body), _INPUT_BYTES))
+    is_xz = body.startswith(l5store.XZ_MAGIC)
+    # Keep the zlib checksum / XZ footer separate. The full reader stops at
+    # MAX_BODY_BYTES even if the next output byte and a bad trailer would
+    # otherwise be processed in the same decoder call.
+    end = max(0, len(body) - (12 if is_xz else 4))
+
+    def parts():
+        for i in range(0, end, _INPUT_BYTES):
+            yield view[i : min(i + _INPUT_BYTES, end)]
+        yield view[end:]
+
     check = hashlib.sha256()
     size = 0
     try:
-        for chunk in decoded_blocks(parts, is_xz=body.startswith(l5store.XZ_MAGIC)):
+        for chunk in decoded_blocks(parts(), is_xz=is_xz):
             size += len(chunk)
             if size > l5store.MAX_BODY_BYTES:
                 raise PackedStreamError("L5 body limit exceeded")

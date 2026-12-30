@@ -259,3 +259,15 @@ def test_alternate_readers_own_authentication(store):
     state, n = events.extend(Overlay(), [key, key], hashlib.sha256(), 0)
     assert state.hexdigest() == hashlib.sha256(b"one,one").hexdigest()
     assert n == 2
+
+
+@pytest.mark.parametrize("pack", [zlib.compress, lzma.compress])
+@pytest.mark.parametrize("input_bytes", [13, 128 * 1024])
+@pytest.mark.parametrize("excess", [0, 1])
+def test_limit_precedes_bad_trailer_only_when_exceeded(store, pack, input_bytes, excess, monkeypatch):
+    monkeypatch.setattr(events, "_INPUT_BYTES", input_bytes)
+    monkeypatch.setattr(l5_blocks, "BLOCK_BYTES", 256 * 1024)
+    monkeypatch.setattr(l5store, "MAX_BODY_BYTES", 66)
+    key = _insert(store, b"x" * (66 + excess), pack, corrupt=lambda b: b[:-1] + bytes([b[-1] ^ 1]))
+    result, counters, trace, _ = _compare(store, lambda: [key])
+    assert result[0] is G2IntegrityError and not trace and not counters["blobs_read"]

@@ -43,19 +43,31 @@ def _prepare(source, workspace):
     }
 
 
+def _private_location(path):
+    reference._outside_checkout(path)
+    resolved = path.resolve()
+    if any((folder / ".git").exists() for folder in (resolved, *resolved.parents)):
+        raise ValueError("Keep proposals outside Git worktrees")
+
+
+def _regular_file(path):
+    if path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1:
+        raise ValueError("Unexpected proposal content")
+
+
 def _private_files(bundle):
     """Refuse additional, missing or linked content, even outside the referenced set."""
     if bundle.is_symlink() or (bundle / "artifacts").is_symlink():
         raise ValueError("Linked bundle")
     files = {path for path in bundle.iterdir() if path.name != "artifacts"}
     files.update((bundle / "artifacts").iterdir())
-    if any(path.is_symlink() or not path.is_file() for path in files):
-        raise ValueError("Unexpected proposal content")
+    for path in files:
+        _regular_file(path)
     return {path.relative_to(bundle) for path in files}
 
 
 def _store_or_verify(expected, target, *, freeze):
-    reference._outside_checkout(target)
+    _private_location(target)
     files = _private_files(expected)
     if freeze:
         target.mkdir(mode=0o700, exist_ok=False)
@@ -66,7 +78,8 @@ def _store_or_verify(expected, target, *, freeze):
     if _private_files(target) != files:
         raise ValueError("Different proposal file set")
     for name in files:
-        if (target / name).read_bytes() != (expected / name).read_bytes():
+        copy, original = target / name, expected / name
+        if copy.stat().st_size != original.stat().st_size or copy.read_bytes() != original.read_bytes():
             raise ValueError("Different proposal bytes")
 
 
@@ -75,7 +88,8 @@ def _compare(workspace, plan, references):
     # Such a match cannot represent an actual review.
     if plan["unresolved"] or not plan["template_packets"]:
         raise ValueError("No complete reviewable roster")
-    reference._outside_checkout(references)
+    _private_location(references)
+    _regular_file(references)
     planner._write(workspace, "references.json", references.read_bytes())
     result = json.loads(planner._node(workspace, "compare", "review/reference.json", "references.json"))
     return result["status"]
@@ -86,7 +100,7 @@ def review(source, target, *, freeze=False, references=None):
         raise ValueError("Invalid proposal request")
     with TemporaryDirectory(prefix="w52-review-") as work:
         workspace = Path(work)
-        reference._outside_checkout(workspace)
+        _private_location(workspace)
         proposal = _prepare(source, workspace)
         raw = canonical_bytes(proposal)
         planner._write(workspace / "review", "proposal.json", raw)

@@ -21,7 +21,7 @@ def _small_bundle(directory):
     (directory / "proposal.json").write_bytes(b"proposal")
 
 
-@pytest.mark.parametrize("change", ["extra", "missing", "content", "proposal", "link", "reference"])
+@pytest.mark.parametrize("change", ["extra", "missing", "content", "proposal", "link", "hardlink", "reference"])
 def test_verify_requires_original_exact_set_even_after_a_successful_freeze(tmp_path, change):
     expected, copy = tmp_path / "source", tmp_path / "snapshot"
     _small_bundle(expected)
@@ -38,12 +38,27 @@ def test_verify_requires_original_exact_set_even_after_a_successful_freeze(tmp_p
     elif change == "link":
         evidence.unlink()
         evidence.symlink_to(expected / "artifacts" / "evidence")
+    elif change == "hardlink":
+        (tmp_path / "alias").hardlink_to(evidence)
     elif change == "content":
         evidence.write_bytes(b"\xff\x01")
     else:
         (copy / f"{change}.json").write_bytes(b"replacement")
     with pytest.raises(ValueError):
         proposal._store_or_verify(expected, copy, freeze=False)
+
+
+@pytest.mark.parametrize("linked", [True, False])
+def test_keep_private_evidence_out_of_other_checkouts(tmp_path, linked):
+    git = tmp_path / ".git"
+    if linked:
+        git.write_text("gitdir: ../other")
+    else:
+        git.mkdir()
+    target = tmp_path / "private"
+    with pytest.raises(ValueError, match="outside Git"):
+        proposal._store_or_verify(tmp_path, target, freeze=True)
+    assert not target.exists()
 
 
 def test_refuse_output_in_repository_and_comparison_during_freeze(tmp_path):

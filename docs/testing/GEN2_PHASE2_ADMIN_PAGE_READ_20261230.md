@@ -92,3 +92,14 @@ for the whole head because a transition is refused until every due decision is s
 review found one test whose substitute runtime lacked the newly used method; corrected.
 `test_kept_saved_entries_equal_a_reading_of_every_page` compares every page of a real career
 with and without the kept lists, over nine weeks, a restart and a Restore.
+
+The whole second FAX season over HTTP (see `GEN2_PHASE2_PLAYER_SEASON_20261230.md`), same
+machine, equal fingerprints after all 524 actions:
+
+| | Before, two runs | After, one run |
+|---|---:|---:|
+| All | 618 / 619 s | 566 s |
+| Pages after an execute | 113 / 113 s | 83 s |
+| Pages after a save | 132 / 132 s | 91 s |
+| of these, both pages of the 56 week transitions | 78 / 79 s | 23 s |
+| Peak PSS of all processes | 4,181 / 4,296 MiB | 4,143 MiB |

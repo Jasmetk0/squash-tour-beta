@@ -47,7 +47,7 @@ def child_env():
     return env
 
 
-def launch(package, data, evidence, label, cwd, *, batch=False, gen2=False, profile=None):
+def launch(package, data, evidence, label, cwd, *, batch=False, gen2=False, profile=None, env=None):
     logfile = (evidence / (label + ".log")).open("wb")
     if batch:
         # cmd requires the extra outer quote around a quoted batch filename.
@@ -58,7 +58,7 @@ def launch(package, data, evidence, label, cwd, *, batch=False, gen2=False, prof
         args = [str(package / "SquashEnginePreview.exe"), *(["--gen2"] if gen2 else []),
                 "--no-browser", "--data-dir", str(data), *(["--profile", profile] if profile else [])]
     try:
-        proc = subprocess.Popen(args, cwd=cwd, env=child_env(), stdin=subprocess.PIPE,
+        proc = subprocess.Popen(args, cwd=cwd, env=child_env() if env is None else env, stdin=subprocess.PIPE,
                                 stdout=logfile, stderr=subprocess.STDOUT)
     finally:
         logfile.close()

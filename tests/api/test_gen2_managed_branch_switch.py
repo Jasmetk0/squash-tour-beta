@@ -6,8 +6,10 @@ import weakref
 
 import pytest
 
+from beta_engine.api import gen2_managed_viewer
 from beta_engine.api.gen2_managed_admin import BASE
 from beta_engine.experiment_gen2 import history_lookup, strict_events, verified_heads
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 from tests.api.test_gen2_managed_auto_runner import invoke
 from tests.api.test_gen2_managed_fork import SNAPSHOT, _advance
 from tests.support.gen2_managed import call, create, route
@@ -23,6 +25,15 @@ def _decodes(monkeypatch):
 
     monkeypatch.setattr(history_lookup, "decode_checkpoint_event", decode)
     return decoded
+
+
+def _refused_in_a_repeat(execute):
+    def refuse(self, *args, **kwargs):
+        if self._replaying_draft:
+            raise ValueError("no longer possible")
+        return execute(self, *args, **kwargs)
+
+    return refuse
 
 
 def _fork(client, url, view):
@@ -62,6 +73,15 @@ def test_a_switch_between_branches_decodes_no_shared_event_again(tmp_path, monke
         moved = _views(client, urls)
         assert left() is None  # the career that was left is not kept
         assert moved[0] == warm[0] and moved[1]["state"]["week"]["week"] == 5 and moved[1]["draft_version"] == 1
+        with monkeypatch.context() as patch:
+            patch.setattr(L5Runtime, "execute", _refused_in_a_repeat(L5Runtime.execute))
+            _views(client, urls[:1])
+            call(client, "GET", urls[1], 409)
+            left = app.state.active[1].state.gen2
+            assert left.recovery["reason"] == "replay failed: no longer possible"
+            left = weakref.ref(left)
+            _views(client, urls[:1])
+            assert left() is None  # nor is one whose Working Draft was refused
     with serve_app_inprocess(root) as (_, client, __):
         assert _views(client, urls) == moved
 
@@ -128,6 +148,11 @@ def test_viewer_pages_decode_the_same_events_once(tmp_path, monkeypatch, mode):
         assert _views(client, [*pages, older]) == [*shown, *before]
         call(client, "POST", BASE + "/runs/preview", 422, data={})
         assert strict_events._kept is None  # a command has its memory
+        _views(client, pages[:1])
+        with monkeypatch.context() as patch:
+            patch.setattr(gen2_managed_viewer, "load_shown", _refuses)
+            call(client, "GET", pages[0], 409)
+        assert strict_events._kept is None  # nor does a failed load leave them to the next page
         _views(client, pages[:1])
         # The Admin takes them over, then lends them to the Viewer for another Branch.
         decoded.clear()

@@ -2170,7 +2170,7 @@ class L5Runtime(L2Runtime):
         return {"status": "recovered", "entries": len(rows)}
 
     def _repeat_draft(self, requests):
-        """Execute the journaled requests again; on a failure return it and keep only the Saved HEAD."""
+        """Execute the journaled requests again; on a failure return its text and keep only the Saved HEAD."""
         self._replaying_draft = True
         try:
             for request in requests:
@@ -2178,7 +2178,7 @@ class L5Runtime(L2Runtime):
                     self.execute(request, journal=False)
                 except Exception as exc:  # noqa: BLE001 - recovery reports, never trusts
                     self._load_head(semantic=self._semantic)
-                    return exc
+                    return str(exc)  # the exception refers to frames which refer to this runtime
             return None
         finally:
             self._replaying_draft = False

@@ -240,6 +240,7 @@ def _viewer_probe(opened, store, head, target, *, compact_owner=None):
         # Every page is a new load. The last one, or the open Admin, has decoded nearly the same events.
         owner = strict_events.career_of(opened, run)
         current.decoded_before = strict_events.kept(owner)
+        strict_events.forget()  # a load that fails leaves nothing to the next page
         load_shown(current, head)
         strict_events.keep(owner, current)
         designated(current)

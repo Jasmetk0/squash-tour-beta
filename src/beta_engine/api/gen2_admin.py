@@ -248,6 +248,9 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
     if on_demand and experimental:
         raise ValueError(f"{closed_seasons.FLAG} belongs to normal Admin reads; disable SQUASH_GEN2_READ_V2")
     edition_history = closed_seasons.ClosedSeasons if on_demand else EditionInspection
+
+    def live_evidence():
+        return LiveEvidence((lambda *closed: app.state.edition_history.offer(*closed)) if on_demand else None)
     path = Path(database).resolve(strict=True)
     selected_header = check_store(path, run_id, branch_id)
     from beta_engine.experiment_gen2.l5store import (
@@ -299,8 +302,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
                     raise ValueError("Saved Branch HEAD changed during Admin startup")
                 app.state.gen2 = runtime
                 app.state.edition_history = edition_history()
-                app.state.live_evidence = LiveEvidence(
-                    (lambda *closed: app.state.edition_history.offer(*closed)) if on_demand else None)
+                app.state.live_evidence = live_evidence()
                 _open_admin_readers(app, runtime, ranking_web=ranking_web, experimental=experimental)
                 try:
                     yield
@@ -652,6 +654,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
                 # writer subsequently wins. Keep the existing reader lock and
                 # external data_version guard; never acknowledge external writes.
                 app.state.edition_history = edition_history()
+                app.state.live_evidence = live_evidence()
                 if experimental:
                     session = app.state.active_read
                     session.token = None

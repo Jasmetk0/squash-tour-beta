@@ -93,6 +93,23 @@ whether actual professionals would be eligible, available and willing to enter.
 
 ## Separate SQLite verification
 
+The product change is isolated in commit
+`5daf0785624d5416ee573bda2c4303ad29565b08`. It includes the opening integrity
+and automatic Entry tests without depending on this tool. Newly reviewed L5
+commands with explicit v3 intake carry `opening_intake.v1`. Re-run Preview
+before confirming a new career. Existing Saved careers keep their original
+command, source, opening and extension prefix. Do not repair old data in place.
+A reader predating this change cannot read the new W1 lifecycle v5.
+
+Run all added tests with the following command. In addition to the direct
+matrix, pytest exercises W52/O1 and W61/O37 from opening through a real Save
+each week and the next season's opening, then restart and full Replay.
+These bounded career checks do not replace full sporting acceptance.
+
+```bash
+python -m pytest -o addopts= -q tests/tools/test_population_intake*.py tests/experiment_gen2/test_gen2_intake*.py
+```
+
 The following command runs the strict MA-09-0009 matrix against the current
 engine and returns a failure if even one planned ID is missing. It uses
 disposable SQLite careers on W/O 1/1, 2/2, 4/3, 52/1, 61/37 and 80/80. The

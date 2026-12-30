@@ -39,6 +39,11 @@ def test_opening_and_successor_birthdays(tmp_path, width, births):
     assert result["verified_births"] == births
 
 
+@pytest.mark.parametrize("width, players", [(52, 56), (61, 58)])
+def test_every_save_through_second_season_opening(tmp_path, width, players):
+    assert int(_run(tmp_path, width, "rollover")) == players
+
+
 def test_empty_opening_preserves_sparse_horizon(tmp_path):
     result = _round_trip(tmp_path, 80)
     assert result["signed"] == 2 and result["verified_births"] == [0, 0]

@@ -47,11 +47,13 @@ BASE_ROOTS = {
 CHILD = "alternate"
 
 
-def freeze(directory, width):
-    offset, target, seed = CASES[width]
+def freeze(directory, width, *, pool_size=24, target=None):
+    offset, standard_target, seed = CASES[width]
+    if target is None:
+        target = standard_target
     path = directory / "study.sqlite"
     generation = native_creation.RunCalendarInitialPoolPreviewRequest(
-        world_package_id="official_fax_world", target_pool_size=24, seed=seed,
+        world_package_id="official_fax_world", target_pool_size=pool_size, seed=seed,
         **({"min_age": 40, "max_age": 45} if width <= 4 else {}),
     )
     inputs = {"name": "control", "clock": RunCalendar(width, offset, 2030, 2), "generation": generation,
@@ -64,12 +66,14 @@ def freeze(directory, width):
     return created["root"]
 
 
-def _check_plan(rt, legacy):
+def _check_plan(rt, legacy, *, pool_size=24, target=None):
     clock = rt.clock
     world = rt.world
     packages = load_saved_run_package_state(rt.payload, run_id=rt.run_id, branch_id=rt.branch_id)
     with selected(world_stream(world)):
-        full = native_cohorts._builder(world, packages, CASES[clock.weeks_per_year][1])
+        if target is None:
+            target = CASES[clock.weeks_per_year][1]
+        full = native_cohorts._builder(world, packages, target)
         years = [full(clock=clock, season_index=i) for i in range(clock.season_count)]
     plan = {}
     for year in years:
@@ -79,7 +83,7 @@ def _check_plan(rt, legacy):
         assert Counter(p.season_week for p in year.records) == Counter(dict(enumerate(year.week_counts, 1)))
     assert len(plan) == sum(y.annual_target for y in years)
     initial = [p.player_id for p in world.players]
-    assert len(initial) == len(set(initial)) == 24 and not set(initial).intersection(plan)
+    assert len(initial) == len(set(initial)) == pool_size and not set(initial).intersection(plan)
     assert all((p.birth_year + 15, p.birth_year_week) < (clock.start_year, clock.season_start_year_week)
                for p in world.players)
     skipped = {pid for pid, when in plan.items() if not when and legacy}
@@ -186,13 +190,38 @@ def _exercise(directory, width, legacy):
             "verified_births": [sum(n == i for n in plan.values()) for i in range(stop + 1)]}
 
 
+def rollover(directory, width):
+    """Real weekly Saves through next S/W1, with nonempty plans on all four boundaries."""
+    target = {52: 44, 61: 42}[width]
+    freeze(directory, width, pool_size=12, target=target)
+    path = directory / "study.sqlite"
+    owner = json.loads((directory / "owners.json").read_text())
+    run, branch = owner["run_id"], owner["branch_id"]
+    with closing(L5Store(path, run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as rt:
+        plan, omitted = _check_plan(rt, False, pool_size=12, target=target)
+        counts = Counter(plan.values())
+        assert not omitted and all(counts[i] == 1 for i in (0, 1, width - 1, width))
+        expected = _walk(rt, plan, width, "season")
+        head = (rt.head_id, rt.head_root)
+    with closing(L5Store(path, run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as rt:
+        assert (rt.head_id, rt.head_root) == head
+        assert (rt.cp.week.season_index, rt.cp.week.week) == (1, 1)
+        assert _check_week(rt, plan) == expected[-1]
+        _history(rt, plan, expected)
+        total = len(rt.cp.players)
+    audit(path, run, branch, width)
+    return total
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Assertions must be enabled")
     operation, folder, w = sys.argv[1:]
     if operation == "create":
         print(freeze(Path(folder), int(w)))
+    elif operation == "rollover":
+        print(rollover(Path(folder), int(w)))
     elif operation in ("exercise", "legacy"):
         print(json.dumps(exercise(Path(folder), int(w), operation == "legacy")))
     else:
-        raise SystemExit("Expected create, exercise or legacy")
+        raise SystemExit("Expected create, exercise, rollover or legacy")

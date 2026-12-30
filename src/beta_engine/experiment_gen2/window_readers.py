@@ -44,7 +44,7 @@ from beta_engine.experiment_gen2.l5store import L5Store
 FLAG = "SQUASH_GEN2_WINDOW_READERS"
 MIN_STORED_BYTES = 6 * 2**20  # a child pays for its imports first
 PARENT_MIB = 512
-MODELS_PER_STORED = 16  # 135 MiB of stored events were 1.2 GiB of text and 1.9 GiB of models
+MODELS_PER_STORED = 18  # up to 16 MiB of compacted models, but 52 without COMPACT_HISTORY
 SPARE = 2  # events beyond one for each child that wait for it, or finished for the loading process
 MAX_CHILDREN = 2  # a third one only waits for the loading process
 CHILD_MIB = 1280  # 860 MiB for an event of 96 matches, 69 MiB of text
@@ -195,7 +195,9 @@ def _children(parent_mib):
 
 def _started(rt, digests, field_sets, decode):
     if (os.environ.get(FLAG) != "1" or rt._replay or rt._native_writer is None or type(rt.store) is not L5Store
-            or rt.store.read_trace is not None or rt.store.load_readers is not None):
+            or rt.store.read_trace is not None or rt.store.load_readers is not None
+            # Otherwise the models of the loading process leave no room for a child.
+            or not isinstance(field_sets, CompactHistory)):
         return None
     codec = graph_codec(MatchResult, field_sets)
     stored = _stored_bytes(rt.store, digests)

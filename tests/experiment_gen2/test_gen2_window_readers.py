@@ -246,6 +246,18 @@ def test_nothing_starts_without_its_conditions(career, expected, child, monkeypa
     assert not child.pools
 
 
+def test_no_child_starts_without_compacted_history(career, monkeypatch):
+    started, ordinary = [], window_readers._WindowReaders
+    monkeypatch.setattr(window_readers, "_WindowReaders", lambda *args: started.append(args) or ordinary(*args))
+    expected = _open(career)
+    assert len(started) == 1
+    monkeypatch.setenv("SQUASH_GEN2_COMPACT_HISTORY", "0")
+    for shared in "10":
+        monkeypatch.setenv("SQUASH_GEN2_SHARED_FIELD_SETS", shared)
+        assert _open(career)[:2] == expected[:2]
+    assert len(started) == 1
+
+
 def test_children_fit_beside_the_load(monkeypatch):
     monkeypatch.setattr(window_readers, "other_helpers", list)
     monkeypatch.setattr(inspection_budget, "_stalled", False)

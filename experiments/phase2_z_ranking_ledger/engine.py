@@ -26,6 +26,7 @@ def configure():
 class Probe:
     def __init__(self):
         self.wall = Counter()
+        self.per_command = {}
         self.calls = Counter()
         self.inputs = []
         self.snapshots = []
@@ -52,7 +53,16 @@ class Probe:
         from .reference import canonical
         from .variants import resolve
 
+        fn = resolve(variant)
+        if variant == "native":
+            from . import native
+            if not native.available():
+                raise RuntimeError("native build required for native evidence")
+            stack.enter_context(patch.object(native, "_strict", self.measure("strict_proof", native._strict)))
+
         def snapshot(kw, value):
+            if variant == "ledger":
+                self.calls["ledger_" + fn.reason] += 1
             self.inputs.append(pack(kw))
             self.snapshots.append(canonical(value))
 
@@ -61,7 +71,7 @@ class Probe:
 
         # Outside L5's own context so its K-22 composition still sees the complete call.
         method = "calculate_calendar_official_ranking"
-        stack.enter_context(patch.object(official, method, self.measure("pure", resolve(variant), snapshot)))
+        stack.enter_context(patch.object(official, method, self.measure("pure", fn, snapshot)))
         for module, name, key, observer in (
             (week, "calculate_native_ranking_from_signed_lifecycle", "bridge", proof),
             (bridge, "result_source_fingerprints", "receipts", None),
@@ -74,6 +84,8 @@ class Probe:
 
 
 def play(folder, variant, width, players=8, short=False):
+    from .__main__ import check_engine
+    check_engine()
     configure()
     from experiments.phase2_y_differential.worker import Cup
     from experiments.phase2_y_differential.compare import Trace, digest
@@ -92,21 +104,25 @@ def play(folder, variant, width, players=8, short=False):
           Trace(folder / "trace", digest(case), byte_limit=128 << 20) as trace):
         probe.install(stack, variant)
         for i, op in enumerate(ops):
+            current = probe.wall.copy()
             probe.adoptions.clear()
             probe.snapshots.clear()
             start = perf_counter_ns()
             reply = cup.apply(op, i, None)
             timings[op] = perf_counter_ns() - start
+            probe.per_command[op] = dict(probe.wall - current)
             frame = cup.capture(op, reply)
             frame["proofs"] = probe.adoptions
             frame["candidates"] = [s.decode() for s in probe.snapshots]
             trace.add(op, frame)
+        if variant == "native" and probe.calls["strict_proof"] != probe.calls["pure"]:
+            raise AssertionError("native declined a ranking")
         if not probe.inputs or not probe.calls["bridge"] or not probe.calls["k22"]:
             raise AssertionError("instrumentation missed the real ranking path")
         for i, data in enumerate(probe.inputs):
             (folder / f"case{i}.json").write_bytes(data)
         return dict(case=case, variant=variant, ns=timings, inclusive_ns=dict(probe.wall),
-                    calls=dict(probe.calls), matches=cup.matches, rallies=cup.rallies,
+                    per_command_ns=probe.per_command, calls=dict(probe.calls), matches=cup.matches, rallies=cup.rallies,
                     head_root=cup.rt.head_root, ranking=cup.rt.state.rankings[-1].fingerprint,
                     inputs=[sha256(data).hexdigest() for data in probe.inputs])
 

@@ -12,6 +12,9 @@ def resolve(name):
         from functools import partial
         from .batch import calculate
         return partial(calculate, strategy="heap")
+    if name == "native":
+        from .native import calculate
+        return calculate
     if name == "ledger":
         from .ledger import Ledger
         return Ledger()

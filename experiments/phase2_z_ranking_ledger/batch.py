@@ -16,6 +16,7 @@ from beta_engine.domain.rankings.calendar_official import (
     CalendarRankingRow as Row,
     CalendarRankingWeek as Week,
     OfficialRankingPolicy,
+    calculate_calendar_official_ranking as stock,
 )
 
 
@@ -82,6 +83,10 @@ def roster(players, calendar, target):
     return index, eligible
 
 
+class NonstandardEdition(Exception):
+    """No compact sort key for a damaged in-memory identifier."""
+
+
 def group(results, index, calendar, target):
     # Identity and scope errors precede all result-date errors, including those
     # on otherwise invisible records. Release the historical set before sorting.
@@ -100,6 +105,8 @@ def group(results, index, calendar, target):
         duration = calendar.weeks_per_year if r.validity_weeks is None else r.validity_weeks
         if r.ranked and target - public < duration:
             completed[i] = end
+            if type(r.edition_id) is not str:
+                raise NonstandardEdition
             editions.add(r.edition_id)
             segments[index[r.player_id]].append(i)
     return segments, completed, {e: i for i, e in enumerate(sorted(editions))}
@@ -235,6 +242,9 @@ def materialize(p: Prepared, ordered: Order, fingerprint=fingerprint) -> Snapsho
 
 
 def calculate(*, strategy="sort", selector=None, fingerprint=fingerprint, **kwargs):
-    prepared = prepare(**kwargs)
+    try:
+        prepared = prepare(**kwargs)
+    except NonstandardEdition:
+        return stock(**kwargs)
     ordered = select(prepared, strategy) if selector is None else selector(prepared)
     return materialize(prepared, ordered, fingerprint)

@@ -1,0 +1,19 @@
+{
+  "abi": 1,
+  "python": "3.12.10",
+  "zig": "0.14.1",
+  "flags": [
+    "c++",
+    "-target",
+    "x86_64-windows-gnu",
+    "-std=c++17",
+    "-O2",
+    "-fno-exceptions",
+    "-fno-rtti",
+    "-nostdlib++",
+    "-nostdinc++",
+    "-shared"
+  ],
+  "source": "b3c47b08267150b9650f37acea8f728190f5decf2fcf60327c2ae2a0a8c919d4",
+  "artifact": "0625f5ecdee29d0722ca14974b1d0e8eee5928eccb083a69ee6a91ea7ac119fe"
+}

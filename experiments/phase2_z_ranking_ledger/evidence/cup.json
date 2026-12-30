@@ -1,0 +1,627 @@
+{
+  "schema": "z.engine.v1",
+  "reports": {
+    "paired52": {
+      "case": {
+        "version": 1,
+        "seed": 802,
+        "weeks": 52,
+        "players": 8,
+        "rng": "logical-week.v2",
+        "operations": [
+          "create",
+          "schedule",
+          "week2",
+          "week3",
+          "submit",
+          "approve",
+          "draw",
+          "semis",
+          "final",
+          "confirm",
+          "publish",
+          "reopen"
+        ]
+      },
+      "inputs": [
+        "0d97a8f92a90c96e7acab9a35a1f8b53714ef8076bc1e7dc62b8ddadada7094c",
+        "0d97a8f92a90c96e7acab9a35a1f8b53714ef8076bc1e7dc62b8ddadada7094c",
+        "3e95284260c48d3ad978e009b8623de88ddb816de8ad1e29bcd102d6f5e7982f",
+        "3e95284260c48d3ad978e009b8623de88ddb816de8ad1e29bcd102d6f5e7982f",
+        "e592f7b702233efac7f79f277d2c39f3f537d16cdc204b5d6ded5c56e5ce68fb",
+        "e592f7b702233efac7f79f277d2c39f3f537d16cdc204b5d6ded5c56e5ce68fb",
+        "046f284ebe20d2ee16bb80d036a2b2f92a965852f56113e36fb0f305ac8eaa2b",
+        "046f284ebe20d2ee16bb80d036a2b2f92a965852f56113e36fb0f305ac8eaa2b"
+      ],
+      "matches": 3,
+      "rallies": 144,
+      "head_root": "38b0dfaca66a46aa7baeca1ebb5938c65ce845e74699ae663cd510147e7a363b",
+      "ranking": "e1db6a7db811e343f1cfad22dda4d2d6feeadc162684f65b8032bed58e5fadf0",
+      "arms": {
+        "stock": {
+          "ns": {
+            "create": 1881677700,
+            "schedule": 81381000,
+            "week2": 39978300,
+            "week3": 35897100,
+            "submit": 52034200,
+            "approve": 22997700,
+            "draw": 27698900,
+            "semis": 284122000,
+            "final": 281324400,
+            "confirm": 40084000,
+            "publish": 34990700,
+            "reopen": 140252000
+          },
+          "inclusive_ns": {
+            "pure": 2536100,
+            "source": 1229100,
+            "owner": 154000,
+            "players": 239600,
+            "k22": 1997400,
+            "receipts": 128600,
+            "bridge": 9788100
+          },
+          "calls": {
+            "pure": 8,
+            "source": 6,
+            "owner": 6,
+            "players": 6,
+            "k22": 6,
+            "receipts": 6,
+            "bridge": 6
+          },
+          "observed_share": 0.0008678028413263173
+        },
+        "batch": {
+          "ns": {
+            "create": 1651892600,
+            "schedule": 68595800,
+            "week2": 36465600,
+            "week3": 34842800,
+            "submit": 41063500,
+            "approve": 10738500,
+            "draw": 12648700,
+            "semis": 304432800,
+            "final": 318861400,
+            "confirm": 41001600,
+            "publish": 46229100,
+            "reopen": 145074900
+          },
+          "inclusive_ns": {
+            "pure": 2962400,
+            "source": 1840000,
+            "owner": 184300,
+            "players": 290400,
+            "k22": 2217400,
+            "receipts": 225600,
+            "bridge": 11245000
+          },
+          "calls": {
+            "pure": 8,
+            "source": 6,
+            "owner": 6,
+            "players": 6,
+            "k22": 6,
+            "receipts": 6,
+            "bridge": 6
+          },
+          "comparison": {
+            "status": "PASS",
+            "first": null,
+            "compared": 12,
+            "differing_frames": 0,
+            "compared_bytes": 5607664
+          },
+          "observed_share": 0.001092391890944597
+        },
+        "ledger": {
+          "ns": {
+            "create": 1589539400,
+            "schedule": 67232500,
+            "week2": 37418900,
+            "week3": 38346300,
+            "submit": 36103800,
+            "approve": 13718800,
+            "draw": 14958800,
+            "semis": 312797700,
+            "final": 367796500,
+            "confirm": 41497800,
+            "publish": 34769800,
+            "reopen": 147529900
+          },
+          "inclusive_ns": {
+            "pure": 4234500,
+            "source": 930500,
+            "owner": 160400,
+            "players": 237300,
+            "k22": 2103300,
+            "receipts": 141500,
+            "bridge": 10894900
+          },
+          "calls": {
+            "pure": 8,
+            "ledger_cold": 1,
+            "ledger_previous": 4,
+            "source": 6,
+            "owner": 6,
+            "players": 6,
+            "ledger_advance": 3,
+            "k22": 6,
+            "receipts": 6,
+            "bridge": 6
+          },
+          "comparison": {
+            "status": "PASS",
+            "first": null,
+            "compared": 12,
+            "differing_frames": 0,
+            "compared_bytes": 5607664
+          },
+          "observed_share": 0.0015673405682075005
+        },
+        "native": {
+          "ns": {
+            "create": 1670452300,
+            "schedule": 79164800,
+            "week2": 43451500,
+            "week3": 40457300,
+            "submit": 46153100,
+            "approve": 12934900,
+            "draw": 18433300,
+            "semis": 594619500,
+            "final": 373355000,
+            "confirm": 56405100,
+            "publish": 45407000,
+            "reopen": 154424100
+          },
+          "inclusive_ns": {
+            "strict_proof": 838900,
+            "pure": 3486800,
+            "source": 1044700,
+            "owner": 166700,
+            "players": 270700,
+            "k22": 2551200,
+            "receipts": 154100,
+            "bridge": 12089100
+          },
+          "calls": {
+            "strict_proof": 8,
+            "pure": 8,
+            "source": 6,
+            "owner": 6,
+            "players": 6,
+            "k22": 6,
+            "receipts": 6,
+            "bridge": 6
+          },
+          "comparison": {
+            "status": "PASS",
+            "first": null,
+            "compared": 12,
+            "differing_frames": 0,
+            "compared_bytes": 5607664
+          },
+          "observed_share": 0.0011121254171785997
+        }
+      }
+    },
+    "paired61": {
+      "case": {
+        "version": 1,
+        "seed": 802,
+        "weeks": 61,
+        "players": 8,
+        "rng": "logical-week.v2",
+        "operations": [
+          "create",
+          "schedule",
+          "week2",
+          "week3",
+          "submit",
+          "approve",
+          "draw",
+          "semis",
+          "final",
+          "confirm",
+          "publish",
+          "reopen"
+        ]
+      },
+      "inputs": [
+        "7c37acb6d8c0d71457dc5d24d93e881c7f1c6aec302ce2bc9e5c0af051f63811",
+        "7c37acb6d8c0d71457dc5d24d93e881c7f1c6aec302ce2bc9e5c0af051f63811",
+        "21c92747ea32d78a47f7a8c219703329f790ea5bb4de7756b093ad7196e5e036",
+        "21c92747ea32d78a47f7a8c219703329f790ea5bb4de7756b093ad7196e5e036",
+        "e49c4d1a4d6ddade2fc13276784bce5a94b037de815f1b75d6e85b8772de1fd7",
+        "e49c4d1a4d6ddade2fc13276784bce5a94b037de815f1b75d6e85b8772de1fd7",
+        "3fba15618c5e77029dc6d4255287ef338575b59bfc01c06a7cc4fef9768a6a6f",
+        "3fba15618c5e77029dc6d4255287ef338575b59bfc01c06a7cc4fef9768a6a6f"
+      ],
+      "matches": 3,
+      "rallies": 165,
+      "head_root": "4be04fffbfbaf7f31aa7241c5c40a97001bc32cc3c1ecd0c6ac518d3edacd792",
+      "ranking": "a5ea6cd9b2319ab17e61bffc8e9d87ac80d52177f0706630adad796d36037000",
+      "arms": {
+        "stock": {
+          "ns": {
+            "create": 1751133400,
+            "schedule": 79294400,
+            "week2": 36401900,
+            "week3": 31449600,
+            "submit": 29469400,
+            "approve": 10768300,
+            "draw": 12629800,
+            "semis": 406431700,
+            "final": 246287900,
+            "confirm": 57823400,
+            "publish": 39286200,
+            "reopen": 155730700
+          },
+          "inclusive_ns": {
+            "pure": 2247200,
+            "source": 1036200,
+            "owner": 133300,
+            "players": 192000,
+            "k22": 1968100,
+            "receipts": 142600,
+            "bridge": 8721600
+          },
+          "calls": {
+            "pure": 8,
+            "source": 6,
+            "owner": 6,
+            "players": 6,
+            "k22": 6,
+            "receipts": 6,
+            "bridge": 6
+          },
+          "observed_share": 0.0007866400845421058
+        },
+        "batch": {
+          "ns": {
+            "create": 1540890700,
+            "schedule": 65178800,
+            "week2": 36672400,
+            "week3": 33699700,
+            "submit": 30107600,
+            "approve": 11226700,
+            "draw": 12346300,
+            "semis": 440693000,
+            "final": 278599600,
+            "confirm": 48588300,
+            "publish": 45856500,
+            "reopen": 172714600
+          },
+          "inclusive_ns": {
+            "pure": 2775100,
+            "source": 1516700,
+            "owner": 163500,
+            "players": 232100,
+            "k22": 2117900,
+            "receipts": 192100,
+            "bridge": 10195500
+          },
+          "calls": {
+            "pure": 8,
+            "source": 6,
+            "owner": 6,
+            "players": 6,
+            "k22": 6,
+            "receipts": 6,
+            "bridge": 6
+          },
+          "comparison": {
+            "status": "PASS",
+            "first": null,
+            "compared": 12,
+            "differing_frames": 0,
+            "compared_bytes": 6173910
+          },
+          "observed_share": 0.0010215439725519
+        },
+        "ledger": {
+          "ns": {
+            "create": 1646476400,
+            "schedule": 66093200,
+            "week2": 33085100,
+            "week3": 30686100,
+            "submit": 31065900,
+            "approve": 11206600,
+            "draw": 14362100,
+            "semis": 381447200,
+            "final": 212127400,
+            "confirm": 44758000,
+            "publish": 35369700,
+            "reopen": 148307300
+          },
+          "inclusive_ns": {
+            "pure": 3418000,
+            "source": 917300,
+            "owner": 125300,
+            "players": 183400,
+            "k22": 1773500,
+            "receipts": 143300,
+            "bridge": 9118700
+          },
+          "calls": {
+            "pure": 8,
+            "ledger_cold": 1,
+            "ledger_previous": 4,
+            "source": 6,
+            "owner": 6,
+            "players": 6,
+            "ledger_advance": 3,
+            "k22": 6,
+            "receipts": 6,
+            "bridge": 6
+          },
+          "comparison": {
+            "status": "PASS",
+            "first": null,
+            "compared": 12,
+            "differing_frames": 0,
+            "compared_bytes": 6173910
+          },
+          "observed_share": 0.0012873895709391956
+        },
+        "native": {
+          "ns": {
+            "create": 1907826100,
+            "schedule": 79409700,
+            "week2": 36861000,
+            "week3": 36299700,
+            "submit": 33288700,
+            "approve": 10571800,
+            "draw": 15383700,
+            "semis": 416457300,
+            "final": 231797400,
+            "confirm": 46511500,
+            "publish": 37050600,
+            "reopen": 230893500
+          },
+          "inclusive_ns": {
+            "strict_proof": 690600,
+            "pure": 2927800,
+            "source": 968800,
+            "owner": 142500,
+            "players": 200200,
+            "k22": 1977000,
+            "receipts": 124200,
+            "bridge": 9547200
+          },
+          "calls": {
+            "strict_proof": 8,
+            "pure": 8,
+            "source": 6,
+            "owner": 6,
+            "players": 6,
+            "k22": 6,
+            "receipts": 6,
+            "bridge": 6
+          },
+          "comparison": {
+            "status": "PASS",
+            "first": null,
+            "compared": 12,
+            "differing_frames": 0,
+            "compared_bytes": 6173910
+          },
+          "observed_share": 0.0009498593768198366
+        }
+      }
+    },
+    "paired4": {
+      "case": {
+        "version": 1,
+        "seed": 802,
+        "weeks": 4,
+        "players": 8,
+        "rng": "logical-week.v2",
+        "operations": [
+          "create",
+          "schedule",
+          "week2",
+          "week3",
+          "submit",
+          "approve",
+          "draw",
+          "semis",
+          "final",
+          "confirm",
+          "publish",
+          "season-transition",
+          "reopen"
+        ]
+      },
+      "inputs": [
+        "8ea4e9e8bce31a3b61803f7fc458b0f2eba29e4d82c0a3284dd20e1f55210dc5",
+        "8ea4e9e8bce31a3b61803f7fc458b0f2eba29e4d82c0a3284dd20e1f55210dc5",
+        "f1a3219b97df94c0e7b5f741903b3847ef21f60943cdb15f35cd0f4f9d260134",
+        "f1a3219b97df94c0e7b5f741903b3847ef21f60943cdb15f35cd0f4f9d260134",
+        "670158af7f563134aa77751f5d8f435125af77d8ee0f50d142f229e2e5e71974",
+        "670158af7f563134aa77751f5d8f435125af77d8ee0f50d142f229e2e5e71974",
+        "fe0c3f002efeeea57f28935f65c6edc41d70882e70573e1336f769751cf75e3e",
+        "fe0c3f002efeeea57f28935f65c6edc41d70882e70573e1336f769751cf75e3e",
+        "49705530d65fa2faad13753fff5394fc60978c3e8c6b7ab796f11bb0e2437c6b",
+        "49705530d65fa2faad13753fff5394fc60978c3e8c6b7ab796f11bb0e2437c6b"
+      ],
+      "matches": 3,
+      "rallies": 139,
+      "head_root": "1c0fb6b3f0e1918930e71a926b1435f3d29b772a7493eaa6d0d061e576915d0d",
+      "ranking": "cf80cf1af9d10031135469bf9b52483d65b187b586f41cfca00b2e7347d0cb46",
+      "arms": {
+        "stock": {
+          "ns": {
+            "create": 1791970900,
+            "schedule": 81751500,
+            "week2": 38132100,
+            "week3": 32641400,
+            "submit": 29894000,
+            "approve": 12402700,
+            "draw": 14290800,
+            "semis": 614083700,
+            "final": 253232600,
+            "confirm": 50465200,
+            "publish": 53539500,
+            "season-transition": 45956300,
+            "reopen": 164588200
+          },
+          "inclusive_ns": {
+            "pure": 3911000,
+            "source": 2977400,
+            "owner": 219000,
+            "players": 374200,
+            "k22": 2701500,
+            "receipts": 356400,
+            "bridge": 15080000
+          },
+          "calls": {
+            "pure": 10,
+            "source": 8,
+            "owner": 8,
+            "players": 8,
+            "k22": 8,
+            "receipts": 8,
+            "bridge": 8
+          },
+          "observed_share": 0.0012287347748498256
+        },
+        "batch": {
+          "ns": {
+            "create": 1984847700,
+            "schedule": 86261000,
+            "week2": 43913200,
+            "week3": 41064100,
+            "submit": 46963200,
+            "approve": 15573600,
+            "draw": 16306100,
+            "semis": 420245200,
+            "final": 285672500,
+            "confirm": 49266600,
+            "publish": 54389000,
+            "season-transition": 80380000,
+            "reopen": 246453400
+          },
+          "inclusive_ns": {
+            "pure": 4923100,
+            "source": 3245800,
+            "owner": 321800,
+            "players": 461600,
+            "k22": 3581700,
+            "receipts": 427100,
+            "bridge": 20412000
+          },
+          "calls": {
+            "pure": 10,
+            "source": 8,
+            "owner": 8,
+            "players": 8,
+            "k22": 8,
+            "receipts": 8,
+            "bridge": 8
+          },
+          "comparison": {
+            "status": "PASS",
+            "first": null,
+            "compared": 13,
+            "differing_frames": 0,
+            "compared_bytes": 5638572
+          },
+          "observed_share": 0.0014602817945505039
+        },
+        "ledger": {
+          "ns": {
+            "create": 2068543700,
+            "schedule": 77842900,
+            "week2": 37772400,
+            "week3": 37404400,
+            "submit": 33246100,
+            "approve": 11666300,
+            "draw": 13479300,
+            "semis": 390341700,
+            "final": 279275500,
+            "confirm": 52517800,
+            "publish": 62262700,
+            "season-transition": 44356800,
+            "reopen": 162427300
+          },
+          "inclusive_ns": {
+            "pure": 7176400,
+            "source": 2480100,
+            "owner": 267800,
+            "players": 380200,
+            "k22": 3069300,
+            "receipts": 429400,
+            "bridge": 18929600
+          },
+          "calls": {
+            "pure": 10,
+            "ledger_cold": 1,
+            "ledger_previous": 5,
+            "source": 8,
+            "owner": 8,
+            "players": 8,
+            "ledger_advance": 4,
+            "k22": 8,
+            "receipts": 8,
+            "bridge": 8
+          },
+          "comparison": {
+            "status": "PASS",
+            "first": null,
+            "compared": 13,
+            "differing_frames": 0,
+            "compared_bytes": 5638572
+          },
+          "observed_share": 0.002193854986625598
+        },
+        "native": {
+          "ns": {
+            "create": 2529654300,
+            "schedule": 122117700,
+            "week2": 47202000,
+            "week3": 41016000,
+            "submit": 36946400,
+            "approve": 12824300,
+            "draw": 16932600,
+            "semis": 527579100,
+            "final": 292295700,
+            "confirm": 75707200,
+            "publish": 84419700,
+            "season-transition": 56961500,
+            "reopen": 235312900
+          },
+          "inclusive_ns": {
+            "strict_proof": 1180100,
+            "pure": 5475000,
+            "source": 2877400,
+            "owner": 281700,
+            "players": 450600,
+            "k22": 3588500,
+            "receipts": 455600,
+            "bridge": 19580700
+          },
+          "calls": {
+            "strict_proof": 10,
+            "pure": 10,
+            "source": 8,
+            "owner": 8,
+            "players": 8,
+            "k22": 8,
+            "receipts": 8,
+            "bridge": 8
+          },
+          "comparison": {
+            "status": "PASS",
+            "first": null,
+            "compared": 13,
+            "differing_frames": 0,
+            "compared_bytes": 5638572
+          },
+          "observed_share": 0.0013422508146297934
+        }
+      }
+    }
+  }
+}

@@ -211,9 +211,17 @@ class Ledger:
                 appended=current[0] - sizes[0], expired=expired,
                 zeros_appended=current[1] - sizes[1], newly_retired=len(retired.difference(old.retired)),
             )
-        self._window = _Window(
-            _scope(p), p.target, snapshot.fingerprint, current, (rh, zh),
-            tuple(by_player.items()), tuple(queue), tuple(sorted(retired)),
-        )
-        self._seal = _seal(self._window)
+        # Even a valid I1 return value need not be stringifiable, for example
+        # two 4,300-digit awards whose sum crosses Python's integer text limit.
+        # An optional cache must not add a new public failure in that case.
+        try:
+            window = _Window(
+                _scope(p), p.target, snapshot.fingerprint, current, (rh, zh),
+                tuple(by_player.items()), tuple(queue), tuple(sorted(retired)),
+            )
+            self._seal = _seal(window)
+            self._window = window
+        except (ValueError, TypeError, OverflowError):
+            self.invalidate()
+            self.reason = "uncacheable-tip"
         return snapshot

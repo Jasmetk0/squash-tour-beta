@@ -1,0 +1,202 @@
+{
+  "schema": "z.series.v1",
+  "python": "3.12.10",
+  "plan": "sssnnsnssnsblnnlbs",
+  "completed": 18,
+  "dimensions": {
+    "players": 8,
+    "ranked": 8,
+    "best": 15,
+    "history": 4,
+    "expired": 0,
+    "counted": 4,
+    "bytes_in": 4725,
+    "bytes_out": 2813,
+    "input": "046f284ebe20d2ee16bb80d036a2b2f92a965852f56113e36fb0f305ac8eaa2b",
+    "snapshot": "e1db6a7db811e343f1cfad22dda4d2d6feeadc162684f65b8032bed58e5fadf0"
+  },
+  "raw": [
+    {
+      "arm": "stock",
+      "calls": 80,
+      "wall_ns": 39157800,
+      "cpu_ns": 15625000,
+      "peak_ws": 57569280,
+      "peak_commit": 47722496
+    },
+    {
+      "arm": "stock",
+      "calls": 80,
+      "wall_ns": 45314200,
+      "cpu_ns": 46875000,
+      "peak_ws": 57085952,
+      "peak_commit": 47202304
+    },
+    {
+      "arm": "stock",
+      "calls": 80,
+      "wall_ns": 46906800,
+      "cpu_ns": 31250000,
+      "peak_ws": 57438208,
+      "peak_commit": 47562752
+    },
+    {
+      "arm": "native",
+      "calls": 80,
+      "wall_ns": 46855900,
+      "cpu_ns": 78125000,
+      "peak_ws": 57798656,
+      "peak_commit": 49004544,
+      "load_ns": 2717300
+    },
+    {
+      "arm": "native",
+      "calls": 80,
+      "wall_ns": 64933800,
+      "cpu_ns": 46875000,
+      "peak_ws": 57860096,
+      "peak_commit": 49004544,
+      "load_ns": 2911000
+    },
+    {
+      "arm": "stock",
+      "calls": 80,
+      "wall_ns": 94433500,
+      "cpu_ns": 62500000,
+      "peak_ws": 57749504,
+      "peak_commit": 47927296
+    },
+    {
+      "arm": "native",
+      "calls": 80,
+      "wall_ns": 97657700,
+      "cpu_ns": 109375000,
+      "peak_ws": 57843712,
+      "peak_commit": 48951296,
+      "load_ns": 3354900
+    },
+    {
+      "arm": "stock",
+      "calls": 80,
+      "wall_ns": 53584800,
+      "cpu_ns": 78125000,
+      "peak_ws": 57524224,
+      "peak_commit": 47534080
+    },
+    {
+      "arm": "stock",
+      "calls": 80,
+      "wall_ns": 38575300,
+      "cpu_ns": 31250000,
+      "peak_ws": 57753600,
+      "peak_commit": 48041984
+    },
+    {
+      "arm": "native",
+      "calls": 80,
+      "wall_ns": 55799800,
+      "cpu_ns": 78125000,
+      "peak_ws": 57749504,
+      "peak_commit": 48803840,
+      "load_ns": 2369400
+    },
+    {
+      "arm": "stock",
+      "calls": 80,
+      "wall_ns": 37105600,
+      "cpu_ns": 62500000,
+      "peak_ws": 57446400,
+      "peak_commit": 47685632
+    },
+    {
+      "arm": "batch",
+      "calls": 80,
+      "wall_ns": 34735100,
+      "cpu_ns": 31250000,
+      "peak_ws": 57602048,
+      "peak_commit": 47894528
+    },
+    {
+      "arm": "ledger",
+      "calls": 80,
+      "wall_ns": 62901300,
+      "cpu_ns": 31250000,
+      "peak_ws": 57942016,
+      "peak_commit": 47972352,
+      "reason": "advance"
+    },
+    {
+      "arm": "native",
+      "calls": 80,
+      "wall_ns": 56577400,
+      "cpu_ns": 46875000,
+      "peak_ws": 58068992,
+      "peak_commit": 49139712,
+      "load_ns": 2876300
+    },
+    {
+      "arm": "native",
+      "calls": 80,
+      "wall_ns": 44237300,
+      "cpu_ns": 46875000,
+      "peak_ws": 57958400,
+      "peak_commit": 49266688,
+      "load_ns": 3075000
+    },
+    {
+      "arm": "ledger",
+      "calls": 80,
+      "wall_ns": 71929000,
+      "cpu_ns": 62500000,
+      "peak_ws": 57913344,
+      "peak_commit": 48046080,
+      "reason": "advance"
+    },
+    {
+      "arm": "batch",
+      "calls": 80,
+      "wall_ns": 45260400,
+      "cpu_ns": 31250000,
+      "peak_ws": 57675776,
+      "peak_commit": 47869952
+    },
+    {
+      "arm": "stock",
+      "calls": 80,
+      "wall_ns": 54820800,
+      "cpu_ns": 62500000,
+      "peak_ws": 57655296,
+      "peak_commit": 48132096
+    }
+  ],
+  "summary": {
+    "batch": {
+      "processes": 2,
+      "wall_p50_ns": 499971.875,
+      "wall_min_ns": 434188.75,
+      "wall_max_ns": 565755.0,
+      "mean_cpu_ns": 390625.0
+    },
+    "ledger": {
+      "processes": 2,
+      "wall_p50_ns": 842689.375,
+      "wall_min_ns": 786266.25,
+      "wall_max_ns": 899112.5,
+      "mean_cpu_ns": 585937.5
+    },
+    "native": {
+      "processes": 6,
+      "wall_p50_ns": 702357.5,
+      "wall_min_ns": 552966.25,
+      "wall_max_ns": 1220721.25,
+      "mean_cpu_ns": 846354.1666666666
+    },
+    "stock": {
+      "processes": 8,
+      "wall_p50_ns": 576381.25,
+      "wall_min_ns": 463820.0,
+      "wall_max_ns": 1180418.75,
+      "mean_cpu_ns": 610351.5625
+    }
+  }
+}

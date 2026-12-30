@@ -1,6 +1,7 @@
 """An opened career may be used before its past seasons are verified, but nothing is Saved before that."""
 
 import asyncio
+import multiprocessing
 import os
 import shutil
 import sqlite3
@@ -14,7 +15,7 @@ from unittest.mock import patch
 
 import pytest
 
-from beta_engine.experiment_gen2 import head_check, verified_heads
+from beta_engine.experiment_gen2 import head_check, inspection_budget, verified_heads
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 
@@ -72,20 +73,23 @@ def test_without_a_proof_this_process_decides(result, sound):
 def test_a_stuck_child_is_given_up():
     rt, check = _runtime(done=False, result=None)
     assert not check.answered()
+    check._asked = -1e9
+    assert not check.answered()  # nobody asked for long, or the computer slept
+    check._idle = 1e9
     check._beat.value = 7
-    check._last = 0, -1e9
-    assert not check.answered()  # it works, however long ago it was last asked
-    check._last = 7, -1e9
+    assert not check.answered() and not check._idle  # it works
+    check._idle = 1e9
     with patch.object(head_check, "helpers_stalled") as stalled, \
             patch.object(head_check.HeadCheck, "_repeat", lambda *_: None):
         check.settle(rt, wait=True)
     assert stalled.called and check.status == "passed"
 
 
-def test_another_writer_is_no_damage():
+@pytest.mark.parametrize("failure", (G2ConflictError("moved"), sqlite3.OperationalError("locked"), MemoryError()))
+def test_another_writer_is_no_damage(failure):
     rt, check = _runtime(done=True, result=lambda: None)
-    with patch.object(head_check.HeadCheck, "_repeat", side_effect=G2ConflictError("moved")):
-        with pytest.raises(G2ConflictError, match="moved"):
+    with patch.object(head_check.HeadCheck, "_repeat", side_effect=failure):
+        with pytest.raises(G2ConflictError, match="try again"):
             check.settle(rt, wait=True)
         with pytest.raises(G2IntegrityError, match="before the past seasons"):
             check.require_passed()
@@ -202,7 +206,7 @@ def exercise(source, work):
                     rt.fork("sibling", "fork-head")
                 with opened(path) as rt:
                     rt.restore("played", "again")  # waits for the check of the open head
-                    assert calls == ["played"] and rt.head_check.status == "passed"
+                    assert calls == ["played"] and rt.head_check is None and rt.store.write_guard is None
 
                 # The Admin answers other requests while a Save waits, then saves the same revision.
                 verified_heads._PROCESS.clear()
@@ -216,7 +220,10 @@ def exercise(source, work):
                 # Closing the career ends the child.
                 with opened(copy("closed.sqlite")) as rt:
                     child = child_of(rt)
-                assert not child.is_alive() and rt.store.write_guard is None
+                    assert child in multiprocessing.active_children() and inspection_budget.reader_limit(worker_mib=1) == 1
+                assert not child.is_alive() and inspection_budget.reader_limit(worker_mib=1) > 1
+                with pytest.raises(G2IntegrityError, match="before the past seasons"):
+                    rt.store.write_guard()  # also after the career was closed
 
                 # So does a career that does not open.
                 with patch.object(L5Runtime, "_recover_draft", side_effect=RuntimeError("no draft")), \

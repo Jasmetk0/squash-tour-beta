@@ -184,6 +184,12 @@ def _known(rt, scope, root, *, stored):
 
 def check(rt, chain, verify):
     """Run ``verify(chain)`` unless the loaded head has a proof. Raises exactly what it raises."""
+    if not _deferred(rt, chain, verify) and getattr(rt, "verifies_in_background", False):
+        rt.past_is_verified()
+
+
+def _deferred(rt, chain, verify):
+    """``check``. True if a child verifies this head instead, see head_check.py."""
     if rt._replay and getattr(rt, "_replay_continues", False):
         return  # a segment of a Replay, see l5audit.replay_range
     selected = mode()
@@ -213,7 +219,7 @@ def check(rt, chain, verify):
             _adopt(rt, scope, known, "copy", proven, stored=stored)
             return
     if known is None and selected == "background" and rt.checks_in_background():
-        return
+        return True
     store, reads = rt.store, {}
     outer, store.read_trace = store.read_trace, reads
     try:

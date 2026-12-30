@@ -110,6 +110,14 @@ def register_helper(process, mib):
     _KNOWN[process] = mib
 
 
+_ALONE = weakref.WeakSet()  # of head_check.py
+
+
+def runs_alone(process):
+    """A child with readers of its own. While it runs, no further helper starts."""
+    _ALONE.add(process)
+
+
 def other_helpers():
     """Running children whose memory nobody has counted."""
     return [child for child in multiprocessing.active_children() if child not in _KNOWN]
@@ -176,7 +184,8 @@ def reader_limit(*, worker_mib=1280, reserve_mib=512):
     By default leave 512 MiB for the parent and budget 1.25 GiB per spawned process.
     This is admission control, not a hard memory guarantee for arbitrary worlds.
     """
-    if _stalled or multiprocessing.current_process().daemon:
+    if (_stalled or multiprocessing.current_process().daemon
+            or _ALONE and any(child in _ALONE for child in multiprocessing.active_children())):
         return 1
     try:
         requested = int(os.environ.get("SQUASH_GEN2_MAX_READERS", "4"))

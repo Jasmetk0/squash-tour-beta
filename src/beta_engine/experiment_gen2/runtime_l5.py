@@ -506,8 +506,12 @@ class L5Runtime(L2Runtime):
     def _end_head_check(self):
         check, self.head_check = self.head_check, None
         if check is not None:
-            self.store.write_guard = None  # whoever loads the next head verifies it
-            check.stop()
+            check.stop()  # the store keeps refusing revisions unless this check has passed
+
+    def past_is_verified(self):
+        """The head of this runtime has just passed in this process."""
+        self._end_head_check()
+        self.store.write_guard = None
 
     def _terminal_digests(self):
         """Opt-in digests of terminal results, reused only for equal current content."""

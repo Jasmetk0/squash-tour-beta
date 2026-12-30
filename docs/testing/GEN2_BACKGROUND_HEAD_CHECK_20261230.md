@@ -56,6 +56,8 @@ than today: a player who saves at once waits as long as before.
   meanwhile. No other helper starts beside it, which keeps memory bounded.
 - The Admin starts the child only with about 4.6 GiB of free memory. Otherwise it verifies
   before opening, as today. A computer with 8 GiB may therefore see no difference.
+- In the managed Admin a waiting Save or Fork also holds the requests of the other careers.
+  That needs a change in the managed proxy before the switch could be recommended there.
 - The page does not show yet that the check is running. Saving simply takes longer.
 - Windows, a real browser and careers beyond two seasons were not measured.
 
@@ -67,4 +69,7 @@ the past, a repeated Working Draft, Restore, Fork and the end of the child.
 
 An independent review found that nothing is written too early. It also found that the Viewer
 trusted an unverified career, that a stuck child blocked Save, and that a reload could block
-Save until a restart. All three are fixed and tested. The fixes had no second review.
+Save until a restart. A second review of these fixes found that history readers could still
+start beside the child, that the guard ended with the runtime, and that a sleeping computer
+looked like a stuck child. All of this is fixed and tested, the last fixes without a third
+review.

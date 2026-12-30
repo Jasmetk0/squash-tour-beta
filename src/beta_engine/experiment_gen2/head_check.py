@@ -42,6 +42,7 @@ from beta_engine.experiment_gen2.inspection_budget import (
     helpers_stalled,
     other_helpers,
     reader_limit,
+    runs_alone,
 )
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
@@ -109,12 +110,15 @@ class HeadCheck:
         self.head = rt.head_id, rt.head_root
         self.status, self.failure = "running", None
         context = multiprocessing.get_context("spawn")
-        self._beat, self._last = context.Value("Q", 0), (0, time.monotonic())
+        self._beat, self._last = context.RawValue("Q", 0), 0  # no lock that a stuck child could hold
+        self._idle, self._asked = 0, time.monotonic()
         self._pool = ProcessPoolExecutor(max_workers=1, mp_context=context, initializer=_start,
                                          initargs=(self._beat,))
         try:
             self._future = self._pool.submit(
                 _verified, str(rt.store.path), rt.store.file_identity, rt.run_id, rt.branch_id, rt.pointer_id, self.head)
+            for child in tuple(self._pool._processes.values()):
+                runs_alone(child)
         except BaseException:
             self.stop()
             raise
@@ -124,9 +128,10 @@ class HeadCheck:
         if self._pool is None or self._future.done():
             return True
         beat, now = self._beat.value, time.monotonic()
-        if beat != self._last[0]:
-            self._last = beat, now
-        elif now - self._last[1] > 2 * STALL_SECONDS:  # longer than it waits for its own readers
+        # The time since the last question may be the sleep of the computer.
+        self._idle = self._idle + min(1, now - self._asked) if beat == self._last else 0
+        self._last, self._asked = beat, now
+        if self._idle > 2 * STALL_SECONDS:  # longer than it waits for its own readers
             helpers_stalled()
             logging.getLogger(__name__).warning("Gen II head check does not answer")
             self.stop()
@@ -161,8 +166,9 @@ class HeadCheck:
         try:
             if not (answer and verified_heads.imported(rt, self.head, answer)):
                 self._repeat(rt)
-        except (G2ConflictError, sqlite3.OperationalError):
-            raise  # says nothing about the head, the next command verifies it again
+        except (G2ConflictError, sqlite3.OperationalError, MemoryError) as failure:
+            # It says nothing about the head. The next command verifies it again.
+            raise G2ConflictError("The past seasons could not be verified now, try again") from failure
         except Exception as failure:
             self.status, self.failure = "failed", failure
         else:

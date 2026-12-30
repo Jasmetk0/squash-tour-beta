@@ -306,7 +306,8 @@ def test_saved_parts_are_built_once_per_source_and_never_after_a_foreign_write(t
     from beta_engine.experiment_gen2.l5store import L5Store
 
     with closing(L5Store(tmp_path / "case.db", create=True)) as store:
-        runtime = SimpleNamespace(store=store, run_id="run", pointer_id="branch", week=1, saved_parts=None)
+        runtime = SimpleNamespace(store=store, run_id="run", pointer_id="branch", week=1, saved_parts=None,
+                                  head_id="head-1", head_root="root-1")
         built = []
 
         def build(current):
@@ -325,11 +326,18 @@ def test_saved_parts_are_built_once_per_source_and_never_after_a_foreign_write(t
         assert [read(), read(), read("attention"), read()] == [(3, 1), (3, 0), (4, 1), (3, 0)]
         store.put_blob("an unsaved step of this very career")
         assert read() == (3, 0)
+        runtime.head_id, runtime.head_root = "head-2", "root-2"
+        assert read() == (3, 0)  # a Save that changed nothing these parts are read from
         runtime.week = 2
+        assert read() == (3, 0)  # an unsaved transition only moved Saved rows into the archive
+        runtime.head_id, runtime.head_root = "head-3", "root-3"
         assert [read(), read()] == [(5, 1), (5, 0)]
+        runtime.head_root = "root-4"
+        runtime.week = 3
+        assert [read(), read()] == [(6, 1), (6, 0)]
         with closing(L5Store(store.path)) as writer:
             writer.put_blob("foreign")
-        assert [read(), read()] == [(6, 1), (6, 0)]
+        assert [read(), read()] == [(7, 1), (7, 0)]
         runtime.pointer_id = "fork"
 
         def damaged(_):

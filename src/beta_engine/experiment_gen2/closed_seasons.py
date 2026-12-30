@@ -231,14 +231,20 @@ def saved_part(runtime, name, build, source):
     No unsaved step can change it and few Saves do, but each of them is followed
     by an overview. A changed source or a write by any other process ends its
     validity. Callers never change the value.
+
+    The same Saved head has the same source, even after an unsaved week
+    transition has already moved rows of the Saved window into the archive.
     """
     if not enabled():
         return build(runtime)
-    source = (runtime.run_id, runtime.pointer_id, source(runtime),
-              runtime.store.db.execute("PRAGMA data_version").fetchone()[0])
-    if runtime.saved_parts is None or runtime.saved_parts[0] != source:
-        runtime.saved_parts = source, {}
-    parts = runtime.saved_parts[1]
+    owner = (runtime.run_id, runtime.pointer_id,
+             runtime.store.db.execute("PRAGMA data_version").fetchone()[0])
+    head = (*owner, runtime.head_id, runtime.head_root)
+    kept = runtime.saved_parts
+    if kept is None or kept[0] != head:
+        source = (*owner, source(runtime))
+        runtime.saved_parts = head, source, kept[2] if kept is not None and kept[1] == source else {}
+    parts = runtime.saved_parts[2]
     if name not in parts:
         parts[name] = build(runtime)
     return parts[name]

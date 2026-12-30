@@ -1,6 +1,6 @@
 # A whole season through the Admin (30 Dec 2026)
 
-What does all work of this branch save a player together? The second FAX season (W4 to the
+What does all work of this branch save a player together? The second FAX season (W5 to the
 Finals, 524 actions) was played over the HTTP routes of the Admin. Every action is a
 preview, an execute, the page, a save and the page again. Then the career was closed and
 opened. Both versions used the profile `fast`.

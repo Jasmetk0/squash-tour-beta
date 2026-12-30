@@ -661,6 +661,31 @@ def _draw_outcomes(rt, pilot, specs, fingerprint):
             for command, entry in _saved_entries(rt, pilot, commands, fingerprint)}
 
 
+def _shown_decision(rt, pilot, command, fingerprint):
+    """``(entry, parsed result)`` of the last Saved decision, decoded once while it stays the last.
+
+    Every Draw and week transition is followed by an overview that shows the
+    same decision again. Its row is found and authenticated each time; only the
+    same row digest spares the decode. The v1 result is not kept, it repeats
+    every application of the season.
+    """
+    from beta_engine.experiment_gen2 import closed_seasons
+
+    signed = next((row for row in rt.signed.receipts if row.command_id == command), None)
+    known = getattr(rt, "shown_decision", None)
+    digest = rt.digest_of(signed) if known is not None and signed is not None else None
+    if known is not None and known[:2] == (command, fingerprint) and (
+            known[2] == digest if signed is not None else history_lookup.reread_receipt(rt, command, known[2])):
+        return known[3:]
+    if signed is None:
+        digest, signed = rt.history_receipt_row(command)
+    entry = _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint)
+    parsed = entry_evidence.read_result(rt, entry)
+    if closed_seasons.enabled() and entry_evidence.result_format(rt) is not None:
+        rt.shown_decision = command, fingerprint, digest or rt.digest_of(signed), entry, parsed
+    return entry, parsed
+
+
 def inspect_saved_entries(rt, *, include_applications, editions=None):
     """Verify the Draw of every shown Edition even when only publication labels are requested.
 
@@ -680,8 +705,7 @@ def inspect_saved_entries(rt, *, include_applications, editions=None):
     fingerprint = pilot.fingerprint
     historical = verify_opening_notices(rt, pilot, fingerprint)
     command = _previous_command(pilot, (week.ordinal, pending))
-    last = _entry(rt, pilot, command, portfolio_fingerprint=fingerprint) if command is not None else None
-    parsed = entry_evidence.read_result(rt, last) if last else None
+    last, parsed = _shown_decision(rt, pilot, command, fingerprint) if command is not None else (None, None)
     shown = pilot.editions if editions is None else editions
     lists = (_applications_by_edition(rt, pilot, command, last, parsed, fingerprint, shown)
              if include_applications and parsed else {})

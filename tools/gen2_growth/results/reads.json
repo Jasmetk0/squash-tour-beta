@@ -1,0 +1,1934 @@
+{
+ "1": {
+  "audit": {
+   "bytes": 5912195415,
+   "cpu_s": 25.394,
+   "different": 512,
+   "kinds": {
+    "bootstrap_policy": {
+     "bytes": 1905044,
+     "different": 1,
+     "different_bytes": 1905044,
+     "reads": 1
+    },
+    "manifest": {
+     "bytes": 632,
+     "different": 1,
+     "different_bytes": 632,
+     "reads": 1
+    },
+    "match slot": {
+     "bytes": 4975956270,
+     "different": 304,
+     "different_bytes": 4975956270,
+     "reads": 304
+    },
+    "segment": {
+     "bytes": 684151,
+     "different": 82,
+     "different_bytes": 684151,
+     "reads": 82
+    },
+    "segment page": {
+     "bytes": 7500,
+     "different": 1,
+     "different_bytes": 7500,
+     "reads": 1
+    },
+    "sporting week": {
+     "bytes": 931597303,
+     "different": 122,
+     "different_bytes": 931597303,
+     "reads": 122
+    },
+    "summary of closed history": {
+     "bytes": 2044515,
+     "different": 1,
+     "different_bytes": 2044515,
+     "reads": 1
+    }
+   },
+   "peak_rss_mib": 1424,
+   "reads": 512,
+   "rows_proven": 0,
+   "rows_proven_different": 0,
+   "rows_proven_stored_bytes": 0,
+   "statements": 513,
+   "wall_s": 12.775
+  },
+  "counting": true,
+  "lineage": {
+   "bytes": 96326,
+   "cpu_s": 0.041,
+   "different": 1,
+   "kinds": {
+    "summary of closed history": {
+     "bytes": 96326,
+     "different": 1,
+     "different_bytes": 96326,
+     "reads": 1
+    }
+   },
+   "peak_rss_mib": 1418,
+   "reads": 1,
+   "rows_proven": 0,
+   "rows_proven_different": 0,
+   "rows_proven_stored_bytes": 0,
+   "statements": 637,
+   "wall_s": 0.041
+  },
+  "open": {
+   "bytes": 1980447656,
+   "cpu_s": 52.182,
+   "different": 2401,
+   "kinds": {
+    "bootstrap_policy": {
+     "bytes": 1905044,
+     "different": 1,
+     "different_bytes": 1905044,
+     "reads": 1
+    },
+    "branch_id, checkpoint_fingerprint": {
+     "bytes": 2541,
+     "different": 1,
+     "different_bytes": 2541,
+     "reads": 1
+    },
+    "branch_id, display_name": {
+     "bytes": 167,
+     "different": 1,
+     "different_bytes": 167,
+     "reads": 1
+    },
+    "canonical_binding": {
+     "bytes": 5666728,
+     "different": 75,
+     "different_bytes": 2833364,
+     "reads": 150
+    },
+    "closed ranking results": {
+     "bytes": 1913560,
+     "different": 76,
+     "different_bytes": 1913560,
+     "reads": 76
+    },
+    "command": {
+     "bytes": 1394,
+     "different": 2,
+     "different_bytes": 1394,
+     "reads": 2
+    },
+    "command receipt": {
+     "bytes": 419658679,
+     "different": 634,
+     "different_bytes": 405932870,
+     "reads": 810
+    },
+    "display_name": {
+     "bytes": 369,
+     "different": 1,
+     "different_bytes": 369,
+     "reads": 1
+    },
+    "edition authority": {
+     "bytes": 712942,
+     "different": 685,
+     "different_bytes": 712942,
+     "reads": 685
+    },
+    "fingerprint": {
+     "bytes": 5813555,
+     "different": 4,
+     "different_bytes": 5813555,
+     "reads": 4
+    },
+    "health state": {
+     "bytes": 154045,
+     "different": 2,
+     "different_bytes": 154045,
+     "reads": 2
+    },
+    "lifecycle state": {
+     "bytes": 1007548,
+     "different": 2,
+     "different_bytes": 1007548,
+     "reads": 2
+    },
+    "manifest": {
+     "bytes": 201747,
+     "different": 7,
+     "different_bytes": 170094,
+     "reads": 16
+    },
+    "match slot": {
+     "bytes": 1349221964,
+     "different": 68,
+     "different_bytes": 1349221964,
+     "reads": 68
+    },
+    "official ranking": {
+     "bytes": 61399023,
+     "different": 116,
+     "different_bytes": 61399023,
+     "reads": 116
+    },
+    "segment": {
+     "bytes": 1637737,
+     "different": 582,
+     "different_bytes": 789952,
+     "reads": 2076
+    },
+    "segment page": {
+     "bytes": 293335,
+     "different": 4,
+     "different_bytes": 21272,
+     "reads": 60
+    },
+    "sporting week": {
+     "bytes": 122165713,
+     "different": 16,
+     "different_bytes": 122165713,
+     "reads": 16
+    },
+    "summary of closed history": {
+     "bytes": 2140841,
+     "different": 2,
+     "different_bytes": 2140841,
+     "reads": 2
+    },
+    "week transition": {
+     "bytes": 6550724,
+     "different": 122,
+     "different_bytes": 3371139,
+     "reads": 237
+    }
+   },
+   "peak_rss_mib": 1418,
+   "reads": 4326,
+   "revision": "rev-000634",
+   "root": "6a134b217a170a4e07f8feb4c816c2c5869b4ec2add7d19e97c2a18313c9795c",
+   "rows_proven": 841,
+   "rows_proven_different": 425,
+   "rows_proven_stored_bytes": 74157570,
+   "statements": 4683,
+   "wall_s": 48.133,
+   "week": 122
+  },
+  "python": "3.12.3",
+  "restore": {
+   "bytes": 238820870,
+   "cpu_s": 11.632,
+   "different": 1610,
+   "kinds": {
+    "audit_label": {
+     "bytes": 76632,
+     "different": 1,
+     "different_bytes": 76632,
+     "reads": 1
+    },
+    "bootstrap_policy": {
+     "bytes": 3810088,
+     "different": 1,
+     "different_bytes": 1905044,
+     "reads": 2
+    },
+    "branch_id, checkpoint_fingerprint": {
+     "bytes": 5082,
+     "different": 1,
+     "different_bytes": 2541,
+     "reads": 2
+    },
+    "branch_id, display_name": {
+     "bytes": 334,
+     "different": 1,
+     "different_bytes": 167,
+     "reads": 2
+    },
+    "branch_id, initialization_stage": {
+     "bytes": 447708,
+     "different": 1,
+     "different_bytes": 447708,
+     "reads": 1
+    },
+    "canonical_binding": {
+     "bytes": 2833364,
+     "different": 75,
+     "different_bytes": 2833364,
+     "reads": 75
+    },
+    "command receipt": {
+     "bytes": 14260710,
+     "different": 77,
+     "different_bytes": 6974055,
+     "reads": 174
+    },
+    "display_name": {
+     "bytes": 738,
+     "different": 1,
+     "different_bytes": 369,
+     "reads": 2
+    },
+    "edition authority": {
+     "bytes": 1392548,
+     "different": 685,
+     "different_bytes": 696274,
+     "reads": 1370
+    },
+    "fingerprint": {
+     "bytes": 11627110,
+     "different": 4,
+     "different_bytes": 5813555,
+     "reads": 8
+    },
+    "health state": {
+     "bytes": 9011674,
+     "different": 115,
+     "different_bytes": 8857628,
+     "reads": 117
+    },
+    "lifecycle state": {
+     "bytes": 58073113,
+     "different": 115,
+     "different_bytes": 57066157,
+     "reads": 117
+    },
+    "manifest": {
+     "bytes": 152962,
+     "different": 5,
+     "different_bytes": 62413,
+     "reads": 18
+    },
+    "official ranking": {
+     "bytes": 111827380,
+     "different": 62,
+     "different_bytes": 55913690,
+     "reads": 124
+    },
+    "segment": {
+     "bytes": 2008392,
+     "different": 398,
+     "different_bytes": 708831,
+     "reads": 2104
+    },
+    "segment page": {
+     "bytes": 289061,
+     "different": 4,
+     "different_bytes": 21272,
+     "reads": 61
+    },
+    "sporting week": {
+     "bytes": 15271268,
+     "different": 1,
+     "different_bytes": 7635634,
+     "reads": 2
+    },
+    "summary of closed history": {
+     "bytes": 4367432,
+     "different": 2,
+     "different_bytes": 2135553,
+     "reads": 5
+    },
+    "week transition": {
+     "bytes": 3365274,
+     "different": 61,
+     "different_bytes": 1682637,
+     "reads": 122
+    }
+   },
+   "peak_rss_mib": 1424,
+   "reads": 4307,
+   "root": "a40ad498107d6306f3475d823fd3164406dd5f652353cce0f88043824a567531",
+   "rows_proven": 768,
+   "rows_proven_different": 366,
+   "rows_proven_stored_bytes": 71133108,
+   "statements": 5439,
+   "target": "rev-000614",
+   "wall_s": 11.588
+  },
+  "switches": {
+   "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+   "SQUASH_GEN2_ARCHIVE_READERS": "0",
+   "SQUASH_GEN2_COMPACT_HISTORY": "1",
+   "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+   "SQUASH_GEN2_CONTENT_GUARD": "1",
+   "SQUASH_GEN2_CPP_CANONICAL": "on",
+   "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+   "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+   "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+   "SQUASH_GEN2_FINALS_AHEAD": "1",
+   "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+   "SQUASH_GEN2_MATCH_WORKERS": "1",
+   "SQUASH_GEN2_MAX_READERS": "1",
+   "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+   "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+   "SQUASH_GEN2_PROFILE": "fast",
+   "SQUASH_GEN2_SAVED_READER": "1",
+   "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+   "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+   "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+   "SQUASH_GEN2_THREADED_DEFLATE": "1",
+   "SQUASH_GEN2_VERIFIED_HEADS": "process",
+   "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+  }
+ },
+ "2": {
+  "audit": {
+   "bytes": 11532865177,
+   "cpu_s": 48.129,
+   "different": 899,
+   "kinds": {
+    "bootstrap_policy": {
+     "bytes": 1905044,
+     "different": 1,
+     "different_bytes": 1905044,
+     "reads": 1
+    },
+    "manifest": {
+     "bytes": 632,
+     "different": 1,
+     "different_bytes": 632,
+     "reads": 1
+    },
+    "match slot": {
+     "bytes": 10130170448,
+     "different": 608,
+     "different_bytes": 10130170448,
+     "reads": 608
+    },
+    "segment": {
+     "bytes": 1359557,
+     "different": 104,
+     "different_bytes": 1359557,
+     "reads": 104
+    },
+    "segment page": {
+     "bytes": 7500,
+     "different": 1,
+     "different_bytes": 7500,
+     "reads": 1
+    },
+    "sporting week": {
+     "bytes": 1397375575,
+     "different": 183,
+     "different_bytes": 1397375575,
+     "reads": 183
+    },
+    "summary of closed history": {
+     "bytes": 2046421,
+     "different": 1,
+     "different_bytes": 2046421,
+     "reads": 1
+    }
+   },
+   "peak_rss_mib": 1496,
+   "reads": 899,
+   "rows_proven": 0,
+   "rows_proven_different": 0,
+   "rows_proven_stored_bytes": 0,
+   "statements": 900,
+   "wall_s": 22.818
+  },
+  "counting": true,
+  "lineage": {
+   "bytes": 96326,
+   "cpu_s": 0.047,
+   "different": 1,
+   "kinds": {
+    "summary of closed history": {
+     "bytes": 96326,
+     "different": 1,
+     "different_bytes": 96326,
+     "reads": 1
+    }
+   },
+   "peak_rss_mib": 1494,
+   "reads": 1,
+   "rows_proven": 0,
+   "rows_proven_different": 0,
+   "rows_proven_stored_bytes": 0,
+   "statements": 1204,
+   "wall_s": 0.047
+  },
+  "open": {
+   "bytes": 3982047703,
+   "cpu_s": 109.518,
+   "different": 3555,
+   "kinds": {
+    "bootstrap_policy": {
+     "bytes": 1905044,
+     "different": 1,
+     "different_bytes": 1905044,
+     "reads": 1
+    },
+    "branch_id, checkpoint_fingerprint": {
+     "bytes": 2541,
+     "different": 1,
+     "different_bytes": 2541,
+     "reads": 1
+    },
+    "branch_id, display_name": {
+     "bytes": 167,
+     "different": 1,
+     "different_bytes": 167,
+     "reads": 1
+    },
+    "canonical_binding": {
+     "bytes": 11333420,
+     "different": 150,
+     "different_bytes": 5666710,
+     "reads": 300
+    },
+    "closed ranking results": {
+     "bytes": 3827165,
+     "different": 152,
+     "different_bytes": 3827165,
+     "reads": 152
+    },
+    "command": {
+     "bytes": 2788,
+     "different": 4,
+     "different_bytes": 2788,
+     "reads": 4
+    },
+    "command receipt": {
+     "bytes": 809537696,
+     "different": 1201,
+     "different_bytes": 783175879,
+     "reads": 1530
+    },
+    "display_name": {
+     "bytes": 369,
+     "different": 1,
+     "different_bytes": 369,
+     "reads": 1
+    },
+    "edition authority": {
+     "bytes": 654979,
+     "different": 610,
+     "different_bytes": 654979,
+     "reads": 610
+    },
+    "fingerprint": {
+     "bytes": 5813555,
+     "different": 4,
+     "different_bytes": 5813555,
+     "reads": 4
+    },
+    "health state": {
+     "bytes": 231068,
+     "different": 3,
+     "different_bytes": 231068,
+     "reads": 3
+    },
+    "lifecycle state": {
+     "bytes": 1525165,
+     "different": 3,
+     "different_bytes": 1525165,
+     "reads": 3
+    },
+    "manifest": {
+     "bytes": 301467,
+     "different": 9,
+     "different_bytes": 269814,
+     "reads": 18
+    },
+    "match slot": {
+     "bytes": 2731036054,
+     "different": 136,
+     "different_bytes": 2731036054,
+     "reads": 136
+    },
+    "official ranking": {
+     "bytes": 167548725,
+     "different": 177,
+     "different_bytes": 167548725,
+     "reads": 177
+    },
+    "segment": {
+     "bytes": 3682802,
+     "different": 877,
+     "different_bytes": 1570326,
+     "reads": 4137
+    },
+    "segment page": {
+     "bytes": 739332,
+     "different": 9,
+     "different_bytes": 45601,
+     "reads": 138
+    },
+    "sporting week": {
+     "bytes": 236702211,
+     "different": 31,
+     "different_bytes": 236702211,
+     "reads": 31
+    },
+    "summary of closed history": {
+     "bytes": 2142747,
+     "different": 2,
+     "different_bytes": 2142747,
+     "reads": 2
+    },
+    "week transition": {
+     "bytes": 5060408,
+     "different": 183,
+     "different_bytes": 5060408,
+     "reads": 183
+    }
+   },
+   "peak_rss_mib": 1494,
+   "reads": 7432,
+   "revision": "rev-001201",
+   "root": "3d6da9c244f5130eee348d34109d7a8bcd0daa3a68272bbfa85ea51250f6f206",
+   "rows_proven": 1670,
+   "rows_proven_different": 850,
+   "rows_proven_stored_bytes": 161082247,
+   "statements": 8549,
+   "wall_s": 101.076,
+   "week": 183
+  },
+  "python": "3.12.3",
+  "restore": {
+   "bytes": 424310246,
+   "cpu_s": 17.63,
+   "different": 2579,
+   "kinds": {
+    "audit_label": {
+     "bytes": 76632,
+     "different": 1,
+     "different_bytes": 76632,
+     "reads": 1
+    },
+    "bootstrap_policy": {
+     "bytes": 3810088,
+     "different": 1,
+     "different_bytes": 1905044,
+     "reads": 2
+    },
+    "branch_id, checkpoint_fingerprint": {
+     "bytes": 5082,
+     "different": 1,
+     "different_bytes": 2541,
+     "reads": 2
+    },
+    "branch_id, display_name": {
+     "bytes": 334,
+     "different": 1,
+     "different_bytes": 167,
+     "reads": 2
+    },
+    "branch_id, initialization_stage": {
+     "bytes": 447708,
+     "different": 1,
+     "different_bytes": 447708,
+     "reads": 1
+    },
+    "canonical_binding": {
+     "bytes": 8500074,
+     "different": 150,
+     "different_bytes": 5666710,
+     "reads": 225
+    },
+    "closed ranking results": {
+     "bytes": 3824125,
+     "different": 151,
+     "different_bytes": 3824125,
+     "reads": 151
+    },
+    "command": {
+     "bytes": 1394,
+     "different": 2,
+     "different_bytes": 1394,
+     "reads": 2
+    },
+    "command receipt": {
+     "bytes": 26927321,
+     "different": 197,
+     "different_bytes": 15166941,
+     "reads": 369
+    },
+    "display_name": {
+     "bytes": 738,
+     "different": 1,
+     "different_bytes": 369,
+     "reads": 2
+    },
+    "edition authority": {
+     "bytes": 1257510,
+     "different": 610,
+     "different_bytes": 638318,
+     "reads": 1219
+    },
+    "fingerprint": {
+     "bytes": 11627110,
+     "different": 4,
+     "different_bytes": 5813555,
+     "reads": 8
+    },
+    "health state": {
+     "bytes": 13787091,
+     "different": 176,
+     "different_bytes": 13556022,
+     "reads": 179
+    },
+    "lifecycle state": {
+     "bytes": 89517433,
+     "different": 176,
+     "different_bytes": 87992799,
+     "reads": 179
+    },
+    "manifest": {
+     "bytes": 257771,
+     "different": 7,
+     "different_bytes": 172309,
+     "reads": 20
+    },
+    "match slot": {
+     "bytes": 12134398,
+     "different": 4,
+     "different_bytes": 12134398,
+     "reads": 4
+    },
+    "official ranking": {
+     "bytes": 217073200,
+     "different": 63,
+     "different_bytes": 108583692,
+     "reads": 125
+    },
+    "segment": {
+     "bytes": 4860506,
+     "different": 845,
+     "different_bytes": 1553839,
+     "reads": 4750
+    },
+    "segment page": {
+     "bytes": 759215,
+     "different": 9,
+     "different_bytes": 45601,
+     "reads": 144
+    },
+    "sporting week": {
+     "bytes": 15271640,
+     "different": 1,
+     "different_bytes": 7635820,
+     "reads": 2
+    },
+    "summary of closed history": {
+     "bytes": 4428958,
+     "different": 2,
+     "different_bytes": 2166316,
+     "reads": 5
+    },
+    "week transition": {
+     "bytes": 9741918,
+     "different": 176,
+     "different_bytes": 4870959,
+     "reads": 352
+    }
+   },
+   "peak_rss_mib": 1639,
+   "reads": 7744,
+   "root": "7fcf749a1f801b7dca2e2df79b8737b6d3a34b4277263b7c53240c5f63d786cf",
+   "rows_proven": 2911,
+   "rows_proven_different": 1358,
+   "rows_proven_stored_bytes": 435380590,
+   "statements": 13767,
+   "target": "rev-001181",
+   "wall_s": 17.526
+  },
+  "switches": {
+   "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+   "SQUASH_GEN2_ARCHIVE_READERS": "0",
+   "SQUASH_GEN2_COMPACT_HISTORY": "1",
+   "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+   "SQUASH_GEN2_CONTENT_GUARD": "1",
+   "SQUASH_GEN2_CPP_CANONICAL": "on",
+   "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+   "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+   "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+   "SQUASH_GEN2_FINALS_AHEAD": "1",
+   "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+   "SQUASH_GEN2_MATCH_WORKERS": "1",
+   "SQUASH_GEN2_MAX_READERS": "1",
+   "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+   "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+   "SQUASH_GEN2_PROFILE": "fast",
+   "SQUASH_GEN2_SAVED_READER": "1",
+   "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+   "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+   "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+   "SQUASH_GEN2_THREADED_DEFLATE": "1",
+   "SQUASH_GEN2_VERIFIED_HEADS": "process",
+   "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+  }
+ },
+ "3": {
+  "audit": {
+   "bytes": 17186527165,
+   "cpu_s": 67.199,
+   "different": 1286,
+   "kinds": {
+    "bootstrap_policy": {
+     "bytes": 1905044,
+     "different": 1,
+     "different_bytes": 1905044,
+     "reads": 1
+    },
+    "manifest": {
+     "bytes": 634,
+     "different": 1,
+     "different_bytes": 634,
+     "reads": 1
+    },
+    "match slot": {
+     "bytes": 15317371032,
+     "different": 912,
+     "different_bytes": 15317371032,
+     "reads": 912
+    },
+    "segment": {
+     "bytes": 2034973,
+     "different": 126,
+     "different_bytes": 2034973,
+     "reads": 126
+    },
+    "segment page": {
+     "bytes": 7500,
+     "different": 1,
+     "different_bytes": 7500,
+     "reads": 1
+    },
+    "sporting week": {
+     "bytes": 1863162889,
+     "different": 244,
+     "different_bytes": 1863162889,
+     "reads": 244
+    },
+    "summary of closed history": {
+     "bytes": 2045093,
+     "different": 1,
+     "different_bytes": 2045093,
+     "reads": 1
+    }
+   },
+   "peak_rss_mib": 1556,
+   "reads": 1286,
+   "rows_proven": 0,
+   "rows_proven_different": 0,
+   "rows_proven_stored_bytes": 0,
+   "statements": 1287,
+   "wall_s": 38.368
+  },
+  "counting": true,
+  "lineage": {
+   "bytes": 96326,
+   "cpu_s": 0.087,
+   "different": 1,
+   "kinds": {
+    "summary of closed history": {
+     "bytes": 96326,
+     "different": 1,
+     "different_bytes": 96326,
+     "reads": 1
+    }
+   },
+   "peak_rss_mib": 1552,
+   "reads": 1,
+   "rows_proven": 0,
+   "rows_proven_different": 0,
+   "rows_proven_stored_bytes": 0,
+   "statements": 1771,
+   "wall_s": 0.096
+  },
+  "open": {
+   "bytes": 6002350184,
+   "cpu_s": 160.753,
+   "different": 4709,
+   "kinds": {
+    "bootstrap_policy": {
+     "bytes": 1905044,
+     "different": 1,
+     "different_bytes": 1905044,
+     "reads": 1
+    },
+    "branch_id, checkpoint_fingerprint": {
+     "bytes": 2541,
+     "different": 1,
+     "different_bytes": 2541,
+     "reads": 1
+    },
+    "branch_id, display_name": {
+     "bytes": 167,
+     "different": 1,
+     "different_bytes": 167,
+     "reads": 1
+    },
+    "canonical_binding": {
+     "bytes": 17000128,
+     "different": 225,
+     "different_bytes": 8500064,
+     "reads": 450
+    },
+    "closed ranking results": {
+     "bytes": 5740780,
+     "different": 228,
+     "different_bytes": 5740780,
+     "reads": 228
+    },
+    "command": {
+     "bytes": 4182,
+     "different": 6,
+     "different_bytes": 4182,
+     "reads": 6
+    },
+    "command receipt": {
+     "bytes": 1202450869,
+     "different": 1768,
+     "different_bytes": 1163368847,
+     "reads": 2250
+    },
+    "display_name": {
+     "bytes": 369,
+     "different": 1,
+     "different_bytes": 369,
+     "reads": 1
+    },
+    "edition authority": {
+     "bytes": 597015,
+     "different": 535,
+     "different_bytes": 597015,
+     "reads": 535
+    },
+    "fingerprint": {
+     "bytes": 5813555,
+     "different": 4,
+     "different_bytes": 5813555,
+     "reads": 4
+    },
+    "health state": {
+     "bytes": 308091,
+     "different": 4,
+     "different_bytes": 308091,
+     "reads": 4
+    },
+    "lifecycle state": {
+     "bytes": 2044223,
+     "different": 4,
+     "different_bytes": 2044223,
+     "reads": 4
+    },
+    "manifest": {
+     "bytes": 391002,
+     "different": 11,
+     "different_bytes": 359349,
+     "reads": 20
+    },
+    "match slot": {
+     "bytes": 4125092391,
+     "different": 204,
+     "different_bytes": 4125092391,
+     "reads": 204
+    },
+    "official ranking": {
+     "bytes": 273148483,
+     "different": 238,
+     "different_bytes": 273148483,
+     "reads": 238
+    },
+    "segment": {
+     "bytes": 6460174,
+     "different": 1172,
+     "different_bytes": 2350962,
+     "reads": 7316
+    },
+    "segment page": {
+     "bytes": 1288872,
+     "different": 14,
+     "different_bytes": 69946,
+     "reads": 235
+    },
+    "sporting week": {
+     "bytes": 351241246,
+     "different": 46,
+     "different_bytes": 351241246,
+     "reads": 46
+    },
+    "summary of closed history": {
+     "bytes": 2141419,
+     "different": 2,
+     "different_bytes": 2141419,
+     "reads": 2
+    },
+    "week transition": {
+     "bytes": 6719633,
+     "different": 244,
+     "different_bytes": 6719633,
+     "reads": 244
+    }
+   },
+   "peak_rss_mib": 1552,
+   "reads": 11790,
+   "revision": "rev-001768",
+   "root": "16af2610f9a3a724df42708eae2066d3b5e3d41178b072580b7ccf647c7d363e",
+   "rows_proven": 2473,
+   "rows_proven_different": 1277,
+   "rows_proven_stored_bytes": 256013391,
+   "statements": 13393,
+   "wall_s": 158.627,
+   "week": 244
+  },
+  "python": "3.12.3",
+  "restore": {
+   "bytes": 496343380,
+   "cpu_s": 28.008,
+   "different": 3268,
+   "kinds": {
+    "audit_label": {
+     "bytes": 76632,
+     "different": 1,
+     "different_bytes": 76632,
+     "reads": 1
+    },
+    "bootstrap_policy": {
+     "bytes": 3810088,
+     "different": 1,
+     "different_bytes": 1905044,
+     "reads": 2
+    },
+    "branch_id, checkpoint_fingerprint": {
+     "bytes": 5082,
+     "different": 1,
+     "different_bytes": 2541,
+     "reads": 2
+    },
+    "branch_id, display_name": {
+     "bytes": 334,
+     "different": 1,
+     "different_bytes": 167,
+     "reads": 2
+    },
+    "branch_id, initialization_stage": {
+     "bytes": 447708,
+     "different": 1,
+     "different_bytes": 447708,
+     "reads": 1
+    },
+    "canonical_binding": {
+     "bytes": 14166774,
+     "different": 225,
+     "different_bytes": 8500064,
+     "reads": 375
+    },
+    "closed ranking results": {
+     "bytes": 5737740,
+     "different": 227,
+     "different_bytes": 5737740,
+     "reads": 227
+    },
+    "command": {
+     "bytes": 2788,
+     "different": 4,
+     "different_bytes": 2788,
+     "reads": 4
+    },
+    "command receipt": {
+     "bytes": 39718725,
+     "different": 317,
+     "different_bytes": 23409405,
+     "reads": 564
+    },
+    "display_name": {
+     "bytes": 738,
+     "different": 1,
+     "different_bytes": 369,
+     "reads": 2
+    },
+    "edition authority": {
+     "bytes": 1122465,
+     "different": 535,
+     "different_bytes": 580355,
+     "reads": 1068
+    },
+    "fingerprint": {
+     "bytes": 11627110,
+     "different": 4,
+     "different_bytes": 5813555,
+     "reads": 8
+    },
+    "health state": {
+     "bytes": 18562508,
+     "different": 237,
+     "different_bytes": 18254416,
+     "reads": 241
+    },
+    "lifecycle state": {
+     "bytes": 121342301,
+     "different": 237,
+     "different_bytes": 119298295,
+     "reads": 241
+    },
+    "manifest": {
+     "bytes": 352400,
+     "different": 9,
+     "different_bytes": 272028,
+     "reads": 22
+    },
+    "match slot": {
+     "bytes": 23608618,
+     "different": 8,
+     "different_bytes": 23608618,
+     "reads": 8
+    },
+    "official ranking": {
+     "bytes": 218243334,
+     "different": 65,
+     "different_bytes": 110946334,
+     "reads": 127
+    },
+    "segment": {
+     "bytes": 8304437,
+     "different": 1140,
+     "different_bytes": 2334468,
+     "reads": 8023
+    },
+    "segment page": {
+     "bytes": 1328317,
+     "different": 14,
+     "different_bytes": 69946,
+     "reads": 245
+    },
+    "sporting week": {
+     "bytes": 15271842,
+     "different": 1,
+     "different_bytes": 7635921,
+     "reads": 2
+    },
+    "summary of closed history": {
+     "bytes": 4426302,
+     "different": 2,
+     "different_bytes": 2164988,
+     "reads": 5
+    },
+    "week transition": {
+     "bytes": 8187137,
+     "different": 237,
+     "different_bytes": 6529048,
+     "reads": 298
+    }
+   },
+   "peak_rss_mib": 1705,
+   "reads": 11468,
+   "root": "7c5c94e6dbbf2864ad4b22d22dae799559a64644a644146c7743516feb6c7e1d",
+   "rows_proven": 4412,
+   "rows_proven_different": 2056,
+   "rows_proven_stored_bytes": 761825383,
+   "statements": 20872,
+   "target": "rev-001748",
+   "wall_s": 27.917
+  },
+  "switches": {
+   "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+   "SQUASH_GEN2_ARCHIVE_READERS": "0",
+   "SQUASH_GEN2_COMPACT_HISTORY": "1",
+   "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+   "SQUASH_GEN2_CONTENT_GUARD": "1",
+   "SQUASH_GEN2_CPP_CANONICAL": "on",
+   "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+   "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+   "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+   "SQUASH_GEN2_FINALS_AHEAD": "1",
+   "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+   "SQUASH_GEN2_MATCH_WORKERS": "1",
+   "SQUASH_GEN2_MAX_READERS": "1",
+   "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+   "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+   "SQUASH_GEN2_PROFILE": "fast",
+   "SQUASH_GEN2_SAVED_READER": "1",
+   "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+   "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+   "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+   "SQUASH_GEN2_THREADED_DEFLATE": "1",
+   "SQUASH_GEN2_VERIFIED_HEADS": "process",
+   "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+  }
+ },
+ "4": {
+  "audit": {
+   "bytes": 22891763283,
+   "cpu_s": 97.31,
+   "different": 1674,
+   "kinds": {
+    "bootstrap_policy": {
+     "bytes": 1905044,
+     "different": 1,
+     "different_bytes": 1905044,
+     "reads": 1
+    },
+    "manifest": {
+     "bytes": 634,
+     "different": 1,
+     "different_bytes": 634,
+     "reads": 1
+    },
+    "match slot": {
+     "bytes": 20556049729,
+     "different": 1216,
+     "different_bytes": 20556049729,
+     "reads": 1216
+    },
+    "segment": {
+     "bytes": 2710401,
+     "different": 148,
+     "different_bytes": 2710401,
+     "reads": 148
+    },
+    "segment page": {
+     "bytes": 92889,
+     "different": 2,
+     "different_bytes": 92889,
+     "reads": 2
+    },
+    "sporting week": {
+     "bytes": 2328956612,
+     "different": 305,
+     "different_bytes": 2328956612,
+     "reads": 305
+    },
+    "summary of closed history": {
+     "bytes": 2047974,
+     "different": 1,
+     "different_bytes": 2047974,
+     "reads": 1
+    }
+   },
+   "peak_rss_mib": 1623,
+   "reads": 1674,
+   "rows_proven": 0,
+   "rows_proven_different": 0,
+   "rows_proven_stored_bytes": 0,
+   "statements": 1675,
+   "wall_s": 47.595
+  },
+  "counting": true,
+  "lineage": {
+   "bytes": 96326,
+   "cpu_s": 0.128,
+   "different": 1,
+   "kinds": {
+    "summary of closed history": {
+     "bytes": 96326,
+     "different": 1,
+     "different_bytes": 96326,
+     "reads": 1
+    }
+   },
+   "peak_rss_mib": 1607,
+   "reads": 1,
+   "rows_proven": 0,
+   "rows_proven_different": 0,
+   "rows_proven_stored_bytes": 0,
+   "statements": 2338,
+   "wall_s": 0.146
+  },
+  "open": {
+   "bytes": 8050470139,
+   "cpu_s": 221.109,
+   "different": 5809,
+   "kinds": {
+    "bootstrap_policy": {
+     "bytes": 1905044,
+     "different": 1,
+     "different_bytes": 1905044,
+     "reads": 1
+    },
+    "branch_id, checkpoint_fingerprint": {
+     "bytes": 2541,
+     "different": 1,
+     "different_bytes": 2541,
+     "reads": 1
+    },
+    "branch_id, display_name": {
+     "bytes": 167,
+     "different": 1,
+     "different_bytes": 167,
+     "reads": 1
+    },
+    "canonical_binding": {
+     "bytes": 22666862,
+     "different": 300,
+     "different_bytes": 11333431,
+     "reads": 600
+    },
+    "closed ranking results": {
+     "bytes": 7654395,
+     "different": 304,
+     "different_bytes": 7654395,
+     "reads": 304
+    },
+    "command": {
+     "bytes": 5576,
+     "different": 8,
+     "different_bytes": 5576,
+     "reads": 8
+    },
+    "command receipt": {
+     "bytes": 1596064358,
+     "different": 2335,
+     "different_bytes": 1544254585,
+     "reads": 2970
+    },
+    "display_name": {
+     "bytes": 369,
+     "different": 1,
+     "different_bytes": 369,
+     "reads": 1
+    },
+    "edition authority": {
+     "bytes": 539051,
+     "different": 460,
+     "different_bytes": 539051,
+     "reads": 460
+    },
+    "fingerprint": {
+     "bytes": 5813555,
+     "different": 4,
+     "different_bytes": 5813555,
+     "reads": 4
+    },
+    "health state": {
+     "bytes": 385114,
+     "different": 5,
+     "different_bytes": 385114,
+     "reads": 5
+    },
+    "lifecycle state": {
+     "bytes": 2564347,
+     "different": 5,
+     "different_bytes": 2564347,
+     "reads": 5
+    },
+    "manifest": {
+     "bytes": 470351,
+     "different": 13,
+     "different_bytes": 438698,
+     "reads": 22
+    },
+    "match slot": {
+     "bytes": 5545971355,
+     "different": 272,
+     "different_bytes": 5545971355,
+     "reads": 272
+    },
+    "official ranking": {
+     "bytes": 378843686,
+     "different": 299,
+     "different_bytes": 378843686,
+     "reads": 299
+    },
+    "segment": {
+     "bytes": 7951008,
+     "different": 1414,
+     "different_bytes": 1705821,
+     "reads": 11437
+    },
+    "segment page": {
+     "bytes": 3334961,
+     "different": 18,
+     "different_bytes": 170443,
+     "reads": 356
+    },
+    "sporting week": {
+     "bytes": 465781646,
+     "different": 61,
+     "different_bytes": 465781646,
+     "reads": 61
+    },
+    "summary of closed history": {
+     "bytes": 2144300,
+     "different": 2,
+     "different_bytes": 2144300,
+     "reads": 2
+    },
+    "week transition": {
+     "bytes": 8371453,
+     "different": 305,
+     "different_bytes": 8371453,
+     "reads": 305
+    }
+   },
+   "peak_rss_mib": 1607,
+   "reads": 17114,
+   "revision": "rev-002335",
+   "root": "faf6aafe43f3a6d025df6fa97b532f5d463ccfab3a311d8ea668a5d75be93520",
+   "rows_proven": 3268,
+   "rows_proven_different": 1702,
+   "rows_proven_stored_bytes": 349788843,
+   "statements": 18947,
+   "wall_s": 217.782,
+   "week": 305
+  },
+  "python": "3.12.3",
+  "restore": {
+   "bytes": 572552679,
+   "cpu_s": 31.548,
+   "different": 3903,
+   "kinds": {
+    "audit_label": {
+     "bytes": 76632,
+     "different": 1,
+     "different_bytes": 76632,
+     "reads": 1
+    },
+    "bootstrap_policy": {
+     "bytes": 3810088,
+     "different": 1,
+     "different_bytes": 1905044,
+     "reads": 2
+    },
+    "branch_id, checkpoint_fingerprint": {
+     "bytes": 5082,
+     "different": 1,
+     "different_bytes": 2541,
+     "reads": 2
+    },
+    "branch_id, display_name": {
+     "bytes": 334,
+     "different": 1,
+     "different_bytes": 167,
+     "reads": 2
+    },
+    "branch_id, initialization_stage": {
+     "bytes": 447708,
+     "different": 1,
+     "different_bytes": 447708,
+     "reads": 1
+    },
+    "canonical_binding": {
+     "bytes": 19833495,
+     "different": 300,
+     "different_bytes": 11333431,
+     "reads": 525
+    },
+    "closed ranking results": {
+     "bytes": 7651355,
+     "different": 303,
+     "different_bytes": 7651355,
+     "reads": 303
+    },
+    "command": {
+     "bytes": 4182,
+     "different": 6,
+     "different_bytes": 4182,
+     "reads": 6
+    },
+    "command receipt": {
+     "bytes": 52518949,
+     "different": 437,
+     "different_bytes": 31658001,
+     "reads": 759
+    },
+    "display_name": {
+     "bytes": 738,
+     "different": 1,
+     "different_bytes": 369,
+     "reads": 2
+    },
+    "edition authority": {
+     "bytes": 987419,
+     "different": 460,
+     "different_bytes": 522391,
+     "reads": 917
+    },
+    "fingerprint": {
+     "bytes": 11627110,
+     "different": 4,
+     "different_bytes": 5813555,
+     "reads": 8
+    },
+    "health state": {
+     "bytes": 23337925,
+     "different": 298,
+     "different_bytes": 22952810,
+     "reads": 303
+    },
+    "lifecycle state": {
+     "bytes": 153357534,
+     "different": 298,
+     "different_bytes": 150793621,
+     "reads": 303
+    },
+    "manifest": {
+     "bytes": 436841,
+     "different": 11,
+     "different_bytes": 361561,
+     "reads": 24
+    },
+    "match slot": {
+     "bytes": 35212899,
+     "different": 12,
+     "different_bytes": 35212899,
+     "reads": 12
+    },
+    "official ranking": {
+     "bytes": 222034023,
+     "different": 67,
+     "different_bytes": 114579605,
+     "reads": 129
+    },
+    "segment": {
+     "bytes": 8537971,
+     "different": 1382,
+     "different_bytes": 1689327,
+     "reads": 12293
+    },
+    "segment page": {
+     "bytes": 3142460,
+     "different": 18,
+     "different_bytes": 170443,
+     "reads": 368
+    },
+    "sporting week": {
+     "bytes": 15272072,
+     "different": 1,
+     "different_bytes": 7636036,
+     "reads": 2
+    },
+    "summary of closed history": {
+     "bytes": 4432066,
+     "different": 2,
+     "different_bytes": 2167870,
+     "reads": 5
+    },
+    "week transition": {
+     "bytes": 9825796,
+     "different": 298,
+     "different_bytes": 8177422,
+     "reads": 359
+    }
+   },
+   "peak_rss_mib": 1807,
+   "reads": 16326,
+   "root": "140c5e10de696949f08d9a9ac7ef0142ab62078fae4b246579c7a01a9ba48d25",
+   "rows_proven": 5870,
+   "rows_proven_different": 2754,
+   "rows_proven_stored_bytes": 1095663712,
+   "statements": 28816,
+   "target": "rev-002315",
+   "wall_s": 30.925
+  },
+  "switches": {
+   "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+   "SQUASH_GEN2_ARCHIVE_READERS": "0",
+   "SQUASH_GEN2_COMPACT_HISTORY": "1",
+   "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+   "SQUASH_GEN2_CONTENT_GUARD": "1",
+   "SQUASH_GEN2_CPP_CANONICAL": "on",
+   "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+   "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+   "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+   "SQUASH_GEN2_FINALS_AHEAD": "1",
+   "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+   "SQUASH_GEN2_MATCH_WORKERS": "1",
+   "SQUASH_GEN2_MAX_READERS": "1",
+   "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+   "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+   "SQUASH_GEN2_PROFILE": "fast",
+   "SQUASH_GEN2_SAVED_READER": "1",
+   "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+   "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+   "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+   "SQUASH_GEN2_THREADED_DEFLATE": "1",
+   "SQUASH_GEN2_VERIFIED_HEADS": "process",
+   "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+  }
+ },
+ "5": {
+  "audit": {
+   "bytes": 28659508624,
+   "cpu_s": 126.974,
+   "different": 2061,
+   "kinds": {
+    "bootstrap_policy": {
+     "bytes": 1905044,
+     "different": 1,
+     "different_bytes": 1905044,
+     "reads": 1
+    },
+    "manifest": {
+     "bytes": 634,
+     "different": 1,
+     "different_bytes": 634,
+     "reads": 1
+    },
+    "match slot": {
+     "bytes": 25857321701,
+     "different": 1520,
+     "different_bytes": 25857321701,
+     "reads": 1520
+    },
+    "segment": {
+     "bytes": 3385829,
+     "different": 170,
+     "different_bytes": 3385829,
+     "reads": 170
+    },
+    "segment page": {
+     "bytes": 92889,
+     "different": 2,
+     "different_bytes": 92889,
+     "reads": 2
+    },
+    "sporting week": {
+     "bytes": 2794755888,
+     "different": 366,
+     "different_bytes": 2794755888,
+     "reads": 366
+    },
+    "summary of closed history": {
+     "bytes": 2046639,
+     "different": 1,
+     "different_bytes": 2046639,
+     "reads": 1
+    }
+   },
+   "peak_rss_mib": 1675,
+   "reads": 2061,
+   "rows_proven": 0,
+   "rows_proven_different": 0,
+   "rows_proven_stored_bytes": 0,
+   "statements": 2062,
+   "wall_s": 61.782
+  },
+  "counting": true,
+  "lineage": {
+   "bytes": 96326,
+   "cpu_s": 0.132,
+   "different": 1,
+   "kinds": {
+    "summary of closed history": {
+     "bytes": 96326,
+     "different": 1,
+     "different_bytes": 96326,
+     "reads": 1
+    }
+   },
+   "peak_rss_mib": 1675,
+   "reads": 1,
+   "rows_proven": 0,
+   "rows_proven_different": 0,
+   "rows_proven_stored_bytes": 0,
+   "statements": 2905,
+   "wall_s": 0.14
+  },
+  "open": {
+   "bytes": 10111743806,
+   "cpu_s": 297.289,
+   "different": 6963,
+   "kinds": {
+    "bootstrap_policy": {
+     "bytes": 1905044,
+     "different": 1,
+     "different_bytes": 1905044,
+     "reads": 1
+    },
+    "branch_id, checkpoint_fingerprint": {
+     "bytes": 2541,
+     "different": 1,
+     "different_bytes": 2541,
+     "reads": 1
+    },
+    "branch_id, display_name": {
+     "bytes": 167,
+     "different": 1,
+     "different_bytes": 167,
+     "reads": 1
+    },
+    "canonical_binding": {
+     "bytes": 28333600,
+     "different": 375,
+     "different_bytes": 14166800,
+     "reads": 750
+    },
+    "closed ranking results": {
+     "bytes": 9568015,
+     "different": 380,
+     "different_bytes": 9568015,
+     "reads": 380
+    },
+    "command": {
+     "bytes": 6970,
+     "different": 10,
+     "different_bytes": 6970,
+     "reads": 10
+    },
+    "command receipt": {
+     "bytes": 1991130567,
+     "different": 2902,
+     "different_bytes": 1924121856,
+     "reads": 3733
+    },
+    "display_name": {
+     "bytes": 369,
+     "different": 1,
+     "different_bytes": 369,
+     "reads": 1
+    },
+    "edition authority": {
+     "bytes": 481094,
+     "different": 385,
+     "different_bytes": 481094,
+     "reads": 385
+    },
+    "fingerprint": {
+     "bytes": 5813555,
+     "different": 4,
+     "different_bytes": 5813555,
+     "reads": 4
+    },
+    "health state": {
+     "bytes": 462137,
+     "different": 6,
+     "different_bytes": 462137,
+     "reads": 6
+    },
+    "lifecycle state": {
+     "bytes": 3087221,
+     "different": 6,
+     "different_bytes": 3087221,
+     "reads": 6
+    },
+    "manifest": {
+     "bytes": 539516,
+     "different": 15,
+     "different_bytes": 507863,
+     "reads": 24
+    },
+    "match slot": {
+     "bytes": 6957336473,
+     "different": 340,
+     "different_bytes": 6957336473,
+     "reads": 340
+    },
+    "official ranking": {
+     "bytes": 484059519,
+     "different": 360,
+     "different_bytes": 484059519,
+     "reads": 360
+    },
+    "segment": {
+     "bytes": 12420431,
+     "different": 1709,
+     "different_bytes": 2486469,
+     "reads": 17042
+    },
+    "segment page": {
+     "bytes": 4438874,
+     "different": 23,
+     "different_bytes": 194796,
+     "reads": 496
+    },
+    "sporting week": {
+     "bytes": 580323547,
+     "different": 76,
+     "different_bytes": 580323547,
+     "reads": 76
+    },
+    "summary of closed history": {
+     "bytes": 2142965,
+     "different": 2,
+     "different_bytes": 2142965,
+     "reads": 2
+    },
+    "week transition": {
+     "bytes": 29691201,
+     "different": 366,
+     "different_bytes": 10023567,
+     "reads": 1084
+    }
+   },
+   "peak_rss_mib": 1675,
+   "reads": 24702,
+   "revision": "rev-002902",
+   "root": "205f0a95a9a5daa85835c5dc151d0602091a5fd7643e1ef3d58ae576846347e4",
+   "rows_proven": 7264,
+   "rows_proven_different": 3192,
+   "rows_proven_stored_bytes": 793166937,
+   "statements": 29718,
+   "wall_s": 273.52,
+   "week": 366
+  },
+  "python": "3.12.3",
+  "restore": {
+   "bytes": 651799425,
+   "cpu_s": 45.91,
+   "different": 4592,
+   "kinds": {
+    "audit_label": {
+     "bytes": 76632,
+     "different": 1,
+     "different_bytes": 76632,
+     "reads": 1
+    },
+    "bootstrap_policy": {
+     "bytes": 3810088,
+     "different": 1,
+     "different_bytes": 1905044,
+     "reads": 2
+    },
+    "branch_id, checkpoint_fingerprint": {
+     "bytes": 5082,
+     "different": 1,
+     "different_bytes": 2541,
+     "reads": 2
+    },
+    "branch_id, display_name": {
+     "bytes": 334,
+     "different": 1,
+     "different_bytes": 167,
+     "reads": 2
+    },
+    "branch_id, initialization_stage": {
+     "bytes": 447708,
+     "different": 1,
+     "different_bytes": 447708,
+     "reads": 1
+    },
+    "canonical_binding": {
+     "bytes": 25500231,
+     "different": 375,
+     "different_bytes": 14166800,
+     "reads": 675
+    },
+    "closed ranking results": {
+     "bytes": 9564975,
+     "different": 379,
+     "different_bytes": 9564975,
+     "reads": 379
+    },
+    "command": {
+     "bytes": 5576,
+     "different": 8,
+     "different_bytes": 5576,
+     "reads": 8
+    },
+    "command receipt": {
+     "bytes": 65290416,
+     "different": 557,
+     "different_bytes": 39889468,
+     "reads": 954
+    },
+    "display_name": {
+     "bytes": 738,
+     "different": 1,
+     "different_bytes": 369,
+     "reads": 2
+    },
+    "edition authority": {
+     "bytes": 852373,
+     "different": 385,
+     "different_bytes": 464427,
+     "reads": 766
+    },
+    "fingerprint": {
+     "bytes": 11627110,
+     "different": 4,
+     "different_bytes": 5813555,
+     "reads": 8
+    },
+    "health state": {
+     "bytes": 28113342,
+     "different": 359,
+     "different_bytes": 27651204,
+     "reads": 365
+    },
+    "lifecycle state": {
+     "bytes": 185535413,
+     "different": 359,
+     "different_bytes": 182448191,
+     "reads": 365
+    },
+    "manifest": {
+     "bytes": 511098,
+     "different": 13,
+     "different_bytes": 440910,
+     "reads": 26
+    },
+    "match slot": {
+     "bytes": 47301755,
+     "different": 16,
+     "different_bytes": 47301755,
+     "reads": 16
+    },
+    "official ranking": {
+     "bytes": 224434659,
+     "different": 69,
+     "different_bytes": 117515357,
+     "reads": 131
+    },
+    "segment": {
+     "bytes": 13292903,
+     "different": 1677,
+     "different_bytes": 2469975,
+     "reads": 17505
+    },
+    "segment page": {
+     "bytes": 4237284,
+     "different": 23,
+     "different_bytes": 194796,
+     "reads": 507
+    },
+    "sporting week": {
+     "bytes": 15272100,
+     "different": 1,
+     "different_bytes": 7636050,
+     "reads": 2
+    },
+    "summary of closed history": {
+     "bytes": 4429396,
+     "different": 2,
+     "different_bytes": 2166535,
+     "reads": 5
+    },
+    "week transition": {
+     "bytes": 11490212,
+     "different": 359,
+     "different_bytes": 9833817,
+     "reads": 420
+    }
+   },
+   "peak_rss_mib": 1854,
+   "reads": 22142,
+   "root": "0ab6c6ec724ec7e6ac804e4b9afde9c60da762771fb1b3bfae913075900d694e",
+   "rows_proven": 7328,
+   "rows_proven_different": 3452,
+   "rows_proven_stored_bytes": 1430366822,
+   "statements": 37468,
+   "target": "rev-002882",
+   "wall_s": 45.06
+  },
+  "switches": {
+   "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+   "SQUASH_GEN2_ARCHIVE_READERS": "0",
+   "SQUASH_GEN2_COMPACT_HISTORY": "1",
+   "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+   "SQUASH_GEN2_CONTENT_GUARD": "1",
+   "SQUASH_GEN2_CPP_CANONICAL": "on",
+   "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+   "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+   "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+   "SQUASH_GEN2_FINALS_AHEAD": "1",
+   "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+   "SQUASH_GEN2_MATCH_WORKERS": "1",
+   "SQUASH_GEN2_MAX_READERS": "1",
+   "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+   "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+   "SQUASH_GEN2_PROFILE": "fast",
+   "SQUASH_GEN2_SAVED_READER": "1",
+   "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+   "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+   "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+   "SQUASH_GEN2_THREADED_DEFLATE": "1",
+   "SQUASH_GEN2_VERIFIED_HEADS": "process",
+   "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+  }
+ }
+}

@@ -10,6 +10,7 @@ import {useLanguage} from '../../i18n/LanguageContext'
 import {useManagedOperation} from './managedOperation'
 import {CountedResults, PlayerHistory, PlayerSearch, type Breakdown, type PlayerPublication} from './ManagedPlayerHistory'
 import {ManagedPlayerResults} from './ManagedPlayerResults'
+import {ManagedPlayerLifecycle} from './ManagedPlayerLifecycle'
 
 type Mode = Exclude<SportKind,'player-rankings'> | 'ranking'
 type Selection = {
@@ -27,6 +28,8 @@ const labels: Record<Mode, readonly [string, string]> = {
   'player-publications': ['Vývoj oficiálního žebříčku hráče','Player’s Official ranking history'],
   'player-matches': ['Zápasy hráče v turnaji','Player matches in tournament'],
   'player-results': ['Potvrzená turnajová historie','Confirmed tournament history'],
+  'player-open-matches': ['Zápasy v dosud nepotvrzených turnajích','Matches in unconfirmed tournaments'],
+  'player-lifecycle': ['Kariérní události hráče','Player career events'],
   seasons: ['Dokončené uložené sezóny','Completed Saved seasons'],
   results: ['Potvrzené výsledky a body','Confirmed results and points'],
   matches: ['Potvrzené zápasy','Confirmed matches'],
@@ -84,7 +87,8 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
       for (const match of loaded) {
         const summary = rows.find(r => r.match_id === match.match_id)
         if (!summary || summary.player_a_id !== match.player_a_id || summary.player_b_id !== match.player_b_id
-          || summary.winner_player_id !== match.winner_player_id || summary.rally_count !== match.rally_count) {
+          || summary.winner_player_id !== match.winner_player_id || summary.rally_count !== match.rally_count
+          || (selected.mode === 'player-open-matches' && (summary.season_index !== match.season_index || summary.week !== match.week))) {
           throw new Error('Saved match detail differs from the selected match')
         }
       }
@@ -115,17 +119,25 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
       {!selected.page.rows.length && <p>{selected.filter?.query
         ? (cs ? 'V této revizi hledání neodpovídá žádný hráč.' : 'No players match this search in this revision.')
         : (cs ? 'Pro tento výběr nejsou v revizi žádné záznamy.' : 'No records for this selection at this Saved revision.')}</p>}
+      {selected.mode === 'player-open-matches' && <p>{cs
+        ? 'Pouze skutečně odehrané zápasy uložené v globálních slotech; výsledek turnaje ještě nebyl potvrzen.'
+        : 'Only played matches Saved in global slots; the tournament result is not yet confirmed.'}</p>}
       {isMatches(selected.mode) && <button type="button" disabled={busy || !picked.length} onClick={() => loadDetails(picked)}>
         {cs ? 'Načíst detaily vybraných zápasů' : 'Load selected match details'} ({picked.length}/{MATCH_DETAILS_LIMIT})
       </button>}
       {selected.mode === 'player-publications' ? <>
         <button type="button" disabled={busy} onClick={() => load({mode:'player-results',
           item:selected.item,itemName:selected.itemName,back:{selected,contributions}})}>{label('player-results')}</button>
+        <button type="button" disabled={busy} onClick={() => load({mode:'player-open-matches',
+          item:selected.item,itemName:selected.itemName,back:{selected,contributions}})}>{label('player-open-matches')}</button>
+        <button type="button" disabled={busy} onClick={() => load({mode:'player-lifecycle',
+          item:selected.item,itemName:selected.itemName,back:{selected,contributions}})}>{label('player-lifecycle')}</button>
         <PlayerHistory cs={cs} busy={busy} page={selected.page}
           playerId={selected.item!} name={selected.itemName!} show={loadContributions}/>
       </> : selected.mode === 'player-results' ? <ManagedPlayerResults cs={cs} busy={busy} page={selected.page}
         name={selected.itemName!} open={(edition,name) => load({mode:'player-matches',item:edition,
           itemName:selected.itemName + ' · ' + name,filter:{playerId:selected.item},back:{selected}})}/>
+        : selected.mode === 'player-lifecycle' ? <ManagedPlayerLifecycle cs={cs} page={selected.page}/>
         : selected.mode === 'ranking' ? <table>
         <thead><tr><th scope="col">#</th><th scope="col">{cs ? 'Hráč' : 'Player'}</th><th scope="col">{cs ? 'Body' : 'Points'}</th></tr></thead>
         <tbody>{selected.page.rows.map(r => <tr key={String(r.player_id)}><td>{String(r.rank)}</td><td>{who(r)}</td><td><button type="button" disabled={busy} onClick={() => fromRanking(r)}
@@ -157,6 +169,8 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
           <button type="button" disabled={busy} onClick={() => load({mode:'player-matches',item:selected.item,
             itemName:who(r) + ' · ' + selected.itemName,filter:{playerId:String(r.player_id)},back:{selected}})}>
             {cs ? 'Zápasy hráče' : 'Player matches'} · {who(r)}</button></>}
+        {selected.mode === 'player-open-matches' && <p>{String(r.edition_name)} · S{Number(r.season_index)+1} · W{String(r.week)}
+          {' · '}Slot {String(r.slot)}</p>}
         {isMatches(selected.mode) && <><label>
           <input type="checkbox" checked={picked.includes(String(r.match_id))}
             disabled={busy || (picked.length >= MATCH_DETAILS_LIMIT && !picked.includes(String(r.match_id)))}

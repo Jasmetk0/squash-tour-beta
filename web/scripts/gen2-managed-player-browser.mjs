@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {launch} from './phase6-chrome.mjs'
 
-const [origin, path, revision, player, points, count] = process.argv.slice(2)
+const [origin, path, revision, player, points, count, qualificationRevision] = process.argv.slice(2)
 assert.match(origin, /^http:\/\/127\.0\.0\.1:[1-9][0-9]{3,4}$/)
 assert.match(path, /^\/admin\/gen2\/run-[a-f0-9]+\/branch-[a-f0-9]+$/)
 const reads = []
@@ -49,6 +49,13 @@ try {
     rows[0].click()
     return true
   },player)
+  await click('Player career events')
+  await wait('Saved career event coverage', area => {
+    const section = area?.querySelector('[aria-label="Recorded career events"]')
+    return section?.innerText.includes('Selected Saved position: S1 · W5')
+      && section.innerText.includes('Recorded transitions: S1 · W2 – S1 · W5 (4)')
+  })
+  await click('Back · Player’s Official ranking history')
   await click('Confirmed tournament history')
   await wait('Independent confirmed tournament history', (area, points, count) => {
     const rows = area?.querySelectorAll('[aria-label="Player tournament history"] li')
@@ -90,6 +97,37 @@ try {
   assert(history.some(url => url.searchParams.get('kind') === 'player-results' && url.searchParams.get('player_id') === player))
   assert(history.some(url => url.searchParams.get('kind') === 'player-matches' && url.searchParams.get('player_id') === player))
   assert(history.every(url => url.pathname.endsWith('/saved-revisions/' + revision + '/sport-history')))
+  // Open the earlier Saved qualification without consulting the later result.
+  await browser.navigate(origin + path)
+  await click('Load Saved revisions')
+  await click(qualificationRevision)
+  await click('Players in Saved world')
+  await wait('Earlier Saved player directory', area => {
+    const field = area?.querySelector('input[type="search"]')
+    if (!field || field.disabled) return false
+    field.focus()
+    return true
+  })
+  await browser.fill(player)
+  await click('Search players')
+  await wait('Same qualifier in the earlier revision', (area,id) => {
+    const item = [...(area?.querySelectorAll('li button') ?? [])].find(el => el.textContent.includes(id))
+    if (!item || item.disabled) return false
+    item.click()
+    return true
+  },player)
+  await click('Matches in unconfirmed tournaments')
+  await wait('Actual match before tournament confirmation', area => {
+    const boxes = area?.querySelectorAll('input[type="checkbox"]')
+    if (boxes?.length !== 1 || boxes[0].disabled) return false
+    boxes[0].click()
+    return true
+  })
+  await click('Load selected match details (1/8)')
+  await wait('Rally evidence at earlier Saved revision', area => !!area?.querySelector('article table tbody tr'))
+  assert(reads.some(url => url.pathname.endsWith('/saved-revisions/' + qualificationRevision + '/sport-history')
+    && url.searchParams.get('kind') === 'player-open-matches' && url.searchParams.get('player_id') === player))
+  assert(reads.some(url => url.pathname.endsWith('/saved-revisions/' + qualificationRevision + '/match-details')))
   assert.deepEqual(writes, [])
 } finally {
   await browser.close()

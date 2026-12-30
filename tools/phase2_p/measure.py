@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(sys.argv[2]).resolve()
 CLOCK = time.perf_counter
+SOURCES = {"medium": "two.sqlite", "active": "active.sqlite", "full": "w52/10.sqlite"}
 
 
 def sha(path):
@@ -81,7 +82,7 @@ def export():
         print(name, out.stat().st_size, len(plan["branches"]), plan["revision_count"], sha(out), flush=True)
 
 
-def medium():
+def medium(active):
     """Fork a disposable copy of a real FAX run (ordinal 65), never the fixture itself."""
     import sqlite3
 
@@ -92,7 +93,8 @@ def medium():
     from beta_engine.experiment_gen2.l5store import L5Store
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
-    source = ROOT / "two.sqlite"
+    source = ROOT / ("active.sqlite" if active else "two.sqlite")
+    name = "active" if active else "medium"
     with (
         closing(sqlite3.connect((ROOT / "fax.sqlite").as_uri() + "?mode=ro", uri=True)) as src,
         closing(sqlite3.connect(source)) as dst,
@@ -102,16 +104,19 @@ def medium():
     run = plan["run_id"]
     with closing(L5Store(source, run_id=run)) as store:
         with closing(L5Runtime.open(store, run, plan["primary_branch_id"])) as rt:
+            if active:
+                assert rt.head_id == "rev-000104"
+                rt.restore("rev-000103", "review-restore")
             rt.fork("alternate", "review-fork", display_name="Alternate")
         store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         store.db.execute("PRAGMA journal_mode=DELETE")
     before = identity(source)
     plan = api.preview_full_export(source)
-    target = ROOT / "medium.zip"
+    target = ROOT / (name + ".zip")
     receipt, _ = api.export_full_archive(source, target, expected_branch_heads=plan["expected_branch_heads"],
                                          expected_archive_digest=plan["archive_digest"])
     assert receipt == plan and sha(target) == plan["archive_digest"] and identity(source) == before
-    (ROOT / "medium.json").write_text(json.dumps(plan))
+    (ROOT / (name + ".json")).write_text(json.dumps(plan))
     print(target.stat().st_size, sha(target))
 
 
@@ -160,7 +165,7 @@ def measure(name, task):
         watch(owner, function)
     target = Path(os.environ["TMPDIR"]) / "installed.sqlite"
     if task in ("export", "audit"):
-        source = ROOT / {"medium": "two.sqlite", "full": "w52/10.sqlite"}[name]
+        source = ROOT / SOURCES[name]
         original = identity(source)
     start, cpu = CLOCK(), ns()
     if task == "export":
@@ -199,8 +204,8 @@ def measure(name, task):
         result["open_s"] = check["cold_open_ms"] / 1000
         result["open_cpu_s"] = check["cold_open_cpu_ms"] / 1000
         result["proof"] = proof(target, preview)
-        if name in ("full", "medium"):
-            source = ROOT / ("two.sqlite" if name == "medium" else "w52/10.sqlite")
+        if name in SOURCES:
+            source = ROOT / SOURCES[name]
             original = identity(source)
             assert result["proof"] == proof(source, preview)
             assert identity(source) == original
@@ -232,18 +237,15 @@ def proof(path, preview):
     return h.hexdigest()
 
 
-def sample(pid):
-    todo, seen = [pid], set()
-    rss = pss = read = write = 0
-    while todo:
-        current = todo.pop()
-        if current in seen:
-            continue
-        seen.add(current)
-        base = Path("/proc") / str(current)
+def sample(pid, counters):
+    # Some Linux kernels lack /proc/.../task/.../children. Give the
+    # measured process its own session and follow its descendants by SID.
+    rss = pss = count = 0
+    for base in Path("/proc").glob("[0-9]*"):
         try:
-            for task in (base / "task").iterdir():
-                todo.extend((task / "children").read_text().split())
+            if (base / "stat").read_text().rsplit(") ", 1)[1].split()[3] != pid:
+                continue
+            count += 1
             rollup = (base / "smaps_rollup").read_text().splitlines()
             if not rollup:
                 continue
@@ -251,22 +253,82 @@ def sample(pid):
             rss += int(memory["Rss"].split()[0])
             pss += int(memory["Pss"].split()[0])
             io = dict(line.split(":") for line in (base / "io").read_text().splitlines())
-            read += int(io["read_bytes"])
-            write += int(io["write_bytes"])
+            counters[base.name] = (int(io["read_bytes"]), int(io["write_bytes"]),
+                                   int(io["rchar"]), int(io["wchar"]))
         except (ProcessLookupError, FileNotFoundError):
             continue
-    return rss, pss, read, write, len(seen)
+    totals = [sum(row[i] for row in counters.values()) for i in range(4)]
+    return rss, pss, *totals, count
+
+
+def first_open(name, keep):
+    """Lab observer only: keep primary models in this process across a real import."""
+    import gc
+
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+    configure_internal_runtime()
+    from beta_engine.experiment_gen2 import strict_events
+    from beta_engine.experiment_gen2.l5audit import audit_checkpoint
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.portable import import_standalone_archive
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+    from tools.gen2_portable_cold_probe import (
+        require_clean_checkpoint,
+        require_current_saved_head,
+    )
+
+    archive = ROOT / (name + ".zip")
+    preview = json.loads((ROOT / (name + ".json")).read_text())
+    target = Path(os.environ["TMPDIR"]) / "installed.sqlite"
+    primary, run = preview["primary_branch_id"], preview["run_id"]
+    head = tuple(preview["expected_branch_heads"][primary])
+    assert preview["branches"][-1]["branch_id"] == primary
+    assert sha(archive) == preview["archive_digest"]
+    close = L5Runtime.close
+    events = None
+
+    def observe(rt):
+        nonlocal events
+        if keep and rt.pointer_id == primary and (rt.head_id, rt.head_root) == head:
+            events = strict_events.events_of(rt)
+        return close(rt)
+
+    # No production hook. The observer executes only in an isolated single-use worker.
+    L5Runtime.close = observe
+    try:
+        receipt = import_standalone_archive(archive, target, expected_archive_digest=preview["archive_digest"])
+    finally:
+        L5Runtime.close = close
+    assert receipt["run_id"] == run and bool(events) == keep
+    gc.collect()
+    held = sample(str(os.getpid()), {})[1]
+    count = len(events[0]) if events else 0
+    start, cpu = CLOCK(), ns()
+    with closing(L5Store(target, run_id=run)) as store:
+        store.authenticated_lineage(run, primary, expected_head=head)
+        with closing(L5Runtime.open(store, run, primary, pointer=primary, semantic=True, decoded=events)) as rt:
+            events = None
+            opened = CLOCK() - start
+            checkpoint = audit_checkpoint(store, run, *head)
+            require_clean_checkpoint(rt, primary, head, checkpoint)
+            require_current_saved_head(store, run, primary, head)
+            assert rt.head_root == head[1]
+    elapsed, cpu = CLOCK() - start, (ns() - cpu) / 1e9
+    return {"wall": elapsed, "cpu": cpu, "open_s": opened, "held_pss_kib": held, "events": count,
+            "audits": [checkpoint], "sha": receipt["archive_digest"]}
 
 
 def run(arm, name, task):
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=arm, text=True).strip()
     with TemporaryDirectory(dir=ROOT) as temp:
         command = [sys.executable, str(Path(__file__).resolve()), task, str(ROOT), name]
-        with subprocess.Popen(command, stdout=subprocess.PIPE, text=True, cwd=arm,
+        with subprocess.Popen(command, stdout=subprocess.PIPE, text=True, cwd=arm, start_new_session=True,
                               env={**os.environ, "TMPDIR": temp}) as child:
-            peak = [0] * 6
+            counters = {}
+            peak = [0] * 8
             while child.poll() is None:
-                values = sample(str(child.pid))
+                values = sample(str(child.pid), counters)
                 try:
                     disk = sum(p.stat().st_size for p in Path(temp).rglob("*") if p.is_file())
                 except FileNotFoundError:
@@ -276,8 +338,9 @@ def run(arm, name, task):
             output, _ = child.communicate()
             if child.returncode:
                 raise RuntimeError((arm, name, task, child.returncode))
+        assert peak[0] >= peak[1] > 0 and peak[4] > 0, peak
         result = json.loads(output)
-        result.update(zip(("rss_kib", "pss_kib", "read_bytes", "write_bytes", "processes", "disk_bytes"), peak, strict=True))
+        result.update(zip(("rss_kib", "pss_kib", "read_bytes", "write_bytes", "rchar", "wchar", "processes", "disk_bytes"), peak, strict=True))
         result.update(sha_commit=head, task=task, name=name, profile=os.environ.get("SQUASH_GEN2_PROFILE"))
         print(json.dumps(result), flush=True)
         return result
@@ -293,8 +356,13 @@ if __name__ == "__main__":
     action = sys.argv[1]
     if action == "prepare":
         prepare()
-    elif action == "medium":
-        medium()
+    elif action in ("medium", "active"):
+        medium(action == "active")
+    elif action == "retain":
+        rows = [run(sys.argv[4], sys.argv[3], op) for op in ("cold", "lend", "lend", "cold")]
+        assert all(row["audits"] == rows[0]["audits"] for row in rows)
+    elif action in ("cold", "lend"):
+        print(json.dumps(first_open(sys.argv[3], action == "lend")))
     elif action == "compare":
         compare(sys.argv[5:], sys.argv[3], sys.argv[4])
     elif action in ("verify", "import", "audit", "export"):

@@ -56,12 +56,16 @@ def _read_sport(path, run, branch):
                 assert result.rally_log and result.timeline_log and result.stamina_log
                 raw.append(digest(result.model_dump(mode="json")))
                 sport = _sport_result(result)
-                matches.append((match.match_id, match.seed, digest(sport),
+                matches.append((match.match_id, match.seed, digest(match.input_context.model_dump(mode="json")),
+                                match.week.ordinal, match.sequence, digest(sport),
                                 digest(sport["rally_log"]), len(result.rally_log.events)))
         rankings = []
         for ordinal in range(rt.state.week.ordinal + 1):
             snapshot = rt.ranking_at(ordinal)
-            rows = [(row.player_id, row.points, len(row.counted_results)) for row in snapshot.rows]
+            rows = [row.model_dump(mode="json", exclude={
+                "counted_results": {"__all__": {"source_fingerprint"}},
+                "disciplinary_zeros": {"__all__": {"source_fingerprint", "run_id", "branch_id"}},
+            }) for row in snapshot.rows]
             rankings.append(digest(rows))
         players = [player.model_dump(mode="json") for player in rt.lifecycle[max(rt.lifecycle)].players]
         return {

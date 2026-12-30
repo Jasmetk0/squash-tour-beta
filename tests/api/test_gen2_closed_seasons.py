@@ -280,6 +280,55 @@ def test_another_writer_and_a_failed_read_never_leave_old_rows(tmp_path, monkeyp
 
 
 @pytest.mark.pr_critical
+def test_a_saved_history_page_shares_the_evidence_of_the_open_career_under_its_rules(tmp_path, monkeypatch):
+    path = tmp_path / "probe.db"
+    with closing(sqlite3.connect(path)) as db, closing(sqlite3.connect(path)) as other:
+        db.execute("CREATE TABLE probe (id INTEGER)")
+        db.commit()
+        part = SimpleNamespace(base=1, element_digests=lambda _: ["d"])
+        window = SimpleNamespace(base=1, acc=acc_fold(GENESIS, ["d"]))
+        career = SimpleNamespace(
+            store=SimpleNamespace(db=db), sink=object(), _check_head=lambda: None,
+            closed={"tour.editions": part, "cp.events": part}, windows={"tour.editions": window, "cp.events": window},
+            _segment_element=lambda name, key: {"elements": ["d"]} if key == "ed:cup" else None,
+        )
+        older = SimpleNamespace(**vars(career))
+        row = {"edition": {"edition_id": "cup", "name": "Cup", "week": {"season_index": 0, "week": 1}}}
+        monkeypatch.setattr(closed_seasons, "_read", lambda *_: json.dumps(row))
+        reads = []
+
+        def project(runtime, ids, events):
+            if ids:
+                reads.append("older" if runtime is older else "career")
+            return {eid: (json.dumps({"matches": [], "read": len(reads)}), ()) for eid in ids}
+
+        monkeypatch.setattr(closed_seasons, "_project", project)
+        read = lambda runtime=career: closed_seasons.closed_edition(runtime, "cup")["read"]
+        assert [read(), read()] == [1, 2]  # nothing is kept before the Admin has its own cache
+
+        reader = closed_seasons.ClosedSeasons()
+        reader._refresh(career, db.execute("PRAGMA data_version").fetchone()[0])
+        assert [read(), read()] == [3, 3]
+        assert reader.evidence(career, "unknown") is None
+        with pytest.raises(G2IntegrityError, match="no authenticated result"):
+            closed_seasons.closed_edition(career, "unknown")
+        with reader.append_scope(career), db:  # a Save of this Admin
+            db.execute("INSERT INTO probe VALUES (1)")
+        assert read() == 3
+        closed_seasons.closed_edition(career, "cup")["read"] = "changed by a page"
+        assert read() == 3
+        assert [read(older), read(older)] == [4, 5]  # an older revision reads its own archive
+
+        with db:  # any other write of this process
+            db.execute("INSERT INTO probe VALUES (2)")
+        assert [read(), read()] == [6, 6]
+        with other:  # a write of another one
+            other.execute("INSERT INTO probe VALUES (3)")
+        assert [read(), read()] == [7, 7]
+        assert set(reads) == {"older", "career"}
+
+
+@pytest.mark.pr_critical
 def test_both_reading_modes_together_are_refused(tmp_path, monkeypatch):
     from beta_engine.api.gen2_admin import create_gen2_admin_app
 

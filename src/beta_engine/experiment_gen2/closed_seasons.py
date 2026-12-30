@@ -251,7 +251,16 @@ def saved_part(runtime, name, build, source):
 
 
 def closed_edition(runtime, edition_id):
-    """Strict evidence of one closed Edition of any opened Saved revision."""
+    """Strict evidence of one closed Edition of any opened Saved revision.
+
+    The open career asks its own cache first, which survives a Save but no other
+    write. A reader of an older revision has no such cache.
+    """
+    history = getattr(runtime, "closed_history", None)
+    if history is not None:
+        text = history.evidence(runtime, edition_id)
+        if text is not None:
+            return json.loads(text)
     segment = runtime._segment_element("tour.editions", "ed:" + edition_id)
     for digest in segment["elements"] if segment is not None else ():
         if json.loads(_read(runtime, digest))["edition"]["edition_id"] == edition_id:
@@ -298,6 +307,16 @@ class ClosedSeasons(EditionInspection):
 
     def _refresh(self, runtime, version):
         self._synchronize(runtime, version)
+        runtime.closed_history = self
+
+    def evidence(self, runtime, edition_id):
+        """Verified evidence text of one closed Edition, or ``None`` outside the history."""
+        with self._unchanged(runtime) as version:
+            self._synchronize(runtime, version)
+            if edition_id not in self.catalog:
+                return None
+            self._load(runtime, [edition_id])
+            return self.rows[edition_id][0]
 
     def _compact(self, runtime, wanted):
         counted = counted_sources(runtime.state)

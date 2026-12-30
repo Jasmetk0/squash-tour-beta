@@ -179,6 +179,7 @@ class Counters:
 
 class L5Store:
     archive_facts = None  # see archive_facts.py
+    write_guard = None  # refuses every new revision while it raises, see head_check.py
     read_trace = None  # see verified_heads.py: digest -> packed digest of each authenticated body
     writable = False  # a read-only inspection never writes next to the career either
     finals_ahead = None  # see finals_ahead.py
@@ -499,6 +500,8 @@ class L5Store:
 
     # ------------------------------------------------------------ revisions
     def put_revision(self, header: dict) -> str:
+        if self.write_guard is not None:
+            self.write_guard()
         text = u_text(header)
         root = digest_text(text)
         self.db.execute("INSERT INTO l5_revisions VALUES (?,?,?,?,?)",

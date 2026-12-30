@@ -57,7 +57,8 @@ SWITCHES = {PREFIX + name: switch for name, switch in {
     "TERMINAL_DIGEST_REUSE": _IN_CHECKED,
     "WEEK_TEXT_REUSE": _IN,
     # "stored" would keep proofs beyond the process, a different trust model.
-    "VERIFIED_HEADS": Switch(("0", "off", "process", "stored", "verify"), fast="process", verify="verify"),
+    # "background" opens a career before its past seasons are verified, not decided yet.
+    "VERIFIED_HEADS": Switch(("0", "off", "process", "background", "stored", "verify"), fast="process", verify="verify"),
     # Memory and helper processes.
     # The readers of a first open. They stay idle while ARCHIVE_FACTS=verify compares both ways.
     "ARCHIVE_READERS": Switch(("0", "1", "load"), fast="load", verify="load"),

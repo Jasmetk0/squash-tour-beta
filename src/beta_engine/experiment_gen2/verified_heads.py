@@ -21,6 +21,10 @@ neither uses nor creates proofs.
 ``process``
     Only heads which this process itself loaded and verified completely. Nothing
     is stored. Every body the verification had read is read again.
+``background``
+    Like ``process``, but the Admin verifies the head it opens in a child process
+    and saves nothing before that has passed. This CHANGES when damage in a past
+    season is reported, see head_check.py.
 ``stored``
     Proofs also survive a restart, in ``<database>.verified`` next to the career,
     and a head Saved by a runtime which started from a proven head counts as
@@ -51,7 +55,8 @@ from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 FLAG = "SQUASH_GEN2_VERIFIED_HEADS"
 KEY_FLAG = "SQUASH_GEN2_VERIFIED_HEADS_KEY"
-MODES = ("process", "stored", "verify")
+MODES = ("process", "background", "stored", "verify")
+IN_PROCESS = ("process", "background")  # nothing is stored
 FORMAT = "g2.verified_heads.v2"
 RESTORE = "branch_restore_saved_revision"
 FORK = "g2_ledger_fork"
@@ -81,7 +86,7 @@ def _scope(run_id, selected):
     # The other switch reads less while loading. A process proof covers what was
     # read, a stored one the whole closed history: neither may stand for the other.
     direct = os.environ.get("SQUASH_GEN2_FINALS_DIRECT_EVENTS") == "1"
-    return f"{run_id}:{'direct' if direct else 'complete'}:{'read' if selected == 'process' else 'closed'}"
+    return f"{run_id}:{'direct' if direct else 'complete'}:{'read' if selected in IN_PROCESS else 'closed'}"
 
 
 def _equal_heads(chain):
@@ -189,7 +194,7 @@ def check(rt, chain, verify):
     # The verification may only depend on what the root fixes, so not on later
     # revisions when an ancestor is loaded for a Restore, Fork or history view.
     start = next(i for i, (rid, root, _) in enumerate(chain) if (rid, root) == (rt.head_id, rt.head_root))
-    chain, scope, stored = chain[start:], _scope(rt.run_id, selected), selected != "process"
+    chain, scope, stored = chain[start:], _scope(rt.run_id, selected), selected not in IN_PROCESS
     known = None
     for root in _equal_heads(chain):
         known = _known(rt, scope, root, stored=stored)
@@ -207,6 +212,8 @@ def check(rt, chain, verify):
             rt.store.assert_same_file()
             _adopt(rt, scope, known, "copy", proven, stored=stored)
             return
+    if known is None and selected == "background" and rt.checks_in_background():
+        return
     store, reads = rt.store, {}
     outer, store.read_trace = store.read_trace, reads
     try:
@@ -240,6 +247,24 @@ def _adopt(rt, scope, extra, source, proven, *, stored):
         _Stored(rt.store).add(scope, rt.head_root, extra, source, proven)
 
 
+def exported(rt):
+    """In a child: the process proof of the head it has just verified, for the process that asked."""
+    scope = _scope(rt.run_id, "process")
+    with _LOCK:
+        extra = _PROCESS.get((scope, rt.head_root))
+        return None if extra is None else (scope, extra, {d: _PACKED[d] for d in extra if d in _PACKED})
+
+
+def imported(rt, head, answer):
+    """Take over the proof of exactly this head from a child of this process."""
+    scope, extra, packed = answer
+    if scope != _scope(rt.run_id, "process"):
+        return False
+    _remember_packed(packed)
+    _remember(scope, head[1], extra)
+    return True
+
+
 def saved(rt, previous_root, previous_header):
     """A Save on a proven head: the runtime computed every step since then itself.
 
@@ -248,7 +273,7 @@ def saved(rt, previous_root, previous_header):
     if not getattr(rt, "_head_proven", False):
         return
     rt._head_proven = False
-    if mode() in (None, "process"):
+    if mode() in (None, *IN_PROCESS):
         return
     try:
         scope = _scope(rt.run_id, mode())

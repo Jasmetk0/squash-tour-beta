@@ -422,6 +422,8 @@ class L5Runtime(L2Runtime):
     kept_reader = None  # (key, reader) of saved_reader.py
     shown_facts = shown_at = None  # values of its pages and the position they belong to
     saved_parts = None  # (source, parts) of closed_seasons.saved_part
+    verifies_in_background = False  # only the Admin asks for it, see head_check.py
+    head_check = None
     _decoded_before = None  # events a Restore has just decoded, see restore()
 
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
@@ -452,8 +454,9 @@ class L5Runtime(L2Runtime):
 
     # ================================================================ open
     @classmethod
-    def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None):
+    def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None, background=False):
         self = cls(store, run_id, branch_id, pointer=pointer)
+        self.verifies_in_background = background
         self._semantic = semantic
         started = time.perf_counter()
         self._load_head(semantic=semantic)
@@ -471,6 +474,29 @@ class L5Runtime(L2Runtime):
             if self.recovery:
                 self.recovery_saved_identity = (self.head_id, self.head_root)
         return self
+
+    def checks_in_background(self):
+        """Start the complete verification of the head being loaded in a child, if this runtime may."""
+        if not self.verifies_in_background or getattr(self, "_historical_decode_anchor", None) is not None:
+            return False
+        from beta_engine.experiment_gen2 import head_check
+
+        self._end_head_check()
+        self.head_check = head_check.start(self)
+        if self.head_check is None:
+            return False
+        self.store.write_guard = self.head_check.require_passed
+        return True
+
+    def settle_head_check(self, *, wait=False):
+        """Never call it inside a step: without an answer this process verifies the head itself."""
+        if self.head_check is not None:
+            self.head_check.settle(self, wait=wait)
+
+    def _end_head_check(self):
+        check, self.head_check = self.head_check, None
+        if check is not None:
+            check.stop()
 
     def _terminal_digests(self):
         """Opt-in digests of terminal results, reused only for equal current content."""
@@ -1029,6 +1055,7 @@ class L5Runtime(L2Runtime):
         Every use still digests its complete current input. What outlives the
         read are the opt-in memos of the commands, under their own switches.
         """
+        self.settle_head_check()
         with (inspection_inputs(draws=128, match_guard_budget=64 * 1024 * 1024,
                                 terminal_digests=self._terminal_digests(),
                                 match_guard=self._match_guard(),
@@ -1622,6 +1649,7 @@ class L5Runtime(L2Runtime):
     @_sport_scope
     def preview(self, command):
         self._require_adopted()
+        self.settle_head_check()
         with _idle_step() as idle:
             if idle:
                 match_workers.prepare(self)
@@ -1643,6 +1671,7 @@ class L5Runtime(L2Runtime):
     def execute(self, request_json, *, journal=True):
         from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 
+        self.settle_head_check()
         if self.native_fax_reference is not None:
             if not self.native_fax_reference.publication_enabled:
                 self._require_executable_reference()
@@ -2187,6 +2216,7 @@ class L5Runtime(L2Runtime):
         if WRITE_GATE and not self._write_ok:
             # K-20/K-26: no Save on top of a HEAD that no replay audit has reached.
             raise G2ConflictError("Base revision is not audited (K-20 write gate); run the replay audit first")
+        self.settle_head_check(wait=True)
         store, db = self.store, self.store.db
         started = time.perf_counter()
         # Both history layouts stage blobs and index rows before COMMIT.
@@ -2320,6 +2350,7 @@ class L5Runtime(L2Runtime):
         self._reject_unverified_draft_writes()
         if self.pending:
             raise ValueError("Fork requires a clean Working Draft")
+        self.settle_head_check(wait=True)
         self._check_head()
         store, db = self.store, self.store.db
         source_id, source_root = (self.head_id, self.head_root)
@@ -2389,7 +2420,7 @@ class L5Runtime(L2Runtime):
         ) as probe:
             if "k27" in probe.summary:
                 k27.audit_history(probe)
-            if verified_heads.mode() not in ("process", "stored"):
+            if verified_heads.mode() not in ("process", "background", "stored"):
                 return None
             window = probe.windows["cp.events"]
             return dict(zip(window.digests, window.objs, strict=True)), probe._field_sets
@@ -2401,6 +2432,7 @@ class L5Runtime(L2Runtime):
         self._reject_unverified_draft_writes()
         if self.pending:
             raise ValueError("Restore requires a clean Working Draft")
+        self.settle_head_check(wait=True)
         self._check_head()
         checked_version = self.store.db.execute("PRAGMA data_version").fetchone()
         if expected_data_version is not None and checked_version != (expected_data_version,):
@@ -2571,6 +2603,7 @@ class L5Runtime(L2Runtime):
         return 0
 
     def close(self):
+        self._end_head_check()
         if self.kept_reader is not None or self.shown_facts is not None:
             from beta_engine.experiment_gen2 import saved_reader
 

@@ -122,3 +122,19 @@ shared variable) are fixed.
 Tests: `test_viewer_pages_decode_the_same_events_once` in
 `tests/api/test_gen2_managed_branch_switch.py` (both trust modes, an older revision, a command,
 the Admin taking over, a Fork) and `tests/api/test_gen2_saved_reader.py`.
+
+# The same on `buuk` without the rest of the branch (set C2)
+
+Ported by hand onto set C1 of CP-027, without the background check and the window readers, which
+are experiments. A third independent review by a separate agent found no porting error and no way to
+accept other content. Three of its five small findings are fixed here as well:
+
+- A career whose Working Draft was refused on open was not released, because the kept exception
+  referred to it. `_repeat_draft` returns only the text of the reason now.
+- After a Restore the page starts with new projections of played Editions, as on `buuk`.
+- A Viewer page whose load fails leaves no events to the next page.
+
+Two stay as they are. If a change of the Branch fails before the load begins, the cyclic garbage of the
+career that was left waits for the next open or close. Lent events are bound to the file, the run and
+their exact text, not to the arithmetic of the career: that could only differ in a file rebuilt on purpose
+with the same events, which was not tried.

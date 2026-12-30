@@ -1,0 +1,5 @@
+[
+  {"season_index":0, "week":1, "category":"Sample", "tournament":"One", "places":16},
+  {"season_index":0, "week":1, "category":"Sample", "tournament":"Two", "places":12},
+  {"season_index":0, "week":1, "category":"Sample U21", "tournament":"Three", "places":8, "max_age":20}
+]

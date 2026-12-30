@@ -1,0 +1,76 @@
+# MA-09-0009 · population experiment
+
+This internal diagnostic estimates the non-retired roster, **including prospects**.
+It does not establish FAX or ATP acceptance, forecast the number of professionals,
+or select a growth rate. It reads a local World package and writes JSON to stdout.
+It never opens an existing career, plays a match or writes a Run. Use the project's
+locked Python environment from the repository root.
+
+```bash
+export PYTHONPATH=src:. PYTHONHASHSEED=0 BETA_ENGINE_MATCH_WORKERS=0 SQUASH_GEN2_NATIVE=0
+python -m tools.population_intake --world official_fax_world --weeks 52 --offset 1 \
+  --start 2030 --seasons 2 --seed 3136 --pool 24 --target 200 \
+  --demand tools/population_intake/example.json > /tmp/opening.json
+
+python -m tools.population_intake --world official_fax_world --weeks 61 --offset 37 \
+  --start 2030 --seasons 200 --seed 5267 --pool 1000 --target 50 > /tmp/study.json
+
+python -m pytest -o addopts= -q tests/tools/test_population_intake*.py
+```
+
+All counts in these examples are diagnostic inputs. No parameter is a proposal.
+Omit `--target` to exercise the logical-week.v2 default with no planned arrivals.
+Supplying it selects sport-rng.v3 and sport-math.v3.candidate.1 in the experiment.
+The full plan includes the opening week's birthdays. Add `--skip-opening` to
+measure the historical omission with the same initial pool and later plans.
+This switch has no effect on the engine. A target is a base value, not a fixed
+annual count. The native volume policy applies variation and growth. If it would
+exceed the reviewed annual maximum, stdout contains only completed seasons,
+`status=native_annual_limit_exceeded` and the zero-based index of the first
+unmodelled season. Exit 2 flags that incomplete result. Invalid inputs also exit
+2 with a diagnostic. Check status and the return code before comparing horizons.
+
+## Reading the results
+
+* `initial` is the generated pre-intake pool. The preview uses the native pool
+  generator for the selected World, W, offset, start year, seed and pool size.
+  Its fingerprint belongs to a study preview without a stored cohort catalog.
+  This is the current generator, not the future fully historical start model.
+* Each season has zero-based `season_index`, opening year, count before W1,
+  planned and admitted counts, omissions, retirements, end-of-season active
+  population, exact age counts and geographic regions including zeroes. The
+  `weekly` rows use the top-level `weekly_columns` and one-based season weeks.
+  Everyone advances on their actual year week. At opening, initial ages already
+  include that week. Later birthdays and automatic retirements take effect before
+  that week's capacity check. The retirement age comes from the opening policy.
+* The reduced planner reuses native volume, country allocation and prospective
+  identity functions. It skips future profile materialization and validates
+  identity uniqueness over the entire horizon. `admitted_sha256` hashes UTF-8
+  lines of season week, country and ID separated by tabs, in week, country and
+  local sequence order. Tests compare all IDs, countries, dates and weekly counts
+  to full annual materialization. Check these tests after generator changes.
+* `estimated_population_admissions` counts admitted players whose birth-year
+  population was estimated by the native resolver. Future seasons can reuse the
+  nearest authored data. Native country ratings also have endpoint handling.
+  Differences between packages may reflect data coverage and integer allocation.
+  The study does not synthesize missing histories.
+* No simulation of future Turn Pro decisions, voluntary exits, eligibility,
+  Entry, rankings, draws, match load, results or Health. No policy changes,
+  automatic source creation, new Tours or inference of approved calibration.
+
+## Capacity scenarios
+
+Supply an optional JSON list as in [example.json](example.json). A row identifies
+a tournament by `season_index`, `week` and unique `tournament` within that week.
+Set `category` and positive integer `places`. Optional `min_age` and `max_age`
+are inclusive. `region` must match the World geographic label exactly. All rows
+in the same week are treated as simultaneous. Separate weeks have independent
+supply. These are hypothetical demands supplied by the analyst, with no imported
+event, brand, draw or lower Tour rules.
+
+`capacity` reports each event on its own, each category in isolation and the
+joint maximum number of distinct players who could fill the requested places.
+An integral maximum flow accounts for overlapping age and region groups.
+Shortfalls cannot be added across these views. A positive joint shortfall is a
+lower bound on missing players under the given constraints. Zero leaves open
+whether actual professionals would be eligible, available and willing to enter.

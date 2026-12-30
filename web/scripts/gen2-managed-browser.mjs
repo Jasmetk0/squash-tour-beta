@@ -228,9 +228,12 @@ try {
     if (phase === 'tour-atp-create') {
       await text('No native careers.')
       await fill('Run name', name)
-      await choose('Career configuration', 'ATP Earth · W52 · 2 seasons (synthetic)')
+      const chronological = selection === 'synthetic-w52-atp-two-seasons-chronological-v1'
+      await choose('Career configuration', chronological
+        ? 'ATP Earth · W52 · 2 synthetic seasons (chronological)' : 'ATP Earth · W52 · 2 seasons (synthetic)')
       await click('button', 'Review career creation')
       await text('Two 52-week seasons')
+      if (chronological) await text('Completed events are archived in calendar order.')
       await click('summary', 'Qualification weeks and Main draw sizes')
       await text('S2 W50 · Main 128')
       await text('Main seeds 32 · Main BYEs 0 · Wild cards (Main / Q) 8 / 8')

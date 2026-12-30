@@ -14,6 +14,7 @@ from .compare import compare, decode, digest, encode, sealed
 from .supervisor import run_process
 from .scenario import CHAIN
 from .native import prepare
+from .overlap import host_cpu
 
 MODULE = "experiments.phase2_y_differential"
 FAULTS = (
@@ -125,7 +126,14 @@ def execute(folder, root, case, build, fault, limits):
     if setting := build.get("disable"):
         env["SQUASH_GEN2_" + setting] = "0"
     env["Y_TRACE_LIMIT"] = str(limits["disk_limit"])
+    before = host_cpu()
     run = run_process(argv, cwd=folder, env=env, **limits)
+    after = host_cpu()
+    run["host_busy_s"] = (
+        after - before
+        if before is not None and after is not None and before <= after
+        else None
+    )
     if (
         run["reason"] == "exit"
         and run["exit_code"] == 6

@@ -15,6 +15,7 @@ from .oracle import check_match, check_ranking, check_round, require
 from .scenario import valid
 from .phases import measure, timed_step
 from .native import NativeUnavailable, activate, verify_profile
+from . import overlap
 
 
 class Unsupported(Exception):
@@ -340,6 +341,7 @@ def record(folder, case, fault, timing):
                 cup.store.serial_encoding_stats.get("calls", 0) if index else 0
             )
             collections = [gen["collections"] for gen in gc.get_stats()]
+            before = overlap.snapshot(match_workers._WORKERS)
             start, cpu = time.perf_counter(), time.process_time()
             reply = cup.apply(op, index, fault)
             if fault == "reread" and op == "week2":
@@ -347,6 +349,9 @@ def record(folder, case, fault, timing):
                 for _ in range(6):
                     cup.reopen()
             elapsed, used = time.perf_counter() - start, time.process_time() - cpu
+            workers_cpu_s = overlap.delta(
+                before, overlap.snapshot(match_workers._WORKERS)
+            )
             calls_after = cup.store.serial_encoding_stats.get("calls", 0)
             gc_delta = [
                 gen["collections"] - old
@@ -367,6 +372,7 @@ def record(folder, case, fault, timing):
                 phases=cup.phases,
                 gc_collections=gc_delta,
                 free_before_mib=free // (1 << 20) if free is not None else None,
+                workers_cpu_s=workers_cpu_s,
                 worker_matches=getattr(match_workers._WORKERS, "played", 0),
                 worker_children=len(getattr(match_workers._WORKERS, "children", ())),
                 workers_ready=sum(

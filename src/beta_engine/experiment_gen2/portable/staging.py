@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import gc
+import os
 import sqlite3
+import traceback
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from pathlib import Path
@@ -22,8 +24,14 @@ from beta_engine.experiment_gen2.l5store import (
     is_native_fork_header,
 )
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
-from beta_engine.experiment_gen2.portable.archive_input import ArchiveSource, open_archive_input
-from beta_engine.experiment_gen2.portable.archive_reader import OpenArchive, open_archive
+from beta_engine.experiment_gen2.portable.archive_input import (
+    ArchiveSource,
+    open_archive_input,
+)
+from beta_engine.experiment_gen2.portable.archive_reader import (
+    OpenArchive,
+    open_archive,
+)
 from beta_engine.experiment_gen2.portable.blobs import BlobReferences
 from beta_engine.experiment_gen2.portable.fs_utils import (
     is_disk_full_error,
@@ -34,7 +42,9 @@ from beta_engine.experiment_gen2.portable.identity import (
     parse_independent_copy_provenance,
     write_independent_copy_meta,
 )
-from beta_engine.experiment_gen2.portable.manifest_review import verify_saved_branch_metadata
+from beta_engine.experiment_gen2.portable.manifest_review import (
+    verify_saved_branch_metadata,
+)
 from beta_engine.experiment_gen2.portable.models import (
     DEFAULT_MAX_ARCHIVE_BYTES,
     MIN_FREE_DISK_FLOOR,
@@ -48,7 +58,10 @@ from beta_engine.experiment_gen2.portable.models import (
     fail,
     report_progress,
 )
-from beta_engine.experiment_gen2.portable.packed_blob import verify_packed_blob, verify_packed_blob_stream
+from beta_engine.experiment_gen2.portable.packed_blob import (
+    verify_packed_blob,
+    verify_packed_blob_stream,
+)
 from beta_engine.experiment_gen2.portable.runtime_env import (
     configured_l5_verification_env,
 )
@@ -301,15 +314,11 @@ def _verify_staged_runtime(
     sporting_run_id = manifest.effective_sporting_run_id
     _verify_staged_health(staging_sqlite, sporting_run_id)
 
-    total_branches = len(manifest.branches)
     try:
         with configured_l5_verification_env(), closing(L5Store(staging_sqlite, run_id=sporting_run_id)) as store:
             _verify_staged_blobs(store, manifest, references, cancel_check)
 
-            for idx, branch in enumerate(manifest.branches, start=1):
-                check_cancelled(cancel_check)
-                _verify_one_branch(store, manifest, sporting_run_id, branch)
-                report_progress(progress, "verifying_runtime", idx, total_branches)
+            _verify_branches(store, manifest, progress, cancel_check)
 
             store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
             store.db.execute("PRAGMA journal_mode=DELETE")
@@ -323,11 +332,86 @@ def _verify_staged_runtime(
         raise PortableArchiveError("corrupt_archive", f"Runtime verification of archive failed: {exc}") from exc
 
 
+def _verify_branches(store, manifest, progress, cancel_check):
+    total = len(manifest.branches)
+    loan = _BranchEvents()
+    try:
+        for index, branch in enumerate(manifest.branches, start=1):
+            check_cancelled(cancel_check)
+            borrowed = loan.decoded is not None
+            try:
+                _verify_one_branch(store, manifest, manifest.effective_sporting_run_id, branch, loan, index < total)
+            except BaseException as exc:
+                if borrowed:
+                    # A failed open retains both the decoded argument and
+                    # the partial runtime in its unwound stack frames.
+                    traceback.clear_frames(exc.__traceback__)
+                raise
+            report_progress(progress, "verifying_runtime", index, total)
+        check_cancelled(cancel_check)
+    finally:
+        # A cancelled operation or a failed progress callback may keep its traceback.
+        loan.clear()
+
+
+class _BranchEvents:
+    """A single-use loan between adjacent semantic opens of this private store."""
+
+    def __init__(self) -> None:
+        self.scope: tuple | None = None
+        self.decoded: tuple[dict, Any] | None = None
+
+    def clear(self) -> None:
+        self.scope = self.decoded = None
+
+    def take(self, scope, window):
+        try:
+            if scope is None or self.scope != scope or self.decoded is None:
+                return None
+            # Drop divergent history before decoding the next window. Runtime
+            # still reads, authenticates and re-encodes each borrowed event.
+            events, fields = self.decoded
+            shared = {key: events[key] for key in window if key in events}
+            return (shared, fields) if shared else None
+        finally:
+            self.clear()
+
+
+def _loan_context(store, chain, sporting_branch):
+    from beta_engine.experiment_gen2 import performance_profile, verified_heads
+    from beta_engine.experiment_gen2.l2 import CP_KEY, TOUR_KEY
+
+    if (os.environ.get(performance_profile.PROFILE) != "fast" or verified_heads.mode() != "process"
+            or os.environ.get("G2_CPP_CANONICAL") != "on"):
+        return None, ()
+
+    header = chain[0][2]
+    components = header["components"]
+    cp = store.get_json(components[CP_KEY])
+    tour = store.get_json(components[TOUR_KEY])
+    window = cp["seqs"]["cp.events"]["window"]
+    if not isinstance(window, list) or not all(isinstance(digest, str) for digest in window):
+        fail("corrupt_archive", "Invalid checkpoint event window")
+    if not isinstance(tour["frame"], dict):
+        fail("corrupt_archive", "Invalid Tour frame")
+    if "policies" not in tour["frame"]:
+        return None, ()
+    # The authenticated summary binds the closing policy and native creation
+    # command (including RNG and numerics). A new summary costs a fresh decode.
+    scope = (
+        header["run_id"], sporting_branch, chain[-1][:2], header["payload_schema_version"],
+        header["summary"], cp["root_cp"], u_text(cp["frame"]), u_text(tour["frame"]["policies"]),
+    )
+    return scope, window
+
+
 def _verify_one_branch(
     store: L5Store,
     manifest: PortableArchiveManifest,
     sporting_run_id: str,
     branch: ManifestBranchEntry,
+    loan: _BranchEvents,
+    has_next: bool,
 ) -> None:
     chain = store.authenticated_lineage(
         sporting_run_id, branch.branch_id, expected_head=(branch.head_revision_id, branch.head_root)
@@ -342,15 +426,28 @@ def _verify_one_branch(
             fail("corrupt_archive", f"Manual branch {branch.branch_id} opened at unexpected HEAD")
         return
 
+    from beta_engine.experiment_gen2 import strict_events
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
     sporting_branch = chain[0][2].get("sporting_branch_id", manifest.primary_branch_id)
+    scope, window = (None, ())
+    if has_next or loan.decoded is not None:
+        scope, window = _loan_context(store, chain, sporting_branch)
     with closing(
-        L5Runtime.open(store, sporting_run_id, sporting_branch, pointer=branch.branch_id, semantic=True)
+        L5Runtime.open(
+            store, sporting_run_id, sporting_branch, pointer=branch.branch_id, semantic=True,
+            decoded=loan.take(scope, window),
+        )
     ) as rt:
         if rt.pending or rt.head_id != branch.head_revision_id or rt.head_root != branch.head_root:
             fail("corrupt_archive", f"Branch {branch.branch_id} opened at unexpected HEAD")
         verified_head_id, verified_head_root = rt.head_id, rt.head_root
+        if has_next and scope is not None:
+            # Unlike handed_over(), events_of() lets close unfreeze the heap
+            # even if cancellation or a failed audit prevents the next open.
+            loan.scope = scope
+            loan.decoded = strict_events.events_of(rt)
+    del rt
     gc.collect()
     audit_checkpoint(store, sporting_run_id, verified_head_id, verified_head_root)
 

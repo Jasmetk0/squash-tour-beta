@@ -79,7 +79,7 @@ def _assert_w61_shadow(first, tmp_path):
     from experiments.phase2_x_storage import projection, snapshot
     from experiments.phase2_x_storage.store import EMPTY, Store, file_hash
 
-    source = file_hash(first.path)
+    source_hash = file_hash(first.path)
     blobs, meta, inventory = snapshot.extract(first)
     # Two real edition-state bodies lie outside the current per-revision
     # walker. This is a preservation probe, never a licence to prune them.
@@ -105,7 +105,7 @@ def _assert_w61_shadow(first, tmp_path):
         snapshot.materialize(reader, meta, target)
         with pytest.raises(FileExistsError):
             snapshot.materialize(reader, meta, first.path)
-    assert file_hash(first.path) == source
+    assert file_hash(first.path) == source_hash
     with sqlite3.connect(target.as_uri() + "?mode=ro", uri=True) as db:
         assert dict(db.execute("SELECT revision_id,root FROM l5_revisions")) == first.report["roots"]
     db.close()

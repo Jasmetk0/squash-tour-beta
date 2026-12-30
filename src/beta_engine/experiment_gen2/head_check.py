@@ -13,30 +13,40 @@ meanwhile. With ``SQUASH_GEN2_VERIFIED_HEADS=background`` the Admin
 
 A missing or negative answer of the child is no verdict. This process then
 verifies the head completely itself and reports real damage as it always did.
-From then on the runtime refuses every further command and page.
+From then on the runtime refuses every command, Save and overview, and it never
+vouches for this head to the Viewer. Pages of Saved history read as before.
+
+No other helper starts beside the child, so slots are played in this process
+until it has ended.
 
 This CHANGES one guarantee: damage in a past season is reported after the career
 was opened, no longer instead of opening it. Nothing is stored, the next start
 verifies everything again. A Replay and every other reader verify at once.
 """
 
+import asyncio
 import logging
 import multiprocessing
 import os
+import sqlite3
+import threading
+import time
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import closing, suppress
 
 from beta_engine.experiment_gen2.inspection_budget import (
+    STALL_SECONDS,
     end_readers,
     end_with_parent,
     held_mib,
+    helpers_stalled,
     other_helpers,
     reader_limit,
-    register_helper,
 )
-from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 CHILD_MIB = 3072  # the child and its own readers
+READERS = 2  # of the child
 PARENT_MIB = 1536  # what the playing process may still grow meanwhile
 TREE_MIB = 8192
 
@@ -44,12 +54,20 @@ TREE_MIB = 8192
 def _room():
     held = None if other_helpers() else held_mib()
     return (held is not None and held + PARENT_MIB + CHILD_MIB <= TREE_MIB
-            and reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB) >= 2)
+            and reader_limit(worker_mib=CHILD_MIB // 2, reserve_mib=PARENT_MIB) >= 2)
 
 
-def _start():
+def _show_life(beat):
+    """In a thread of the child: its processor time. It stands still only while the child waits for its readers."""
+    while True:
+        beat.value = 1 + int(time.process_time())
+        time.sleep(1)
+
+
+def _start(beat):
     """In the child: everything the player waits for goes first."""
     end_with_parent()
+    threading.Thread(target=_show_life, args=(beat,), daemon=True).start()
     if hasattr(os, "nice"):
         os.nice(10)
     else:
@@ -63,6 +81,11 @@ def _start():
 def _verified(path, identity, run_id, sporting, pointer, head):
     """In the child: what a complete load of this exact head has read, or None."""
     os.environ["SQUASH_GEN2_VERIFIED_HEADS"] = "process"
+    try:
+        limit = int(os.environ.get("SQUASH_GEN2_MAX_READERS", "4"))
+    except ValueError:
+        limit = 1
+    os.environ["SQUASH_GEN2_MAX_READERS"] = str(min(limit, READERS + 1))  # it counts the child as well
     try:
         from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
@@ -85,20 +108,36 @@ class HeadCheck:
     def __init__(self, rt):
         self.head = rt.head_id, rt.head_root
         self.status, self.failure = "running", None
-        self._pool = ProcessPoolExecutor(
-            max_workers=1, mp_context=multiprocessing.get_context("spawn"), initializer=_start)
+        context = multiprocessing.get_context("spawn")
+        self._beat, self._last = context.Value("Q", 0), (0, time.monotonic())
+        self._pool = ProcessPoolExecutor(max_workers=1, mp_context=context, initializer=_start,
+                                         initargs=(self._beat,))
         try:
             self._future = self._pool.submit(
                 _verified, str(rt.store.path), rt.store.file_identity, rt.run_id, rt.branch_id, rt.pointer_id, self.head)
-            for child in tuple(self._pool._processes.values()):
-                register_helper(child, CHILD_MIB)
         except BaseException:
             self.stop()
             raise
 
+    def answered(self):
+        """Whether nobody has to wait for the child any more."""
+        if self._pool is None or self._future.done():
+            return True
+        beat, now = self._beat.value, time.monotonic()
+        if beat != self._last[0]:
+            self._last = beat, now
+        elif now - self._last[1] > 2 * STALL_SECONDS:  # longer than it waits for its own readers
+            helpers_stalled()
+            logging.getLogger(__name__).warning("Gen II head check does not answer")
+            self.stop()
+            return True
+        return False
+
     def settle(self, rt, *, wait):
         """Take the answer if there is one, or wait for it. Raises if the head did not pass."""
-        if self.status == "running" and (wait or self._future.done()):
+        while wait and self.status == "running" and not self.answered():
+            time.sleep(0.1)
+        if self.status == "running" and self.answered():
             self._finish(rt)
         if self.failure is not None:
             raise G2IntegrityError("A past season of this career did not pass its verification") from self.failure
@@ -112,15 +151,18 @@ class HeadCheck:
         from beta_engine.experiment_gen2 import verified_heads
 
         answer = None
-        try:
-            answer = self._future.result()
-        except Exception as failure:
-            logging.getLogger(__name__).warning("Gen II head check ended early: %s", type(failure).__name__)
-        finally:
-            self.stop()
+        if self._pool is not None:  # otherwise the child was stuck, or this is another attempt
+            try:
+                answer = self._future.result(timeout=0)
+            except Exception as failure:
+                logging.getLogger(__name__).warning("Gen II head check ended early: %s", type(failure).__name__)
+            finally:
+                self.stop()
         try:
             if not (answer and verified_heads.imported(rt, self.head, answer)):
                 self._repeat(rt)
+        except (G2ConflictError, sqlite3.OperationalError):
+            raise  # says nothing about the head, the next command verifies it again
         except Exception as failure:
             self.status, self.failure = "failed", failure
         else:
@@ -152,3 +194,9 @@ def start(rt):
         return None
 
 
+
+
+async def answered(rt):
+    """Let the Admin answer other requests while a Save waits for the child."""
+    while rt.head_check is not None and rt.head_check.status == "running" and not rt.head_check.answered():
+        await asyncio.sleep(0.1)

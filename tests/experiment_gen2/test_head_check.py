@@ -1,5 +1,6 @@
 """An opened career may be used before its past seasons are verified, but nothing is Saved before that."""
 
+import asyncio
 import os
 import shutil
 import sqlite3
@@ -14,7 +15,7 @@ from unittest.mock import patch
 import pytest
 
 from beta_engine.experiment_gen2 import head_check, verified_heads
-from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 
 def _runtime(**answers):
@@ -68,6 +69,31 @@ def test_without_a_proof_this_process_decides(result, sound):
     assert repeated == [rt] and check.status == ("passed" if sound else "failed")
 
 
+def test_a_stuck_child_is_given_up():
+    rt, check = _runtime(done=False, result=None)
+    assert not check.answered()
+    check._beat.value = 7
+    check._last = 0, -1e9
+    assert not check.answered()  # it works, however long ago it was last asked
+    check._last = 7, -1e9
+    with patch.object(head_check, "helpers_stalled") as stalled, \
+            patch.object(head_check.HeadCheck, "_repeat", lambda *_: None):
+        check.settle(rt, wait=True)
+    assert stalled.called and check.status == "passed"
+
+
+def test_another_writer_is_no_damage():
+    rt, check = _runtime(done=True, result=lambda: None)
+    with patch.object(head_check.HeadCheck, "_repeat", side_effect=G2ConflictError("moved")):
+        with pytest.raises(G2ConflictError, match="moved"):
+            check.settle(rt, wait=True)
+        with pytest.raises(G2IntegrityError, match="before the past seasons"):
+            check.require_passed()
+    with patch.object(head_check.HeadCheck, "_repeat", lambda *_: None):
+        check.settle(rt, wait=True)
+    assert check.status == "passed"
+
+
 def test_a_proof_of_another_scope_is_no_proof():
     rt = SimpleNamespace(run_id="run")
     verified_heads._PROCESS.clear()
@@ -75,11 +101,40 @@ def test_a_proof_of_another_scope_is_no_proof():
     assert not verified_heads._PROCESS
 
 
+async def through_admin(path, run, branch):
+    from beta_engine.api.gen2_admin import TourSaveRequest, create_gen2_admin_app
+    from beta_engine.application.calendar_tour_contracts import CalendarTourCommand, CalendarTourCommit
+
+    app = create_gen2_admin_app(path, run, branch)
+    routes = {(r.path.rsplit("/", 1)[1], m): r.endpoint for r in app.routes for m in getattr(r, "methods", ())}
+    request = SimpleNamespace(headers={})
+    async with app.router.lifespan_context(app):
+        rt = app.state.gen2
+        assert rt.head_check.status == "running"
+        command = CalendarTourCommand(
+            action="transition", command_id="next-week", expected_saved_head=rt.head_id,
+            expected_checkpoint_fingerprint=rt.cp_fp, expected_tour_fingerprint=rt.tour_fingerprint,
+            operator_label="FAX v0.3 Benchmark", audit_reason="FAX v0.3 native benchmark: transition")
+        preview = await routes["preview", "POST"](request, command)
+        await routes["execute", "POST"](request, CalendarTourCommit(
+            command=command, explicit_confirmation=True,
+            expected_preview_fingerprint=preview["preview_fingerprint"]), include_inspection=False)
+        with patch.object(head_check.HeadCheck, "answered", lambda _: False):
+            saving = asyncio.create_task(routes["save", "POST"](request, TourSaveRequest(
+                expected_draft_version=rt.draft_version, expected_calendar_tour_fingerprint=rt.tour_fingerprint)))
+            await asyncio.sleep(0.3)
+            assert not saving.done() and rt.pending
+            await routes["calendar-tour", "GET"]()
+        saved = await saving
+        assert saved["saved_revision"]["revision_id"] == rt.head_id and rt.head_check.status == "passed"
+        return rt.tour_fingerprint, rt.cp_fp
+
+
 def exercise(source, work):
     from tools import bench_fax_v03_full_season as bench
 
     bench.configure_benchmark_runtime()
-    from beta_engine.experiment_gen2 import native_qmain
+    from beta_engine.experiment_gen2 import native_qmain, saved_reader
     from beta_engine.experiment_gen2.l5store import L5Store
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
@@ -112,9 +167,13 @@ def exercise(source, work):
         with closing(sqlite3.connect(path)) as conn:
             return conn.execute("SELECT revision_id FROM l5_revisions ORDER BY revision_id").fetchall()
 
-    def end_child(rt):
+    def child_of(rt):
         [child] = rt.head_check._pool._processes.values()
-        child.kill()
+        return child
+
+    def vouches(rt):
+        with patch.dict(os.environ, {saved_reader.FLAG: "1"}):
+            return saved_reader.vouch(rt, rt.store.db.execute("PRAGMA data_version").fetchone()[0])
 
     with patch.object(native_qmain, "verify_live_sources", counted):
         with patch.dict(os.environ, {verified_heads.FLAG: "off"}), opened(copy("off.sqlite")) as rt:
@@ -135,7 +194,9 @@ def exercise(source, work):
                     assert not calls and rt.head_check.status == "running"
                     with pytest.raises(G2IntegrityError, match="before the past seasons"):
                         rt.store.put_revision({})
+                    assert not vouches(rt)
                     assert play(rt) == expected and rt.head_check.status == "passed" and not calls
+                    assert vouches(rt)
                     rt.restore(saved, "restored")
                     assert not calls
                     rt.fork("sibling", "fork-head")
@@ -143,15 +204,47 @@ def exercise(source, work):
                     rt.restore("played", "again")  # waits for the check of the open head
                     assert calls == ["played"] and rt.head_check.status == "passed"
 
+                # The Admin answers other requests while a Save waits, then saves the same revision.
+                verified_heads._PROCESS.clear()
+                assert asyncio.run(through_admin(copy("admin.sqlite"), run, branch)) == expected[1:]
+
                 # A lost child: this process verifies the Saved head beside the unsaved step.
                 with opened(copy("lost.sqlite")) as rt:
-                    end_child(rt)
+                    child_of(rt).kill()
                     assert play(rt) == expected and calls == [saved]
 
                 # Closing the career ends the child.
                 with opened(copy("closed.sqlite")) as rt:
-                    [child] = rt.head_check._pool._processes.values()
-                assert not child.is_alive()
+                    child = child_of(rt)
+                assert not child.is_alive() and rt.store.write_guard is None
+
+                # So does a career that does not open.
+                with patch.object(L5Runtime, "_recover_draft", side_effect=RuntimeError("no draft")), \
+                        patch.object(head_check.HeadCheck, "stop", autospec=True,
+                                     side_effect=head_check.HeadCheck.stop) as stopped, \
+                        pytest.raises(RuntimeError, match="no draft"), opened(copy("fails.sqlite")):
+                    pass
+                assert stopped.called
+
+                # An unsaved step is repeated beside the check, also if that needs a second attempt.
+                path = copy("draft.sqlite")
+                with opened(path, background=False) as rt, patch.object(L5Runtime, "save"):
+                    play(rt)
+                repeat, failed = L5Runtime.execute, []
+
+                def once(rt, *args, **options):
+                    if not failed:
+                        failed.append(rt)
+                        raise ValueError("first attempt")
+                    return repeat(rt, *args, **options)
+
+                with patch.object(L5Runtime, "execute", once), opened(path) as rt:
+                    first = rt.head_check
+                    assert rt.recovery["status"] == "rejected" and not calls
+                    rt.recovery = rt._recover_draft()
+                    assert rt.pending and rt.head_check is first
+                    rt.save("played")
+                    assert (rt.head_root, rt.tour_fingerprint, rt.cp_fp) == expected
 
                 # Damage in the past: no Save, and no further command or page either.
                 path = copy("damage.sqlite")
@@ -170,6 +263,7 @@ def exercise(source, work):
                                     lambda: rt.inspection_scope().__enter__()):
                         with pytest.raises(G2IntegrityError, match="did not pass"):
                             refused()
+                    assert not vouches(rt)
                 assert revisions(path) == before
 
 

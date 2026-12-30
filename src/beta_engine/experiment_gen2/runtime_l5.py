@@ -458,6 +458,14 @@ class L5Runtime(L2Runtime):
         self = cls(store, run_id, branch_id, pointer=pointer)
         self.verifies_in_background = background
         self._semantic = semantic
+        try:
+            return self._opened(semantic=semantic, recover=recover)
+        except BaseException:
+            self._end_head_check()  # nobody closes a career that did not open
+            raise
+
+    def _opened(self, *, semantic, recover):
+        store, run_id = self.store, self.run_id
         started = time.perf_counter()
         self._load_head(semantic=semantic)
         self.timers["open"] = time.perf_counter() - started
@@ -481,6 +489,8 @@ class L5Runtime(L2Runtime):
             return False
         from beta_engine.experiment_gen2 import head_check
 
+        if self.head_check is not None and self.head_check.head == (self.head_id, self.head_root):
+            return True  # the same Saved head again, after a draft that could not be repeated
         self._end_head_check()
         self.head_check = head_check.start(self)
         if self.head_check is None:
@@ -490,12 +500,13 @@ class L5Runtime(L2Runtime):
 
     def settle_head_check(self, *, wait=False):
         """Never call it inside a step: without an answer this process verifies the head itself."""
-        if self.head_check is not None:
+        if self.head_check is not None and not self._replaying_draft:  # not to be taken for a bad draft
             self.head_check.settle(self, wait=wait)
 
     def _end_head_check(self):
         check, self.head_check = self.head_check, None
         if check is not None:
+            self.store.write_guard = None  # whoever loads the next head verifies it
             check.stop()
 
     def _terminal_digests(self):

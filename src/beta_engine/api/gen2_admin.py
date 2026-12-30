@@ -235,7 +235,7 @@ def _open_admin_readers(app, runtime, *, ranking_web, experimental):
 
 
 def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ranking_web=False):
-    from beta_engine.experiment_gen2 import closed_seasons
+    from beta_engine.experiment_gen2 import closed_seasons, head_check
     from beta_engine.experiment_gen2.edition_inspection import EditionInspection
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
@@ -511,6 +511,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
     async def save(request: Request, payload: TourSaveRequest):
         try:
             runtime = app.state.gen2
+            await head_check.answered(runtime)
             runtime._check_head()
             check_position(request)
             if (
@@ -625,6 +626,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
     @app.post(restore_path + "/restore", status_code=201)
     async def restore_saved(request: Request, target_id: str, payload: Gen2RestoreRequest):
         try:
+            await head_check.answered(app.state.gen2)
             async with inspection_lock():
                 runtime = app.state.gen2
                 check_position(request)

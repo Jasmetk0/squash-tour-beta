@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from threading import Barrier, Lock
+from threading import Barrier, RLock
 
 from beta_engine.experiment_gen2.portable import PortableArchiveError
 from beta_engine.experiment_gen2.portable.archive_input import (
@@ -55,6 +55,20 @@ def copy(source, dest, cancel):
     dest.flush()
 
 
+def copy_exact(sealed, dest, length, cancel):
+    # Sealing protects content but does not freeze a shared file offset.
+    offset = 0
+    while offset < length:
+        check_cancelled(cancel)
+        chunk = os.pread(sealed.fileno(), min(BLOCK, length - offset), offset)
+        if not chunk or dest.write(chunk) != len(chunk):
+            raise OSError("Incomplete staged copy")
+        offset += len(chunk)
+    dest.flush()
+    if os.fstat(dest.fileno()).st_size != length:
+        raise OSError("Staged copy size mismatch")
+
+
 @contextmanager
 def preview(path):
     with open_archive_input(path) as source, TemporaryDirectory() as work:
@@ -71,31 +85,40 @@ def preview(path):
             if fcntl.fcntl(sealed, GET) != SEALS or sealed.tell() != state[2]:
                 raise RuntimeError("Incomplete seal")
             stage.unlink()
-            lock = Lock()
-            spent = False
+            lock = RLock()
+            spent = busy = False
 
             def confirm(target, expected, cancel=None):
-                nonlocal spent
+                nonlocal busy
                 with lock:
-                    if spent or sealed.closed or expected != digest:
-                        fail("stale_import_preview", "Unavailable or mismatched preview")
-                    _require_unused_import_target(target)
+                    if busy:
+                        fail("stale_import_preview", "Confirmation already in progress")
+                    busy = True
+                    try:
+                        install(target, expected, cancel)
+                    finally:
+                        busy = False
+
+            def install(target, expected, cancel):
+                nonlocal spent
+                if spent or sealed.closed or expected != digest:
+                    fail("stale_import_preview", "Unavailable or mismatched preview")
+                _require_unused_import_target(target)
+                check_cancelled(cancel)
+                unchanged(source, path, initial)
+                source.seek(0)
+                if digest_archive_stream(source, size, cancel) != expected:
+                    fail("stale_import_preview", "Changed archive contents")
+                with TemporaryDirectory(dir=target.parent) as temp:
+                    staged = Path(temp) / "install.sqlite"
+                    with staged.open("xb") as dest:
+                        copy_exact(sealed, dest, state[2], cancel)
                     check_cancelled(cancel)
                     unchanged(source, path, initial)
-                    source.seek(0)
-                    if digest_archive_stream(source, size, cancel) != expected:
-                        fail("stale_import_preview", "Changed archive contents")
-                    with TemporaryDirectory(dir=target.parent) as temp:
-                        staged = Path(temp) / "install.sqlite"
-                        with staged.open("xb") as dest:
-                            sealed.seek(0)
-                            copy(sealed, dest, cancel)
-                        check_cancelled(cancel)
-                        unchanged(source, path, initial)
-                        # No callback after this point. Never retry an uncertain publication.
-                        spent = True
-                        _require_unused_import_target(target)
-                        _publish_fresh_file(staged, target)
+                    # No callback after this point. Never retry an uncertain publication.
+                    spent = True
+                    _require_unused_import_target(target)
+                    _publish_fresh_file(staged, target)
 
             yield confirm, sealed, digest, manifest
 
@@ -138,10 +161,14 @@ def trial(archive):
             assert list(root.iterdir()) == [selected]
             barrier = Barrier(2)
 
+            def shift_offset():
+                sealed.seek(0, os.SEEK_END)
+                return False
+
             def race():
                 barrier.wait()
                 try:
-                    confirm(target, digest)
+                    confirm(target, digest, shift_offset)
                 except PortableArchiveError as exc:
                     return exc.code
                 return "installed"

@@ -4,12 +4,16 @@ import json
 from hashlib import sha256
 from pathlib import Path
 from .analysis import summarize
+from .report import table
 from .prepare import BASE, require
 from .simulator import compare, fit_only
 
 
 def verify_row(row, reference):
-    require(row["base"] == BASE and len(row["head"]) == 40, "wrong pin")
+    require(
+        row["schema"] == "r.v1" and row["base"] == BASE and len(row["head"]) == 40,
+        "wrong pin",
+    )
     require(
         row["status"] == "PASS" and row["reason"] == "exit" and row["code"] == 0,
         "failed leg",
@@ -42,6 +46,8 @@ def verify_row(row, reference):
             and row["build"] is None,
             "foreign backend",
         )
+    require(not row["accepted"] or row["spawned"] > 0, "orphan offload")
+    require(len(bytes.fromhex(row["signature"])) == 32, "signature")
     evidence = row["evidence"]
     require(evidence["rallies"] >= row["matches"] > 0, "logs")
     for key in ("result", "rng", "logs"):
@@ -54,7 +60,13 @@ def verify_row(row, reference):
             row["worker"]["completed_pack"] >= row["accepted"], "accepted without child"
         )
     if row["mode"] in ("A", "B"):
-        require("decisions" in row, "missing decision trail")
+        require(row.get("decisions"), "missing decision trail")
+        eligible = sum(
+            d["matches"]
+            for d in row["decisions"]
+            if d["use"] and not d.get("execute_refusal")
+        )
+        require(row["accepted"] <= eligible, "offload without admission")
         for d in row["decisions"]:
             require(
                 0 <= d["keep"] <= min(4, d["cap"])
@@ -68,14 +80,32 @@ def verify_row(row, reference):
 
 def audit(folder):
     manifest = json.loads((folder / "manifest.json").read_text())
+    require(manifest["base"] == BASE, "manifest base")
+    require(
+        set(manifest["sha256"])
+        == {p.name for p in folder.iterdir()} - {"manifest.json"},
+        "incomplete manifest",
+    )
     reference = {}
     rows = []
+    seen = set()
     for name, expected in manifest["sha256"].items():
         require(Path(name).name == name, "file")
         raw = (folder / name).read_bytes().replace(b"\r\n", b"\n")
         require(sha256(raw).hexdigest() == expected, "changed " + name)
         if name.endswith(".jsonl"):
             series = [json.loads(line) for line in raw.splitlines()]
+            require(series, "empty data")
+            if name.startswith("paired-"):
+                require(
+                    all(row["head"] == manifest["comparison_head"] for row in series),
+                    "comparison pin",
+                )
+                table(series)
+                for r in series:
+                    key = (r["case"], r["backend"], r["seed"], r["block"], r["mode"])
+                    require(key not in seen, "duplicate comparison")
+                    seen.add(key)
             # Pilot offsets differ from the final disjoint-bank design.
             signatures = {} if name.startswith("pilot-") else reference
             for row in series:
@@ -87,6 +117,14 @@ def audit(folder):
                 summarize(series)
             rows.extend(series)
     require(len(rows) == manifest["legs"], "missing rows")
+    require(set(manifest["models"]) == {"python", "zig"}, "missing model")
+    require(len(seen) == manifest["paired_legs"] > 0, "missing comparisons")
+    attempts = json.loads((folder / "incomplete.json").read_text())
+    for attempt in attempts.values():
+        require(attempt[-1]["status"] == "FAIL", "missing failure")
+        for r in attempt[:-1]:
+            verify_row(r, reference)
+        require(not attempt[-1]["metrics"]["survivors"], "orphan")
     for backend, name in manifest["models"].items():
         train = [
             row

@@ -140,9 +140,12 @@ class ArchiveFacts:
         return wanted is None or not (prefix.startswith(wanted) or wanted.startswith(prefix))
 
     def learn_receipt(self, model, digest, receipt):
-        completed = receipt.result.get("completed_editions", {})
+        self.learn_completions(model, digest, receipt.command_id, receipt.result.get("completed_editions", {}))
+
+    def learn_completions(self, model, digest, command_id, completed):
+        """``learn_receipt`` of a receipt that was validated without keeping the rest of it."""
         if type(completed) is dict:
-            self._learn(model, digest, _Receipt(receipt.command_id, frozenset(completed)))
+            self._learn(model, digest, _Receipt(command_id, frozenset(completed)))
 
     def command_id(self, model, digest):
         """The command of a receipt with exactly this text, or None while it is unknown."""

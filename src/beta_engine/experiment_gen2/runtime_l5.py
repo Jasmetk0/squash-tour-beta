@@ -421,7 +421,8 @@ class L5Runtime(L2Runtime):
     display_only = False  # a reader of saved_reader.py, never a source of any command
     kept_reader = None  # (key, reader) of saved_reader.py
     shown_facts = shown_at = None  # values of its pages and the position they belong to
-    saved_parts = None  # (source, parts) of closed_seasons.saved_part
+    shown_applications = None  # of the last Saved decision, native_entry_portfolio._shown_applications
+    saved_parts = None  # (Saved head, source, parts) of closed_seasons.saved_part
     decoded_before = None  # events for the next load, see strict_events.py
     strictly_decoded = None  # of the last load
 
@@ -620,6 +621,7 @@ class L5Runtime(L2Runtime):
         self._closed_results = None
         self._ranking_results = {}
         self.public_admissions = {}  # command -> (portfolio, row digest, public part)
+        self.shown_applications = None
         self._digests = {}
         comps = header["components"]
         policy = k27.POLICY if "k27" in summary else CLOSING_POLICY
@@ -2585,6 +2587,7 @@ class L5Runtime(L2Runtime):
         self._digests = {}
         self._ranking_results = {}
         self.public_admissions = {}  # command -> (portfolio, row digest, public part)
+        self.shown_applications = None
 
 
 # ==================================================================== K-23 validators

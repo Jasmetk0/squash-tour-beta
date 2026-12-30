@@ -204,15 +204,55 @@ def receipts(archive, monkeypatch):  # noqa: F811
 
     seen = []
 
-    class Model:
-        @staticmethod
-        def model_validate_json(text):
-            receipt = CalendarTourReceipt.model_validate_json(text)
-            seen.append(receipt.command_id)
-            return receipt
+    def counted(original):
+        class Model:
+            @staticmethod
+            def model_validate_json(text):
+                receipt = original.model_validate_json(text)
+                seen.append(receipt.command_id)
+                return receipt
+        return Model
 
-    monkeypatch.setattr(admission, "CalendarTourReceipt", Model)
-    return rt, append, seen, Model
+    model = counted(CalendarTourReceipt)
+    monkeypatch.setattr(admission, "CalendarTourReceipt", model)
+    monkeypatch.setattr(admission, "_ReceiptCompletions", counted(admission._ReceiptCompletions))
+    return rt, append, seen, model
+
+
+ROW = '{"command_id":"a","request":%s,"result":%s}'
+
+
+@pytest.mark.parametrize("text", [
+    ROW % ("{}", "{}"),
+    ROW % ('{"x":[1,2.5,null,{"y":"\\u00e9"}]}', '{"entry":{"big":[1]},"completed_editions":{"E1":{"n":[1,{"m":2}]}}}'),
+    ROW % ("{}", '{"completed_editions":{"E1":1,"E1":2}}'),
+    ROW % ("{}", '{"completed_editions":{"E1":1},"completed_editions":{"E2":2}}'),
+    ROW % ("{}", '{"completed_editions":null}'),
+    ROW % ("{}", '{"completed_editions":["E1"]}'),
+    ROW % ('{"n":' + "9" * 400 + "}", '{"n":-0.0}'),
+    ROW % ('{"n":NaN}', '{"n":Infinity}'),
+    ROW % ("{}", '{"x":' + "[" * 150 + "]" * 150 + "}"),
+    ROW % ("{}", '{"x":' + "[" * 300 + "]" * 300 + "}"),
+    ROW % ("[]", "{}"), ROW % ("null", "{}"), ROW % ("{}", "[]"), ROW % ('"{}"', "{}"), ROW % ("{}", "1"),
+    ROW % ('{"x":01}', "{}"), ROW % ('{"x":1,}', "{}"), ROW % ('{"x":tru}', "{}"), ROW % ('{"x":"\\ud800"}', "{}"),
+    ROW % ('{"x":"\n"}', "{}"), ROW % ("{}", '{"x":"\\q"}'), ROW % ("{}", '{"x":1') , ROW % ("{}", "{}") + " x",
+    ROW % ("{1:2}", "{}"),
+    '{"command_id":1,"request":{},"result":{}}', '{"command_id":"a","request":{}}',
+    '{"command_id":"a","request":{},"result":{},"more":1}',
+    '{"command_id":"a","request":[],"request":{},"result":{}}',
+    '{"command_id":"a","command_id":"b","request":{},"result":{}}',
+    "[]", "", "null",
+])
+def test_completions_accept_exactly_the_texts_of_a_receipt(text):
+    try:
+        whole = CalendarTourReceipt.model_validate_json(text)
+    except ValueError:
+        with pytest.raises(ValueError):
+            admission._ReceiptCompletions.model_validate_json(text)
+        return
+    part = admission._ReceiptCompletions.model_validate_json(text)
+    assert part.command_id == whole.command_id
+    assert part.result.completed_editions == whole.result.get("completed_editions", {})
 
 
 def test_receipts_are_decoded_once_unless_wanted(receipts):

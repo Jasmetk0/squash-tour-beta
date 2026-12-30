@@ -80,6 +80,48 @@ def _damage(database, run, branch, chosen):
     return len(damaged)
 
 
+def _close_week_in_this_process(career, monkeypatch):
+    """Close and save the week with the switch on, and compare each adopted row with its strict decoding."""
+    from fastapi.testclient import TestClient
+
+    from beta_engine.api.gen2_admin import create_gen2_admin_app
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+    configure_internal_runtime()
+    with monkeypatch.context() as patch:
+        patch.setenv(closed_seasons.FLAG, "1")
+        app = create_gen2_admin_app(career.database, career.run, career.source)
+        url = f"/admin/runs/{career.run}/branches/{career.source}/calendar-tour"
+        with TestClient(app) as client:
+            def send(method, path="", **body):
+                response = client.request(method, url + path, **body)
+                assert response.is_success, response.text
+                return response.json()
+
+            before = send("GET")
+            runtime, history = app.state.gen2, app.state.edition_history
+            assert before["edition_evidence"] and not history.rows
+            command = {
+                "action": "transition", "command_id": "close-in-process", "operator_label": "test",
+                "audit_reason": "test", "expected_saved_head": runtime.head_id,
+                "expected_checkpoint_fingerprint": runtime.cp_fp,
+                "expected_tour_fingerprint": runtime.tour_fingerprint,
+            }
+            preview = send("POST", "/preview", json=command)
+            send("POST", "/execute", json={"command": command, "explicit_confirmation": True,
+                                           "expected_preview_fingerprint": preview["preview_fingerprint"]})
+            send("GET")
+            rows = dict(history.rows)
+            assert rows.keys() == before["edition_evidence"].keys()  # nobody opened them
+            send("POST", "/save", json={"expected_draft_version": runtime.draft_version,
+                                        "expected_calendar_tour_fingerprint": runtime.tour_fingerprint})
+            send("GET")
+            assert history.rows == rows
+            ids = {eid: history.catalog[eid][0] for eid in rows}
+            assert client.portal.call(closed_seasons._project, runtime, ids, history.events) == rows
+    return {eid: json.loads(text) for eid, (text, _) in rows.items()}
+
+
 @pytest.mark.smoke
 def test_closed_editions_are_read_when_opened_and_equal_the_full_history(tmp_path, monkeypatch):
     career = _campaign_root(tmp_path)
@@ -92,9 +134,10 @@ def test_closed_editions_are_read_when_opened_and_equal_the_full_history(tmp_pat
         fields = _approve_pair(tour, 1, _advance_to(tour, 1, 3))
         _advance_to(tour, 1, 5)
         _play_and_confirm_pair(tour, fields)
-        _advance_to(tour, 1, 6)
+    adopted = _close_week_in_this_process(career, monkeypatch)
     with career.serve() as tour:
         full = tour.view()
+        assert _position(full) == (1, 6) and adopted == {eid: full["edition_evidence"][eid] for eid in recent}
         assert "deferred_history" not in full
         _history(tour, 404, season_index=0)
 
@@ -420,7 +463,8 @@ def test_saved_parts_are_built_once_per_source_and_never_after_a_foreign_write(t
     from beta_engine.experiment_gen2.l5store import L5Store
 
     with closing(L5Store(tmp_path / "case.db", create=True)) as store:
-        runtime = SimpleNamespace(store=store, run_id="run", pointer_id="branch", week=1, saved_parts=None)
+        runtime = SimpleNamespace(store=store, run_id="run", pointer_id="branch", week=1, saved_parts=None,
+                                  head_id="head-1", head_root="root-1")
         built = []
 
         def build(current):
@@ -439,11 +483,18 @@ def test_saved_parts_are_built_once_per_source_and_never_after_a_foreign_write(t
         assert [read(), read(), read("attention"), read()] == [(3, 1), (3, 0), (4, 1), (3, 0)]
         store.put_blob("an unsaved step of this very career")
         assert read() == (3, 0)
+        runtime.head_id, runtime.head_root = "head-2", "root-2"
+        assert read() == (3, 0)  # a Save that changed nothing these parts are read from
         runtime.week = 2
+        assert read() == (3, 0)  # an unsaved transition only moved Saved rows into the archive
+        runtime.head_id, runtime.head_root = "head-3", "root-3"
         assert [read(), read()] == [(5, 1), (5, 0)]
+        runtime.head_root = "root-4"
+        runtime.week = 3
+        assert [read(), read()] == [(6, 1), (6, 0)]
         with closing(L5Store(store.path)) as writer:
             writer.put_blob("foreign")
-        assert [read(), read()] == [(6, 1), (6, 0)]
+        assert [read(), read()] == [(7, 1), (7, 0)]
         runtime.pointer_id = "fork"
 
         def damaged(_):

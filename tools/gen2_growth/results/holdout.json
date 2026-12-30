@@ -1,0 +1,153 @@
+{
+ "reads": {},
+ "schema": "gen2.growth.holdout.v1",
+ "times": {
+  "10": {
+   "audit": {
+    "cpu_s": 233.631,
+    "peak_rss_mib": 1620,
+    "wall_s": 113.889
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 45.68,
+      "finals": 4,
+      "wall_s": 45.366
+     },
+     {
+      "cpu_s": 9.059,
+      "finals": 4,
+      "wall_s": 9.335
+     },
+     {
+      "cpu_s": 5.349,
+      "finals": 2,
+      "wall_s": 5.433
+     }
+    ],
+    "cpu_s": 133.775,
+    "peak_rss_mib": 1415,
+    "revision": "rev-005731",
+    "root": "91b397a730dafb87a99ea1d9da4ece08b6cac0c055c1a39ee9f16a4538f06522",
+    "wall_s": 135.41,
+    "week": 670
+   },
+   "restore": {
+    "cpu_s": 73.417,
+    "peak_rss_mib": 1891,
+    "root": "442e567dafca82b8cd34fa453187e009774399ea0ea0cfc7352f1aaa7183a776",
+    "target": "rev-005717",
+    "wall_s": 71.489
+   }
+  },
+  "5": {
+   "audit": {
+    "cpu_s": 115.732,
+    "peak_rss_mib": 1555,
+    "wall_s": 55.886
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 25.021,
+      "finals": 4,
+      "wall_s": 25.877
+     },
+     {
+      "cpu_s": 0.0,
+      "finals": 1,
+      "wall_s": 0.0
+     }
+    ],
+    "cpu_s": 64.589,
+    "peak_rss_mib": 1339,
+    "revision": "rev-002902",
+    "root": "205f0a95a9a5daa85835c5dc151d0602091a5fd7643e1ef3d58ae576846347e4",
+    "wall_s": 67.5,
+    "week": 366
+   },
+   "restore": {
+    "cpu_s": 34.443,
+    "peak_rss_mib": 1820,
+    "root": "0ab6c6ec724ec7e6ac804e4b9afde9c60da762771fb1b3bfae913075900d694e",
+    "target": "rev-002882",
+    "wall_s": 33.651
+   }
+  },
+  "8": {
+   "audit": {
+    "cpu_s": 186.003,
+    "peak_rss_mib": 1642,
+    "wall_s": 89.801
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 37.839,
+      "finals": 4,
+      "wall_s": 36.718
+     },
+     {
+      "cpu_s": 7.175,
+      "finals": 4,
+      "wall_s": 7.283
+     }
+    ],
+    "cpu_s": 110.17,
+    "peak_rss_mib": 1464,
+    "revision": "rev-004603",
+    "root": "1615eda2bb28fa16437ad7bcd474e4807f3d49b65bdaaa9711bede63701f42dd",
+    "wall_s": 109.676,
+    "week": 549
+   },
+   "restore": {
+    "cpu_s": 55.754,
+    "peak_rss_mib": 1903,
+    "root": "ea9e8624f8ab66a6b18b80714bc33991ca0b4303e5a90cab5f6802d296b12a3b",
+    "target": "rev-004583",
+    "wall_s": 54.366
+   }
+  },
+  "9": {
+   "audit": {
+    "cpu_s": 211.007,
+    "peak_rss_mib": 1683,
+    "wall_s": 102.388
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 41.519,
+      "finals": 4,
+      "wall_s": 41.217
+     },
+     {
+      "cpu_s": 9.244,
+      "finals": 4,
+      "wall_s": 9.398
+     },
+     {
+      "cpu_s": 0.0,
+      "finals": 1,
+      "wall_s": 0.0
+     }
+    ],
+    "cpu_s": 121.161,
+    "peak_rss_mib": 1474,
+    "revision": "rev-005170",
+    "root": "483f74ccf9a08e87581a975222b407b6b2b7c90bc52a3f76e32cc4a41b7a3905",
+    "wall_s": 121.97,
+    "week": 610
+   },
+   "restore": {
+    "cpu_s": 65.469,
+    "peak_rss_mib": 1880,
+    "root": "6c36a2bf5cbb45085f1409fea382be3989a4d19d2ea78ced036e90b74fd33db9",
+    "target": "rev-005150",
+    "wall_s": 63.798
+   }
+  }
+ },
+ "what": "Measured after the forecast of commit e935c2aac was pushed. One later session on the same machine, one run each."
+}

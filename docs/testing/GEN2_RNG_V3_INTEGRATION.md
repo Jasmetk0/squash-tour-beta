@@ -82,7 +82,7 @@ $env:TEST_RNG_V3_INTEGRATION="1"
 python -m pytest -q -o addopts= tests/experiment_gen2/test_gen2_sport_rng_v3.py tests/experiment_gen2/test_gen2_match_workers.py::test_saved_stream_per_task_and_reused_preview
 ```
 
-On Linux x64 and aarch64 use `export PYTHONPATH=src:.`, `export BETA_ENGINE_MATCH_WORKERS=0 PYTHONHASHSEED=0 TEST_RNG_V3_COHORT=1`, the same Python commands and `export TEST_RNG_V3_INTEGRATION=1` after building. Use release CPython 3.11 or 3.12 for the native loader. The normal MSVC/GCC build can use Python arithmetic. For the accelerated pair use a Clang supporting 384-bit _BitInt. On the local Windows x64 CPython 3.12 test machine the optional Zig 0.13 commands were as follows in a clean disposable checkout.
+On Linux x64 and aarch64 use `export PYTHONPATH=src:.`, `export BETA_ENGINE_MATCH_WORKERS=0 PYTHONHASHSEED=0 TEST_RNG_V3_COHORT=1`, the same Python commands and `export TEST_RNG_V3_INTEGRATION=1` after building. Use release CPython 3.11 or 3.12 for the native loader. Since 30 December 2026 the normal MSVC, GCC and Clang builds all accelerate the arithmetic, see [the measurement](GEN2_NATIVE_SPORT_MATH_20261230.md). On the local Windows x64 CPython 3.12 test machine the optional Zig 0.13 commands were as follows in a clean disposable checkout.
 
 ```powershell
 python tools/rng_v3/build.py --zig

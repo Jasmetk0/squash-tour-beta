@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "seed": 802,
+  "weeks": 52,
+  "players": 8,
+  "rng": "logical-week.v2",
+  "operations": [
+    "create",
+    "schedule",
+    "week2",
+    "week3",
+    "submit",
+    "approve",
+    "draw",
+    "semis",
+    "final"
+  ]
+}

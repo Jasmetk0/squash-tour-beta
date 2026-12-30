@@ -20,6 +20,7 @@ WORK = LAB / "work"
 BASE = "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
 SOURCES = (
     "src/beta_engine",
+    "tools/build_gen2_canonical.py",
     "tests/__init__.py",
     "tests/support",
     "config/world_packages/official_fax_world",
@@ -39,7 +40,9 @@ def git(*args):
     )
 
 
-def build(sha, profile, *, disable=None):
+def build(sha, profile, *, disable=None, engine="python"):
+    if engine not in ("python", "msvc", "zig"):
+        raise ValueError("unrecognized backend")
     if disable is not None and (profile != "fast" or disable not in DISABLE):
         raise ValueError("only one allowlisted fast setting can be disabled")
     if not re.fullmatch("[0-9a-f]{40}", sha) or profile not in PROFILES:
@@ -50,7 +53,8 @@ def build(sha, profile, *, disable=None):
         sha=sha,
         tree=git("rev-parse", sha + "^{tree}"),
         profile=profile,
-        native=False,
+        native=engine != "python",
+        engine=engine,
         disable=disable,
         slot_workers=1,
         python_hash_seed=0,
@@ -133,6 +137,8 @@ def child_env(root, folder, profile):
             "PATH",
             "COMSPEC",
             "NUMBER_OF_PROCESSORS",
+            "PROCESSOR_ARCHITECTURE",
+            "PROCESSOR_ARCHITEW6432",
             "PATHEXT",
             "SYSTEMDRIVE",
         }

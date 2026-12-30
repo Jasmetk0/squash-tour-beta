@@ -14,6 +14,7 @@ from .compare import Trace, TraceLimit, digest, encode
 from .oracle import check_match, check_ranking, check_round, require
 from .scenario import valid
 from .phases import measure, timed_step
+from .native import NativeUnavailable, activate, verify_profile
 
 
 class Unsupported(Exception):
@@ -321,6 +322,8 @@ class Cup:
 
 
 def record(folder, case, fault, timing):
+    from beta_engine.experiment_gen2 import inspection_budget, match_workers
+
     with (
         Trace(
             folder / "trace", digest(case), byte_limit=int(os.environ["Y_TRACE_LIMIT"])
@@ -332,6 +335,10 @@ def record(folder, case, fault, timing):
                 os._exit(73)
             if fault == "timeout" and index == 0:
                 time.sleep(120)
+            free = inspection_budget._available()
+            calls_before = (
+                cup.store.serial_encoding_stats.get("calls", 0) if index else 0
+            )
             collections = [gen["collections"] for gen in gc.get_stats()]
             start, cpu = time.perf_counter(), time.process_time()
             reply = cup.apply(op, index, fault)
@@ -340,6 +347,7 @@ def record(folder, case, fault, timing):
                 for _ in range(6):
                     cup.reopen()
             elapsed, used = time.perf_counter() - start, time.process_time() - cpu
+            calls_after = cup.store.serial_encoding_stats.get("calls", 0)
             gc_delta = [
                 gen["collections"] - old
                 for gen, old in zip(gc.get_stats(), collections, strict=True)
@@ -358,16 +366,14 @@ def record(folder, case, fault, timing):
                 capture_cpu_s=time.process_time() - capture_cpu,
                 phases=cup.phases,
                 gc_collections=gc_delta,
-                worker_matches=getattr(
-                    getattr(
-                        sys.modules.get("beta_engine.experiment_gen2.match_workers"),
-                        "_WORKERS",
-                        None,
-                    ),
-                    "played",
-                    0,
+                free_before_mib=free // (1 << 20) if free is not None else None,
+                worker_matches=getattr(match_workers._WORKERS, "played", 0),
+                worker_children=len(getattr(match_workers._WORKERS, "children", ())),
+                workers_ready=sum(
+                    child.ready
+                    for child in getattr(match_workers._WORKERS, "children", ())
                 ),
-                writer_calls=cup.store.serial_encoding_stats.get("calls", 0),
+                writer_calls=calls_after - calls_before if cup.phases else 0,
                 db_bytes=cup.path.stat().st_size,
                 observation_bytes=trace.file.tell() - pos,
                 head=cup.rt.head_root,
@@ -400,14 +406,32 @@ def main():
     require(
         Path(internal.__file__).resolve().is_relative_to(root / "src"), "foreign engine"
     )
+    build = json.loads(os.environ["Y_SELECTION"])
+    op = sys.argv[1]
+    if op in {"restart", "audit"}:
+        build.update(profile="off", disable=None, native=False, engine="python")
+        os.environ["SQUASH_GEN2_NATIVE"] = "0"
+    proof = build["artifact"]["files"] if build["native"] else None
+    imported = activate(root, proof)
     internal.configure_internal_runtime()
+    effective = verify_profile(build)
+    if op not in {"restart", "audit"}:
+        (folder / "activation.json").write_bytes(
+            encode(
+                dict(
+                    selection=digest(build),
+                    imported_sha256=imported,
+                    effective=effective,
+                )
+            )
+            + b"\n"
+        )
     from tests.support import gen2_legacy_rng as helpers_check
 
     require(
         Path(helpers_check.__file__).resolve().is_relative_to(root / "tests"),
         "foreign fixtures",
     )
-    op = sys.argv[1]
     if op in {"restart", "audit"}:
         run, source, pointer, ids, steps = json.loads(sys.argv[2])
         path = folder / "cup.sqlite"
@@ -416,17 +440,24 @@ def main():
             if op == "restart"
             else helpers_check.audit(path, run, pointer, steps)
         )
+        if "beta_engine.experiment_gen2._g2_canonical" in sys.modules:
+            raise NativeUnavailable("cold check imported an extension")
         print(json.dumps(result))
         return
     case = json.loads((folder / "case.json").read_bytes())
     require(valid(case), "invalid case")
     with (folder / "samples").open("xb") as timing:
         record(folder, case, op, timing)
+    if proof is None and "beta_engine.experiment_gen2._g2_canonical" in sys.modules:
+        raise NativeUnavailable("Python leg imported an extension")
 
 
 if __name__ == "__main__":
     try:
         main()
+    except NativeUnavailable as exc:
+        print("NATIVE UNAVAILABLE", str(exc))
+        sys.exit(7)
     except TraceLimit as exc:
         print("TRACE LIMIT", str(exc))
         sys.exit(6)

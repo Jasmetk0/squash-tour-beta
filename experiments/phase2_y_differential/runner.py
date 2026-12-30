@@ -13,6 +13,7 @@ from .build import WORK, child_env, snapshot
 from .compare import compare, decode, digest, encode, sealed
 from .supervisor import run_process
 from .scenario import CHAIN
+from .native import prepare
 
 MODULE = "experiments.phase2_y_differential"
 FAULTS = (
@@ -45,9 +46,73 @@ def classify(run, complete):
         return "INFRA ERROR"
     if run["exit_code"] == 0:
         return "PASS" if complete else "INCONCLUSIVE"
+    if run["exit_code"] == 7 and "NATIVE UNAVAILABLE" in run["excerpt"]:
+        return "NOT RUN"
     if run["exit_code"] == 3 and "ORACLE " in run["excerpt"]:
         return "FAIL"
     return "UNSUPPORTED" if run["exit_code"] == 4 else "INFRA ERROR"
+
+
+def verify_telemetry(build, run, case):
+    activation = run.get("activation")
+    expected = build["artifact"]["files"]["sha256"] if build["native"] else None
+    if (
+        not isinstance(activation, dict)
+        or activation.get("selection") != digest(build)
+        or activation.get("imported_sha256", "") != expected
+    ):
+        raise ValueError("unverified engine activation")
+    effective = activation.get("effective")
+    if not isinstance(effective, dict) or bool(effective) != (
+        build["profile"] == "fast"
+    ):
+        raise ValueError("missing or unexpected fast switches")
+    if build["disable"] and effective.get("SQUASH_GEN2_" + build["disable"]) != "0":
+        raise ValueError("switch was not disabled")
+    for index, (op, sample) in enumerate(
+        zip(case["operations"], run["samples"], strict=True)
+    ):
+        if (
+            not isinstance(sample, dict)
+            or type(sample.get("index")) is not int
+            or sample["index"] != index
+            or sample.get("operation") != op
+            or any(
+                type(sample.get(k)) not in (int, float) or sample[k] < 0
+                for k in (
+                    "wall_s",
+                    "cpu_s",
+                    "capture_s",
+                    "capture_cpu_s",
+                    "writer_calls",
+                    "db_bytes",
+                    "matches",
+                    "rallies",
+                    "slots",
+                    "observation_bytes",
+                )
+            )
+        ):
+            raise ValueError("bad timing sample")
+        required = (
+            {"command", "preview", "payload", "execute", "save"}
+            if op in CHAIN[1:]
+            else set()
+        )
+        if (
+            not isinstance(sample.get("phases"), dict)
+            or sample["phases"].keys() != required
+        ):
+            raise ValueError("incomplete phase timing")
+        enabled = build["native"] and build["profile"] == "fast"
+        if not enabled and sample["writer_calls"]:
+            raise ValueError("unexpected writer calls")
+        if (
+            enabled
+            and sample["operation"] in ("semis", "final")
+            and not sample["writer_calls"]
+        ):
+            raise ValueError("no native writer calls")
 
 
 def execute(folder, root, case, build, fault, limits):
@@ -55,6 +120,8 @@ def execute(folder, root, case, build, fault, limits):
     (folder / "case.json").write_bytes(encode(case))
     argv = [sys.executable, "-B", "-P", "-S", "-m", MODULE + ".worker", fault]
     env = child_env(root, folder, build["profile"])
+    env["SQUASH_GEN2_NATIVE"] = "1" if build["native"] else "0"
+    env["Y_SELECTION"] = json.dumps(build)
     if setting := build.get("disable"):
         env["SQUASH_GEN2_" + setting] = "0"
     env["Y_TRACE_LIMIT"] = str(limits["disk_limit"])
@@ -66,50 +133,23 @@ def execute(folder, root, case, build, fault, limits):
     ):
         run["reason"] = "disk"
     run["command"] = ["python", *argv[1:]]
-    samples = []
+    samples = run["samples"] = []
     trace = folder / "trace"
     complete = False
     try:
+        run["activation"] = decode((folder / "activation.json").read_bytes())
         with (folder / "samples").open("rb") as file:
-            for index, op in enumerate(case["operations"]):
-                sample = decode(file.readline(4096))
-                if (
-                    not isinstance(sample, dict)
-                    or type(sample.get("index")) is not int
-                    or sample["index"] != index
-                    or sample.get("operation") != op
-                    or any(
-                        type(sample.get(k)) not in (int, float) or sample[k] < 0
-                        for k in (
-                            "wall_s",
-                            "cpu_s",
-                            "capture_s",
-                            "db_bytes",
-                            "matches",
-                            "rallies",
-                            "slots",
-                            "observation_bytes",
-                        )
-                    )
-                ):
-                    raise ValueError("bad timing sample")
-                required = (
-                    {"command", "preview", "payload", "execute", "save"}
-                    if op in CHAIN[1:]
-                    else set()
-                )
-                if (
-                    not isinstance(sample.get("phases"), dict)
-                    or sample["phases"].keys() != required
-                ):
-                    raise ValueError("incomplete phase timing")
-                samples.append(sample)
+            for _ in case["operations"]:
+                samples.append(decode(file.readline(4096)))
+            verify_telemetry(build, run, case)
             complete = not file.read(1) and sealed(
                 trace, digest(case), case["operations"]
             )
-    except (OSError, ValueError):
-        pass
-    run.update(samples=samples, status=classify(run, complete))
+    except (OSError, ValueError) as error:
+        run["telemetry_error"] = (
+            type(error).__name__ if isinstance(error, OSError) else str(error)[:150]
+        )
+    run.update(status=classify(run, complete))
     if trace.exists():
         run.update(trace_bytes=trace.stat().st_size, trace_sha256=file_digest(trace))
     return run
@@ -157,9 +197,18 @@ class Lab:
         self.temp = tempfile.TemporaryDirectory(prefix="run-", dir=WORK)
         self.parent = Path(self.temp.name)
         try:
-            self.roots = {
-                side: snapshot(self.context[side]["sha"], self.parent) for side in "AB"
-            }
+            self.roots = {}
+            artifacts = {}
+            for side in "AB":
+                config = self.context[side]
+                engine = config["engine"]
+                directory = self.parent / engine
+                directory.mkdir(exist_ok=True)
+                root = self.roots[side] = snapshot(config["sha"], directory)
+                if config["native"]:
+                    if root not in artifacts:
+                        artifacts[root] = prepare(root, config, self.context["limits"])
+                    config["artifact"] = artifacts[root]
         except BaseException:
             self.temp.cleanup()
             raise

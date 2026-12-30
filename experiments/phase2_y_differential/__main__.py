@@ -12,7 +12,8 @@ from .build import BASE, DISABLE, LAB, WORK, build, environment
 from .compare import digest, unique
 from .performance import summarize
 from .phase_report import summarize_phases
-from .runner import FAULTS, MODULE, Lab, load, save
+from .native import NativeUnavailable
+from .runner import FAULTS, MODULE, Lab, load, save, verify_telemetry
 from .scenario import generate, valid
 from .shrink import minimize
 
@@ -47,6 +48,9 @@ def parse(argv):
     )
     parser.add_argument("--print-case", action="store_true")
     for side in ("a", "b"):
+        parser.add_argument(
+            f"--{side}-engine", choices=("python", "msvc", "zig"), default="python"
+        )
         parser.add_argument(f"--{side}-disable", choices=DISABLE)
     parser.add_argument("--a-ref", default=BASE)
     parser.add_argument("--b-ref", default=BASE)
@@ -90,7 +94,7 @@ def get_case(args):
     return case
 
 
-def restore_pair(path, key, case, order):
+def restore_pair(path, key, case, order, ctx=None):
     """Detect partial writes, mismatched build/input and incomplete coverage."""
     try:
         record = load(path)
@@ -107,6 +111,8 @@ def restore_pair(path, key, case, order):
             return None
         for side in "AB":
             run = pair["runs"][side]
+            if ctx is not None:
+                verify_telemetry(ctx[side], run, case)
             if (
                 run["status"] != "PASS"
                 or run["reason"] != "exit"
@@ -124,7 +130,9 @@ def series(lab, case, args, folder, key):
     for index in range(args.pairs):
         entry = folder / f"pair-{index}.json"
         order = "BA" if index % 2 else "AB"
-        pair = restore_pair(entry, key, case, order) if args.resume else None
+        pair = (
+            restore_pair(entry, key, case, order, lab.context) if args.resume else None
+        )
         if pair:
             reused.append(index)
         else:
@@ -190,6 +198,9 @@ def shrink_case(lab, case, args, folder, context):
             str(args.disk_mib),
         ]
         for side in ("a", "b"):
+            result["reproduce"].extend(
+                [f"--{side}-engine", getattr(args, side + "_engine")]
+            )
             if setting := getattr(args, side + "_disable"):
                 result["reproduce"].extend([f"--{side}-disable", setting])
     return dict(status=result["status"], shrink=result, reason=result["stop_reason"])
@@ -210,10 +221,44 @@ def run(args, case, argv):
         schema="Y.2",
         environment=environment(),
         fault=args.fault,
-        A=build(args.a_ref, args.a, disable=args.a_disable),
-        B=build(args.b_ref, args.b, disable=args.b_disable),
+        A=build(args.a_ref, args.a, disable=args.a_disable, engine=args.a_engine),
+        B=build(args.b_ref, args.b, disable=args.b_disable, engine=args.b_engine),
         limits=dict(timeout=args.timeout, disk_limit=args.disk_mib << 20),
     )
+    # Resolve the actual binary before choosing any result or shrink cache.
+    started = time.perf_counter()
+    report = None
+    try:
+        with Lab(ctx) as lab:
+            key, folder, report, metadata = report_target(args, case, ctx, argv)
+            save(report, dict(**metadata, status="NOT RUN"))
+            result = (
+                series(lab, case, args, folder, key)
+                if args.shrink is None
+                else shrink_case(lab, case, args, folder, ctx)
+            )
+    except NativeUnavailable as error:
+        result = dict(status="NOT RUN", reason=str(error))
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        result = dict(
+            status="INFRA ERROR", reason=type(error).__name__, detail=str(error)[:512]
+        )
+    except KeyboardInterrupt:
+        result = dict(status="INCONCLUSIVE", reason="cancelled")
+    if report is None:
+        _, _, report, metadata = report_target(args, case, ctx, argv)
+    save(report, dict(**metadata, **result, elapsed_s=time.perf_counter() - started))
+    return dict(
+        status=result["status"],
+        report=report.relative_to(LAB.parents[1]).as_posix(),
+        first=result.get("pairs", [{}])[-1].get("first"),
+        witness=result.get("shrink", {}).get("reproduce"),
+        reason=result.get("reason"),
+        slow=result.get("performance", {}).get("first_slow"),
+    )
+
+
+def report_target(args, case, ctx, argv):
     key = digest([ctx, case, args.diff_bench, args.shrink is not None])
     folder = WORK / args.name / key
     folder.mkdir(exist_ok=True, parents=True)
@@ -224,31 +269,7 @@ def run(args, case, argv):
         experiment=key,
         command=["python", "-B", "-m", MODULE, *argv],
     )
-    report = folder / "report.json"
-    save(report, dict(**metadata, status="NOT RUN"))
-    started = time.perf_counter()
-    try:
-        with Lab(ctx) as lab:
-            result = (
-                series(lab, case, args, folder, key)
-                if args.shrink is None
-                else shrink_case(lab, case, args, folder, ctx)
-            )
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
-        result = dict(
-            status="INFRA ERROR", reason=type(error).__name__, detail=str(error)[:512]
-        )
-    except KeyboardInterrupt:
-        result = dict(status="INCONCLUSIVE", reason="cancelled")
-    save(report, dict(**metadata, **result, elapsed_s=time.perf_counter() - started))
-    return dict(
-        status=result["status"],
-        report=report.relative_to(LAB.parents[1]).as_posix(),
-        first=result.get("pairs", [{}])[-1].get("first"),
-        witness=result.get("shrink", {}).get("reproduce"),
-        reason=result.get("reason"),
-        slow=result.get("performance", {}).get("first_slow"),
-    )
+    return key, folder, folder / "report.json", metadata
 
 
 def main(argv):

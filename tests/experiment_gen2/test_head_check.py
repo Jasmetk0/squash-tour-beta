@@ -112,7 +112,7 @@ async def through_admin(path, run, branch):
         rt = app.state.gen2
         assert rt.head_check.status == "running"
         command = CalendarTourCommand(
-            action="transition", command_id="next-week", expected_saved_head=rt.head_id,
+            action="transition", command_id="next-week", seed=231, expected_saved_head=rt.head_id,
             expected_checkpoint_fingerprint=rt.cp_fp, expected_tour_fingerprint=rt.tour_fingerprint,
             operator_label="FAX v0.3 Benchmark", audit_reason="FAX v0.3 native benchmark: transition")
         preview = await routes["preview", "POST"](request, command)

@@ -1,5 +1,6 @@
 """Another Branch of the open career takes over the events that both share."""
 
+import asyncio
 import gc
 import weakref
 
@@ -54,3 +55,34 @@ def test_a_switch_between_branches_decodes_no_shared_event_again(tmp_path, monke
         assert moved[0] == warm[0] and moved[1]["state"]["week"]["week"] == 5 and moved[1]["draft_version"] == 1
     with serve_app_inprocess(root) as (_, client, __):
         assert _views(client, urls) == moved
+
+
+def test_a_failed_start_keeps_no_events(tmp_path):
+    from beta_engine.api import gen2_admin
+
+    run, branch = "run", "branch"
+    path = tmp_path / "career.sqlite"
+
+    class Loan:
+        pass
+
+    async def start(app):
+        async with app.router.lifespan_context(app):
+            raise AssertionError("must not start")
+
+    with pytest.MonkeyPatch.context() as patch:
+        path.touch()
+        patch.setattr(gen2_admin, "check_store", lambda *_: {})
+        patch.setattr("beta_engine.experiment_gen2.runtime_l5.L5Store", _refuses)
+        app = gen2_admin.create_gen2_admin_app(path, run, branch)
+        app.state.decoded = loan = Loan()
+        left = weakref.ref(loan)
+        del loan
+        with pytest.raises(OSError, match="locked"):
+            asyncio.run(start(app))
+    gc.collect()
+    assert left() is None and app.state.decoded is None
+
+
+def _refuses(*_, **__):
+    raise OSError("locked")

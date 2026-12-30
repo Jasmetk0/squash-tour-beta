@@ -277,6 +277,8 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
 
     @asynccontextmanager
     async def lifespan(app):
+        # Events another Branch of this career has just left behind, see strict_events.py.
+        decoded, app.state.decoded = getattr(app.state, "decoded", None), None
         with closing(L5Store(path, run_id=run_id)) as store:
             head = store.branch_head(run_id, branch_id)
             header = store.read_header(run_id, *head)
@@ -285,8 +287,6 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
             # sporting owner. Verify their actual source chain before exposing it.
             if sporting != branch_id:
                 store.authenticated_lineage(run_id, branch_id, expected_head=head)
-            # Events another Branch of this career has just left behind, see strict_events.py.
-            decoded, app.state.decoded = getattr(app.state, "decoded", None), None
             runtime_source = (
                 L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True, background=True,
                                decoded=decoded)

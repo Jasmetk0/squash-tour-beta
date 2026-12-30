@@ -41,7 +41,7 @@ def events_of(rt):
 def handed_over(rt):
     """``events_of`` a career that closes next, for the load that follows."""
     loan = events_of(rt)
-    if loan is not None:
+    if loan is not None and rt.head_check is None:  # a failed check refers to the runtime in more ways
         # Its close would return the frozen heap to the collector, and the load
         # would walk every lent model for nothing: they are acyclic. The career
         # drops its own cycles instead. A load that fails still unfreezes.

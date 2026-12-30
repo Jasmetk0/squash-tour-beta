@@ -40,8 +40,8 @@ Jednotlivé běhy na stroji, kde běžela i jiná práce. Limity se neměnily.
 | Přehrání | Limit | Před | Úspory 1 a 2 | Všechny tři |
 |---|---|---|---|---|
 | Velká sezona W52, 275 kroků | 1 200 s | nestihlo (#2488) | 1 318 a 1 329 s | 542 s |
-| Kariéra s 1 620 turnaji, 537 kroků | 1 200 s | nestihlo (#2488) | 629 a 669 s | VOL3 |
-| FULL128 po Forku a Restore, 30 kroků | 120 s | 105 s | 77 s | F128 |
+| Kariéra s 1 620 turnaji, 537 kroků | 1 200 s | nestihlo (#2488) | 629 a 669 s | 454 s |
+| FULL128 po Forku a Restore, 30 kroků | 120 s | 105 s | 77 s | 69 s |
 
 Špička paměti W52 je 7,0 GiB (s úsporami 1 a 2 6,8 GiB). Je to paměť dlouho otevřeného okna W52, tyto úspory ji nesnižují.
 

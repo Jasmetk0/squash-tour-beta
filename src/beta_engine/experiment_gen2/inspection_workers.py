@@ -147,8 +147,7 @@ def _segments(runtime, events):
 
 def reader_parts(runtime, events):
     """The same parts, or none where readers are not worth their start."""
-    parts = _keyed_segments(runtime, events)
-    return () if few_matches(parts) else closing_rule.read_alone(runtime, parts)
+    return () if few_matches(_keyed_segments(runtime, events)) else _segments(runtime, events)
 
 
 def _collect(chunks):

@@ -143,18 +143,19 @@ def _selected_rows(runtime, ids, events):
         promised += [key[len(_MATCH):] for key in keys if _owners((key,), ids)]
     if not parts:
         return {}
+    few = workers.few_matches(parts)
     parts = closing_rule.read_alone(runtime, parts)
     sealed = _sealed_rows(runtime, ids, parts, promised) if len(ids) == 1 and sealed_matches.mode() else None
     if sealed and sealed_matches.mode() == "1":
         return sealed
-    rows = _strict_rows(runtime, ids, parts, whole)
+    rows = _strict_rows(runtime, ids, parts, whole, few)
     if sealed and sealed != rows:
         raise G2IntegrityError("Sealed matches differ from their strict decoding")
     return rows
 
 
-def _strict_rows(runtime, ids, parts, whole):
-    rows = workers.segment_rows(runtime, ids, parts) if whole else None
+def _strict_rows(runtime, ids, parts, whole, few):
+    rows = workers.segment_rows(runtime, ids, parts) if whole and not few else None
     if rows is not None:
         return rows
     projection = _Projection(runtime, ids)

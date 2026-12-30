@@ -190,6 +190,7 @@ def _source_of_children(rt, ids, events, monkeypatch):
     with monkeypatch.context() as patch:
         for name, value in (("_workers", 2), ("_fine_readers", 2), ("reader_limit", 2), ("_tree_room", 2)):
             patch.setattr(inspection_workers, name, lambda *_, value=value, **__: value)
+        patch.setattr(inspection_workers, "FEW_MATCHES", 0)  # this small career stands for a large one
         patch.setattr(inspection_workers, "run_segments", lambda source, *_: sources.append(source))
         assert inspection_workers.parallel_rows(rt, ids, events) is None
     (source,) = sources
@@ -248,6 +249,7 @@ def test_the_cooperative_admin_read_uses_the_arithmetic_of_the_career(contract, 
             await active_read._preload(rt, reader, session.version, token, session)
         finally:
             other.cancel()
+        monkeypatch.setattr(inspection_workers, "FEW_MATCHES", 0)
         monkeypatch.setattr(inspection_workers, "_workers", lambda: 2)
         monkeypatch.setattr(inspection_workers, "run_segments", lambda source, *_: sources.append(source))
         monkeypatch.setattr(active_read, "_locate", lambda *_: (0, events))

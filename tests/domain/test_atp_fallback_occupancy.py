@@ -71,15 +71,6 @@ def test_an_original_bye_cannot_hide_a_missing_occupant(withdrawn):
         TournamentDrawInputAuthority.model_validate_json(changed.model_dump_json())
 
 
-@pytest.mark.parametrize("withdrawn", ["c", "wc"])
-def test_filling_the_released_position_keeps_the_existing_bye(withdrawn):
-    after = _fallback(_initial(1, q_wc=False), withdrawn, alternate="reserve")
-    assert after.capacity.bye_slots == 1 and after.late_bye_count == 0
-    assert after.direct_main_player_ids.count("reserve") == 1
-    assert withdrawn not in after.direct_main_player_ids + after.wild_card_player_ids
-    assert TournamentDrawInputAuthority.model_validate_json(after.model_dump_json()) == after
-
-
 @pytest.mark.parametrize("entrants,physical", [(3, 4), (4, 4), (5, 8), (7, 8), (8, 8)])
 @pytest.mark.parametrize("alternate", [None, "reserve"])
 def test_q_winner_replacement_then_wc_release_preserves_each_seat(entrants, physical, alternate):
@@ -127,3 +118,12 @@ def test_q_winner_replacement_then_wc_release_preserves_each_seat(entrants, phys
         duplicate = step.model_copy(update={"released_qualifier_placeholder_ids": ("Q1", "Q1")})
         with pytest.raises(ValidationError, match="must be unique"):
             TournamentDrawInputAuthority.model_validate_json(duplicate.model_dump_json())
+
+
+@pytest.mark.parametrize("withdrawn", ["c", "wc"])
+def test_filling_the_released_position_keeps_the_existing_bye(withdrawn):
+    after = _fallback(_initial(1, q_wc=False), withdrawn, alternate="reserve")
+    assert after.capacity.bye_slots == 1 and after.late_bye_count == 0
+    assert after.direct_main_player_ids.count("reserve") == 1
+    assert withdrawn not in after.direct_main_player_ids + after.wild_card_player_ids
+    assert TournamentDrawInputAuthority.model_validate_json(after.model_dump_json()) == after

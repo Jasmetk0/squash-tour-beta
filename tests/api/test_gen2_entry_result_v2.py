@@ -203,10 +203,12 @@ def test_v2_public_lists_reject_missing_foreign_or_changed_closed_evidence(tmp_p
         for week in range(1, 9):
             _week(tour, week, {})
     bench.configure_benchmark_runtime()  # The runtime modules read the environment on import.
-    from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
+    from beta_engine.experiment_gen2 import closed_seasons, native_entry_portfolio as portfolio
     from beta_engine.experiment_gen2.l5store import L5Store
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
+    # These cases replace ``receipt``. The kept decisions read their rows directly, see the next test.
+    monkeypatch.delenv(closed_seasons.FLAG, raising=False)
     genuine = portfolio.receipt
     # Week ordinals start at 0: A's Draw in W7 reads the last decision, of W5; the first W8 one closes the list.
     consumed, closing = portfolio.key(4, "decide", 2), portfolio.key(7, "decide", 1)
@@ -322,8 +324,23 @@ def test_v2_open_career_reads_each_shown_decision_once_and_still_refuses_a_damag
                 for apps in (decision.lists or {}).values() for app in apps]
         assert kept and {app._fields for app in kept} == {("player_id", "origin", "status")}
 
+        # Changed content of the consumed decision is refused on this path as well.
+        digest, row = rt.history_receipt_row(consumed)
+        archived = L5Runtime.history_receipt_row
+        for change in (lambda rows: rows.pop(next(i for i, a in enumerate(rows) if a["edition_id"] == A)),
+                       lambda rows: next(a for a in rows if a["edition_id"] == A).update(priority=99),
+                       lambda rows: rows.__setitem__(slice(None), [a for a in rows if a["edition_id"] != A])):
+            changed = row.model_copy(deep=True)
+            change(changed.result["entry"]["portfolio_result"]["applications"])
+            monkeypatch.setattr(L5Runtime, "history_receipt_row", lambda owner, command: (
+                (digest, changed) if command == consumed else archived(owner, command)))
+            rt.shown_applications = None
+            with pytest.raises(G2IntegrityError, match="Closed Entry lists differ"):
+                portfolio.public_inspection(rt)
+        monkeypatch.setattr(L5Runtime, "history_receipt_row", archived)
+        assert portfolio.public_inspection(rt) == expected
+
         # What was read before does not hide later damage of its archived row.
-        digest = rt.history_receipt_row(consumed)[0]
         with store.db:
             assert store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (b"damaged", digest)).rowcount == 1
         with pytest.raises(G2IntegrityError):

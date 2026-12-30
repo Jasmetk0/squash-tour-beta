@@ -67,7 +67,7 @@ from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.domain.tournaments.inspection_inputs import DrawPlans, TerminalDigests, inspection_inputs
 from beta_engine.experiment_gen2 import (
-    archive_facts, closed_ranking, closing_rule, finals_ahead, history_lookup, k27, match_workers, strict_events, verified_heads,
+    archive_facts, closed_ranking, closing_rule, finals_ahead, held_weeks, history_lookup, k27, match_workers, strict_events, verified_heads,
 )
 from beta_engine.experiment_gen2.compact_history import (
     CompactHistory, configured_history, live_slot_results, share_result_names,
@@ -206,6 +206,7 @@ class _Sink:
 
     def __init__(self, store):
         self.store, self.pending = store, {}
+        self.overlay = {}  # directories of held weeks, never stored
         self.counters = store.counters
 
     def put_blob(self, text, digest=None):
@@ -218,13 +219,15 @@ class _Sink:
         text = self.pending.get(digest)
         if type(text) is bytes:
             return text.decode()
+        if text is None and self.overlay:
+            text = self.overlay.get(digest)
         return text if text is not None else self.store.get_blob(digest)
 
     def get_json(self, digest):
         return json.loads(self.get_blob(digest))
 
     def get_blobs(self, digests):
-        out = {d: self.get_blob(d) for d in digests if d in self.pending}
+        out = {d: self.get_blob(d) for d in digests if d in self.pending or d in self.overlay}
         rest = [d for d in digests if d not in out]
         if rest:
             out.update(self.store.get_blobs(rest))
@@ -660,6 +663,7 @@ class L5Runtime(L2Runtime):
 
         store = self.store
         self.sink = _Sink(store)
+        self.held = None
         self._absent_matches = ()
         self._closed_results = None
         self._ranking_results = {}
@@ -710,8 +714,12 @@ class L5Runtime(L2Runtime):
         # Authenticate and parse each window in bounded batches rather than
         # holding all inflated JSON alongside the reconstructed models.
         self.windows = {}
-        cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"])
-        state = self._decode_tour(manifests[TOUR_KEY], {f: windows[f"tour.{f}"] for f in TOUR_SEQS})
+        tour = {f: windows[f"tour.{f}"] for f in TOUR_SEQS}
+        # Which weeks are still needed is a matter of the Editions, so they come first there.
+        state = self._decode_tour(manifests[TOUR_KEY], tour) if held_weeks.wanted(self) else None
+        cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"],
+                             needed=None if state is None else held_weeks.first_needed(state, state.week.ordinal))
+        state = state or self._decode_tour(manifests[TOUR_KEY], tour)
         life, life_docs = self._decode_list(windows["lifecycle.states"], "lifecycle.states")
         health, health_docs = self._decode_list(windows["health.states"], "health.states")
         _freeze_heap()
@@ -831,7 +839,7 @@ class L5Runtime(L2Runtime):
         return TypeAdapter(model).validate_json(text)
 
     @with_paused_cyclic_gc
-    def _decode_cp(self, manifest, part):
+    def _decode_cp(self, manifest, part, *, needed=None):
         from beta_engine.domain.tournaments.calendar_global_slots import (
             GlobalCompetitionCheckpoint,
         )
@@ -848,9 +856,13 @@ class L5Runtime(L2Runtime):
             with share_result_names(field_sets):
                 return history_lookup.decode_checkpoint_event(raw, _event_model)
 
-        pending = [digest for digest in part["window"] if digest not in decoded]
+        window = part["window"]
+        self.windows["cp.events"] = Window(part["base"], part["closed_acc"], (), ())
+        if needed is not None:
+            window = window[held_weeks.load(self, window, needed, decode):]
+        pending = [digest for digest in window if digest not in decoded]
         with window_readers(self, pending, field_sets, decode) as read_ahead:
-            for digest, raw in self.store.iter_utf8_bytes(part["window"]):
+            for digest, raw in self.store.iter_utf8_bytes(window):
                 event, encoded = decoded.get(digest), None
                 if event is not None:
                     encoded = (utf8(self._canonical_text(event)) if self._native_writer is None
@@ -882,8 +894,8 @@ class L5Runtime(L2Runtime):
         for validator in cls.__pydantic_decorators__.model_validators.values():
             validator.func(cp)
         self._remember(root, manifest["root_cp"])
-        self.windows["cp.events"] = Window(part["base"], part["closed_acc"], events, part["window"])
-        strict_events.decoded(self, events, part["window"])
+        self.windows["cp.events"].objs, self.windows["cp.events"].digests = events[:], list(window)
+        strict_events.decoded(self, events, window)
         return cp
 
     def _decode_tour(self, manifest, parts):
@@ -977,8 +989,10 @@ class L5Runtime(L2Runtime):
 
     def _physical(self, seq_name, objs):
         window, closed = self.windows[seq_name], self.closed[seq_name]
-        return {"base": window.base, "closed_acc": window.acc, "closed_root": closed.root,
-                "window": [self.digest_of(o, put=True) for o in objs]}
+        digests = [self.digest_of(o, put=True) for o in objs]
+        if seq_name == "cp.events" and self.held is not None:
+            return self.held.location(digests)
+        return {"base": window.base, "closed_acc": window.acc, "closed_root": closed.root, "window": digests}
 
     @staticmethod
     def _logical(manifest):
@@ -1173,7 +1187,7 @@ class L5Runtime(L2Runtime):
 
             def l5_played(checkpoint):
                 value = ClosedPlayed(original_played(checkpoint))
-                value.closed = runtime.summary.get("closed_played", 0)
+                value.closed = held_weeks.played(runtime)
                 return value
 
             stack.enter_context(mock.patch.object(GlobalCompetitionCheckpoint, "played_continuations",
@@ -1184,8 +1198,7 @@ class L5Runtime(L2Runtime):
                 # matches, but the next sequence must include their count.
                 # Call the unpatched window projection so nested scopes do
                 # not add the closed summary twice.
-                return (checkpoint._window_played_continuation_count()
-                        + runtime.summary.get("closed_played", 0))
+                return checkpoint._window_played_continuation_count() + held_weeks.played(runtime)
 
             stack.enter_context(mock.patch.object(GlobalCompetitionCheckpoint, "played_continuation_count",
                                                   property(l5_played_count)))
@@ -2025,67 +2038,34 @@ class L5Runtime(L2Runtime):
         return ordinal + validity + 1
 
     def _close_events(self, week, record):
-        from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
-            CalendarNativeSportingWeek,
-        )
-
-        from beta_engine.domain.tournaments.native_cross_week import is_cross_week
-
-        from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
-
-        events = self.cp.events
-        open_weeks = [
-            a.canonical_binding.schedule.qualification[0].week.ordinal if is_cross_week(a) else a.edition.week.ordinal
-            for a in self.state.editions
-        ]
-        open_weeks = [ordinal for ordinal in open_weeks if ordinal < week]
-        first_week = min([week, *open_weeks])
-        edition_first_week: dict[str, int] = {}
-        for event in events:
-            if not isinstance(event, GlobalSlot):
-                continue
-            ev_ord = event.week.ordinal
-            for a in event.authorities:
-                eid = a.edition.edition_id
-                prev = edition_first_week.get(eid)
-                if prev is None or ev_ord < prev:
-                    edition_first_week[eid] = ev_ord
-        while True:
-            start = None
-            for i, event in enumerate(events):
-                if isinstance(event, CalendarNativeSportingWeek) and event.advance.target_week.ordinal == first_week:
-                    start = i
-            if not start:
-                return
-            pulled = first_week
-            for event in events[start:]:
-                if not isinstance(event, GlobalSlot):
-                    continue
-                for a in event.authorities:
-                    ew = edition_first_week.get(a.edition.edition_id, pulled)
-                    pulled = min(pulled, ew)
-            if pulled == first_week or closing_rule.is_tight(self.summary):
-                break
-            first_week = pulled
-
-        keys = []
-        played = 0
-        for event in events[:start]:
-            if not isinstance(event, CalendarNativeSportingWeek):
-                played += len(event.accepted if isinstance(event, GlobalSlot) else event.matches)
-            for m in getattr(event, "accepted", ()) or getattr(event, "matches", ()) or ():
-                command_id = getattr(m, "command_id", None)
-                if command_id:
-                    keys.append("cmd:" + command_id)
-                if getattr(m, "match_id", None):
-                    keys.append("match:" + m.match_id)
-            command_id = getattr(event, "command_id", None)
-            if command_id:
-                keys.append("cmd:" + command_id)
+        events, held = self.cp.events, self.held
+        rows = [held_weeks.row_of(event) for event in events]
+        first_week = held_weeks.first_needed(self.state, week)
+        if held is None and held_weeks.wanted(self):
+            held = held_weeks.HeldWeeks(self)
+        tight = held is not None or closing_rule.is_tight(self.summary)
+        start = held_weeks.first_kept(rows, first_week, tight=tight)
+        if held is not None:
+            closed = held_weeks.first_kept([*held.rows, *rows], first_week, tight=False)
+            if start:
+                digests = [self.digest_of(event, put=True) for event in events[:start]]
+                self.cp_hash.extend(events[:start])
+                held.hold(self, rows[:start], digests, [state for _, state in self.cp_hash.chain])
+                window = self.windows["cp.events"]
+                if window.digests[:start] != digests:
+                    raise G2IntegrityError("cp.events: closing a non-prefix")
+                window.objs, window.digests = window.objs[start:], window.digests[start:]
+                self.cp = self.cp.model_copy(update={"events": events[start:]})
+            if closed:
+                held.close(self, closed)
+                record["events"] = closed
+            return
+        if not start:
+            return
         self.cp_hash.close(events, start)
-        self._close("cp.events", events[:start], keys)
+        self._close("cp.events", events[:start], [key for row in rows[:start] for key in row.keys])
         archive_facts.learn_closed_events(self, _event_model, events[:start], map(self.digest_of, events[:start]))
-        self.summary["closed_played"] = self.summary.get("closed_played", 0) + played
+        self.summary["closed_played"] = self.summary.get("closed_played", 0) + sum(row.played for row in rows[:start])
         self.cp = self.cp.model_copy(update={"events": events[start:]})
         record["events"] = start
 
@@ -2205,6 +2185,7 @@ class L5Runtime(L2Runtime):
 
     _replay = False
     _replaying_draft = False  # only while re-executing the authenticated Working Draft
+    held = None  # weeks of the stored window that are not decoded, see held_weeks.py
     replayed_admission = None  # see native_finals_admission.replayed
     earlier_finals_rule = False  # only while _recover_draft repeats an unsaved admission
     _absent_matches = ()
@@ -2227,9 +2208,10 @@ class L5Runtime(L2Runtime):
         for name, text in self.comp_texts.items():
             components[name] = self.sink.put_blob(text)
         index_rows = self.summary.pop("_index", [])
+        closed = {**self.closed, "cp.events": held_weeks.stored_events(self)}
         summary = {**self.summary, "kind": "g2.l5.summary.v1", "closing_policy": closing_rule.policy_of(self.summary),
-                   "cp_hash": self.cp_hash.to_json(),
-                   "closed": {name: seq.to_json() for name, seq in self.closed.items()}}
+                   "cp_hash": self.cp_hash.to_json() if self.held is None else self.held.hash_json(self.cp_hash),
+                   "closed": {name: seq.to_json() for name, seq in closed.items()}}
         summary_digest = self.sink.put_blob(u_text(summary))
         steps = [self.sink.put_blob(u_text(request)) for request, _ in self.pending]
         return components, summary_digest, steps, index_rows

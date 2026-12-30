@@ -31,7 +31,7 @@ from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from contextlib import contextmanager
 from functools import partial
 
-from beta_engine.experiment_gen2 import archive_workers
+from beta_engine.experiment_gen2 import archive_workers, held_weeks
 from beta_engine.experiment_gen2.archive_facts import archive_facts
 from beta_engine.experiment_gen2.inspection_budget import (
     STALL_SECONDS,
@@ -106,7 +106,7 @@ def _suggested(rt, facts, editions):
             _, key, segment = max(rounds)  # the last round is the final
             hinted.setdefault(segment, set()).add(key)
     waiting = {}
-    for segment in rt.closed["cp.events"].segments(rt.store):
+    for segment in held_weeks.stored_events(rt).segments(rt.store):
         if segment in hinted:
             elements = rt.store.get_json(segment)["elements"]
             unproven = facts.unproven_events(rt, _event_model, elements, hinted[segment])

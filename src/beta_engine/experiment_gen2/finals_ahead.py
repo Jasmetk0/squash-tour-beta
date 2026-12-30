@@ -33,7 +33,7 @@ import os
 import threading
 from contextlib import closing, suppress
 
-from beta_engine.experiment_gen2 import archive_workers
+from beta_engine.experiment_gen2 import archive_workers, held_weeks
 from beta_engine.experiment_gen2.archive_facts import CLOSING_FLAG, archive_facts
 from beta_engine.experiment_gen2.inspection_budget import (
     end_process,
@@ -115,7 +115,7 @@ class FinalsAhead:
     def saved(self, rt):
         """Hand over the events of segments that became part of the Saved history."""
         self._receive()
-        owner, seq, editions = (rt.run_id, rt.branch_id), rt.closed["cp.events"], _editions(rt)
+        owner, seq, editions = (rt.run_id, rt.branch_id), held_weeks.stored_events(rt), _editions(rt)
         position = owner, seq.root, tuple(editions)
         if position != self._position:
             for segment in _segments(rt, seq, editions):

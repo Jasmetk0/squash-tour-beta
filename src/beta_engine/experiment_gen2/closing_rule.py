@@ -37,6 +37,11 @@ def is_tight(summary):
     return summary.get("closing_policy") in _TIGHT
 
 
+def reads_split(rt):
+    """Whether a closed Edition of this runtime can lie partly in its window."""
+    return is_tight(getattr(rt, "summary", {})) or getattr(rt, "held", None) is not None
+
+
 def policy_of(summary):
     """The identity which exactly this summary must carry."""
     if "k27" in summary:
@@ -49,9 +54,10 @@ def check_window(rt, events):
     from beta_engine.domain.tournaments.calendar_global_slots import split_editions
 
     split = split_editions(events)
-    if is_tight(rt.summary):
+    tight = reads_split(rt)
+    if tight:
         split |= split_editions(events, rt.state.editions)  # also one with no slot in the window
-    if split and not is_tight(rt.summary):
+    if split and not tight:
         raise G2IntegrityError("The window begins inside an Edition")
     closed = rt.closed["tour.editions"]
     for eid in split:
@@ -65,7 +71,7 @@ def _editions(keys):
 
 def read_alone(rt, parts):
     """``(start, digests)`` of segments, joined where one Edition lies in several of them."""
-    if is_tight(getattr(rt, "summary", {})):
+    if reads_split(rt):
         parts = chains(parts)
     return [(start, digests) for start, digests, _ in parts]
 

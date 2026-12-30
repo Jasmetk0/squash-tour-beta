@@ -49,6 +49,7 @@ import threading
 from collections import OrderedDict, deque
 from concurrent.futures import ThreadPoolExecutor
 
+from beta_engine.experiment_gen2 import held_weeks
 from beta_engine.experiment_gen2.l2 import TOUR_KEY
 from beta_engine.experiment_gen2.l5store import _authenticated_bytes, packed_digest
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
@@ -111,7 +112,7 @@ def _equal_heads(chain):
 def _closed_history(rt):
     """Every page, segment and element of the closed history of this head, from its own directories."""
     found = {}
-    for closed in rt.closed.values():
+    for closed in {**rt.closed, "cp.events": held_weeks.stored_events(rt)}.values():
         found.update(dict.fromkeys(closed.pages))
         found.update(dict.fromkeys(closed.segments(rt.store)))
         found.update(dict.fromkeys(closed.element_digests(rt.store)))

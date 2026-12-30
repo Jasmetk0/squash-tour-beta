@@ -59,6 +59,11 @@ v tomto složení.
 Mimo profil zatím zůstávají i `CLOSING_FACTS` a `WINDOW_READERS` z 29. 12. (zadání #2480). Nejsou změřené na Windows.
 Viz `docs/testing/GEN2_PHASE2_READERS_20261229.md`.
 
+Mimo profil jsou také dva pokusy s menší otevřenou kariérou z 30. 12.: `CLOSING=v2` (jen při založení nové kariéry,
+`docs/testing/GEN2_PHASE2_CLOSING_V2_20261230.md`) a `HELD_WEEKS=1` (i pro stávající kariéry, uložený obsah se nemění,
+`docs/testing/GEN2_PHASE2_HELD_WEEKS_20261230.md`). `HELD_WEEKS` posouvá přísné dekódování dohraných týdnů na okamžik,
+kdy se čtou. O zapnutí rozhoduje Radim.
+
 ## Měření 24. 12. 2026
 
 FAX, 1 040 hráčů, seed 2030001, celá S0 a S1 W1 až W12: 196 příkazů, 22 rozlosovaných turnajů, 1 314 zápasů.

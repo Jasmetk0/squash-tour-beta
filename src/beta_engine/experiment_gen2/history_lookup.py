@@ -9,6 +9,7 @@ import os
 from contextlib import contextmanager
 from itertools import islice
 
+from beta_engine.experiment_gen2 import held_weeks
 from beta_engine.experiment_gen2.archive_facts import archive_facts
 from beta_engine.experiment_gen2.l5store import digest_text, packed_digest
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
@@ -85,7 +86,7 @@ def locate(rt, name, key):
     seq = rt.closed[name]
     members = tuple(_segments(rt.sink, seq))
     allowed = set(members)
-    for digest, _ in rt.store.index_get(*key.split(":", 1)):
+    for digest in (*held_weeks.places(rt, name, key), *(row[0] for row in rt.store.index_get(*key.split(":", 1)))):
         if digest in allowed:
             found = _member(rt.sink, seq, digest, key)
             if found is not None:

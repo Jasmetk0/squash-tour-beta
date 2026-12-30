@@ -1,0 +1,246 @@
+"""Weeks which stay in the stored open window although no unclosed Edition needs them.
+
+Closing rule v1 never splits an Edition, so overlapping cross-week Editions keep
+up to eleven finished weeks open. A career holds them all as models, and every
+load decodes them again: in the middle of a season they are three quarters of it.
+
+With ``SQUASH_GEN2_HELD_WEEKS=1`` (experimental, off) a runtime treats them like
+archived history: their digests and match keys stay, their models do not. What is
+stored does not change by a byte. The window of a revision, its closed directory,
+the resumable checkpoint hash and every later closing are those of rule v1.
+
+* A load still reads every stored text, checks it against its digest and
+  continues the checkpoint fingerprint over it. The held texts are not decoded
+  strictly. As for an archived week, that happens when they are read.
+* ``rt.closed["cp.events"]`` covers archived and held events, with segments that
+  exist only in memory. ``stored`` is the directory as Saved, and the only one
+  that a manifest, a proof of stored bytes or an advance reader may use.
+* A Replay never holds weeks.
+"""
+
+import json
+import os
+import re
+from typing import NamedTuple
+
+from beta_engine.experiment_gen2 import closing_rule
+from beta_engine.experiment_gen2.l5store import digest_text
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+FLAG = "SQUASH_GEN2_HELD_WEEKS"
+_COMMAND = re.compile(rb'"command_id":"([^"\\]*)"')
+_TARGET = b'"target_week":'
+_WEEK = {"health_fingerprint", "health_history_fingerprint", "lifecycle_fingerprint", "schema_version"}
+_AUTHORITIES = b'"authorities":['
+_EVENTS = "cp.events"
+
+
+class Row(NamedTuple):
+    """What the closing rule needs to know of one event."""
+
+    starts: int | None  # the week that begins with this event
+    week: int | None  # the week of a slot
+    editions: tuple
+    keys: tuple
+    played: int
+
+
+def wanted(rt):
+    return os.environ.get(FLAG) == "1" and not rt._replay and not closing_rule.is_tight(rt.summary)
+
+
+def row_of(event):
+    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+    slot = isinstance(event, GlobalSlot)
+    starts = event.advance.target_week.ordinal if isinstance(event, CalendarNativeSportingWeek) else None
+    matches = event.accepted if slot else getattr(event, "accepted", ()) or getattr(event, "matches", ()) or ()
+    keys = []
+    for match in matches:
+        if getattr(match, "command_id", None):
+            keys.append("cmd:" + match.command_id)
+        if getattr(match, "match_id", None):
+            keys.append("match:" + match.match_id)
+    if getattr(event, "command_id", None):
+        keys.append("cmd:" + event.command_id)
+    played = 0 if starts is not None else len(event.accepted if slot else event.matches)
+    editions = tuple(a.edition.edition_id for a in event.authorities) if slot else ()
+    return Row(starts, event.week.ordinal if slot else None, editions, tuple(keys), played)
+
+
+def _row_of_slot_text(raw):
+    """``row_of`` a canonical slot without its matches, or None where only the decoded slot can tell."""
+    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+
+    cut = raw.rfind(_AUTHORITIES)
+    if cut < 0 or not raw.startswith(b'{"accepted":['):
+        return None
+    try:
+        rest = json.loads(b"{" + raw[cut:])
+        week = RunWeekPosition.model_validate_json(json.dumps(rest["week"]))
+        editions = tuple(a["edition"]["edition_id"] for a in rest["authorities"])
+        ids = sorted(item["match_id"] for item in rest["scheduled"])
+    except (ValueError, KeyError, TypeError):
+        return None
+    commands = _COMMAND.findall(raw, 0, cut)
+    if rest.get("walkovers") or rest.get("inherited_match_ids") or len(commands) != len(ids):
+        return None
+    keys = tuple(key for mid, command in zip(ids, commands, strict=True)
+                 for key in ("cmd:" + command.decode(), "match:" + mid))
+    return Row(None, week.ordinal, editions, keys, len(ids))
+
+
+def _row_of_week_text(raw):
+    """``row_of`` a canonical week without its players, or None where only the decoded week can tell."""
+    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+
+    cut = raw.rfind(_TARGET)
+    if cut < 0 or not raw.startswith(b'{"advance":'):
+        return None
+    text = "{" + raw[cut:].decode()
+    try:
+        advance, end = json.JSONDecoder().raw_decode(text)
+        event = json.loads("{" + text[end:].removeprefix(","))
+        if event.keys() != _WEEK or event["schema_version"] != "calendar_native_sporting_week.v1":
+            return None
+        return Row(RunWeekPosition.model_validate_json(json.dumps(advance["target_week"])).ordinal, None, (), (), 0)
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def first_kept(rows, first_week, *, tight):
+    """Where the window begins after a closing at which ``first_week`` is the first week still needed."""
+    first_of = {}
+    for row in rows:
+        for eid in row.editions:
+            first_of[eid] = min(row.week, first_of.get(eid, row.week))
+    while True:
+        start = None
+        for index, row in enumerate(rows):
+            if row.starts == first_week:
+                start = index
+        if not start:
+            return None
+        pulled = min([first_week, *(first_of[eid] for row in rows[start:] for eid in row.editions)])
+        if pulled == first_week or tight:
+            return start
+        first_week = pulled
+
+
+class _Overlay:
+    """Takes the directory of the held weeks. Nothing of it is ever stored."""
+
+    def __init__(self, sink):
+        self.texts = sink.overlay
+
+    def put_blob(self, text, digest=None):
+        digest = digest or digest_text(text)
+        self.texts[digest] = text
+        return digest
+
+
+class HeldWeeks:
+    def __init__(self, rt):
+        window = rt.windows[_EVENTS]
+        self.stored = rt.closed[_EVENTS]
+        self.base, self.acc = window.base, window.acc  # of the stored window
+        self.hash = rt.cp_hash.base  # the state after the last closed event
+        self.rows, self.digests, self.states = [], [], []
+        self.places = {}  # key: its segment, which no stored index names
+        rt.closed[_EVENTS] = self.stored.copy()
+        rt.held = self
+
+    @property
+    def played(self):
+        return sum(row.played for row in self.rows)
+
+    def hold(self, rt, rows, digests, states):
+        """The next events of the window become held ones."""
+        from beta_engine.experiment_gen2.runtime_l5 import acc_fold
+
+        window, closed, overlay = rt.windows[_EVENTS], rt.closed[_EVENTS], _Overlay(rt.sink)
+        begin = [index for index, row in enumerate(rows) if row.starts is not None or not index]
+        for start, end in zip(begin, [*begin[1:], len(rows)], strict=True):  # one segment for each week
+            keys = [key for row in rows[start:end] for key in row.keys]
+            self.places.update(dict.fromkeys(keys, closed.append(overlay, digests[start:end], keys, start=closed.base)))
+        window.base += len(digests)
+        window.acc = acc_fold(window.acc, digests)
+        rt.cp_hash.base, rt.cp_hash.closed, rt.cp_hash.chain = states[-1], rt.cp_hash.closed + len(digests), []
+        self.rows += rows
+        self.digests += digests
+        self.states += states
+
+    def close(self, rt, count):
+        """The first ``count`` held events are closed in the stored history, exactly as rule v1 closes them."""
+        from beta_engine.experiment_gen2.runtime_l5 import acc_fold
+
+        if count > len(self.rows):
+            raise G2IntegrityError("cp.events: closing an event that is still needed")
+        digests, rows = self.digests[:count], self.rows[:count]
+        keys = [key for row in rows for key in row.keys]
+        segment = self.stored.append(rt.sink, digests, keys, start=self.base)
+        rt.summary.setdefault("_index", []).extend(
+            (*key.split(":", 1), segment, index) for index, key in enumerate(keys))
+        rt.summary["closed_played"] = rt.summary.get("closed_played", 0) + sum(row.played for row in rows)
+        self.acc, self.base = acc_fold(self.acc, digests), self.base + count
+        self.hash = self.states[count - 1]
+        for part in (self.rows, self.digests, self.states):
+            del part[:count]
+
+    def location(self, window):
+        """The physical fields of the stored window."""
+        return {"base": self.base, "closed_acc": self.acc, "closed_root": self.stored.root,
+                "window": [*self.digests, *window]}
+
+    def hash_json(self, checkpoint_hash):
+        return type(checkpoint_hash)(self.hash, self.base, None).to_json()
+
+
+def stored_events(rt):
+    """The directory of closed events as it is Saved."""
+    held = getattr(rt, "held", None)
+    return rt.closed[_EVENTS] if held is None else held.stored
+
+
+def played(rt):
+    """Matches of this career which its open window does not hold."""
+    held = getattr(rt, "held", None)
+    return rt.summary.get("closed_played", 0) + (0 if held is None else held.played)
+
+
+def places(rt, name, key):
+    """Segments that may hold ``key``, as hints beside those of the stored index."""
+    held = getattr(rt, "held", None) if name == _EVENTS else None
+    return [] if held is None or key not in held.places else [held.places[key]]
+
+
+def first_needed(state, week):
+    """The first week of any Edition that is not closed yet, at most ``week``."""
+    from beta_engine.domain.tournaments.native_cross_week import is_cross_week
+
+    return min([week, *(
+        a.canonical_binding.schedule.qualification[0].week.ordinal if is_cross_week(a) else a.edition.week.ordinal
+        for a in state.editions)])
+
+
+def load(rt, digests, first_week, decode):
+    """Hold the first weeks of a stored window. Returns how many of its events are held.
+
+    Stops at the event that begins ``first_week``. If there is none, or an event
+    whose text does not tell its keys, nothing is held.
+    """
+    rows, states, state = [], [], rt.cp_hash.base
+    with_separator = rt.cp_hash.closed
+    for raw_digest, raw in rt.store.iter_utf8_bytes(digests):
+        row = _row_of_week_text(raw) or _row_of_slot_text(raw) or row_of(decode(raw))
+        if row.starts == first_week:
+            break
+        state = state.copy().update(b"," if with_separator or rows else b"").update(raw)
+        rows.append(row)
+        states.append(state)
+    else:
+        return 0
+    if rows:
+        HeldWeeks(rt).hold(rt, rows, list(digests[:len(rows)]), states)
+    return len(rows)

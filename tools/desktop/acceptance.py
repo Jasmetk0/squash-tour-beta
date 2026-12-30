@@ -47,8 +47,8 @@ def child_env():
     return env
 
 
-def launch(package, data, evidence, label, cwd, *, batch=False, gen2=False, profile=None, env=None):
-    logfile = (evidence / (label + ".log")).open("wb")
+def launch(package, data, evidence, label, cwd, *, batch=False, gen2=False, profile=None, env=None,
+           measured_spawn=None):
     if batch:
         # cmd requires the extra outer quote around a quoted batch filename.
         command = ('""' + str(package / ("Spustit_Squash_Engine_Gen2.bat" if gen2 else "Spustit_Squash_Engine.bat"))
@@ -57,12 +57,13 @@ def launch(package, data, evidence, label, cwd, *, batch=False, gen2=False, prof
     else:
         args = [str(package / "SquashEnginePreview.exe"), *(["--gen2"] if gen2 else []),
                 "--no-browser", "--data-dir", str(data), *(["--profile", profile] if profile else [])]
-    try:
-        proc = subprocess.Popen(args, cwd=cwd, env=child_env() if env is None else env, stdin=subprocess.PIPE,
+    with (evidence / (label + ".log")).open("wb") as logfile:
+        if env is None:
+            env = child_env()
+        if measured_spawn is not None:
+            return measured_spawn(args, cwd=cwd, env=env, stdout=logfile)
+        return subprocess.Popen(args, cwd=cwd, env=env, stdin=subprocess.PIPE,
                                 stdout=logfile, stderr=subprocess.STDOUT)
-    finally:
-        logfile.close()
-    return proc
 
 
 def wait_ready(proc):

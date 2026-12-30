@@ -349,6 +349,7 @@ def host_gen2(root: Path, data: Path, stop: threading.Event, *, open_browser: bo
         api_thread = threading.Thread(target=serve, args=(server, api_socket, failures), name="desktop-gen2")
         api_thread.start()
         wait_until_started(server, api_thread, failures, stop)
+        print(f"Gen II PID: {os.getpid()}", flush=True)
         print("READY " + GEN2_PAGE, flush=True)
         if open_browser:
             webbrowser.open(GEN2_PAGE)

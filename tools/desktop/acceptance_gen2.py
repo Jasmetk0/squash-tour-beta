@@ -260,10 +260,12 @@ def start_record(data, offset, output, env, requested):
     [native] = [line for line in lines if line.startswith("Gen II: ")]
     assert any(line.endswith(native) for line in logged), native
     assert "READY " + CATALOGUE in lines, "No READY from this launcher"
+    [pid] = [int(line.removeprefix("Gen II PID: ")) for line in lines if line.startswith("Gen II PID: ")]
+    assert pid > 0
     baseline = policy.values(expected.get(policy.PROFILE) or "off")
     overrides = {name: value for name, value in actual.items()
                  if name not in ("G2_CPP_CANONICAL", policy.PROFILE) and baseline.get(name) != value}
-    return {"settings": summary, "effective": actual, "profile_overrides": overrides,
+    return {"pid": pid, "settings": summary, "effective": actual, "profile_overrides": overrides,
             "native": native.removeprefix("Gen II: ")}
 
 
@@ -317,8 +319,8 @@ def main():
     metadata = json.loads((package / "build-info.json").read_text(encoding="utf-8"))
     expected = args.profile or env.get("SQUASH_GEN2_PROFILE") or GEN2_DEFAULT_PROFILE
     other = "off" if expected != "off" else "fast"
-    processes, report = {}, {"source_commit": metadata["source_commit"], "career_profile": PROFILE,
-                             "performance_profile": expected}
+    report = {"source_commit": metadata["source_commit"], "career_profile": PROFILE,
+              "performance_profile": expected}
     [module] = package.rglob("_g2_canonical*.pyd")
     trees = {}
     report.update(starts={}, process_tree={}, closed={}, memory_acceptance="HOLD")
@@ -327,12 +329,13 @@ def main():
     def start(label, *, profile=args.profile, **options):
         log = data / "launcher.log"
         offset = log.stat().st_size if log.exists() else 0
-        process = launch(package, data, evidence, label, work, gen2=True, profile=profile, env=env, **options)
-        processes[process] = label
-        trees[process] = label, ProcessTree(process)
+        process, tree = launch(package, data, evidence, label, work, gen2=True, profile=profile, env=env,
+                               measured_spawn=ProcessTree.spawn, **options)
+        trees[process] = label, tree
         output = evidence / (label + ".log")
         wait_ready(process, output=output)
         record = start_record(data, offset, output, env, profile)
+        tree.observe_ready(record["pid"])
         report["starts"][label] = record
         native = "native module in use:" if module.exists() else "Python only."
         assert record["native"].startswith(native), record
@@ -357,10 +360,7 @@ def main():
     def ended(process):
         """Record the memory of the ended application and check that no helper is left."""
         label, tree = trees.pop(process)
-        try:
-            report["process_tree"][label] = tree.finish()
-        finally:
-            process.stdin.close()
+        report["process_tree"][label] = tree.finish_process(process)
 
     def close(process):
         label = trees[process][0]
@@ -371,7 +371,7 @@ def main():
         report["closed"][label] = {"seconds": seconds, "heads": closed_career(data, known)}
 
     try:
-        # Prove the .bat entry separately. A late Job assignment can miss its EXE.
+        # Prove the .bat entry separately. Its Job must contain both cmd and the EXE.
         # Only the direct EXE is an unambiguous owner for the deliberate crash.
         process = start("gen2-batch", batch=True)
         stop(process)
@@ -454,31 +454,25 @@ def main():
             browser.close()
         close(process)
         for label, peak in report["process_tree"].items():
+            assert peak["coverage"] == "root assigned before resume", (label, peak)
+            if label == "gen2-batch":
+                assert peak["processes_total"] >= 2, peak
             assert peak["working_sets_mib"] < MEMORY_LIMIT_MIB, (label, peak)
         databases = [path.stat().st_size for path in (data / "gen2-careers").rglob("*.sqlite")]
         report.update(status="passed", position=position, database_mib=round(max(databases) / 2**20))
         (evidence / "gen2-result.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
         print(json.dumps(report, indent=2, ensure_ascii=False))
     finally:
-        for process, label in processes.items():
-            if label == "gen2-batch" and process.poll() is None:
-                # The EXE may have started before its cmd parent joined the Job.
-                with contextlib.suppress(OSError, subprocess.TimeoutExpired):
-                    process.communicate(b"\n", timeout=60)
-            if process in trees:
-                label, tree = trees.pop(process)
-                try:
-                    if process.poll() is None:
-                        tree.terminate()
-                finally:
-                    try:
-                        report["process_tree"][label] = tree.finish()
-                    except (OSError, RuntimeError, AssertionError) as error:
-                        report["process_tree"][label] = {"cleanup_error": str(error)}
-            if process.poll() is None:
-                process.terminate()
-            process.wait(timeout=60)
-            process.stdin.close()
+        prior = sys.exception()
+        for process, (label, tree) in trees.items():
+            try:
+                report["process_tree"][label] = tree.finish_process(process)
+            except (OSError, RuntimeError, AssertionError, subprocess.TimeoutExpired) as error:
+                report["process_tree"][label] = {"cleanup_error": str(error)}
+                if prior is not None:
+                    prior.add_note(f"{label} cleanup failed: {error}")
+        if trees and prior is None:
+            raise AssertionError(f"Unfinished starts: {report['process_tree']}")
         if "status" not in report:
             print(json.dumps(report, indent=2, ensure_ascii=False))
             for log in [*evidence.glob("gen2-*.log"), data / "launcher.log"]:

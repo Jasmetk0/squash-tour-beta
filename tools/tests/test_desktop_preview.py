@@ -624,8 +624,16 @@ def test_reject_stale_launcher_evidence(tmp_path):
     log.write_text("Gen II performance profile: off\nGen II: Python only. Disabled\n", encoding="utf-8")
     output.write_text(log.read_text(encoding="utf-8") +
                       'Gen II switches: {"SQUASH_GEN2_PROFILE": "off", "G2_CPP_CANONICAL": null}\n'
+                      'Gen II PID: 131\n'
                       'READY http://127.0.0.1:8000/admin/runs/new\n', encoding="utf-8")
-    assert start_record(tmp_path, 0, output, {}, "off")["native"] == "Python only. Disabled"
+    record = start_record(tmp_path, 0, output, {}, "off")
+    assert record["native"] == "Python only. Disabled" and record["pid"] == 131
+    original = output.read_bytes()
+    for replacement in (b"", b"Gen II PID: 0", b"Gen II PID: 1\nGen II PID: 2"):
+        output.write_bytes(original.replace(b"Gen II PID: 131", replacement))
+        with pytest.raises((AssertionError, ValueError)):
+            start_record(tmp_path, 0, output, {}, "off")
+    output.write_bytes(original)
     with pytest.raises(AssertionError):
         start_record(tmp_path, log.stat().st_size, output, {}, "off")
     output.write_bytes(b"")
@@ -691,19 +699,17 @@ def _preview_run(package, data, profile, *, native, kill=False, batch=False, rej
         env = {k: v for k, v in os.environ.items() if not k.startswith(("SQUASH_GEN2_", "PYTHON"))}
     env.update({"SQUASH_GEN2_" + k: v for k, v in settings.items()})
     if os.name == "nt":
-        proc = acceptance.launch(package, data, data.parent, "preview", data.parent, gen2=True,
-                                 profile=profile, batch=batch, env=env)
+        proc, tree = acceptance.launch(package, data, data.parent, "preview", data.parent, gen2=True,
+                                       profile=profile, batch=batch, env=env, measured_spawn=ProcessTree.spawn)
     else:
+        tree = None
         args = [package / "SquashEnginePreview", "--gen2", "--no-browser", "--data-dir", data]
         with output.open("wb") as stream:
             proc = subprocess.Popen([*args, *(["--profile", profile] if profile else [])],
                                     env=env, cwd=data.parent, stdin=subprocess.PIPE,
                                     stdout=stream, stderr=subprocess.STDOUT)
-    tree = None
-    with proc:
+    with contextlib.nullcontext() if tree else proc:
         try:
-            if os.name == "nt":
-                tree = ProcessTree(proc)
             if reject:
                 assert proc.wait(timeout=60) == 1
                 text = output.read_text(encoding="utf-8", errors="replace")
@@ -712,6 +718,8 @@ def _preview_run(package, data, profile, *, native, kill=False, batch=False, rej
                 return
             wait_ready(proc, output=output)
             record = start_record(data, offset, output, env, profile)
+            if tree:
+                tree.observe_ready(record["pid"])
             assert record["native"].startswith("native module in use:" if native else "Python only."), record
             if profile == "fast-verify":
                 assert not record["profile_overrides"], record
@@ -727,16 +735,21 @@ def _preview_run(package, data, profile, *, native, kill=False, batch=False, rej
             else:
                 acceptance.stop(proc)
         finally:
-            if proc.poll() is None:
-                if batch:
-                    with contextlib.suppress(OSError, subprocess.TimeoutExpired):
-                        proc.communicate(b"\n", timeout=60)
-                if proc.poll() is None:
-                    proc.kill()
             if tree:
-                peak = tree.finish()
-                print(json.dumps(peak))
-                assert peak["working_sets_mib"] < 8192
+                prior = sys.exception()
+                try:
+                    peak = tree.finish_process(proc)
+                    print(json.dumps(peak))
+                    assert peak["coverage"] == "root assigned before resume"
+                    if batch:
+                        assert peak["processes_total"] >= 2
+                    assert peak["working_sets_mib"] < 8192
+                except (OSError, RuntimeError, AssertionError, subprocess.TimeoutExpired) as error:
+                    if prior is None:
+                        raise
+                    prior.add_note(f"Preview cleanup failed: {error}")
+            elif proc.poll() is None:
+                proc.kill()
 
 
 @contextlib.contextmanager

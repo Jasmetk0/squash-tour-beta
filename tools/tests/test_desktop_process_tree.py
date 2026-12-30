@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ctypes
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -69,6 +70,12 @@ finally:
 @contextmanager
 def _running(base, code, argument):
     proc = subprocess.Popen([*_PYTHON, code, str(base), argument])
+    with _stopped_on_exit(base, proc):
+        yield proc
+
+
+@contextmanager
+def _stopped_on_exit(base, proc):
     try:
         yield proc
     finally:
@@ -121,11 +128,31 @@ def _counts(tree):
 @windows
 def test_post_launch_membership(tmp_path):
     """Prove or refute coverage with a forced ordering. A missing live child is HOLD."""
+    suspended = hasattr(jobs.ProcessTree, "spawn")  # The unmodified B only supports late attachment.
+    early = _probe(tmp_path, suspended=suspended)
+    if not suspended and early == (False, False):
+        pytest.xfail("HOLD: the live child started before assignment is outside this Job")
+    assert early == (True, True)
+
+
+@windows
+def test_late_assignment_negative_control(tmp_path):
+    assert _probe(tmp_path, suspended=False) == (False, False)
+
+
+def _probe(tmp_path, *, suspended):
     tree = None
     try:
-        with _running(tmp_path, _PARENT, _CHILD) as proc:
+        if suspended:
+            proc, tree = jobs.ProcessTree.spawn([*_PYTHON, _PARENT, str(tmp_path), _CHILD],
+                                                cwd=tmp_path, env=None, stdout=subprocess.DEVNULL)
+            running = _stopped_on_exit(tmp_path, proc)
+        else:
+            running = _running(tmp_path, _PARENT, _CHILD)
+        with running as proc:
             _wait(proc, tmp_path / "before")
-            tree = jobs.ProcessTree(proc)
+            if not suspended:
+                tree = jobs.ProcessTree(proc)
             (tmp_path / "go-before").touch()
             _wait(proc, tmp_path / "after")
             pids = {"root": proc.pid, **{tag: int((tmp_path / tag).read_text(encoding="ascii"))
@@ -140,14 +167,19 @@ def test_post_launch_membership(tmp_path):
                               "total_active": [first, last], "quick_exit": 37}), flush=True)
     finally:
         if tree is not None:
-            print(json.dumps(tree.finish()), flush=True)
+            if suspended:
+                proc.stdin.close()
+            stats = tree.finish()
+            print(json.dumps(stats), flush=True)
     assert proc.returncode == 0
     assert membership["root"] == membership["after"] == (True, True)
     assert last == (first[0] + 1, first[1])
     assert first[1] == 2 + int(membership["before"][0])
-    if membership["before"] == (False, False):
-        pytest.xfail("HOLD: the live child started before assignment is outside this Job")
-    assert membership["before"] == (True, True)
+    if suspended:
+        assert stats["coverage"] == "root assigned before resume"
+        assert first == (3, 3) and last == (4, 3)
+        assert stats["processes_total"] == 4 and stats["processes_active"] == 0
+    return membership["before"]
 
 
 @windows
@@ -204,17 +236,28 @@ def test_restricted_nested_job_is_not_bypassed(tmp_path):
         outer = jobs.ProcessTree(proc)
         try:
             api = outer._api
-            restricted = outer._checked(api.CreateJobObjectW(None, None))
+            # Probe an independently configured Job without assigning it in the constructor.
+            inner = object.__new__(jobs.ProcessTree)
+            inner._api = api
+            inner._job = outer._checked(api.CreateJobObjectW(None, None))
             try:
-                # A nested assignment cannot introduce UI restrictions (JobObjectBasicUIRestrictions).
-                flags = wintypes.DWORD(1)
-                outer._checked(api.SetInformationJobObject(restricted, 4, ctypes.byref(flags), ctypes.sizeof(flags)))
-                with pytest.raises(OSError) as exc:
-                    outer._checked(api.AssignProcessToJobObject(restricted, int(proc._handle)))
-                assert exc.value.winerror == 5
+                # Server 2022 can accept this assignment. Neither result proves UI enforcement.
+                flags = wintypes.DWORD(1)  # JOB_OBJECT_UILIMIT_HANDLES
+                outer._checked(api.SetInformationJobObject(inner._job, 4, ctypes.byref(flags), ctypes.sizeof(flags)))
+                assert _membership(inner, proc.pid) == (False, False)
+                try:
+                    outer._checked(api.AssignProcessToJobObject(inner._job, int(proc._handle)))
+                except OSError as error:
+                    assert error.winerror == 5
+                    assigned = False
+                else:
+                    assigned = True
+                assert _membership(inner, proc.pid) == (assigned, assigned)
                 assert _membership(outer, proc.pid) == (True, True)
+                assert inner._query(4, wintypes.DWORD()).value == flags.value
+                print(json.dumps({"nested_assignment": assigned, "ui_handles_flag": flags.value}))
             finally:
-                outer._close(restricted)
+                outer._close(inner._job)
         finally:
             (tmp_path / "stop").touch()
             outer.finish()
@@ -260,11 +303,56 @@ subprocess.Popen([sys.executable, '-I', '-S', '-c', code, str(base), 'child'])
 @windows
 def test_spawn_failure(tmp_path):
     with pytest.raises(FileNotFoundError):
-        subprocess.Popen([str(tmp_path / "missing.exe")])
+        jobs.ProcessTree.spawn([str(tmp_path / "missing.exe")], cwd=tmp_path, env=None, stdout=subprocess.DEVNULL)
 
 
-# Portable unit checks cover aggregation, retry and fault propagation only.
-# They do not supply Windows evidence.
+@windows
+def test_batch_first_child_stdin_and_exit(tmp_path):
+    from tools.desktop.acceptance import launch
+
+    package = tmp_path / "batch with spaces"
+    package.mkdir()
+    (package / "Spustit_Squash_Engine_Gen2.bat").write_text(
+        '@echo off\n"%PROBE_PYTHON%" -I -S child.py\nexit /b %errorlevel%\n', encoding="ascii")
+    (tmp_path / "child.py").write_text(
+        "import os, sys\nfrom pathlib import Path\n"
+        "Path('pid.tmp').write_text(str(os.getpid()))\nPath('pid.tmp').replace('pid')\n"
+        "print(input(), file=sys.stderr)\nsys.exit(37)\n", encoding="ascii")
+    env = dict(os.environ, PROBE_PYTHON=sys._base_executable)
+    proc, tree = launch(package, tmp_path, tmp_path, "batch", tmp_path, batch=True, gen2=True,
+                        env=env, measured_spawn=jobs.ProcessTree.spawn)
+    try:
+        _wait(proc, tmp_path / "pid")
+        child = int((tmp_path / "pid").read_text())
+        for pid in (proc.pid, child):
+            assert _membership(tree, pid) == (True, True)
+        tree.observe_ready(child)
+        proc.communicate(b"hello\n", timeout=5)
+        assert proc.returncode == 37
+        assert (tmp_path / "batch.log").read_bytes().strip() == b"hello"
+    finally:
+        stats = tree.finish_process(proc)
+    assert stats["processes_total"] == 2 and stats["processes_active"] == 0
+
+
+@windows
+def test_suspended_abort_before_resume(tmp_path):
+    class RejectStart(jobs.ProcessTree):
+        def _resume(self, process):
+            self.__class__.proc = process
+            self.__class__.tree = self
+            assert _membership(self, process.pid) == (True, True)
+            raise PermissionError("deliberate refusal")
+
+    with pytest.raises(PermissionError, match="deliberate refusal"):
+        RejectStart.spawn([*_PYTHON, "open('escaped', 'w').close()"], cwd=tmp_path,
+                          env=None, stdout=subprocess.DEVNULL)
+    assert RejectStart.proc.poll() is not None and RejectStart.proc.stdin.closed
+    assert not RejectStart.tree._watcher.is_alive()
+    assert not (tmp_path / "escaped").exists()
+
+
+# Portable unit checks do not supply Windows evidence.
 def test_working_sets_are_summed_per_sample():
     tree = object.__new__(jobs.ProcessTree)
     tree._init_samples()
@@ -322,3 +410,96 @@ def test_watcher_failure_reaches_owner_even_after_successful_sample():
     with pytest.raises(RuntimeError, match="sampling failed") as exc:
         tree.peak()
     assert isinstance(exc.value.__cause__, PermissionError)
+
+
+# Exercise the decision and cleanup paths at the Win32 boundary on any host.
+# The separate Windows probes above still require real processes, Jobs and handles.
+@pytest.mark.parametrize(("owner", "listed", "member", "count", "expected"), [
+    (99, True, True, 1, ["close"]),
+    (17, False, True, 1, ["close"]),
+    (17, True, False, 1, ["close"]),
+    (17, True, True, 0, ["resume", "close"]),
+    (17, True, True, 2, ["resume", "close"]),
+    (17, True, True, 1, ["resume", "close"]),
+])
+def test_resume_requires_both_membership_checks_and_matching_owner(owner, listed, member, count, expected):
+    calls = []
+    tree = object.__new__(jobs.ProcessTree)
+    tree._primary_thread = lambda pid: 23
+    tree.alive = lambda: [17] if listed else []
+    tree._live_member = lambda handle, pid: member and (handle, pid) == (31, 17)
+    tree._api = SimpleNamespace(
+        OpenThread=lambda rights, inherit, tid: 55 if tid == 23 and not inherit else 0,
+        GetProcessIdOfThread=lambda thread: owner if thread == 55 else 99,
+        ResumeThread=lambda thread: calls.append("resume") or count,
+        CloseHandle=lambda thread: calls.append("close") or thread == 55,
+    )
+    proc = SimpleNamespace(pid=17, _handle=31)
+    if owner == 17 and listed and member and count == 1:
+        tree._resume(proc)
+    else:
+        with pytest.raises(RuntimeError, match="INCOMPLETE"):
+            tree._resume(proc)
+    assert calls == expected
+
+
+@pytest.mark.parametrize("observed", [[], [19], [17, 19]])
+def test_primary_thread_selection_is_unambiguous(monkeypatch, observed):
+    entries = iter([(999, 13), *((31, tid) for tid in observed)])
+    closed = []
+
+    def advance(snapshot, pointer):
+        assert snapshot == 47
+        entry = ctypes.cast(pointer, ctypes.POINTER(jobs._ThreadEntry)).contents
+        assert entry.size == ctypes.sizeof(entry)
+        item = next(entries, None)
+        if item is None:
+            return False
+        entry.owner, entry.tid = item
+        entry.size = jobs._ThreadEntry.owner.offset + ctypes.sizeof(wintypes.DWORD)
+        return True
+
+    monkeypatch.setattr(ctypes, "get_last_error", lambda: jobs.ERROR_NO_MORE_FILES, raising=False)
+    tree = object.__new__(jobs.ProcessTree)
+    tree._api = SimpleNamespace(
+        CreateToolhelp32Snapshot=lambda flags, pid: 47,
+        Thread32First=advance, Thread32Next=advance,
+        CloseHandle=lambda handle: closed.append(handle) or True,
+    )
+    if len(observed) == 1:
+        assert tree._primary_thread(31) == observed[0]
+    else:
+        with pytest.raises(RuntimeError, match="expected one"):
+            tree._primary_thread(31)
+    assert closed == [47]
+
+
+@pytest.mark.parametrize("listed", [False, True])
+def test_ready_requires_live_server_not_just_cmd(listed):
+    tree = object.__new__(jobs.ProcessTree)
+    tree._init_samples()
+    tree.alive = lambda: [11, 12] if listed else [11]
+    tree._working_set = lambda pid: 42 if pid == 11 else None
+    with pytest.raises(RuntimeError, match="READY process 12"):
+        tree.observe_ready(12)
+    assert not tree._samples
+
+
+def test_failed_abort_preserves_failure_and_still_reaps_root():
+    calls = []
+
+    def abort():
+        raise PermissionError("abort denied")
+
+    def finish():
+        calls.append("finish")
+        raise AssertionError("survivors")
+
+    tree = object.__new__(jobs.ProcessTree)
+    tree.terminate, tree.finish = abort, finish
+    proc = SimpleNamespace(poll=lambda: None, wait=lambda timeout: calls.append("wait"),
+                           stdin=SimpleNamespace(close=lambda: calls.append("close")))
+    with pytest.raises(PermissionError, match="abort denied") as failure:
+        tree.finish_process(proc)
+    assert failure.value.__notes__ == ["survivors"]
+    assert calls == ["finish", "wait", "close"]

@@ -1,12 +1,13 @@
 """Memory and survivors of the Windows application together with all its helper processes.
 
-Popen returns a running application. A descendant started before assignment
-can escape the Job. These measurements therefore describe Job members only.
+Use ProcessTree.spawn for measurements. Attaching to an already running
+process is only a diagnostic and cannot capture existing descendants.
 """
 from __future__ import annotations
 
 import ctypes
 import functools
+import subprocess
 import sys
 import threading
 import time
@@ -19,6 +20,15 @@ ERROR_MORE_DATA, WAIT_TIMEOUT, WAIT_FAILED = 234, 258, 0xFFFFFFFF
 SYNCHRONIZE = 0x00100000
 QUERY_LIMITED_INFORMATION = 0x1000
 MIB = 2**20
+CREATE_SUSPENDED = 0x4
+SNAP_THREAD, ERROR_NO_MORE_FILES = 0x4, 18
+THREAD_SUSPEND_RESUME, THREAD_QUERY_LIMITED_INFORMATION = 0x2, 0x800
+
+
+class _ThreadEntry(ctypes.Structure):
+    _fields_ = [("size", wintypes.DWORD), ("usage", wintypes.DWORD), ("tid", wintypes.DWORD),
+                ("owner", wintypes.DWORD), ("base_priority", wintypes.LONG),
+                ("delta_priority", wintypes.LONG), ("flags", wintypes.DWORD)]
 
 
 class _BasicLimits(ctypes.Structure):
@@ -67,6 +77,12 @@ def _kernel32():
     library = ctypes.WinDLL("kernel32", use_last_error=True)
     pointer = ctypes.c_void_p
     for name, result, arguments in (
+        ("CreateToolhelp32Snapshot", wintypes.HANDLE, (wintypes.DWORD, wintypes.DWORD)),
+        ("Thread32First", wintypes.BOOL, (wintypes.HANDLE, pointer)),
+        ("Thread32Next", wintypes.BOOL, (wintypes.HANDLE, pointer)),
+        ("OpenThread", wintypes.HANDLE, (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)),
+        ("GetProcessIdOfThread", wintypes.DWORD, (wintypes.HANDLE,)),
+        ("ResumeThread", wintypes.DWORD, (wintypes.HANDLE,)),
         ("CreateJobObjectW", wintypes.HANDLE, (pointer, wintypes.LPCWSTR)),
         ("AssignProcessToJobObject", wintypes.BOOL, (wintypes.HANDLE, wintypes.HANDLE)),
         ("SetInformationJobObject", wintypes.BOOL, (wintypes.HANDLE, ctypes.c_int, pointer, wintypes.DWORD)),
@@ -86,9 +102,25 @@ def _kernel32():
 
 
 class ProcessTree:
-    """Watch a process that has just been started. Shared pages count once for each process."""
+    """Shared pages count once for each process."""
 
-    def __init__(self, process):
+    @classmethod
+    def spawn(cls, args, *, cwd, env, stdout):
+        """Keep Popen's handle list, command quoting, pipe, wait and exit semantics."""
+        proc = subprocess.Popen(args, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=stdout,
+                                stderr=subprocess.STDOUT, creationflags=CREATE_SUSPENDED)
+        try:
+            return proc, cls(proc, _suspended=True)
+        except BaseException as error:
+            # Assignment may have failed before kill-on-close could protect us.
+            for cleanup in (proc.kill, lambda: proc.wait(timeout=5), proc.stdin.close):
+                try:
+                    cleanup()
+                except (OSError, subprocess.TimeoutExpired) as failure:
+                    error.add_note(f"Suspended root cleanup failed: {failure}")
+            raise
+
+    def __init__(self, process, *, _suspended=False):
         self._api = _kernel32()
         self._init_samples()
         self._closed = threading.Event()
@@ -101,13 +133,71 @@ class ProcessTree:
             self._checked(self._api.SetInformationJobObject(
                 self._job, EXTENDED_LIMITS, ctypes.byref(limits), ctypes.sizeof(limits)))
             self._checked(self._api.AssignProcessToJobObject(self._job, int(process._handle)))
-            self._sample()
-            self._watcher.start()
+            self._coverage = "INCOMPLETE: attached after launch"
+            # Never count the suspended root as a running application sample.
+            with self._sampling:
+                self._watcher.start()
+                if _suspended:
+                    self._resume(process)
+                    self._coverage = "root assigned before resume"
+                self._sample()
         except BaseException:
-            self._close(self._job)
+            self._closed.set()
+            if self._watcher.is_alive():
+                self._watcher.join()
+            job, self._job = self._job, None
+            self._close(job)
             raise
 
+    def _primary_thread(self, pid):
+        # Popen closes the primary thread handle. Only accept one thread in the
+        # suspended process. Never guess which thread to resume or retry launch.
+        api = self._api
+        snapshot = api.CreateToolhelp32Snapshot(SNAP_THREAD, 0)
+        if snapshot == wintypes.HANDLE(-1).value:
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            entry = _ThreadEntry(size=ctypes.sizeof(_ThreadEntry))
+            self._checked(api.Thread32First(snapshot, ctypes.byref(entry)))
+            tids = []
+            while True:
+                if entry.size < _ThreadEntry.owner.offset + ctypes.sizeof(wintypes.DWORD):
+                    raise RuntimeError("INCOMPLETE: truncated thread entry")
+                if entry.owner == pid:
+                    tids.append(entry.tid)
+                entry.size = ctypes.sizeof(entry)
+                if not api.Thread32Next(snapshot, ctypes.byref(entry)):
+                    error = ctypes.get_last_error()
+                    if error != ERROR_NO_MORE_FILES:
+                        raise ctypes.WinError(error)
+                    break
+            if len(tids) != 1:
+                raise RuntimeError(f"INCOMPLETE: expected one suspended thread, found {len(tids)}")
+            return tids[0]
+        finally:
+            self._close(snapshot)
+
+    def _resume(self, process):
+        tid = self._primary_thread(process.pid)
+        rights = THREAD_SUSPEND_RESUME | THREAD_QUERY_LIMITED_INFORMATION
+        thread = self._checked(self._api.OpenThread(rights, False, tid))
+        try:
+            # Check ownership on the opened handle and liveness on the original
+            # process handle. A recycled TID or a mismatched Job is never resumed.
+            owner = self._checked(self._api.GetProcessIdOfThread(thread))
+            if (owner != process.pid or process.pid not in self.alive()
+                    or not self._live_member(int(process._handle), process.pid)):
+                raise RuntimeError("INCOMPLETE: suspended Job root not verified")
+            count = self._api.ResumeThread(thread)
+            if count == WAIT_FAILED:
+                raise ctypes.WinError(ctypes.get_last_error())
+            if count != 1:
+                raise RuntimeError(f"INCOMPLETE: unexpected suspend count {count}")
+        finally:
+            self._close(thread)
+
     def _init_samples(self):
+        self._sampling = threading.Lock()
         self._working_sets = self._processes = self._samples = self._exited = 0
         self._started = self._last = time.monotonic()
         self._largest_gap = self._system_commit = self._commit_limit = 0
@@ -182,9 +272,17 @@ class ProcessTree:
         finally:
             self._close(handle)
 
-    def _sample(self):
+    def observe_ready(self, pid):
+        """Require a live sample of the actual server, including behind cmd.exe."""
+        with self._sampling:
+            self._sample(required=pid)
+
+    def _sample(self, *, required=None):
         pids = self.alive()
-        sizes = [size for pid in pids if (size := self._working_set(pid)) is not None]
+        observed = {pid: size for pid in pids if (size := self._working_set(pid)) is not None}
+        if required is not None and required not in observed:
+            raise RuntimeError(f"INCOMPLETE: READY process {required} missing from live Job sample")
+        sizes = observed.values()
         system = _SystemPerformance(size=ctypes.sizeof(_SystemPerformance))
         self._checked(self._api.K32GetPerformanceInfo(ctypes.byref(system), system.size))
         self._record(system, sizes, len(pids) - len(sizes), time.monotonic())
@@ -205,7 +303,8 @@ class ProcessTree:
     def _watch(self):
         try:
             while not self._closed.wait(0.5):
-                self._sample()
+                with self._sampling:
+                    self._sample()
         except BaseException as error:  # noqa: BLE001 - re-raised on the owner thread by peak()/finish()
             self._error = error
 
@@ -217,7 +316,7 @@ class ProcessTree:
         counts = self._query(BASIC_AND_IO_ACCOUNTING, _Accounting())
         now = time.monotonic()
         return {
-            "coverage": "INCOMPLETE: attached after launch",
+            "coverage": self._coverage,
             "working_sets_mib": round(self._working_sets / MIB),
             "committed_mib": round(limits.peak_job_memory / MIB), "processes": self._processes,
             "working_sets_bytes": self._working_sets, "committed_bytes": limits.peak_job_memory,
@@ -236,6 +335,29 @@ class ProcessTree:
         if self._job is None:
             raise RuntimeError("Job already closed")
         self._checked(self._api.TerminateJobObject(self._job, exit_code))
+
+    def finish_process(self, process):
+        """Reap the root and release this Job even when startup or abort failed."""
+        failures = []
+        try:
+            if process.poll() is None:
+                self.terminate()
+        except OSError as error:
+            failures.append(error)
+        try:
+            peak = self.finish()
+        except (OSError, RuntimeError, AssertionError) as error:
+            failures.append(error)
+        for cleanup in (lambda: process.wait(timeout=60), process.stdin.close):
+            try:
+                cleanup()
+            except (OSError, subprocess.TimeoutExpired) as error:
+                failures.append(error)
+        if failures:
+            for extra in failures[1:]:
+                failures[0].add_note(str(extra))
+            raise failures[0]
+        return peak
 
     def finish(self, *, timeout=30):
         """Check survivors before releasing the Job. Close it even on failure."""

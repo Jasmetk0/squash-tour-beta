@@ -33,7 +33,41 @@ Fast-verify a jednotlivé nativní verify musí bez použitelného modulu skonč
 před otevřením Adminu. Každý start dokládá efektivní přepínače, stav modulu
 a vlastní READY. Odchylky vyhodnotit odděleně od čistého profilu.
 
-## Návrh k samostatnému schválení PO
+## Výsledek jediného schváleného běhu CP-005
+
+[Běh 52797603050](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52797603050)
+na Windows Server 2022 skončil po 93 s chybou. Souhlas je vyčerpán. Podrobnosti
+v [CP-006](https://github.com/Jasmetk0/squash-tour-beta/issues/2485#issuecomment-8228399889).
+Na B i W `dd7d5f4d3a9b53c4e9c68b10d96caa3f5ed2810f` chyběl v Jobu živý
+potomek vytvořený před přiřazením rodiče. B 1 xfailed, W 10 passed, 1 failed,
+1 xfailed. Vnoření s UILIMIT_HANDLES uspělo navzdory předpokladu testu.
+Desktop, MSVC, balení a aritmetika C se na Windows nespustily. Řídicí
+workflow byl obnoven v `159fbe8ef5c9fa8c83944104bc7b7622858e6ba2`.
+Každý další běh vyžaduje nové SHA, kontrolu triggerů a nový souhlas.
+Pro výpis vlastností OS, CPU, pagefile, disků a cl.exe každý výstup
+serializovat zvlášť přes ConvertTo-Json. Společná tabulka skryla část hodnot.
+
+## Lokální oprava pro budoucí ověření na Windows
+
+- Měřený EXE i cmd pro dávku startují přes Popen s CREATE_SUSPENDED.
+  Popen předá stdin a log, původní handle vlákna sám uzavře. Před obnovením
+  se vytvoří vlastní Job s kill-on-close, přiřadí se root a spustí se watcher.
+  Tool Help musí nalézt právě jedno vlákno daného procesu. Na otevřeném
+  handlu se ověří vlastník, původní handle procesu musí být živý a proces
+  musí být v seznamu Jobu i v IsProcessInJob. ResumeThread musí vrátit 1.
+  Snapshot i handle vlákna se uzavřou. Při chybě ukončit vlastní proces
+  nebo Job, vyčkat na root a zavřít stdin. Bez opakování a bez breakaway.
+- První vzorek až po obnovení. Na READY se vyžaduje živý vzorek PID
+  ohlášeného serverem, včetně startu za cmd. Pozdní připojení slouží
+  pouze jako záporná kontrola s označením INCOMPLETE. Na W musí v nové
+  sondě být všichni tři živí členové a po exit 37 čtyři celkem, tři živí.
+  Při zavření nesmí zůstat nikdo. Dávka ověřuje i stdin, společný log a exit.
+- Při vnoření se připouští pouze odmítnutí s chybou 5 bez členství nebo
+  úspěch s prokázaným členstvím ve vnitřním Jobu. V obou případech ověřit
+  vnější členství a zachování příznaku UI. Účinnost UI tím nelze prokázat.
+  Odmítnutí bez práv se dál vyžaduje. Tato oprava dosud nemá důkaz z Windows.
+
+## Rozsah CP-005 pro reprodukci po novém schválení PO
 
 Jeden ruční běh, jediné `windows-2022` x64, nejvýše 60 minut, bez opakování,
 jen `contents: read`. Žádný PR, release, ZIP balíku, osobní kariéra, celá
@@ -41,8 +75,8 @@ sezóna, benchmark ani matice OS. Při změně SHA nejprve znovu prověřit delt
 Stávající výchozí dispatch `windows-preview.yml` by přidal browser, FAX,
 publikaci ZIPu a explicitní hodnoty HISTORY_ON_DEMAND i SAVED_READER.
 Tím by se ztratil čistý výchozí start. **Nespouštět jej pro tento účel.**
-Návrh odděleného ručního režimu je mimo aktivní workflow. Teprve schválený
-režim má číst zdroje W podle přesného SHA i při odlišném SHA řídicího YAML.
+Původní patch CP-005 odkazuje na staré W a nesmí se použít pro ověření opravy.
+Nový režim musí číst zdroje W podle přesného SHA i při odlišném SHA řídicího YAML.
 
 1. Zaznamenat ID běhu, revize a stromy, runner image, systém, CPU, paměť,
    pagefile, disk, cestu a verzi cl.exe, CPython 3.12 x64 a Node 22. Bez
@@ -135,10 +169,8 @@ python -m pytest -o addopts= -q -ra tests/experiment_gen2/test_gen2_native_sport
   `working_sets_mib < 8192` pro každý běh. Nikdy z něj samotného neodvozovat
   dostatek RAM pro OS a prohlížeč. Při chybě měření, přeživším procesu,
   stránkovací tísni nebo neúplném pokrytí ponechat HOLD.
-- Přiřazení po Popen zůstává do skutečné sondy označeno INCOMPLETE. Pokud
-  se ztráta živého potomka potvrdí, před dalším měřením přidat bariéru
-  před prvním vytvářením dětí či podporovaný start v Jobu a zopakovat
-  pozitivní i negativní kontroly včetně dávky. Minulé běhy tím nejsou posouzeny.
+- Před dalším měřením ověřit výše uvedenou bariéru na skutečném Windows
+  včetně dávky a negativních kontrol. Minulé běhy tím nejsou posouzeny.
 - Porovnat všechny výsledky a pořadí, serializované rally logy, při shodných
   identitách kořeny, checkpoint a Tour fingerprinty, po každém restartu
   audit každé hlavy. U odlišných identit mapovat jen doložená ID. Změny

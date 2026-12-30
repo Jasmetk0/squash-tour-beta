@@ -3,11 +3,18 @@ import hashlib
 import io
 import random
 import zipfile
+from threading import Event
 
 import pytest
 
 from beta_engine.experiment_gen2.portable import container
 from beta_engine.experiment_gen2.portable.models import PortableArchiveError
+from beta_engine.experiment_gen2.portable.snapshots import collect_full_snapshot
+from beta_engine.experiment_gen2.portable.standalone import (
+    export_full_archive,
+    preview_full_export,
+)
+from tests.support.gen2_portable_support import file_sha256, make_managed_registry
 
 
 def _result(data):
@@ -315,3 +322,95 @@ def test_zipfile_close_after_a_sink_error_does_not_copy_the_payload(fail_body):
     with pytest.raises(PortableArchiveError, match="Cannot resume"):
         stream.finalize()
     assert len(sink.getvalue()) < 512
+
+
+@pytest.mark.parametrize("preview", [False, True])
+def test_zipfile_close_after_archive_overflow_does_not_copy_the_payload(monkeypatch, preview):
+    body = b"d" * (1024 * 1024)
+    monkeypatch.setattr(container, "DEFAULT_MAX_ARCHIVE_BYTES", len(body))
+    sizes = []
+
+    class Window(container._MemberWindowHashStream):
+        def write(self, data):
+            result = super().write(data)
+            sizes.append(len(self._buf))
+            return result
+
+    sink = io.BytesIO()
+    stream = Window(None if preview else sink)
+    with pytest.raises(PortableArchiveError) as exc, zipfile.ZipFile(stream, mode="w") as archive:
+        container.write_zip_member(archive, "blobs/" + "a" * 64, body, window=stream)
+    assert exc.value.code == "archive_too_large"
+    assert max(sizes) < 4096
+    assert not stream._tail
+    with pytest.raises(PortableArchiveError, match="Cannot resume"):
+        stream.finalize()
+    assert sink.getvalue() == b""
+
+
+@pytest.fixture
+def manual_source(tmp_path):
+    registry = make_managed_registry(tmp_path / "source")
+    created = registry.create(command_id="cancel-export", name="Manual", package_key=None)
+    source = registry.open(created.run_id, created.branch_id).path
+    identity, digest = source.stat(), file_sha256(source)
+    yield source
+    assert (source.stat().st_dev, source.stat().st_ino) == (identity.st_dev, identity.st_ino)
+    assert file_sha256(source) == digest
+
+
+@pytest.mark.parametrize("operation", ["preview", "memory", "file"])
+def test_cancel_on_final_packaging_progress(manual_source, tmp_path, operation):
+    preview = preview_full_export(manual_source)
+    cancelled = Event()
+
+    def progress(stage, current, total):
+        if stage == "packaging" and current == total:
+            cancelled.set()
+
+    target = tmp_path / "export.sqg2"
+    with pytest.raises(PortableArchiveError) as exc:
+        if operation == "preview":
+            preview_full_export(manual_source, progress=progress, cancel_check=cancelled.is_set)
+        else:
+            export_full_archive(
+                manual_source, target if operation == "file" else None,
+                expected_branch_heads=preview["expected_branch_heads"],
+                expected_archive_digest=preview["archive_digest"],
+                progress=progress, cancel_check=cancelled.is_set,
+            )
+    assert cancelled.is_set()
+    assert exc.value.code == "operation_cancelled"
+    assert not target.exists()
+    assert not list(tmp_path.glob(".gen2-export-*"))
+    assert preview_full_export(manual_source) == preview
+
+
+@pytest.mark.parametrize("when", ["manifest", "flush"])
+def test_cancel_at_zip_finalization(manual_source, when):
+    cancelled = Event()
+
+    class Sink(io.BytesIO):
+        flushed = False
+
+        def write(self, data):
+            size = super().write(data)
+            if when == "manifest" and b"manifest.json" in data:
+                cancelled.set()
+            return size
+
+        def flush(self):
+            self.flushed = True
+            super().flush()
+            if when == "flush":
+                cancelled.set()
+
+    sink = Sink()
+    snapshot = collect_full_snapshot(manual_source)
+    with pytest.raises(PortableArchiveError) as exc:
+        container.stream_archive_with_digest(manual_source, snapshot, sink, cancel_check=cancelled.is_set)
+    assert exc.value.code == "operation_cancelled"
+    assert sink.flushed == (when == "flush")
+    if sink.flushed:
+        with zipfile.ZipFile(sink) as archive:
+            assert archive.testzip() is None

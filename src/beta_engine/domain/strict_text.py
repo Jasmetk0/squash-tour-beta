@@ -6,9 +6,10 @@ written from the models themselves, without the Python dump that a canonical
 text needs, and costs a third of it. It is only compared with other texts of
 this form in this process, never stored or shown.
 
-A value that its field does not declare is written by the ordinary dump
-instead. One exchange stays unseen: a ``Decimal`` put in memory in the place of
-an equal float. Neither the engine nor a stored text can produce it.
+A value that its field visibly does not declare is written by the ordinary dump
+instead. A few exchanges made in memory stay unseen: a ``Decimal`` in the place
+of an equal float, a tuple of the wrong length, or a model with a NaN where
+the field declares no model. Neither the engine nor a stored text can produce them.
 """
 
 from functools import lru_cache
@@ -65,7 +66,7 @@ def _writer(cls):
 
 
 def strict_text(model) -> bytes:
-    """Equal bytes mean equal ``model_dump(mode="json")``, but for the exchange above.
+    """Equal bytes mean equal ``model_dump(mode="json")``, but for the exchanges above.
 
     Only for models without custom serializers.
     """

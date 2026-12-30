@@ -189,8 +189,8 @@ def acc_fold(acc, digests):
     return acc
 
 
-def _step_collector(replay=False):
-    """Opt-in, and always in a Replay: no automatic cyclic collection between the start and the end of a step.
+def _step_collector():
+    """Opt-in, and set by ``internal audit``: no automatic cyclic collection between the start and the end of a step.
 
     A step builds millions of acyclic frozen models. The automatic collections
     walk all of them again and again and find almost nothing. Reference counting
@@ -198,7 +198,7 @@ def _step_collector(replay=False):
     the survivors are frozen (``G2_GC_FREEZE=0`` disables that one, then the
     collector resumes after the step). The pause is bounded, see ``cyclic_gc``.
     """
-    if os.environ.get("SQUASH_GEN2_STEP_GC_PAUSE", "1" if replay else None) == "1":
+    if os.environ.get("SQUASH_GEN2_STEP_GC_PAUSE") == "1":
         return paused_cyclic_gc()
     return contextlib.nullcontext()
 
@@ -531,7 +531,7 @@ class L5Runtime(L2Runtime):
         same finished Editions again at every Week Transition, and what it
         keeps it has calculated itself. ``0`` calculates each one again.
         """
-        mode = os.environ.get("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", "1" if self._replay else None)
+        mode = os.environ.get("SQUASH_GEN2_TERMINAL_DIGEST_REUSE") or ("1" if self._replay else None)
         if mode not in {"1", "verify"}:
             return None
         memo = self._terminal_digest_memo
@@ -1102,7 +1102,7 @@ class L5Runtime(L2Runtime):
     # ================================================================ production patches (one step)
     @contextlib.contextmanager
     def _step_scope(self):
-        with (_STEP_LOCK, _step_collector(self._replay), active_writer(self._native_writer),
+        with (_STEP_LOCK, _step_collector(), active_writer(self._native_writer),
               active_match_rng(replay=self._replay, stream=world_stream(getattr(self, "world", None))),
               super()._step_scope(), self._l5_patches()):
             yield

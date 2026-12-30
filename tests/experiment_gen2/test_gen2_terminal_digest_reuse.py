@@ -1,5 +1,5 @@
 """Cross-command terminal digests answer only for equal, freshly hashed content."""
-import gc
+from functools import cached_property
 from types import SimpleNamespace
 
 import pytest
@@ -16,7 +16,7 @@ from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments import inspection_inputs as inputs
 from beta_engine.domain.tournaments import native_canonical_knockout
 from beta_engine.experiment_gen2 import content_guard
-from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, _step_collector
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
 # Only the forms that need no compiled extension may be critical: critical tests never skip.
 FORMS = [pytest.param("text", marks=pytest.mark.pr_critical), "binary"]
@@ -310,9 +310,9 @@ def test_runtime_flag_is_opt_in_and_head_reload_starts_a_new_epoch(monkeypatch):
 
 
 class Awarded(Event, frozen=True):
-    """An Edition whose awards count how often they are put together."""
+    """Counts how often its awards are put together. Like the real one it keeps the first result."""
 
-    @property
+    @cached_property
     def ranking_awards(self):
         BUILT.append(self.owner)
         return tuple(Row(points={self.owner: [sum(row.points["Hráč"])]}) for row in self.matches)
@@ -342,10 +342,12 @@ def test_awards_of_equal_content_are_put_together_once(awarded, verify):
     memo = inputs.TerminalDigests(verify=verify)
     value = finished(row(11), row(9))
     first = awarded(memo, value)
-    assert awarded(memo, value.model_copy(deep=True)) == first == value.ranking_awards
-    assert len(BUILT) == 2 + verify  # the last one is the comparison above
+    assert awarded(memo, value) == awarded(memo, finished(row(11), row(9))) == first
+    assert len(BUILT) == 1 + 2 * verify
+    assert first == finished(row(11), row(9)).ranking_awards
     memo.clear()
-    assert awarded(memo, value) == first and len(BUILT) == 3 + verify
+    BUILT.clear()
+    assert awarded(memo, value) == first and len(BUILT) == 1
 
 
 @pytest.mark.parametrize("encoder_missing", [False, True])
@@ -356,10 +358,18 @@ def test_awards_follow_every_change_of_the_edition_and_of_themselves(awarded, en
     value = finished(row(11), row(9))
     first = awarded(memo, value)
     value.matches[1].points["Hráč"].append(4.0)
+    expected = finished(row(11), row(9, 4.0)).ranking_awards
     changed = awarded(memo, value)
-    assert changed == value.ranking_awards != first
+    assert changed == expected != first
     changed[0].points["run/branch"][0] = 99.0  # a caller that writes into what it was given
-    assert awarded(memo, value) == value.ranking_awards
+    assert awarded(memo, value) == awarded(memo, finished(row(11), row(9, 4.0))) == expected
+
+
+def test_awards_changed_on_the_edition_itself_do_not_come_back(awarded):
+    memo = inputs.TerminalDigests()
+    value, equal = finished(row(11)), finished(row(11))
+    value.ranking_awards[0].points["run/branch"][0] = 99.0
+    assert awarded(memo, value) == awarded(memo, equal) == finished(row(11)).ranking_awards
 
 
 def test_wrong_remembered_awards_are_found_by_verification(awarded):
@@ -376,7 +386,9 @@ def test_awards_that_cannot_be_put_together_are_refused_every_time(awarded, monk
     def refuse(self):
         raise ValueError("not finished")
 
-    monkeypatch.setattr(Awarded, "ranking_awards", property(refuse))
+    broken = cached_property(refuse)
+    broken.__set_name__(Awarded, "ranking_awards")
+    monkeypatch.setattr(Awarded, "ranking_awards", broken)
     memo = inputs.TerminalDigests()
     for _ in range(2):
         with pytest.raises(ValueError, match="not finished"):
@@ -391,7 +403,7 @@ def test_awards_without_a_memo_or_of_another_schema_are_not_kept(awarded):
     memo = inputs.TerminalDigests()
     other = Other(owner="x", matches=(row(1),), seeds=[])
     assert awarded(None, finished(row(1))) and awarded(memo, other) == awarded(memo, other)
-    assert len(BUILT) == 3 and not memo._awards
+    assert len(BUILT) == 2 and not memo._awards
 
 
 def test_a_replay_keeps_its_own_digests_unless_told_otherwise(monkeypatch):
@@ -400,18 +412,8 @@ def test_a_replay_keeps_its_own_digests_unless_told_otherwise(monkeypatch):
     monkeypatch.delenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", raising=False)
     memo = rt._terminal_digests()
     assert memo is rt._terminal_digests() and not memo.verify
+    monkeypatch.setenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", "")
+    assert memo is rt._terminal_digests()
     monkeypatch.setenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", "0")
     assert rt._terminal_digests() is None
 
-
-@pytest.mark.parametrize(("replay", "switch", "paused"), [
-    (False, None, False), (False, "1", True), (True, None, True), (True, "0", False),
-])
-def test_only_a_replay_pauses_the_cyclic_collector_without_the_switch(replay, switch, paused, monkeypatch):
-    monkeypatch.delenv("SQUASH_GEN2_STEP_GC_PAUSE", raising=False)
-    if switch is not None:
-        monkeypatch.setenv("SQUASH_GEN2_STEP_GC_PAUSE", switch)
-    before = gc.isenabled()
-    with _step_collector(replay):
-        assert gc.isenabled() == (before and not paused)
-    assert gc.isenabled() == before

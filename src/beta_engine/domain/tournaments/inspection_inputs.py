@@ -35,12 +35,13 @@ class TerminalDigests:
     encoding. Both are digests of the exact canonical bytes, or for a match of
     the complete binary content that the ``guard`` of the caller writes.
 
-    It is not a validation proof: all terminal, feeder, authority and award
-    checks still run. Only fixed-size digests are retained, for a bounded
-    number of Editions. ``verify`` recomputes every hit in full.
+    It is not a validation proof: all terminal, feeder and authority checks
+    still run. Only fixed-size digests are retained, for a bounded number of
+    Editions. ``verify`` recomputes every hit in full.
 
     The point awards of a finished Edition are a pure function of the same
-    content, so they are kept under its digest, with a digest of each award.
+    content, and so are the checks made while they are put together. They are
+    kept under its digest, with a digest of each award.
     """
 
     def __init__(self, *, limit=128, verify=False):
@@ -449,7 +450,9 @@ def terminal_awards(event, digest):
     memo = (_current() or {}).get("terminal_digests")
     if memo is None or not _plain_result(event):
         return event.ranking_awards
-    return memo.awards(digest, lambda: event.ranking_awards)
+    # The property keeps its first result on the event. Awards that somebody has
+    # changed there must not come back as a new calculation.
+    return memo.awards(digest, lambda: type(event).ranking_awards.func(event))
 
 
 def _exact_tournament_digest(event, cache, *, guard=None):

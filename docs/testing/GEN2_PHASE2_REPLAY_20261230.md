@@ -1,6 +1,7 @@
 # Generation II – úplný Replay s výpočetními přepínači
 
-**Experiment k issue #2480, 30. prosince 2026.** Nemění se žádné výchozí chování ani žádná brána.
+**Experiment k issue #2480, 30. prosince 2026.** Přepínače níže nemění žádné výchozí chování ani žádnou bránu.
+Dvě úspory, které běží i bez přepínačů, popisuje [GEN2_PHASE2_REPLAY_LIMITS_20261230.md](GEN2_PHASE2_REPLAY_LIMITS_20261230.md).
 Bez databází, jmen hráčů a lokálních cest.
 
 `internal audit` přehraje kariéru od první revize a každou revizi porovná s uloženou. Profil `fast`
@@ -10,7 +11,7 @@ platí dál. Čtyři z nich jen rychleji nebo úsporněji počítají totéž a 
 | Přepínač | Co dělá | Co zůstává |
 |---|---|---|
 | `SQUASH_GEN2_CPP_CANONICAL=on` | kanonický text píše kompilovaný modul | stejné bajty, otisky se počítají znovu |
-| `SQUASH_GEN2_STEP_GC_PAUSE=1` | automatický úklid paměti až mezi kroky | žádná hodnota se nemění |
+| `SQUASH_GEN2_STEP_GC_PAUSE=1` | automatický úklid paměti až mezi kroky (příkaz `audit` ho od CP-034 zapíná sám, `0` vypne) | žádná hodnota se nemění |
 | `SQUASH_GEN2_SHARED_FIELD_SETS=1` | stejné množiny názvů polí drží jen jednou | jen úspora paměti |
 | `SQUASH_GEN2_COMPACT_HISTORY=1` | stejné hodnoty rozehraného okna drží jen jednou | jen úspora paměti, jednomu procesu ji sníží na polovinu, bez něj tři přesáhnou 8 GiB |
 
@@ -36,7 +37,8 @@ Audit bez přepínačů ji ukáže, protože počítá v Pythonu. Proto:
 - **rychlá varianta** pro běžnou kontrolu kariéry, po obnově ze zálohy nebo při vývoji,
 - **varianta bez přepínačů** jako rozhodující důkaz, hlavně po změně modulu.
 
-Přepínače, které v Replay znovu používají už prokázané výsledky, sem nepatří.
+Přepínače, které v Replay znovu používají výsledky prokázané jinde, sem nepatří. Otisk a body dohraného turnaje si
+Replay od CP-034 pamatuje sám, ale jen z vlastního výpočtu a s porovnáním celého obsahu při každém použití.
 
 ## Měření
 

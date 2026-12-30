@@ -594,6 +594,10 @@ def main():
     if args.action == "audit":
         # The proof of a career does not depend on how the career was played.
         performance_profile.leave_out(os.environ)
+        # Only when unused memory is looked for changes, never a value. This
+        # process does nothing else, so no other request has to wait for it.
+        if not os.environ.get("SQUASH_GEN2_STEP_GC_PAUSE"):
+            os.environ["SQUASH_GEN2_STEP_GC_PAUSE"] = "1"
         configure_internal_runtime()
         from beta_engine.experiment_gen2.l5audit import replay_audit
         from beta_engine.experiment_gen2.l5store import L5Store

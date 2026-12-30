@@ -1,0 +1,90 @@
+"""``edition_results`` of a real finished ranked Edition with kept digests and awards."""
+from contextlib import nullcontext
+from types import SimpleNamespace
+
+import pytest
+
+from beta_engine.domain.tournaments import calendar_tour
+from beta_engine.domain.tournaments import inspection_inputs as inputs
+from beta_engine.domain.tournaments.native_canonical_knockout import (
+    NativeCanonicalDrawBinding,
+    NativeCanonicalRoundSchedule,
+    NativeCanonicalTournamentResult,
+)
+from tests.application import test_canonical_knockout_feeders as feeders
+
+
+@pytest.fixture(scope="module")
+def text(tmp_path_factory):
+    source = feeders.fax_inputs.fax_source.__wrapped__(tmp_path_factory)
+    ranking = feeders.fax_inputs.ranking_snapshot(feeders.fax_inputs.PLAYERS)
+    plan, matches, *_ = feeders.played(feeders.feeder_plan(source, ranking, 24, authored_points=True))
+    draw, given = plan.source.draw, plan.source.draw_input
+    main = draw.main.bracket_size.bit_length() - 1
+    qualification = draw.qualification_brackets[0].bracket_size.bit_length() - 1
+    return NativeCanonicalTournamentResult(
+        schema_version="native_canonical_tournament_result.v2",
+        run_id=draw.run_id, branch_id=draw.branch_id, tournament_id=draw.event_id,
+        week=matches[-1].week, command_id="c", source_saved_head=plan.source_saved_revision_id,
+        source_checkpoint_fingerprint="0" * 64, seed=1, operator_label="o", audit_reason="r",
+        request_fingerprint="1" * 64, edition_authority_fingerprint="2" * 64,
+        entrant_ids=tuple(sorted((*given.direct_main_player_ids, *given.wild_card_player_ids,
+                                  *given.qualification_player_ids))),
+        matches=tuple(sorted(matches, key=lambda m: m.match_id)), draw=draw,
+        binding=NativeCanonicalDrawBinding.from_plan(plan, NativeCanonicalRoundSchedule(
+            qualification=tuple(range(1, qualification + 1)),
+            main=tuple(range(qualification + 1, qualification + 1 + main)))),
+    ).model_dump_json()
+
+
+@pytest.fixture
+def event(text):
+    return lambda: NativeCanonicalTournamentResult.model_validate_json(text)
+
+
+@pytest.fixture
+def results(monkeypatch, event):
+    monkeypatch.setattr(calendar_tour, "is_canonical_edition", lambda _: True)
+    first = event()
+    authority = SimpleNamespace(
+        tournament_fingerprint=first.fingerprint, execution_fingerprint=first.edition_authority_fingerprint,
+        canonical_binding=first.binding, draw=first.draw,
+        edition=SimpleNamespace(ranked=True, fingerprint="3" * 64, week=first.week, validity_weeks=61),
+    )
+
+    def read(value, memo=None):
+        with inputs.inspection_inputs(terminal_digests=memo) if memo is not None else nullcontext():
+            return calendar_tour.edition_results(authority, value)
+
+    return read
+
+
+def test_kept_awards_give_the_same_results_as_a_complete_calculation(results, event, monkeypatch):
+    expected = results(event())
+    assert len(expected) > 30 and sum(row.main_points for row in expected) > 0
+    memo, built = inputs.TerminalDigests(), []
+    original = NativeCanonicalTournamentResult.ranking_awards.func
+    monkeypatch.setattr(NativeCanonicalTournamentResult.ranking_awards, "func",
+                        lambda value: built.append(1) or original(value))
+    same = event()
+    assert results(same, memo) == results(same, memo) == results(event(), memo) == expected
+    assert (len(built), memo.misses, memo.hits) == (1, 1, 2)
+
+
+def test_changed_awards_are_calculated_again_even_on_the_same_edition(results, event):
+    expected, memo, value = results(event()), inputs.TerminalDigests(), event()
+    value.ranking_awards[0].__dict__["ranking_points_awarded"] = 9999
+    assert results(value, memo) == expected
+    (awards, _), = memo._awards.values()
+    awards[0].__dict__["ranking_points_awarded"] = 9999
+    assert results(value, memo) == results(event(), memo) == expected
+
+
+def test_a_changed_match_is_refused_with_warm_digests(results, event):
+    memo, value = inputs.TerminalDigests(), event()
+    results(value, memo)
+    result = value.matches[0].result
+    result.__dict__["winner_player_id"], result.__dict__["loser_player_id"] = (
+        result.loser_player_id, result.winner_player_id)
+    with pytest.raises(ValueError, match="differs from its exact terminal source"):
+        results(value, memo)

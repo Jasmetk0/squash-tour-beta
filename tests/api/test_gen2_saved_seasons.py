@@ -196,6 +196,30 @@ def test_an_append_reads_only_the_new_transitions(store):
     assert store.counters.blobs_read - reads - carried == carried + 4  # the four known closed rows
 
 
+def test_an_execute_that_leaves_the_head_alone_reads_nothing_again(store):
+    rt = _head(store, "saved", 5)
+    reader = SavedSeasons()
+    assert reader.project(rt, ()) == (0, 1)
+    digest = rt.closed[NAME].element_digests(store)[0]
+
+    def draft():
+        with store.db:
+            store.db.execute("CREATE TABLE IF NOT EXISTS draft_rows (x)")
+            store.db.execute("INSERT INTO draft_rows VALUES (1)")
+
+    reads = store.counters.blobs_read
+    for _ in range(2):
+        _appended(reader, rt, lambda: rt, write=draft)
+        assert reader.project(rt, ()) == (0, 1)
+    assert store.counters.blobs_read == reads
+    draft()  # nobody vouches for a write outside an append
+    _appended(reader, rt, lambda: rt, write=draft)
+    with store.db:
+        store.db.execute("UPDATE l5_blobs SET body=zeroblob(4) WHERE digest=?", (digest,))
+    with pytest.raises(G2IntegrityError):
+        reader.project(rt, ())
+
+
 @pytest.mark.parametrize("case", ("before", "failed", "external", "restored"))
 def test_only_the_own_successful_append_is_carried(store, case):
     rt = _head(store, "saved", 5)

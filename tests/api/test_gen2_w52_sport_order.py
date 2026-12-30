@@ -1,0 +1,102 @@
+"""Compare the two server-owned packages using the same sport-rng.v3 stream."""
+
+import json
+import subprocess
+import sys
+from contextlib import closing
+from hashlib import sha256
+from itertools import chain
+from time import perf_counter
+
+import pytest
+
+
+def _read_sport(path, run, branch):
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+    configure_internal_runtime()
+    from beta_engine.domain.canonical_records import canonical_bytes
+    from beta_engine.experiment_gen2 import history_lookup
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store, _event_model
+
+    def digest(value):
+        return sha256(canonical_bytes(value)).hexdigest()
+
+    with closing(L5Store(path, run_id=run)) as store, closing(L5Runtime.open(store, run, branch, pointer=branch)) as rt:
+        assert rt.world.weekly_rng == "sport-rng.v3"
+        archived = (history_lookup.decode_event(history_lookup.read(rt.sink, key), _event_model)
+                    for key in rt.closed["cp.events"].element_digests(rt.sink))
+        matches = []
+        for event in chain(archived, rt.cp.events):
+            for match in getattr(event, "accepted", ()):
+                result = match.result
+                assert result.rally_log and result.timeline_log and result.stamina_log
+                # No stripping of hashes or identities from the actual result.
+                matches.append((match.match_id, match.seed, digest(result.model_dump(mode="json")),
+                                digest(result.rally_log.model_dump(mode="json")), len(result.rally_log.events)))
+        rankings = []
+        for ordinal in range(rt.state.week.ordinal + 1):
+            snapshot = rt.ranking_at(ordinal)
+            rows = [(row.player_id, row.points, len(row.counted_results)) for row in snapshot.rows]
+            rankings.append(digest(rows))
+        players = [player.model_dump(mode="json") for player in rt.lifecycle[max(rt.lifecycle)].players]
+        return {
+            "head": rt.head_id, "root": rt.head_root, "active_events": len(rt.windows["cp.events"].objs),
+            "closed_events": rt.windows["cp.events"].base, "closed_results": rt.closed["tour.results"].base,
+            "sport": {"matches": matches, "rankings": rankings, "players": digest(players)},
+        }
+
+
+def _inspect(career):
+    result = subprocess.run(
+        [sys.executable, "-m", __name__, str(career.database), career.run, career.source],
+        check=True, stdout=subprocess.PIPE, text=True, timeout=1_200,
+    )
+    return json.loads(result.stdout)
+
+
+def _play(directory, key, *, chronological):
+    from beta_engine.experiment_gen2 import managed_profiles, managed_w52_campaign, native_creation
+    from tests.api.test_gen2_ordinary_template_best_n import _play_segment, _replay_from_root
+    from tests.support.gen2_native import NativeCareer
+
+    directory.mkdir()
+    database = directory / "career.sqlite"
+    profile = managed_profiles.resolve_profile(key)
+    request = managed_w52_campaign.selection(profile.clock, chronological=chronological)
+    options = dict(name="Synthetic native W52", clock=profile.clock, generation=profile.generation,
+                   weekly_rng="sport-rng.v3", edition_package=managed_profiles.package(profile))
+    preview = native_creation.create(database, **options)
+    opening = native_creation.create(database, **options, confirmation=preview["preview_fingerprint"])
+    career = NativeCareer(database, opening)
+    started = perf_counter()
+    saved = _play_segment(career, request, 1, 26, career.root)
+    elapsed = perf_counter() - started
+    record = _inspect(career)
+    assert record["head"] == saved["saved_head_revision_id"]
+    sport = record.pop("sport")
+    assert len(sport["rankings"]) == 26
+    assert len({row[0] for row in sport["matches"]}) == len(sport["matches"]) == 487
+    assert {row[0] for row in sport["matches"]} == set(saved["matches"])
+    print(key, record, "play_seconds", elapsed, "bytes", database.stat().st_size,
+          "rallies", sum(row[-1] for row in sport["matches"]), flush=True)
+    _replay_from_root(career, saved, timeout=1_200)
+    assert _inspect(career) == {**record, "sport": sport}
+    return record, sport
+
+
+@pytest.mark.long_season
+def test_chronological_order_closes_w52_results_without_changing_v3_sport(tmp_path):
+    from beta_engine.experiment_gen2.managed_profiles import W52_CAMPAIGN, W52_CHRONOLOGICAL
+
+    old, legacy = _play(tmp_path / "id", W52_CAMPAIGN, chronological=False)
+    new, ordered = _play(tmp_path / "ordered", W52_CHRONOLOGICAL, chronological=True)
+    assert old["root"] != new["root"]
+    assert old["closed_results"] == 0 and new["closed_results"] == 3
+    assert new["active_events"] < old["active_events"]
+    assert new["closed_events"] > old["closed_events"]
+    assert legacy == ordered
+
+
+if __name__ == "__main__":
+    print(json.dumps(_read_sport(*sys.argv[1:])))

@@ -1,5 +1,8 @@
 """Another Branch of the open career takes over the events that both share."""
 
+import gc
+import weakref
+
 import pytest
 
 from beta_engine.experiment_gen2 import history_lookup, verified_heads
@@ -24,7 +27,8 @@ def test_a_switch_between_branches_decodes_no_shared_event_again(tmp_path, monke
 
     monkeypatch.setattr(history_lookup, "decode_checkpoint_event", decode)
     root = tmp_path / "owned"
-    with serve_app_inprocess(root) as (_, client, __):
+    pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
+    with serve_app_inprocess(root) as (app, client, __):
         parent = create(client, "Dvě větve", "synthetic-w52-w4-v1", "create-switch")
         url = route(parent, "calendar-tour")
         _advance(client, url, "parent-w2")
@@ -41,7 +45,12 @@ def test_a_switch_between_branches_decodes_no_shared_event_again(tmp_path, monke
         warm = _views(client, urls)
         assert bool(decoded) is (mode == "off")
         _advance(client, urls[1], "child-w4")
+        _advance(client, urls[1], "child-w5", save=False)  # a Working Draft waits in the journal
+        left = weakref.ref(app.state.active[1].state.gen2)
         moved = _views(client, urls)
-        assert moved[0] == warm[0] and moved[1]["state"]["week"]["week"] == 4
+        if mode == "off":
+            gc.collect()
+        assert left() is None  # the career that was left is not kept
+        assert moved[0] == warm[0] and moved[1]["state"]["week"]["week"] == 5 and moved[1]["draft_version"] == 1
     with serve_app_inprocess(root) as (_, client, __):
         assert _views(client, urls) == moved

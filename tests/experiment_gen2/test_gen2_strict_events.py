@@ -101,6 +101,38 @@ def test_a_changed_event_is_decoded_from_its_text(career, decodes):  # noqa: F81
             assert _window(rt) == expected
 
 
+def test_an_equal_event_built_again_is_not_lent(career, decodes):  # noqa: F811
+    with closing(L5Store(career.path, run_id=career.run)) as store, _opened(career, store) as rt:
+        window = rt.windows["cp.events"]
+        window.objs[-1] = window.objs[-1].model_copy()
+        assert set(strict_events.events_of(rt)[0]) == set(window.digests[:-1])
+
+
+def test_nothing_derived_before_a_load_outlives_it(career, decodes):  # noqa: F811
+    with closing(L5Store(career.path, run_id=career.run)) as store, _opened(career, store) as rt:
+        rt.tour_view()
+        with rt._step_scope():
+            rt._persist[0]["tournaments"]["derived"] = ((), "before")
+        kept = rt._persist
+        rt.restore(_ancestor(rt, 1)[0], "rev-restored")
+        assert rt._persist is not kept and "derived" not in (rt._persist or ({"tournaments": {}},))[0]["tournaments"]
+
+
+def test_a_page_of_an_older_revision_decodes_nothing_again(career, decodes, monkeypatch):  # noqa: F811
+    from beta_engine.experiment_gen2 import saved_reader
+
+    monkeypatch.setenv(saved_reader.FLAG, "1")
+    with closing(L5Store(career.path, run_id=career.run)) as store, _opened(career, store) as rt:
+        target = _ancestor(rt, 2)
+        decodes.clear()
+        with saved_reader.saved_reader(rt, rt.branch_id, rt.pointer_id, target) as reader:
+            shown = _window(reader)
+        assert decodes == []
+        saved_reader.drop(rt)
+        with runtime_l5.historical_reader(rt, rt.branch_id, rt.pointer_id, target, semantic=True) as strict:
+            assert decodes and shown == _window(strict)
+
+
 @pytest.mark.parametrize("damage", ["UPDATE l5_blobs SET body=x'00' WHERE digest=?", "DELETE FROM l5_blobs WHERE digest=?"])
 def test_a_lent_event_never_hides_damage(career, decodes, damage):  # noqa: F811
     with closing(L5Store(career.path, run_id=career.run)) as store:

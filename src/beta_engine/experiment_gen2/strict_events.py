@@ -36,3 +36,14 @@ def events_of(rt):
     events = {digest: event for digest, event in zip(window.digests, window.objs, strict=True)
               if noted.get(digest) == id(event)}
     return (events, rt._field_sets) if events else None
+
+
+def handed_over(rt):
+    """``events_of`` a career that closes next, for the load that follows."""
+    loan = events_of(rt)
+    if loan is not None:
+        # Its close would return the frozen heap to the collector, and the load
+        # would walk every lent model for nothing: they are acyclic. The career
+        # drops its own cycles instead. A load that fails still unfreezes.
+        rt.borrows_heap = True
+    return loan

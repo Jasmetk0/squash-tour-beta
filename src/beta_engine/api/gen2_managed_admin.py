@@ -459,9 +459,9 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         if active is None or active[0] != key:
             decoded = None
             if tour and active is not None and active[0][0] == run_id and hasattr(active[1].state, "gen2"):
-                from beta_engine.experiment_gen2.strict_events import events_of
+                from beta_engine.experiment_gen2.strict_events import handed_over
 
-                decoded = events_of(active[1].state.gen2)  # another Branch of the same career
+                decoded = handed_over(active[1].state.gen2)  # another Branch of the same career
             active = app.state.active = None
             await app.state.lifespan.aclose()
             ledger_run_id = opened.sporting_run_id

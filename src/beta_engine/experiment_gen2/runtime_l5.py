@@ -577,6 +577,8 @@ class L5Runtime(L2Runtime):
     def _load_head(self, *, semantic, head=None):
         self._discard_retained_terminal_projections()
         self._half_adopted = False  # Everything below is decoded again from the store.
+        # Lent events are the same objects as before a Restore, so what was derived from them would be found again.
+        self._persist = None
         with self._adopting(durable=True):
             self._load_saved_head(semantic=semantic, head=head)
 
@@ -2635,6 +2637,8 @@ class L5Runtime(L2Runtime):
 
             saved_reader.drop(self)
         super().close()
+        if self.borrows_heap:
+            self.cp_hash = self.receipt_ids = None  # they refer back to this runtime, and nothing collects it
         self._digests = {}
         self._ranking_results = {}
         self.public_admissions = {}  # command -> (portfolio, row digest, public part)

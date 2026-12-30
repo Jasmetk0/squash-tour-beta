@@ -95,10 +95,75 @@ def _read(file, operations):
     yield footer[1]
 
 
+def sealed(path, case_hash, operations):
+    """Check coverage and seal before considering a leg completed."""
+    if not operations:
+        return False
+    try:
+        with path.open("rb") as file:
+            frames = _read(file, operations)
+            for _ in operations:
+                next(frames)
+            return next(frames) == case_hash
+    except (OSError, ValueError, TypeError, RecursionError, StopIteration):
+        return False
+
+
+# Prefer the observation that explains a changed downstream digest. Every
+# field still participates in equality. The search order only selects the
+# first explanation when a single command changes several fields at once.
+_PRIORITY = (
+    "owner",
+    "request",
+    "match_order",
+    "matches",
+    "seed",
+    "result",
+    "rally_log",
+    "events",
+    "rally_index",
+    "rally_seed",
+    "ranking",
+    "players",
+    "state",
+)
+
+
+def _priority(key):
+    return (_PRIORITY.index(key) if key in _PRIORITY else len(_PRIORITY), key)
+
+
+def _location(payload, path):
+    parts = [key.replace("~1", "/").replace("~0", "~") for key in path.split("/")[1:]]
+    if (
+        len(parts) < 2
+        or parts[0] != "matches"
+        or not isinstance(payload.get("matches"), dict)
+    ):
+        return {}
+    mid = parts[1]
+    result = dict(match=mid)
+    receipt = payload.get("receipt")
+    if isinstance(receipt, dict) and isinstance(receipt.get("slot"), int):
+        result["slot"] = receipt["slot"]
+    if parts[2:5] == ["result", "rally_log", "events"] and len(parts) > 5:
+        try:
+            event = payload["matches"][mid]["result"]["rally_log"]["events"][
+                int(parts[5])
+            ]
+            if isinstance(event, dict):
+                for name in ("set_number", "rally_in_set", "rally_index"):
+                    if type(event.get(name)) is int:
+                        result[name] = event[name]
+        except (KeyError, IndexError, TypeError, ValueError):
+            pass
+    return result
+
+
 def _difference(a, b, path=""):
     if type(a) is type(b):
         if isinstance(a, dict):
-            for key in sorted(a.keys() | b.keys()):
+            for key in sorted(a.keys() | b.keys(), key=_priority):
                 loc = path + "/" + key.replace("~", "~0").replace("/", "~1")
                 if key not in a or key not in b:
                     return loc, a.get(key, MISSING), b.get(key, MISSING)
@@ -165,6 +230,7 @@ def compare(a, b, case_hash, operations, *, eager=False):
                             index=i,
                             operation=op,
                             path=path,
+                            location=_location(left_frame[2], path),
                             missing="expected"
                             if expected is MISSING
                             else "actual"

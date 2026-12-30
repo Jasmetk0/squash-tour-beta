@@ -47,7 +47,12 @@ def compact(report):
         result["order"] = "".join(p["order"] for p in pairs)
         result["diff_s"] = [p["diff_s"] for p in pairs]
         if pairs[-1].get("first"):
-            result["first"] = select(pairs[-1]["first"], "index operation path")
+            first = pairs[-1]["first"]
+            result["first"] = {
+                k: first[k]
+                for k in ("index", "operation", "path", "location")
+                if k in first
+            }
         if "decode_benchmark_s" in pairs[0]:
             result["decode_p50_s"] = {
                 key: median(s for p in pairs for s in p["decode_benchmark_s"][key])
@@ -61,6 +66,9 @@ def compact(report):
         result["trace_sizes"] = traces
         result["exit_codes"] = [
             [pair["runs"][s].get("exit_code") for s in pair["order"]] for pair in pairs
+        ]
+        result["leg_outcomes"] = [
+            [pair["runs"][s].get("reason") for s in pair["order"]] for pair in pairs
         ]
         if item["status"] == "PASS":
             if len(pairs) != item["expected_pairs"] or len(traces) != 1:
@@ -76,6 +84,16 @@ def compact(report):
             result["first_slow"] = (
                 perf["first_slow"]["operation"] if perf["first_slow"] else None
             )
+            result["wall_p95_AB"] = [perf["wall_s"][s]["p95"] for s in "AB"]
+            result["wall_ratio"] = perf["wall_s"]["ratio"]
+            result["week2"] = next(
+                (
+                    row["wall_s"]
+                    for row in perf["operations"]
+                    if row["operation"] == "week2"
+                ),
+                None,
+            )
             result["p50_AB"] = {
                 name: [perf[name][side]["p50"] for side in "AB"]
                 for name in (
@@ -83,6 +101,7 @@ def compact(report):
                     "operations_wall_s",
                     "operations_capture_s",
                     "sample_wall_s",
+                    "processes_total",
                     "tree_cpu_s",
                     "tree_peak_rss_bytes",
                     "tree_peak_commit_bytes",
@@ -106,6 +125,8 @@ def collect(names):
         entry.update(
             environment=key,
             refs=[context[side]["sha"] for side in "AB"],
+            profiles=[context[side]["profile"] for side in "AB"],
+            fault=context["fault"],
             trees=[context[side]["tree"] for side in "AB"],
         )
         manifest["cases"][name] = entry

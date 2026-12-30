@@ -184,6 +184,7 @@ class Cup:
         from tests.support.gen2_legacy_rng import CUP, step
         from .scenario import READS
 
+        self.request = None
         if op == "create":
             return self._open()
         if op in READS:
@@ -226,9 +227,12 @@ class Cup:
                 raise Unsupported("fewer than four eligible entrants")
             options["data"] = {"player_ids": self.entrants}
         # Negative control on a real execution path, confined to B's own input.
-        if fault == "command" and op == "semis":
-            options["seed"] = 232
-        reply = step(rt, action, f"y-{index}", **options)
+        options["seed"] = 232 if fault == "command" and op == "semis" else 231
+        name = f"y-{index}"
+        # Retain exactly what is handed to the shared command builder. A
+        # different input can produce the same scores and accepted logs.
+        self.request = {"action": action, "name": name, **options}
+        reply = step(rt, action, name, **options)
         require(rt.head_id == before[0] and rt.pending, "execute published before Save")
         rid = f"y-save-{index}"
         rt.save(rid)
@@ -297,6 +301,7 @@ class Cup:
             owner={"run": self.run, "branch": self.pointer},
             revision=rt.header,
             state=rt.state.model_dump(mode="json"),
+            request=self.request,
             receipt=result,
             players=[p.model_dump(mode="json") for p in rt.cp.players],
             checkpoint=rt.cp_fp,

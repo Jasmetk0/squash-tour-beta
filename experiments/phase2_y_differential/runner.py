@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 from .build import WORK, child_env, snapshot
-from .compare import compare, decode, digest, encode
+from .compare import compare, decode, digest, encode, sealed
 from .supervisor import run_process
 
 MODULE = "experiments.phase2_y_differential"
@@ -85,7 +85,9 @@ def execute(folder, root, case, build, fault, limits):
                 ):
                     raise ValueError("bad timing sample")
                 samples.append(sample)
-            complete = trace.is_file() and not file.read(1)
+            complete = not file.read(1) and sealed(
+                trace, digest(case), case["operations"]
+            )
     except (OSError, ValueError):
         pass
     run.update(samples=samples, status=classify(run, complete))
@@ -99,8 +101,17 @@ def diagnose(a, b, runs, case, *, eager=False):
         if run["status"] != "PASS":
             result = dict(status=run["status"], reason=run["reason"], first=None)
             if result["status"] == "FAIL":
+                index = len(run["samples"])
+                operation = (
+                    case["operations"][index]
+                    if index < len(case["operations"])
+                    else "integrity"
+                )
                 result["signature"] = dict(
-                    oracle=run["excerpt"].strip(), after=len(run["samples"])
+                    oracle=run["excerpt"].strip(), operation=operation, after=index
+                )
+                result["first"] = dict(
+                    index=index, operation=operation, oracle=run["excerpt"].strip()
                 )
             return result
     delta = compare(a, b, digest(case), case["operations"], eager=eager)

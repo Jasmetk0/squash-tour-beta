@@ -103,3 +103,38 @@ machine, equal fingerprints after all 524 actions:
 | Pages after a save | 132 / 132 s | 91 s |
 | of these, both pages of the 56 week transitions | 78 / 79 s | 23 s |
 | Peak PSS of all processes | 4,181 / 4,296 MiB | 4,143 MiB |
+
+## Long careers: decisions of the second format and dates of all planned Editions
+
+The same weeks were profiled in season 2 of a career with 75 planned Editions and in
+season 6 of one with 750. The pages after a Save grew most, and most of it in the Entry
+overview:
+
+- In the second result format (opt-in for new careers) the list of a drawn Edition stays in
+  the decision before its Draw. Every overview decoded all these decisions again.
+  `shown_decisions.py` now keeps the shown columns, the identity of each complete list and
+  the closed rows, under the rule already used for the first format: an archived row is
+  authenticated again each time, and only the exact row is answered from what was kept.
+- Every overview and every Preview resolved the Entry dates of all planned Editions again,
+  several times. `PortfolioEdition.dates()` now resolves them once per Edition object. A copy
+  with another timing is another object. Nothing is stored on the Edition itself.
+
+Season 6, 47 actions over HTTP, second format, `fast`, Linux with 4 cores, order old, new,
+new, old, equal stored roots after all 47 actions:
+
+| | Old | New |
+|---|---:|---:|
+| All | 49.2 / 48.9 s | 44.9 / 46.7 s |
+| Pages after a save | 12.6 / 12.6 s | 9.3 / 9.5 s |
+| Pages after an execute | 7.5 / 7.3 s | 7.0 / 7.1 s |
+| Previews, executes and saves | 29.1 / 29.0 s | 28.6 / 30.1 s |
+| Peak of the main process | 1,915 / 1,956 MiB | 1,951 / 1,956 MiB |
+
+A career in the first format gets the dates only; that share was not measured on its own.
+
+An independent review found that a first version accepted one kind of inconsistent evidence
+the old code refused: a closed Edition still listed in the last decision while neither its
+own decision nor the closing one mentions it. It is refused again and has a test that fails
+without the check. The package fingerprint is still computed for every overview (about
+65 ms with ten planned seasons), because the code asks for no cache
+across Saved heads.

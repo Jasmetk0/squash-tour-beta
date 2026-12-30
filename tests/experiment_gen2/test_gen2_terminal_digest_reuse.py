@@ -417,3 +417,68 @@ def test_a_replay_keeps_its_own_digests_unless_told_otherwise(monkeypatch):
     monkeypatch.setenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", "0")
     assert rt._terminal_digests() is None
 
+
+
+def counted_guards(monkeypatch):
+    calls, original = [], inputs._text_guard
+    monkeypatch.setattr(inputs, "_text_guard", lambda r: calls.append(id(r)) or original(r))
+    # The guard itself is part of what is kept, so read the replaced one everywhere.
+    monkeypatch.setattr(inputs, "model_writer", lambda: None)
+    return calls
+
+
+def test_a_deferred_memo_compares_the_same_matches_once_more_at_the_end(monkeypatch):
+    calls = counted_guards(monkeypatch)
+    memo = inputs.TerminalDigests(deferred=True)
+    value = event(row(11), row(9))
+    with inputs.inspection_inputs(terminal_digests=memo):
+        expected = inputs.tournament_digest(value)
+    assert expected == full(value) and len(calls) == 2
+    for _ in range(5):
+        with inputs.inspection_inputs(terminal_digests=memo):
+            assert inputs.tournament_digest(value) == expected
+        memo.release_unused()
+    assert (memo.hits, len(calls)) == (5, 2)
+    memo.release_unused()  # a week without this Edition
+    assert len(calls) == 4 and not memo._held
+    memo.settle()
+    assert len(calls) == 4
+    # Used again later, it is compared at once, because it is no longer held.
+    with inputs.inspection_inputs(terminal_digests=memo):
+        assert inputs.tournament_digest(value) == expected
+    assert len(calls) == 6
+
+
+@pytest.mark.parametrize("end", ["settle", "release_unused", "clear"])
+def test_a_match_changed_while_it_is_held_never_ends_well(end):
+    memo = inputs.TerminalDigests(deferred=True)
+    value = event(row(11), row(9))
+    digest(memo, value)
+    memo.release_unused()
+    value.matches[1].points["Hráč"].append(1.0)
+    with pytest.raises(ValueError, match="Match changed after its Edition"):
+        getattr(memo, end)()
+
+
+def test_a_held_edition_is_checked_before_it_is_evicted():
+    memo = inputs.TerminalDigests(limit=1, deferred=True)
+    value = event(row(11))
+    digest(memo, value)
+    value.matches[0].points["Hráč"].append(1.0)
+    with pytest.raises(ValueError, match="Match changed after its Edition"):
+        digest(memo, event(row(9), owner="next"))
+
+
+def test_other_objects_are_compared_at_once_even_when_deferred():
+    memo = inputs.TerminalDigests(deferred=True)
+    value = event(row(11), row(9))
+    before = digest(memo, value)
+    changed = value.model_copy(deep=True)
+    changed.matches[0].points["Hráč"].append(1.0)
+    after = digest(memo, changed)
+    assert after == (full(changed), [full(r) for r in changed.matches]) and after != before
+    one_new = event(value.matches[0], row(9))
+    assert digest(memo, one_new) == before
+    memo.settle()
+    with pytest.raises(ValueError, match="at once"):
+        inputs.TerminalDigests(verify=True, deferred=True)

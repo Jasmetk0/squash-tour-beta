@@ -247,7 +247,7 @@ def replay_range(store, run_id, sporting, pointer, chain, first, last, *, progre
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
     rt = L5Runtime(store, run_id, sporting, pointer=pointer)
-    rt._replay = True
+    rt._replay = rt._settles_matches = True
     # The one-process Replay reaches a later state by execution and never verifies
     # its archive again on the way. Neither does a segment starting there.
     rt._replay_continues = first > 0
@@ -279,6 +279,8 @@ def replay_range(store, run_id, sporting, pointer, chain, first, last, *, progre
             request = store.get_json(digest)
             rt.replayed_admission = native_finals_admission.replayed(store, header, request)
             rt.execute(request, journal=False)
+            if request.get("command", {}).get("action") in {"transition", "season-transition"}:
+                rt.settle_matches(unused=True)
             steps += 1
         rt.replay_check(header, root)
         seen[rid] = root
@@ -286,6 +288,7 @@ def replay_range(store, run_id, sporting, pointer, chain, first, last, *, progre
             progress(count, rid)
     if last == len(chain) - 1 and "k27" in rt.summary:
         k27.audit_history(rt)
+    rt.settle_matches()
     rt.close()
     return steps
 

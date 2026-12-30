@@ -28,8 +28,8 @@ class TerminalDigests:
     One played Edition is fingerprinted by its last slot, by Preview and
     Execute of its confirmation and by Preview and Execute of the next
     publication. Unlike the guards of ``inspection_inputs`` this memo may
-    outlive a command, so it never holds, or trusts, an object or an identity:
-    every use snapshots the whole event again and compares the SHA-256 of
+    outlive a command, so by default it never holds, or trusts, an object or an
+    identity: every use snapshots the whole event again and compares the SHA-256 of
     everything except the matches and of each match, in order. Any nested
     mutation, reorder, addition or removal misses and takes the ordinary full
     encoding. Both are digests of the exact canonical bytes, or for a match of
@@ -42,11 +42,25 @@ class TerminalDigests:
     The point awards of a finished Edition are a pure function of the same
     content, and so are the checks made while they are put together. They are
     kept under its digest, with a digest of each award.
+
+    ``deferred`` is for a Replay in one process, which publishes the same match
+    objects again every week and gives no answer before its end. There the
+    memo keeps the matches it has digested. While an Edition still consists of
+    exactly these objects they are not compared at every use, but once more
+    when the Edition is no longer published, is dropped here, or the Replay
+    ends. A match changed in memory meanwhile then raises in ``settle`` or
+    ``release_unused``, so the owner must call both and must not report
+    success before. Every other object is compared at once, as always.
     """
 
-    def __init__(self, *, limit=128, verify=False):
+    def __init__(self, *, limit=128, verify=False, deferred=False):
+        if verify and deferred:
+            raise ValueError("Verification compares every use at once")
         self.limit = limit
         self.verify = verify
+        self.deferred = deferred
+        self._held = {}  # key -> (matches, their guards, guard), still to be compared once more
+        self._used = set()  # keys since the last ``release_unused``
         self.hits = self.misses = 0
         self._entries = OrderedDict()
         self._awards = OrderedDict()  # event digest -> (awards, their guards)
@@ -55,8 +69,36 @@ class TerminalDigests:
         return len(self._entries)
 
     def clear(self):
+        self.settle()
         self._entries.clear()
         self._awards.clear()
+
+    def settle(self):
+        """Compare every held match with what was digested, then hold none."""
+        for key in tuple(self._held):
+            self._release(key)
+
+    def release_unused(self):
+        """Settle the Editions without a use since the last call: their weeks are closed."""
+        for key in self._held.keys() - self._used:
+            self._release(key)
+        self._used.clear()
+
+    def _release(self, key):
+        matches, guards, guard = self._held.pop(key, ((), (), None))
+        if any(guard(row) != expected for row, expected in zip(matches, guards)):
+            raise ValueError("Match changed after its Edition was digested")
+
+    def _hold(self, key, matches, guards, guard):
+        if self.deferred:
+            self._release(key)
+            self._held[key] = (matches, guards, guard)
+            self._used.add(key)
+
+    def _holds(self, key, matches, guard):
+        held = self._held.get(key)
+        return (held is not None and held[2] is guard and len(held[0]) == len(matches)
+                and all(a is b for a, b in zip(held[0], matches)))
 
     def awards(self, digest, build):
         """``build()`` for the event with this digest of its complete current content."""
@@ -82,19 +124,24 @@ class TerminalDigests:
         if known is None or len(known[1]) != len(matches):
             self.misses += 1
             return None
-        for row, expected in zip(matches, known[2]):
-            if guard(row) != expected:
-                self.misses += 1
-                return None
+        if self._holds(key, matches, guard):
+            self._used.add(key)
+        else:
+            for row, expected in zip(matches, known[2]):
+                if guard(row) != expected:
+                    self.misses += 1
+                    return None
+            self._hold(key, matches, known[2], guard)
         self._entries.move_to_end(key)
         self.hits += 1
         return known
 
-    def remember(self, key, digest, rows, guards):
+    def remember(self, key, digest, rows, guards, matches, guard):
         self._entries[key] = (digest, rows, guards)
         self._entries.move_to_end(key)
+        self._hold(key, matches, guards, guard)
         while len(self._entries) > self.limit:
-            self._entries.popitem(last=False)
+            self._release(self._entries.popitem(last=False)[0])
 
 
 class DrawPlans:
@@ -482,7 +529,7 @@ def _exact_tournament_digest(event, cache, *, guard=None):
         same = ordinary and "match_guard" not in cache
         guards = rows if same else tuple(map(guard, event.matches))
         if memo is not None:
-            memo.remember(key, result, rows, guards)
+            memo.remember(key, result, rows, guards, event.matches, guard)
     else:
         result, rows, guards = known
     remaining = cache.get("remaining")

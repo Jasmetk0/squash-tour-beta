@@ -419,6 +419,7 @@ class L5Runtime(L2Runtime):
     native_fax_reference = None
     _native_writer = None
     _terminal_digest_memo = None
+    _settles_matches = False  # only a Replay whose owner calls ``settle_matches`` before it reports success
     _content_guard = None
     _draw_plan_memo = None
     _schedule_reuse = None  # see schedule_reuse.py
@@ -529,7 +530,8 @@ class L5Runtime(L2Runtime):
 
         Opt-in for a live career. A Replay always keeps them: it publishes the
         same finished Editions again at every Week Transition, and what it
-        keeps it has calculated itself. ``0`` calculates each one again.
+        keeps it has calculated itself. ``0`` calculates each one again. Where
+        the owner settles them, unchanged objects are compared once at the end.
         """
         mode = os.environ.get("SQUASH_GEN2_TERMINAL_DIGEST_REUSE") or ("1" if self._replay else None)
         if mode not in {"1", "verify"}:
@@ -538,8 +540,15 @@ class L5Runtime(L2Runtime):
         if mode == "verify" and getattr(self._native_writer, "model", None) is None:
             raise RuntimeError("Requested verification requires the compiled model encoder")
         if memo is None or memo.verify != (mode == "verify"):
-            memo = self._terminal_digest_memo = TerminalDigests(verify=mode == "verify")
+            memo = self._terminal_digest_memo = TerminalDigests(
+                verify=mode == "verify", deferred=mode == "1" and self._replay and self._settles_matches)
         return memo
+
+    def settle_matches(self, *, unused=False):
+        """Compare the matches a Replay has taken over between weeks once more; see TerminalDigests."""
+        memo = self._terminal_digest_memo
+        if memo is not None:
+            memo.release_unused() if unused else memo.settle()
 
     def _draw_plans(self):
         """Opt-in Draw plans, reused only for equal current inputs. A Replay builds its own."""

@@ -78,3 +78,52 @@ def test_filling_the_released_position_keeps_the_existing_bye(withdrawn):
     assert after.direct_main_player_ids.count("reserve") == 1
     assert withdrawn not in after.direct_main_player_ids + after.wild_card_player_ids
     assert TournamentDrawInputAuthority.model_validate_json(after.model_dump_json()) == after
+
+
+@pytest.mark.parametrize("entrants,physical", [(3, 4), (4, 4), (5, 8), (7, 8), (8, 8)])
+@pytest.mark.parametrize("alternate", [None, "reserve"])
+def test_q_winner_replacement_then_wc_release_preserves_each_seat(entrants, physical, alternate):
+    capacity = TournamentEntryFieldCapacity.for_main_entrant_count(
+        main_entrant_count=entrants, qualification_draw_size=2, qualifier_spots=1, wild_card_slots=1,
+    )
+    assert (capacity.main_draw_size, capacity.bye_slots) == (physical, physical - entrants)
+    seeds = ("a",) if physical == 4 else ("a", "b")
+    first = _initial(0, q_wc=False).model_copy(update={
+        "capacity": capacity, "direct_main_player_ids": tuple("abcdef"[:entrants - 2]),
+        "main_seed_count": len(seeds), "main_seed_player_ids": seeds,
+    })
+    original = TournamentDrawInputAuthority.model_validate_json(first.model_dump_json())
+
+    def release_q(previous, replacement, source):
+        return TournamentDrawInputAuthorityBuilder.build_frozen_ordinary_fallback(
+            previous=previous, command_id="release-q", withdrawn_player_id="qa",
+            vacated_qualifier_placeholder_id="Q1", vacated_main_seed_number=None,
+            replacement_source_authority_fingerprint=source * 64, replacement_player_id=replacement,
+            create_bye=replacement is None,
+        )
+
+    q = release_q(original, alternate, "1")
+    assert q.schema_version == "tournament_draw_input_authority.v8"
+    assert q.direct_main_player_ids == original.direct_main_player_ids + ((alternate,) if alternate else ())
+    assert q.wild_card_player_ids == ("wc",)
+    with pytest.raises(ValueError, match="already released"):
+        release_q(q, None, "2")
+    with pytest.raises(ValueError, match="already active"):
+        release_q(original, "qb", "3")
+
+    wc = _fallback(q, "wc")
+    assert wc.schema_version == "tournament_draw_input_authority.v9"
+    assert wc.released_wild_card_slot_ordinals == (1,)
+    assert not wc.wild_card_player_ids
+    with pytest.raises(ValueError, match="one active"):
+        _fallback(wc, "wc")
+    for step, late in ((q, int(alternate is None)), (wc, 1 + int(alternate is None))):
+        assert step.capacity == capacity
+        assert step.released_qualifier_placeholder_ids == step.qualifier_placeholder_ids == ("Q1",)
+        assert step.qualification_player_ids == original.qualification_player_ids
+        assert step.late_bye_count == late
+        assert len(step.direct_main_player_ids + step.wild_card_player_ids) == entrants - late
+        assert TournamentDrawInputAuthority.model_validate_json(step.model_dump_json()).fingerprint == step.fingerprint
+        duplicate = step.model_copy(update={"released_qualifier_placeholder_ids": ("Q1", "Q1")})
+        with pytest.raises(ValidationError, match="must be unique"):
+            TournamentDrawInputAuthority.model_validate_json(duplicate.model_dump_json())

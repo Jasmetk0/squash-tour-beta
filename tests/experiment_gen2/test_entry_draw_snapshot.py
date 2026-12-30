@@ -111,6 +111,15 @@ def test_close_reuse_requires_exact_origin_and_still_validates_scope_and_payload
 
 @pytest.mark.parametrize("foreign", [False, True])
 def test_draw_rejects_writes_during_close_lookup(tmp_path, monkeypatch, foreign):
+    _exercise_close_lookup(tmp_path, monkeypatch, foreign=foreign)
+
+
+@pytest.mark.parametrize("damage", ["portfolio", "ranking", "edition"])
+def test_draw_rejects_mismatched_saved_close_evidence(tmp_path, monkeypatch, damage):
+    _exercise_close_lookup(tmp_path, monkeypatch, damage=damage)
+
+
+def _exercise_close_lookup(tmp_path, monkeypatch, *, foreign=False, damage=None):
     from contextlib import closing
 
     from beta_engine.experiment_gen2.l5store import L5Store
@@ -127,12 +136,26 @@ def test_draw_rejects_writes_during_close_lookup(tmp_path, monkeypatch, foreign)
         monkeypatch.setattr(portfolio, "_snapshot", lambda *_: SimpleNamespace(fingerprint="ranking"))
         monkeypatch.setattr(portfolio.legacy, "_eligible", lambda *_: ())
 
+        expected = portfolio.key(frozen().week.ordinal, "decide", 2)
+        reads = []
+
         def history(command):
-            assert command == portfolio.key(frozen().week.ordinal, "decide", 2)
-            (other if foreign else store).put_blob("changed")
-            return SimpleNamespace(result={"entry": {"portfolio": "owned", "rankings": {"a": "ranking"}}})
+            reads.append(command)
+            if damage is None:
+                (other if foreign else store).put_blob("changed")
+            owner = "foreign" if damage == "portfolio" else "owned"
+            edition = "b" if damage == "edition" else "a"
+            ranking = "changed" if damage == "ranking" else "ranking"
+            return SimpleNamespace(result={"entry": {"portfolio": owner, "rankings": {edition: ranking}}})
 
         rt.history_receipt = history
         pilot = SimpleNamespace(editions=(spec,), fingerprint="owned")
-        with pytest.raises(G2ConflictError, match="history changed"):
+        if damage is None:
+            error, message = G2ConflictError, "history changed"
+        elif damage == "portfolio":
+            error, message = G2IntegrityError, "exact Saved history"
+        else:
+            error, message = G2IntegrityError, "frozen Main close ranking"
+        with pytest.raises(error, match=message):
             portfolio._build_field(rt, pilot, spec, None, None, (), "draw", portfolio_fingerprint="owned")
+        assert reads == [expected]

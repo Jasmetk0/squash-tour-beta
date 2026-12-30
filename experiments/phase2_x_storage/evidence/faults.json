@@ -1,0 +1,305 @@
+{
+  "task": "faults",
+  "git": "9f8dd49cc413f1227fc71e53e485615be624da84",
+  "tree": "6a8f8d1ad95c76bbc2fd5121600ef6c7f9b2c704",
+  "dirty": false,
+  "command": "python -m experiments.phase2_x_storage faults --weeks 52 --repeats 2",
+  "faults": {
+    "sqlite": {
+      "roots": [
+        "a8d2c5b124083a9b92197ff79db52294e8abbfbf6eb651733a8e530c99cb6d08",
+        "e9fa49ce6282c78b5c697133182c8e0a23be76beffbae86b96df7316a5276e23",
+        "5e254accfd633db5e0a09640041a7b36bf722ac703fb7e5d24f65334588b8215"
+      ],
+      "cases": [
+        {
+          "cut": "begin",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        },
+        {
+          "cut": "before_manifest",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        },
+        {
+          "cut": "manifest",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        },
+        {
+          "cut": "before_catalog",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        },
+        {
+          "cut": "catalog",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        },
+        {
+          "cut": "before_commit",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        },
+        {
+          "cut": "commit",
+          "fault": "kill",
+          "expected": "after",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        },
+        {
+          "cut": "ack",
+          "fault": "kill",
+          "expected": "after",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        },
+        {
+          "cut": "reply",
+          "fault": "kill",
+          "expected": "after",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        },
+        {
+          "cut": "manifest",
+          "fault": "ENOSPC",
+          "expected": "before",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        },
+        {
+          "cut": "before_commit",
+          "fault": "EIO",
+          "expected": "before",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        },
+        {
+          "cut": "commit",
+          "fault": "EIO",
+          "expected": "after",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        }
+      ],
+      "concurrent": {
+        "overlap": "SQLITE_BUSY",
+        "stale": "conflict",
+        "rebased": "verified",
+        "readers": [
+          "before",
+          "after"
+        ],
+        "fresh": "final",
+        "old_retry": "after"
+      }
+    },
+    "pack16": {
+      "roots": [
+        "94789728d0982bf78a8b111a40da3e122664fe198852aed568ac52524996498e",
+        "7479bc4b54a23fe7eadf0889b9573e317cb08a4c85bfc6b7841f346a40e5eef1",
+        "a2c2903d05716b99070aa379e7a40228fe755bd8031a688001ac28e15011d5e6"
+      ],
+      "cases": [
+        {
+          "cut": "begin",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        },
+        {
+          "cut": "segment_create",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [
+            ".part"
+          ],
+          "retry": "after"
+        },
+        {
+          "cut": "partial",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [
+            ".part"
+          ],
+          "retry": "after"
+        },
+        {
+          "cut": "flush",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [
+            ".part"
+          ],
+          "retry": "after"
+        },
+        {
+          "cut": "fsync",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [
+            ".part"
+          ],
+          "retry": "after"
+        },
+        {
+          "cut": "published",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [
+            ".pack"
+          ],
+          "retry": "after"
+        },
+        {
+          "cut": "before_manifest",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [
+            ".pack"
+          ],
+          "retry": "after"
+        },
+        {
+          "cut": "manifest",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [
+            ".pack"
+          ],
+          "retry": "after"
+        },
+        {
+          "cut": "before_catalog",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [
+            ".pack"
+          ],
+          "retry": "after"
+        },
+        {
+          "cut": "catalog",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [
+            ".pack"
+          ],
+          "retry": "after"
+        },
+        {
+          "cut": "before_commit",
+          "fault": "kill",
+          "expected": "before",
+          "verified": true,
+          "orphans": [
+            ".pack"
+          ],
+          "retry": "after"
+        },
+        {
+          "cut": "commit",
+          "fault": "kill",
+          "expected": "after",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        },
+        {
+          "cut": "ack",
+          "fault": "kill",
+          "expected": "after",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        },
+        {
+          "cut": "reply",
+          "fault": "kill",
+          "expected": "after",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        },
+        {
+          "cut": "partial",
+          "fault": "ENOSPC",
+          "expected": "before",
+          "verified": true,
+          "orphans": [
+            ".part"
+          ],
+          "retry": "after"
+        },
+        {
+          "cut": "fsync",
+          "fault": "EIO",
+          "expected": "before",
+          "verified": true,
+          "orphans": [
+            ".part"
+          ],
+          "retry": "after"
+        },
+        {
+          "cut": "commit",
+          "fault": "EIO",
+          "expected": "after",
+          "verified": true,
+          "orphans": [],
+          "retry": "after"
+        }
+      ],
+      "concurrent": {
+        "overlap": "SQLITE_BUSY",
+        "stale": "conflict",
+        "rebased": "verified",
+        "readers": [
+          "before",
+          "after"
+        ],
+        "fresh": "final",
+        "old_retry": "after"
+      }
+    }
+  }
+}

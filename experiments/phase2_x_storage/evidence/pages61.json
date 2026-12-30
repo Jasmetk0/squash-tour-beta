@@ -1,0 +1,73 @@
+{
+  "git": "21a41741c1bf13e9e8832a425f096ef3c53c9824",
+  "tree": "7790cc5bc2e953eb62123af9be0f7a9a578b2b87",
+  "dirty": false,
+  "command": "python -m experiments.phase2_x_storage.page_probe",
+  "physical_input_sha256": "cda1ec878ddac72b79269300c21500f3393c57e4e9157052f0951fb2f66cce06",
+  "sqlite": "3.49.1",
+  "weeks": 61,
+  "matches": 7,
+  "scope": "Fresh connection and immediate repeat in Saved order. Cache misses are not device reads.",
+  "page_size": 4096,
+  "cache_size": -2000,
+  "sql-0": {
+    "first": {
+      "statements": 14,
+      "hits": 41,
+      "misses": 11
+    },
+    "repeated": {
+      "statements": 14,
+      "hits": 49,
+      "misses": 0
+    }
+  },
+  "sql-1": {
+    "first": {
+      "statements": 14,
+      "hits": 37,
+      "misses": 15
+    },
+    "repeated": {
+      "statements": 14,
+      "hits": 49,
+      "misses": 0
+    }
+  },
+  "sql-2": {
+    "first": {
+      "statements": 14,
+      "hits": 39,
+      "misses": 13
+    },
+    "repeated": {
+      "statements": 14,
+      "hits": 49,
+      "misses": 0
+    }
+  },
+  "sql-4": {
+    "first": {
+      "statements": 14,
+      "hits": 40,
+      "misses": 12
+    },
+    "repeated": {
+      "statements": 14,
+      "hits": 49,
+      "misses": 0
+    }
+  },
+  "sql-8": {
+    "first": {
+      "statements": 14,
+      "hits": 40,
+      "misses": 12
+    },
+    "repeated": {
+      "statements": 14,
+      "hits": 49,
+      "misses": 0
+    }
+  }
+}

@@ -1,0 +1,329 @@
+{
+  "task": "proof",
+  "git": "9f8dd49cc413f1227fc71e53e485615be624da84",
+  "tree": "6a8f8d1ad95c76bbc2fd5121600ef6c7f9b2c704",
+  "dirty": false,
+  "command": "python -m experiments.phase2_x_storage proof --weeks 61 --repeats 2",
+  "corpus": {
+    "profile": "RankedMain",
+    "synthetic": true,
+    "calendar": {
+      "schema_version": "run_calendar.v1",
+      "weeks_per_year": 61,
+      "season_start_year_week": 37,
+      "start_year": 2030,
+      "season_count": 2
+    },
+    "population": 24,
+    "seed": 802,
+    "edition_seeds": [
+      891
+    ],
+    "command_seed": 231,
+    "seed_overrides": {},
+    "weekly_rng": "logical-week.v2",
+    "replay": {
+      "revisions": 9,
+      "steps": 11,
+      "head": "x-published",
+      "started_at": "saved-revision-4f6a51b3b3c234edb191c61a2b9a658c",
+      "anchor": "not-used"
+    },
+    "roots": {
+      "saved-revision-4f6a51b3b3c234edb191c61a2b9a658c": "48b82dad731c073e15b6df83016be6c2eaed09ec99d80ff5589261831e21d2a3",
+      "x-scheduled": "787c88c8b8df6f2948b88bdc9d765c652cf99d68a02902823f7d0e0c8bd9cbae",
+      "x-week-2": "fb75e5ca8d8603b8f4bf1f57ba93aa795ba2fdf40437f92e0e0fed3ed6e0d883",
+      "x-week-3": "69e9346adaddbfdc25c2b5b2c0609e4d889f25df9210d63eee0d7c5a118f3010",
+      "x-draw": "5266acf6331bbcded475a2ae11dd70d9b3f4c58e8caf680c8c603e6c8924f289",
+      "x-round-1": "077895d988d386809121dec4295ae63db301d38d25c4613c6311a2e94ea5645d",
+      "x-round-2": "b590b151ff8d135d7ab90024cc14599b5ae6f5ccaa0566f0c1678e4650c0daba",
+      "x-round-3": "3c99d5297e24787792d08ae6427995717664a9481befb84fb99afe0d858ecc0b",
+      "x-confirm-0": "5ef5800f710b4a817acfa2666dbf908e1f3bcc8d4457ab484c12e8e4b2e062b5",
+      "x-published": "7a701040fba0c0e7655b0d31a525ee3c6cfdb792c57268a63d68f1758c725cff"
+    },
+    "views_sha256": "5af85733e6a7a9b81e44882fbb5ce61a9c92bc8982f6dd491e64811fbeaf912d",
+    "matches": 7,
+    "ranking_sha256": "b262d1b1e533b1963a9bc0b1b9359dd18dd5bc98ab95558dec8f3f5bb63176cc",
+    "rallies": 328,
+    "status": [
+      "COMPLETED"
+    ]
+  },
+  "inventory": {
+    "blobs": 114,
+    "metadata_bytes": 86016,
+    "metadata_sha256": "ca584ac932fa58274e6f5700b9d22e22fb00bac0aaca91c5ba59deca24b0960f",
+    "revisions": {
+      "saved-revision-4f6a51b3b3c234edb191c61a2b9a658c": [
+        "48b82dad731c073e15b6df83016be6c2eaed09ec99d80ff5589261831e21d2a3",
+        14
+      ],
+      "x-confirm-0": [
+        "5ef5800f710b4a817acfa2666dbf908e1f3bcc8d4457ab484c12e8e4b2e062b5",
+        48
+      ],
+      "x-draw": [
+        "5266acf6331bbcded475a2ae11dd70d9b3f4c58e8caf680c8c603e6c8924f289",
+        43
+      ],
+      "x-published": [
+        "7a701040fba0c0e7655b0d31a525ee3c6cfdb792c57268a63d68f1758c725cff",
+        72
+      ],
+      "x-round-1": [
+        "077895d988d386809121dec4295ae63db301d38d25c4613c6311a2e94ea5645d",
+        43
+      ],
+      "x-round-2": [
+        "b590b151ff8d135d7ab90024cc14599b5ae6f5ccaa0566f0c1678e4650c0daba",
+        45
+      ],
+      "x-round-3": [
+        "3c99d5297e24787792d08ae6427995717664a9481befb84fb99afe0d858ecc0b",
+        47
+      ],
+      "x-scheduled": [
+        "787c88c8b8df6f2948b88bdc9d765c652cf99d68a02902823f7d0e0c8bd9cbae",
+        19
+      ],
+      "x-week-2": [
+        "fb75e5ca8d8603b8f4bf1f57ba93aa795ba2fdf40437f92e0e0fed3ed6e0d883",
+        28
+      ],
+      "x-week-3": [
+        "69e9346adaddbfdc25c2b5b2c0609e4d889f25df9210d63eee0d7c5a118f3010",
+        38
+      ]
+    },
+    "source_codecs": {
+      "zlib": 114
+    },
+    "sizes": {
+      "segment": {
+        "count": 16,
+        "raw": 4587,
+        "packed": 3229
+      },
+      "element_or_other": {
+        "count": 55,
+        "raw": 912099,
+        "packed": 172183
+      },
+      "manifest": {
+        "count": 25,
+        "raw": 45682,
+        "packed": 22298
+      },
+      "step": {
+        "count": 11,
+        "raw": 6697,
+        "packed": 4103
+      },
+      "summary": {
+        "count": 4,
+        "raw": 18080,
+        "packed": 7918
+      },
+      "slot": {
+        "count": 3,
+        "raw": 5103647,
+        "packed": 548811
+      }
+    },
+    "raw_unique": 6090792,
+    "reachable_unique": 6071695,
+    "reused_unique": 5738177,
+    "repeated_references_bytes": 21846485,
+    "extra_preserved": 2,
+    "frozen_bytes": 897024,
+    "frozen_wal": 0,
+    "frozen_shm": 0,
+    "pages": {
+      "page_size": 4096,
+      "page_count": 219,
+      "free_pages": 0,
+      "reader": "node/3.53.0",
+      "dbstat": {
+        "l5_blobs": {
+          "pages": 196,
+          "bytes": 802816,
+          "payload": 766415,
+          "unused": 34611
+        },
+        "l5_branches": {
+          "pages": 1,
+          "bytes": 4096,
+          "payload": 119,
+          "unused": 3965
+        },
+        "l5_drafts": {
+          "pages": 1,
+          "bytes": 4096,
+          "payload": 0,
+          "unused": 4088
+        },
+        "l5_index": {
+          "pages": 1,
+          "bytes": 4096,
+          "payload": 2604,
+          "unused": 1377
+        },
+        "l5_meta": {
+          "pages": 1,
+          "bytes": 4096,
+          "payload": 69,
+          "unused": 4011
+        },
+        "l5_revisions": {
+          "pages": 8,
+          "bytes": 32768,
+          "payload": 21760,
+          "unused": 10848
+        },
+        "sqlite_autoindex_l5_blobs_1": {
+          "pages": 4,
+          "bytes": 16384,
+          "payload": 7865,
+          "unused": 8133
+        },
+        "sqlite_autoindex_l5_branches_1": {
+          "pages": 1,
+          "bytes": 4096,
+          "payload": 42,
+          "unused": 4043
+        },
+        "sqlite_autoindex_l5_drafts_1": {
+          "pages": 1,
+          "bytes": 4096,
+          "payload": 0,
+          "unused": 4088
+        },
+        "sqlite_autoindex_l5_index_1": {
+          "pages": 1,
+          "bytes": 4096,
+          "payload": 2610,
+          "unused": 1396
+        },
+        "sqlite_autoindex_l5_meta_1": {
+          "pages": 1,
+          "bytes": 4096,
+          "payload": 19,
+          "unused": 4063
+        },
+        "sqlite_autoindex_l5_revisions_1": {
+          "pages": 1,
+          "bytes": 4096,
+          "payload": 168,
+          "unused": 3890
+        },
+        "sqlite_autoindex_l5_revisions_2": {
+          "pages": 1,
+          "bytes": 4096,
+          "payload": 448,
+          "unused": 3610
+        },
+        "sqlite_schema": {
+          "pages": 1,
+          "bytes": 4096,
+          "payload": 1309,
+          "unused": 2623
+        }
+      }
+    },
+    "corpus_sha256": "f18d89b899510f4f09694d726247dde8d65bdcfd6b9c9eed8a281b08923b97dd",
+    "physical_input_sha256": "cda1ec878ddac72b79269300c21500f3393c57e4e9157052f0951fb2f66cce06"
+  },
+  "proof": {
+    "whole": {
+      "pin": "e33737ef9ba06c571f4f79c1aec738dbf58bde08aaedbfc1f82f06fbdedf8aa0",
+      "objects": 115,
+      "checked_revisions": 10
+    },
+    "single": {
+      "pin": "011d34f74590421fedd28ab8bfa04ab79a27936364392db07d4f7032dc002461",
+      "objects": 115,
+      "checked_revisions": 10
+    },
+    "index": {
+      "scopes": 6,
+      "index_bytes": 49152,
+      "pages_checked": 67,
+      "empty_checked": 12,
+      "details_checked": 41
+    },
+    "components": {
+      "scope": "Domain components only, no abnormal Saved career or DQ/ABN match support",
+      "fixtures": [
+        "tests/domain/test_match_timeline.py",
+        "tests/domain/test_calendar_group_withdrawals.py",
+        "tests/domain/test_official_ranking.py"
+      ],
+      "widths": [
+        0,
+        1
+      ],
+      "seed": 777,
+      "sha256": {
+        "regular": "0b975f658de6c68520dbdcac5cbcfa781465c6c427800d6c625005fea120e7a6",
+        "RET": "53d3dadbfed6f73bf0a030def48fb039a8d498bb34d1943245101cf83ef008fe",
+        "withdrawal": "be980f55b5d516ba9d147880f75774d629c7f0b71b202e0f154248ff33b49a4d",
+        "W/O": "a4dc18d35625f86aed4c143dd02a004b72ccff026ecd7c1940fa226b8b31eb11",
+        "abandoned_edition_ranking": "6d9ee99b5307e0ec57bf058367064d81c103ee8e412896f1cb209ad479b1f015",
+        "source": "e7c3a812ce013c857557cd0fc541b05f873c0a76cc4607754aac856a2dfa1d94",
+        "partial": "a94ecb14031261050cc68afc54b4c9907d4cb9531d4d8972a1a1cbba57a4c1e3",
+        "child": "c30352a5d2540cbbda99ec9c9a4db779c0581798654c04acfd6970564400b475",
+        "nested": "f167386fdad0fc20aaada121c32ee8fa8b2b9a96c35db0ad363c4c5500b59727"
+      },
+      "logs": {
+        "regular": [
+          58,
+          115,
+          115
+        ],
+        "RET": [
+          13,
+          26,
+          26
+        ]
+      },
+      "walkover": "NativeGroupWalkover without MatchEngine logs",
+      "abandoned": "OfficialRankingSnapshot for terminal edition only",
+      "rejected_match_labels": [
+        "DQ",
+        "ABN"
+      ],
+      "inherited": "partial slot and two inherit_open_slot calls"
+    },
+    "pack16": {
+      "pin": "11a0392aa0429a6b39b6f7e90003374a9fc401b6de47488fe1dbf5f35effbe8b",
+      "objects": 115,
+      "checked_revisions": 10
+    },
+    "rebuild": {
+      "wall_ms": 162.383,
+      "cpu_ms": 156.25,
+      "peak_rss": 305381376,
+      "read_transfer": 1653484,
+      "write_transfer": 913956
+    },
+    "continuation": {
+      "pre_audit": {
+        "revisions": 9,
+        "steps": 11,
+        "head": "x-published",
+        "started_at": "saved-revision-4f6a51b3b3c234edb191c61a2b9a658c",
+        "anchor": "not-used"
+      },
+      "post_audit": {
+        "revisions": 10,
+        "steps": 12,
+        "head": "x-continued",
+        "started_at": "saved-revision-4f6a51b3b3c234edb191c61a2b9a658c",
+        "anchor": "not-used"
+      },
+      "saved_root": "d5e5db86b3ef86784722057d0210a0a9da5f4163aeb59958e54bc6a85819fab4",
+      "cp_audit_events": 6
+    },
+    "source_unchanged": true
+  }
+}

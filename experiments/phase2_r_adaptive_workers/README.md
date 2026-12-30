@@ -1,6 +1,15 @@
 # R · Adaptive match execution laboratory
 
-Issue #2492, coordination #2476. LAB ONLY, integration HOLD. All files are confined to this directory. No installation, career migration, calibration, packaging, distribution or release permission. Run on a quiet Windows x64 CPython 3.12 host. No Actions needed.
+**LAB DONE · integration HOLD. Keep stock.** [Results](RESULTS.md) · [integration decision](INTEGRATION.md) · [evidence manifest](evidence/manifest.json) · [issue #2492](https://github.com/Jasmetk0/squash-tour-beta/issues/2492) · [coordination #2476](https://github.com/Jasmetk0/squash-tour-beta/issues/2476).
+
+Start with the offline commands below to audit the saved data. They cover 93 successful legs across the successive lab versions. These are repeated calculations, not unique matches or independent seasons. The 40 balanced comparison legs all used `ee47283f2a22b1901e88769ed0d7d68d8f50b43c`. The R5 evidence and tested code are at `c734aed30ea8650c07028f7374565522ad95b7ba`. The final handoff adds documentation only. The exact publication head is recorded on #2492.
+
+```powershell
+python -B -m experiments.phase2_r_adaptive_workers.verify
+python -B -m experiments.phase2_r_adaptive_workers.report
+```
+
+All files are confined to this directory. No installation, career migration, calibration, packaging, distribution or release permission. Use a quiet Windows x64 CPython 3.12 host for new measurements. No Actions needed.
 
 ## Reproduce the R0 pilot
 
@@ -46,6 +55,7 @@ See [accounting](ACCOUNTING.md) and [raw pilot rows](evidence/). Fields in JSONL
 * [R3 overlay, measurement scopes and validation](ARCHITECTURE.md)
 * [R4 process tests and recovery](FAULTS.md)
 * [R5 data and conclusions](RESULTS.md)
+* [R6 proposal, ownership and rollback](INTEGRATION.md)
 
 The [dependency manifest](requirements.txt) extends the pinned project's pyproject.toml. The offline checks do not require the engine archive, a GPU or a compiler. Use CPython 3.12. Run from the repository root in an isolated venv. Keep outputs outside the checkout. The engine workload requires Windows x64, Git with the base commit and the repository's existing dependencies. Scratch should have space for two complete archives, their build caches and a private database per FAX leg.
 
@@ -58,12 +68,15 @@ $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD="1"
 python -B -m "$lab.verify"
 python -B -m "$lab.report"
 python -B -m "$lab.analysis" "$d/evidence/paired-short.jsonl"
-python -B -m pytest -p no:cacheprovider -o addopts= -q -rs "$d/tests" --ignore="$d/tests/test_process_faults.py"
+python -B -m pytest -p no:cacheprovider -o addopts= -q -rs "$d/tests" --ignore="$d/tests/test_process_faults.py" tests/experiment_gen2/test_gen2_slot_bytes.py tests/experiment_gen2/test_gen2_match_workers.py::test_the_number_of_children_respects_memory_and_cores
+python -B -m pytest -p no:cacheprovider -o addopts= -q -rs "$d/tests/test_process_faults.py"
 python -m ruff check $d
 python -m ruff format --check $d
 ```
 
-See FAULTS for the additional real process command. Never count skipped cases as passes. Verification checks the LF-normalized inventory, each comparison's pin and order, sporting evidence against its peers, the model fit and timing eligibility. Raw JSONL can be reanalyzed one design at a time. Leave the failure ledger out of speed measurements.
+At the R5 evidence commit the first pytest invocation passed 96 cases plus 15 subtests in 10.11 s. The separate real fault invocation passed all 15 cases in one run in 26.81 s. Ruff passed both checks on 26 files. The [R4 ledger](FAULTS.md) preserves the earlier failed and skipped attempts. No full repository regression, CI or external release check was run. The dependency versions used here included pytest 9.0.3, httpx 0.28.1, pydantic 2.12.5, fastapi 0.135.3, starlette 1.0.0, anyio 4.13.0 and Ruff 0.15.13.
+
+Never count skipped cases as passes. Verification checks the LF-normalized inventory, each comparison's pin and order, sporting evidence against its peers, the model fit and timing eligibility. Raw JSONL can be reanalyzed one design at a time. Leave the failure ledger out of speed measurements.
 
 ### Prepare a private reference FAX starting state
 

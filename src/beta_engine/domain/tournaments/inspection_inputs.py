@@ -445,14 +445,16 @@ def terminal_awards(event, digest):
     memo = cache.get("terminal_digests")
     if memo is None or not _plain_result(event):
         return event.ranking_awards
-    # Like the calculation itself, compare every match again after its digest was
-    # read. Equal texts can still come from values of other types, so awards are
-    # kept only where every match has a guard of its complete content.
+    # Like the calculation itself, read the rest of the event and compare every
+    # match again after the digest was read. Equal texts can still come from
+    # values of other types, so awards are kept only where every match has a
+    # guard of its complete content.
     key = hashlib.sha256(digest.encode())
+    key.update(memo.key(event.model_dump(mode="json", exclude={"matches"})))
     for row in event.matches:
         text = match_digest(row)
         guard = cache["matches"][id(row)][1] if text is not None else None
-        if type(guard) is not bytes or guard.hex() == text:
+        if guard is None or id(row) not in cache.get("exact_guards", ()) or guard.hex() == text:
             return event.ranking_awards
         key.update(guard)
     # The property keeps its first result on the event. Awards that somebody has

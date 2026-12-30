@@ -128,6 +128,25 @@ def test_a_score_changed_only_for_a_moment_is_refused(moment, results, event, mo
     assert results(value, memo) == expected
 
 
+def test_points_changed_after_the_digest_was_read_are_refused_with_warm_awards(results, event, monkeypatch):
+    memo, value = inputs.TerminalDigests(), event()
+    expected = results(value, memo)
+    table = value.binding.source_event.ranking_points_table
+    stage = next(iter(table))
+
+    def changed(*args):
+        table[stage] += 1000
+        try:
+            return inputs.terminal_awards(*args)
+        finally:
+            table[stage] -= 1000
+
+    with monkeypatch.context() as patch, pytest.raises(ValueError):
+        patch.setattr(calendar_tour, "terminal_awards", changed)
+        results(value, memo)
+    assert results(value, memo) == expected
+
+
 def test_a_changed_match_is_refused_with_warm_digests(results, event):
     memo, value = inputs.TerminalDigests(), event()
     results(value, memo)

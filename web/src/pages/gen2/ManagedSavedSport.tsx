@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {memo, useState} from 'react'
 
 import type {TourView} from '../../api/calendarTour'
 import {
@@ -48,6 +48,25 @@ function sameSavedScore(previous: SavedMatchDetail, next: SavedMatchDetail) {
         && game.points_b === other.points_b && game.ended_by_retirement === other.ended_by_retirement
     })
 }
+
+// A page change replaces only the selected match. Keep the other rally
+// tables stable while their paging controls follow the current busy state.
+const SavedRallies = memo(function SavedRallies({match,left,right,cs}: {
+  match:SavedMatchDetail; left:string; right:string; cs:boolean
+}) {
+  return <table>
+    <caption>{cs ? 'Uložené výměny zápasu' : 'Saved match rallies'}: {left} : {right}</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">{cs ? 'Set' : 'Game'}</th>
+      <th scope="col">{cs ? 'Vítěz výměny' : 'Rally winner'}</th>
+      <th scope="col">{cs ? 'Skóre' : 'Score'}</th>
+      <th scope="col">{cs ? 'Rozhodnutí' : 'Call'}</th></tr></thead>
+    <tbody>{match.rallies.map(rally => <tr key={rally.event_hash}>
+      <td>{rally.index}</td><td>{rally.set}</td>
+      <td>{rally.winner_player_id === match.player_a_id ? left : rally.winner_player_id === match.player_b_id ? right : '—'}</td>
+      <td>{rally.points_a} : {rally.points_b}</td><td>{rally.call}</td>
+    </tr>)}</tbody>
+  </table>
+})
 
 export function ManagedSavedSport({view,row,locked}: {view: TourView; row: SavedSportRevision; locked: boolean}): JSX.Element {
   const cs = useLanguage().language === 'cs'
@@ -233,18 +252,7 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Saved
           {match.games.length > 0 && <ul aria-label={cs ? 'Výsledky her' : 'Game scores'}>
             {match.games.map(game => <li key={game.number}>{cs ? 'Hra' : 'Game'} {game.number}: {game.points_a} : {game.points_b}{game.ended_by_retirement && (cs ? ' (skreč)' : ' (retirement)')}</li>)}
           </ul>}
-          <table>
-            <caption>{cs ? 'Uložené výměny zápasu' : 'Saved match rallies'}: {left} : {right}</caption>
-            <thead><tr><th scope="col">#</th><th scope="col">{cs ? 'Set' : 'Game'}</th>
-              <th scope="col">{cs ? 'Vítěz výměny' : 'Rally winner'}</th>
-              <th scope="col">{cs ? 'Skóre' : 'Score'}</th>
-              <th scope="col">{cs ? 'Rozhodnutí' : 'Call'}</th></tr></thead>
-            <tbody>{match.rallies.map(rally => <tr key={rally.event_hash}>
-              <td>{rally.index}</td><td>{rally.set}</td>
-              <td>{rally.winner_player_id === match.player_a_id ? left : rally.winner_player_id === match.player_b_id ? right : '—'}</td>
-              <td>{rally.points_a} : {rally.points_b}</td><td>{rally.call}</td>
-            </tr>)}</tbody>
-          </table>
+          <SavedRallies match={match} left={left} right={right} cs={cs}/>
           {match.rally_offset > 0 && <button type="button" disabled={busy}
             onClick={() => loadDetails([match.match_id],Math.max(0,match.rally_offset - MATCH_RALLIES_LIMIT))}>
             {cs ? 'Předchozí výměny' : 'Previous rallies'}</button>}

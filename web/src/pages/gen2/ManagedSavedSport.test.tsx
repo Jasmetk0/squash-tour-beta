@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 
@@ -124,17 +124,29 @@ it('loads selected Saved matches in one bounded GET and pages one match without 
   for (const box of boxes.slice(0,8)) await user.click(box)
   expect(boxes[8]).toBeDisabled()
   await user.click(screen.getByRole('button',{name:'Load selected match details (8/8)'}))
-  expect(await screen.findAllByRole('table')).toHaveLength(8)
+  const tables = await screen.findAllByRole('table')
+  expect(tables).toHaveLength(8)
+  const [firstTable,...siblings] = tables
+  const otherRows = siblings.map(table => table.querySelector('tbody tr'))
   expect(screen.getAllByText('Game 1: 11 : 7')).toHaveLength(8)
   const detail = network.mock.calls.filter(([url]) => url.includes('/match-details'))
   expect(detail).toHaveLength(1)
   expect(new URL(detail[0][0],'http://127.0.0.1').searchParams.getAll('match_id')).toEqual(matches.slice(0,8).map(m => m.match_id))
   await user.click(screen.getAllByRole('button',{name:'Next rallies'})[0])
-  const firstTable = screen.getAllByRole('table')[0]
-  expect(await within(firstTable).findByRole('cell',{name:'51'})).toBeInTheDocument()
+  await waitFor(() => {
+    const rows = within(firstTable).getAllByRole('row')
+    expect(rows).toHaveLength(2) // header and the final rally
+    expect(within(rows[1]).getByRole('cell',{name:'51'})).toBeInTheDocument()
+  })
+  for (const row of otherRows) expect(row).toBeInTheDocument()
   expect(screen.getAllByRole('table')).toHaveLength(8)
   await user.click(screen.getByRole('button',{name:'Previous rallies'}))
-  expect(await within(firstTable).findByRole('cell',{name:'50'})).toBeInTheDocument()
+  await waitFor(() => {
+    const rows = within(firstTable).getAllByRole('row')
+    expect(rows).toHaveLength(51)
+    expect(within(rows[50]).getByRole('cell',{name:'50'})).toBeInTheDocument()
+  })
+  for (const row of otherRows) expect(row).toBeInTheDocument()
   await user.click(screen.getByRole('button',{name:'Saved tournaments'}))
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
 })

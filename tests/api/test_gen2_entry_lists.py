@@ -155,7 +155,7 @@ _COUNT = """
 import json, sys
 from beta_engine.experiment_gen2.internal import configure_internal_runtime
 configure_internal_runtime()
-from fastapi.testclient import TestClient
+from tests.support.gen2_admin_loopback import serve_admin
 from beta_engine.api.gen2_admin import create_gen2_admin_app
 from beta_engine.experiment_gen2 import entry_evidence
 from tools.gen2_phase2.player_season import Player
@@ -173,7 +173,7 @@ def call(self, method, path="", **kwargs):
 Player.call = call
 path, run, branch = sys.argv[1:]
 app = create_gen2_admin_app(path, run, branch)
-with TestClient(app) as client:
+with serve_admin(app) as (client, _):
     player = Player(client, app, f"/admin/runs/{run}/branches/{branch}/calendar-tour")
     player.call("get")
     player.step({"action": "transition", "command_id": "counted"})

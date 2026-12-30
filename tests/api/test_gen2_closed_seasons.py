@@ -82,20 +82,19 @@ def _damage(database, run, branch, chosen):
 
 def _close_week_in_this_process(career, monkeypatch):
     """Close and save the week with the switch on, and compare each adopted row with its strict decoding."""
-    from fastapi.testclient import TestClient
-
     from beta_engine.api.gen2_admin import create_gen2_admin_app
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
+    from tests.support.gen2_admin_loopback import serve_admin
 
     configure_internal_runtime()
     with monkeypatch.context() as patch:
         patch.setenv(closed_seasons.FLAG, "1")
         app = create_gen2_admin_app(career.database, career.run, career.source)
         url = f"/admin/runs/{career.run}/branches/{career.source}/calendar-tour"
-        with TestClient(app) as client:
-            def send(method, path="", **body):
-                response = client.request(method, url + path, **body)
-                assert response.is_success, response.text
+        with serve_admin(app) as (client, portal):
+            def send(method, path="", *, json=None):
+                response = client.request(method, url + path, json_data=json)
+                assert 200 <= response.status_code < 300, response.text
                 return response.json()
 
             before = send("GET")
@@ -118,7 +117,7 @@ def _close_week_in_this_process(career, monkeypatch):
             send("GET")
             assert history.rows == rows
             ids = {eid: history.catalog[eid][0] for eid in rows}
-            assert client.portal.call(closed_seasons._project, runtime, ids, history.events) == rows
+            assert portal.call(closed_seasons._project, runtime, ids, history.events) == rows
     return {eid: json.loads(text) for eid, (text, _) in rows.items()}
 
 

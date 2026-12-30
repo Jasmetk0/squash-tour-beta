@@ -164,4 +164,3 @@ def test_viewer_pages_decode_the_same_events_once(tmp_path, monkeypatch, mode):
         assert bool(decoded) is (mode == "off") and strict_events._kept is None
         assert app.state.active[0][1] == child["branch_id"]
         assert _views(client, [url]) == opened
-

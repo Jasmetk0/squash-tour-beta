@@ -2637,8 +2637,9 @@ class L5Runtime(L2Runtime):
 
             saved_reader.drop(self)
         super().close()
-        if self.borrows_heap:
-            self.cp_hash = self.receipt_ids = None  # they refer back to this runtime, and nothing collects it
+        # They refer back to this runtime. Without them it goes when its owner drops
+        # it, and the collection before the next load does not walk its history.
+        self.cp_hash = self.receipt_ids = None
         self._digests = {}
         self._ranking_results = {}
         self.public_admissions = {}  # command -> (portfolio, row digest, public part)

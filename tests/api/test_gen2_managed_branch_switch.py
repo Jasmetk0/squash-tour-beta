@@ -49,8 +49,6 @@ def test_a_switch_between_branches_decodes_no_shared_event_again(tmp_path, monke
         _advance(client, urls[1], "child-w5", save=False)  # a Working Draft waits in the journal
         left = weakref.ref(app.state.active[1].state.gen2)
         moved = _views(client, urls)
-        if mode == "off":
-            gc.collect()
         assert left() is None  # the career that was left is not kept
         assert moved[0] == warm[0] and moved[1]["state"]["week"]["week"] == 5 and moved[1]["draft_version"] == 1
     with serve_app_inprocess(root) as (_, client, __):

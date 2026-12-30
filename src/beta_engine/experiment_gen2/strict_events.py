@@ -43,7 +43,7 @@ def handed_over(rt):
     loan = events_of(rt)
     if loan is not None and rt.head_check is None:  # a failed check refers to the runtime in more ways
         # Its close would return the frozen heap to the collector, and the load
-        # would walk every lent model for nothing: they are acyclic. The career
-        # drops its own cycles instead. A load that fails still unfreezes.
+        # would walk every lent model for nothing: they are acyclic. A load that
+        # fails still unfreezes.
         rt.borrows_heap = True
     return loan

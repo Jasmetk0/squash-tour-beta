@@ -47,6 +47,7 @@ from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.calendar_global_slots import slot_match_id
 from beta_engine.experiment_gen2 import (
+    held_weeks,
     native_entry_portfolio,
     native_finals_draw,
 )
@@ -208,7 +209,7 @@ def _saved_counts(rt: L5Runtime) -> tuple[int, int, int]:
     if rt.pending:
         raise ValueError("Benchmark counts require a fully Saved runtime")
     closed_editions = rt.closed["tour.editions"].base
-    closed_matches = rt.summary.get("closed_played", 0)
+    closed_matches = held_weeks.played(rt)
     active_editions = rt.state.editions
     return (
         closed_editions + sum(a.draw is not None for a in active_editions),

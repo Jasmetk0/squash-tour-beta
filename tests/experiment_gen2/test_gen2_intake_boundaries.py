@@ -7,6 +7,8 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -26,6 +28,15 @@ def _round_trip(directory, width):
     assert report["opening"] == root
     assert report["omitted"] == []
     return report
+
+
+@pytest.mark.parametrize("width, births", [
+    (1, [11, 10]), (2, [5, 5, 5]), (4, [2, 3, 1, 3, 3]),
+    (52, [3, 6]), (61, [3, 4]),
+])
+def test_opening_and_successor_birthdays(tmp_path, width, births):
+    result = _round_trip(tmp_path, width)
+    assert result["verified_births"] == births
 
 
 def test_empty_opening_preserves_sparse_horizon(tmp_path):

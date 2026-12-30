@@ -1,5 +1,6 @@
 """Completed seasons for the dedicated L5 Admin, independent of draft retention."""
 
+import sqlite3
 from types import SimpleNamespace
 
 from beta_engine.application.calendar_tour_season_summary import (
@@ -100,9 +101,13 @@ class SavedSeasons:
 
     def carry(self, runtime):
         """After a successful append on a source that ``holds``. Any other writer still ends it."""
-        *owner, version, _ = self.source
-        source = self._source(runtime)
-        self.source = source if source[:-1] == (*owner, version) else None
+        before, self.source = self.source, None
+        try:
+            source = self._source(runtime)
+        except sqlite3.Error:
+            return  # the append is already committed; only the kept rows are lost
+        if source[:-1] == before[:-1]:
+            self.source = source
 
     def project(self, runtime, visible):
         db = runtime.store.db
@@ -118,10 +123,13 @@ class SavedSeasons:
             db.total_changes,
         )
         if key != self.key or db.in_transaction:
-            indices, rows = _closed_indices(runtime, self.rows if self.holds(runtime) else {})
+            # Taken before the read: a write of another connection during it must end the rows.
+            source = self._source(runtime)
+            known = self.rows if self.source == source else {}
+            indices, rows = _closed_indices(runtime, known)
             if not db.in_transaction:
                 self.indices, self.key = indices, key
-                self.source, self.rows = self._source(runtime), rows
+                self.source, self.rows = source, rows
         else:
             indices = self.indices
         # The shared projection already includes signed window and final closure.

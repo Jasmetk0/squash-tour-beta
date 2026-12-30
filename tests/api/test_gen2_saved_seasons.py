@@ -12,6 +12,7 @@ from beta_engine.application.calendar_tour_season_summary import (
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourTransition
+from beta_engine.experiment_gen2 import saved_seasons
 from beta_engine.experiment_gen2.edition_inspection import EditionInspection
 from beta_engine.experiment_gen2.l2 import TOUR_KEY
 from beta_engine.experiment_gen2.l5store import (
@@ -221,6 +222,56 @@ def test_only_the_own_successful_append_is_carried(store, case):
         damage()
     with pytest.raises(G2IntegrityError):
         reader.project(rt, ())
+
+
+@pytest.mark.parametrize("carried", (False, True))
+def test_a_write_during_the_read_ends_the_kept_rows(store, monkeypatch, carried):
+    rt = _head(store, "saved", 5)
+    reader = SavedSeasons()
+    if carried:
+        reader.project(rt, ())
+        _appended(reader, rt, lambda: _head(store, "next", 7))
+    digest = rt.closed[NAME].element_digests(store)[0]
+    read = saved_seasons._closed_indices
+
+    def read_then_damage(*args):
+        result = read(*args)
+        with closing(sqlite3.connect(store.path)) as other, other:
+            other.execute("UPDATE l5_blobs SET body=zeroblob(4) WHERE digest=?", (digest,))
+        return result
+
+    monkeypatch.setattr(saved_seasons, "_closed_indices", read_then_damage)
+    reader.project(rt, ())  # ``attach`` rejects this result by its own data_version check
+    monkeypatch.setattr(saved_seasons, "_closed_indices", read)
+    with pytest.raises(G2IntegrityError):
+        reader.project(rt, ())
+
+
+@pytest.mark.parametrize("field", ("run_id", "branch_id", "calendar"))
+def test_the_kept_rows_belong_to_one_career_and_calendar(store, field):
+    rt = _head(store, "saved", 5)
+    reader = SavedSeasons()
+    reader.project(rt, ())
+    assert reader.holds(rt)
+    other = SimpleNamespace(**rt.__dict__)
+    if field == "calendar":
+        other.signed = SimpleNamespace(week=SimpleNamespace(calendar="other"))
+    else:
+        setattr(other, field, "other")
+    assert not reader.holds(other)
+
+
+def test_a_failed_check_after_the_commit_only_drops_the_rows(store, monkeypatch):
+    rt = _head(store, "saved", 5)
+    reader = SavedSeasons()
+    reader.project(rt, ())
+
+    def broken(runtime):
+        raise sqlite3.OperationalError("disk I/O error")
+
+    monkeypatch.setattr(reader, "_source", broken)
+    reader.carry(rt)
+    assert reader.source is None
 
 
 @pytest.mark.parametrize("external", [False, True])

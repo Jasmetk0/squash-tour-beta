@@ -1,10 +1,12 @@
 """Read-only real HTTP reopens one signed snapshot and pages without recomputing sport."""
 
 import json
+import sqlite3
 import subprocess
 import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from time import perf_counter
 from types import SimpleNamespace
 from urllib.parse import urlencode
@@ -152,6 +154,67 @@ def _change(client, url, key, action, *, data=None, edition_id=None, save=True):
     return current.json()
 
 
+def _read_during_second_slot(client, url, root, first_slot_id, entrants):
+    """The unsaved second slot must be invisible even within the same sporting week."""
+    from tests.api.test_gen2_managed_viewer_entries import _saved_bytes
+
+    draft = _change(client, url, "slot-2", "next-slot", save=False)
+    assert draft["saved"] is False and draft["saved_head_revision_id"] == first_slot_id
+    source = f"{url}/saved-revisions/{first_slot_id}"
+    before = _saved_bytes(root)
+    pages = {}
+    for pid in entrants:
+        query = "/sport-history?" + urlencode({"kind": "player-open-matches", "player_id": pid})
+        page = call(client, "GET", source + query, 200).json()
+        assert page["revision_id"] == first_slot_id and page["player_id"] == pid
+        assert page["total_rows"] == len(page["rows"]) and page["next_offset"] is None
+        pages[pid] = page["rows"]
+    assert _saved_bytes(root) == before
+
+    current = call(client, "GET", url, 200)
+    assert save_request(current.json()) == save_request(draft)
+    assert current.json()["checkpoint_fingerprint"] == draft["checkpoint_fingerprint"]
+    call(client, "POST", url + "/save", 201, data=save_request(draft), snapshot=current.headers[POS])
+    return pages
+
+
+def _check_draft_boundary(pages, matches):
+    # Derive the oracle from the confirmed tournament, never the reader under test.
+    visible = [match for match in matches if match["slot"] == 1]
+    future = [match for match in matches if match["slot"] == 2]
+    assert visible and future
+    assert {m["winner_player_id"] for m in visible} <= {
+        pid for m in future for pid in (m["player_a_id"], m["player_b_id"])
+    }
+    assert {pid for m in visible + future for pid in (m["player_a_id"], m["player_b_id"])} <= set(pages)
+    for pid, rows in pages.items():
+        assert rows == [
+            match | {"edition_id": EDITION, "edition_name": f"Generated {EDITION}", "season_index": 0, "week": 4}
+            for match in visible if pid in (match["player_a_id"], match["player_b_id"])
+        ]
+
+
+def _assert_open_pages(read, url, last_slot_id, confirmed_id, matches):
+    # The final slot and confirmation are separate Saved revisions in the same week.
+    counts = Counter(pid for m in matches for pid in (m["player_a_id"], m["player_b_id"]))
+    (player_id, count), = counts.most_common(1)
+    assert count > 1
+    own = [m for m in matches if player_id in (m["player_a_id"], m["player_b_id"])]
+    expected = sorted(own, key=lambda m: (m["slot"], m["match_id"]), reverse=True)
+    query = "/sport-history?" + urlencode({"kind": "player-open-matches", "player_id": player_id, "limit": 1})
+    source = f"{url}/saved-revisions/{last_slot_id}"
+    for offset, match in enumerate(expected):
+        page = read(source, f"{query}&offset={offset}")
+        assert page["total_rows"] == count and page["offset"] == offset
+        assert page["next_offset"] == (offset + 1 if offset + 1 < count else None)
+        assert page["rows"] == [match | {
+            "edition_id": EDITION, "edition_name": f"Generated {EDITION}", "season_index": 0, "week": 4,
+        }]
+    read(source, f"{query}&offset={count}", 409)
+    closed = read(f"{url}/saved-revisions/{confirmed_id}", query)
+    assert closed["rows"] == [] and closed["total_rows"] == 0 and closed["next_offset"] is None
+
+
 @pytest.mark.parametrize("kept_reader", [False, True], ids=["reopened", "kept-reader"])
 def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_path, monkeypatch, kept_reader):
     monkeypatch.setenv(saved_reader.FLAG, str(int(kept_reader)))
@@ -170,9 +233,10 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         _change(client, url, "w4", "transition")
         first_slot = _change(client, url, "slot-1", "next-slot")
         first_slot_id = first_slot["saved_head_revision_id"]
-        for slot in range(2, 5):
-            _change(client, url, f"slot-{slot}", "next-slot")
-        _change(client, url, "confirm", "confirm-result", edition_id=EDITION)
+        draft_pages = _read_during_second_slot(client, url, root, first_slot_id, entrants)
+        for slot in range(3, 5):
+            last_slot_id = _change(client, url, f"slot-{slot}", "next-slot")["saved_head_revision_id"]
+        confirmed_id = _change(client, url, "confirm", "confirm-result", edition_id=EDITION)["saved_head_revision_id"]
         state = _change(client, url, "w5", "transition")
         final_id = state["saved_head_revision_id"]
         saved = f"{url}/saved-revisions/{final_id}"
@@ -205,6 +269,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         }]
         matches = read(saved, f"/sport-history?kind=matches&edition_id={EDITION}")["rows"]
         assert len(matches) == 9
+        _check_draft_boundary(draft_pages, matches)
         assert Counter(m["match_id"] for m in matches) == Counter(
             m["match_id"] for m in state["edition_evidence"][EDITION]["matches"]
         )
@@ -237,8 +302,27 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         old_match = f"{url}/saved-revisions/{first_slot_id}"
         first_details = read(old_match, params(first_id))["matches"]
         assert first_details == batch["matches"][1:]
+        open_player = first_details[0]["player_a_id"]
+        open_query = "/sport-history?" + urlencode({"kind": "player-open-matches", "player_id": open_player})
+        from tests.api.test_gen2_managed_viewer_entries import _saved_bytes
+
+        before_open = _saved_bytes(root)
+        _assert_open_pages(read, url, last_slot_id, confirmed_id, matches)
+        open_page = read(old_match, open_query)
+        assert _saved_bytes(root) == before_open
+        assert open_page["total_rows"] == 1
+        (open_row,) = open_page["rows"]
+        assert open_row == by_match[first_id] | {
+            "edition_id": EDITION, "edition_name": f"Generated {EDITION}", "season_index": 0, "week": 4,
+        }
+        assert read(early, open_query)["rows"] == []
+        assert read(saved, open_query)["rows"] == []
+        read(old_match, open_query + "&offset=1", 409)
+        read(old_match, "/sport-history?kind=player-open-matches&player_id=foreign-player", 409)
+        read(old_match, "/sport-history?kind=player-open-matches", 422)
         read(old_match, params(first_id, later_id), 409)
         read(early, params(first_id), 409)
+        assert _saved_bytes(root) == before_open
         results = read(saved, f"/sport-history?kind=results&edition_id={EDITION}")["rows"]
         expected = state["edition_evidence"][EDITION]["results"]
         assert [{k: v for k, v in row.items() if k != "display_name"} for row in results] == expected
@@ -295,16 +379,37 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         }).json()
         fork_url = route(fork, "calendar-tour")
         fork_history = f"{fork_url}/saved-revisions/"
-        assert read(fork_history + first_slot_id, params(first_id))["matches"] == first_details
-        read(fork_history + final_id, params(later_id), 409)
-        read(fork_history + final_id, contributions_query, 409)
-        read(fork_history + final_id, player_history, 409)
-        read(fork_history + final_id, player_matches, 409)
-        read(fork_history + final_id, result_query, 409)
-        assert read(fork_history + first_slot_id, result_query)["rows"] == []
-        assert read(fork_history + first_slot_id, player_history)["rows"][0]["week"] == 4
-        assert not read(fork_history + first_slot_id, contributions_query)["rows"]
-        fork_snapshot = call(client, "GET", fork_url, 200).headers[POS]
+        # Branch activation closes the previous SQLite connection. Keep a read-only
+        # observer open so last-close checkpointing cannot move the fork POST's WAL
+        # into the database during the GETs. No open read transaction or write lock.
+        (database,) = root.rglob("career.sqlite")
+        with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as observer:
+            version = observer.execute("PRAGMA data_version").fetchone()
+            before_fork_reads = _saved_bytes(root)
+            assert read(fork_history + first_slot_id, params(first_id))["matches"] == first_details
+            assert read(fork_history + first_slot_id, open_query)["rows"] == open_page["rows"]
+            read(fork_history + final_id, params(later_id), 409)
+            read(fork_history + final_id, contributions_query, 409)
+            read(fork_history + final_id, player_history, 409)
+            read(fork_history + final_id, player_matches, 409)
+            read(fork_history + final_id, result_query, 409)
+            assert read(fork_history + first_slot_id, result_query)["rows"] == []
+            assert read(fork_history + first_slot_id, player_history)["rows"][0]["week"] == 4
+            assert not read(fork_history + first_slot_id, contributions_query)["rows"]
+            fork_view = call(client, "GET", fork_url, 200)
+            own_id = fork_view.json()["saved_head_revision_id"]
+            _check_fork_pages(read, fork_history[:-1], own_id, first_slot_id, final_id)
+            fork_page = read(fork_history + own_id, open_query)
+            assert fork_page["revision_id"] == own_id
+            assert fork_page["branch_id"] == fork["branch_id"] != open_page["branch_id"]
+            assert fork_page["rows"] == open_page["rows"]
+            read(fork_history + final_id, open_query, 409)
+            read(fork_history + last_slot_id, open_query, 409)
+            read(fork_history + own_id, params(later_id), 409)
+            assert read(old_match, open_query) == open_page
+            assert _saved_bytes(root) == before_fork_reads
+            assert observer.execute("PRAGMA data_version").fetchone() == version
+        fork_snapshot = fork_view.headers[POS]
         restore_at = fork_history + initial["saved_head_revision_id"]
         restore = read(restore_at, "/restore-preflight")["review"]
         restored = call(client, "POST", restore_at + "/restore", 201, snapshot=fork_snapshot, data={
@@ -315,6 +420,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         read(fork_history + restored, contributions_query, 409)
         read(fork_history + restored, player_matches, 409)
         assert read(fork_history + restored, result_query)["rows"] == []
+        assert read(fork_history + restored, open_query)["rows"] == []
         assert read(fork_history + restored, player_history)["rows"] == read(early, player_history)["rows"]
         assert read(saved, contributions_query) == breakdown
 
@@ -325,14 +431,17 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         read(foreign_revision, player_matches, 409)
         read(foreign_revision, player_history, 409)
         read(foreign_revision, result_query, 409)
+        read(foreign_revision, open_query, 409)
         assert _change(client, url, "dirty-w6", "transition", save=False)["state"]["week"]["week"] == 6
         assert read(saved, "/ranking?limit=3") == later_first
         assert read(saved, player_matches) == played
         assert read(saved, player_history)["total_rows"] == 5
         assert read(saved, result_query) == result_page
+        assert read(old_match, open_query) == open_page
 
     with serve_managed(root) as (client, _, __):
         assert call(client, "GET", saved + "/ranking?limit=3", 200).json() == later_first
+        assert read(old_match, open_query) == open_page
         assert read(saved, params(later_id, first_id)) == batch
         assert read(saved, player_matches) == played
         assert read(saved, player_history)["rows"][0]["fingerprint"] == breakdown["ranking_fingerprint"]
@@ -360,6 +469,80 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
     (database,) = own
     audit = run_cli("audit", database, "--run", run["run_id"], "--branch", run["branch_id"])
     assert audit["anchor"] == "not-used" and audit["head"] == final_id
+    _run_cold_history(
+        "fork", str(int(kept_reader)), str(database), run["run_id"], run["branch_id"], fork["branch_id"],
+        first_slot_id, own_id, restored, final_id, open_player, first_id,
+    )
+
+
+def _check_fork_pages(read, path, head, inherited, sibling):
+    # Exercise the real read-only routes inside the existing before/after
+    # Saved bytes check. The child sequence restarts at the fork.
+    latest = read(path, "?limit=1")
+    child, = latest["saved_revisions"]
+    assert latest["next_before_revision_id"] == head == child["revision_id"]
+    assert child["kind"] == "g2_ledger_fork" and child["sequence"] == 1
+    assert child["is_branch_head"] and not child["is_shared_revision"]
+    assert child["root"] == latest["head_root"]
+    older = read(path, "?limit=1&" + urlencode({"before_revision_id": head}))
+    parent, = older["saved_revisions"]
+    assert parent["revision_id"] == inherited == child["parent_revision_id"]
+    assert parent["root"] == child["parent_root"]
+    assert parent["is_shared_revision"] and not parent["is_branch_head"]
+    assert parent["revision_branch_id"] != child["revision_branch_id"]
+    assert parent["sporting_branch_id"] == child["sporting_branch_id"] == latest["sporting_branch_id"]
+    for field in ("run_id", "branch_id", "head_root", "saved_head_revision_id", "total_count"):
+        assert older[field] == latest[field]
+    detail = read(path + "/" + inherited, "")
+    assert all(detail[key] == value for key, value in parent.items())
+    read(path, "?limit=1&" + urlencode({"before_revision_id": sibling}), 409)
+    assert read(path, "?limit=1") == latest
+
+
+def _cold_fork_reads(path, run, source, pointer, inherited, own, restored, foreign, player, mid):
+    from contextlib import closing
+    from pathlib import Path
+
+    from beta_engine.api.gen2_managed_history import saved_sport_history
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+
+    with closing(L5Store(Path(path), run_id=run)) as store:
+        expected = tuple(store.branch_head(run, pointer))
+        chain = store.authenticated_lineage(run, pointer, expected_head=expected)
+        assert [rid for rid, _, _ in chain[:3]] == [restored, own, inherited]
+        owner = chain[0][2]["sporting_branch_id"]
+        assert owner == source != pointer
+        assert chain[1][2]["fork"]["sporting_branch_id"] == owner
+        assert chain[2][2]["branch_id"] == source
+        with pytest.raises(G2IntegrityError, match="another sporting Branch"):
+            with closing(L5Runtime.open(store, run, pointer)):
+                pytest.fail("A physical fork pointer cannot become the sporting owner")
+        assert tuple(store.branch_head(run, pointer)) == expected
+        with closing(L5Runtime.open(store, run, owner, pointer=pointer)) as runtime:
+            assert (runtime.head_id, runtime.head_root) == expected
+            assert (runtime.branch_id, runtime.pointer_id) == (source, pointer)
+
+            def read(revision):
+                page = saved_sport_history(runtime, revision, kind="player-open-matches", player_id=player)
+                assert page["branch_id"] == pointer and page["revision_id"] == revision
+                return page["rows"]
+
+            changes = store.db.total_changes
+            denied, reads = _guard_history_sql(store.db)
+            try:
+                assert read(restored) == []
+                rows = read(own)
+                assert [row["match_id"] for row in rows] == [mid]
+                assert read(inherited) == rows
+                with pytest.raises(G2ConflictError, match="outside this authenticated lineage"):
+                    read(foreign)
+                assert read(restored) == [] and read(own) == rows
+                assert "l5_drafts" in reads and tuple(store.branch_head(run, pointer)) == expected
+                assert store.db.total_changes == changes and not store.db.in_transaction
+            finally:
+                store.db.set_authorizer(None)
+                assert not denied, denied
 
 
 def test_catalogue_distinguishes_frozen_qmain_and_group_draws():
@@ -390,6 +573,54 @@ def test_future_or_unconfirmed_draw_never_becomes_a_player_result():
     raw["result_confirmed"] = True
     with pytest.raises(G2IntegrityError, match="later than"):
         _entry(raw, "p", clock, 0)
+
+
+@pytest.mark.parametrize(("width", "offset"), [(52, 1), (61, 37)])
+def test_saved_projection_rejects_next_season_evidence_before_rendering(monkeypatch, width, offset):
+    """Inject conflicting evidence at the projection boundary, without changing any Saved bytes."""
+    from beta_engine.api import gen2_managed_history as history
+
+    clock = RunCalendar(width, offset, 2030, 2)
+    last = SimpleNamespace(season_index=0, week=width, ordinal=width - 1)
+    future = SimpleNamespace(season_index=1, week=1)
+    snapshot = SimpleNamespace(run_id="r", branch_id="b", week=future, rows=(), fingerprint="a" * 64)
+    probe = SimpleNamespace(
+        run_id="r", branch_id="b", clock=clock, head_id="selected", head_root="root",
+        signed=SimpleNamespace(week=last, rankings=(snapshot,)),
+    )
+    monkeypatch.setattr(history, "_revision", lambda runtime, target, project: project(probe))
+    monkeypatch.setattr(history, "_directory", lambda selected, name: ())
+    for player in (None, "p"):
+        for ordinal in (None, width):
+            with pytest.raises(G2IntegrityError, match="Ranking publication is later"):
+                history.saved_ranking(None, "selected", player_id=player, ordinal=ordinal)
+    for with_source in (False, True):
+        with pytest.raises(G2IntegrityError, match="Ranking publication is later"):
+            history._player_publication(probe, snapshot, "p", with_source=with_source)
+
+    edition = SimpleNamespace(
+        result_confirmed=False, edition=SimpleNamespace(edition_id="e", name="Scheduled", week=future),
+    )
+    assert history._summary(probe, edition)["confirmed"] is False
+    edition.result_confirmed = True
+    probe.history_edition = lambda eid: edition
+    with pytest.raises(G2IntegrityError, match="Confirmed Edition is later"):
+        history._summary(probe, edition)
+    with pytest.raises(G2IntegrityError, match="Confirmed Edition is later"):
+        history._read_played(probe, "e")
+
+    probe.match_details = lambda *args, **kwargs: (SimpleNamespace(week=last), SimpleNamespace(week=future))
+    with pytest.raises(G2IntegrityError, match="Recorded match is later"):
+        history.saved_match_details(None, "selected", match_ids=("now", "later"), rally_offset=0)
+
+    snapshot.week = last
+    assert history._player_publication(probe, snapshot, "p", with_source=False) == {
+        "season_index": 0, "week": width, "rank": None, "points": None,
+    }
+    assert history._publication(probe, snapshot)["ordinal"] == width - 1
+    snapshot.branch_id = "foreign"
+    with pytest.raises(G2IntegrityError, match="another Run or Branch"):
+        history.saved_ranking(None, "selected")
 
 
 def test_unranked_canonical_terminal_and_missing_award_are_not_fabricated_zeros():
@@ -471,9 +702,9 @@ def test_saved_player_results_native_unranked_group_after_restart(tmp_path):
             _step(url, action, "group-" + action, edition_id=event)
         unconfirmed = _save(url)["saved_head_revision_id"]
         _step(url, "next-slot", "single-group-match")
-        _save(url)
+        played = _save(url)["saved_head_revision_id"]
         _step(url, "confirm-result", "group-confirm", edition_id=event)
-        _save(url)
+        posted = _save(url)["saved_head_revision_id"]
         _step(url, "transition", "after-group")
         confirmed = _save(url)
         (match,) = confirmed["edition_evidence"][event]["matches"]
@@ -483,27 +714,111 @@ def test_saved_player_results_native_unranked_group_after_restart(tmp_path):
 
     # Configure the real internal runtime inside this child only. No injected
     # results or authority, and no new Save from the historical reader.
+    for mode in ("0", "1"):
+        _run_cold_history(
+            "group", mode, str(db), opened["run_id"], opened["branch_id"],
+            unconfirmed, played, posted, confirmed["saved_head_revision_id"], event, winner,
+            match["match_id"], str(match["rally_count"]),
+        )
+
+
+def _run_cold_history(case, mode, *args):
     check = """
-from contextlib import closing
-from pathlib import Path
+import os
 import sys
 from beta_engine.experiment_gen2.internal import configure_internal_runtime
 configure_internal_runtime()
-from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
-from beta_engine.api.gen2_managed_history import saved_sport_history
-path, run, branch, before, head, eid, winner = sys.argv[1:]
-with closing(L5Store(Path(path), run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as runtime:
-    assert runtime.head_id == head
-    changes = store.db.total_changes
-    assert saved_sport_history(runtime, before, kind="player-results", player_id=winner)["rows"] == []
-    (result,) = saved_sport_history(runtime, head, kind="player-results", player_id=winner)["rows"]
-    assert result["edition_id"] == eid and result["ranked"] is False
-    assert result["stage"] == "champion" and result["wins"] == 1 and result["losses"] == 0
-    assert result["main_points"] is None and result["qualification_points"] is None
-    assert store.db.total_changes == changes and runtime.head_id == head
+from beta_engine.experiment_gen2 import saved_reader
+from tests.api.test_gen2_managed_sport_history import _cold_fork_reads, _cold_group_reads, _cold_intake_reads
+os.environ[saved_reader.FLAG] = sys.argv[1]
+assert saved_reader.enabled() == (sys.argv[1] == "1")
+cases = {"group": _cold_group_reads, "fork": _cold_fork_reads, "intake": _cold_intake_reads}
+cases[sys.argv[2]](*sys.argv[3:])
 """
-    subprocess.run([sys.executable, "-c", check, str(db), opened["run_id"], opened["branch_id"],
-                    unconfirmed, confirmed["saved_head_revision_id"], event, winner], check=True, timeout=120)
+    subprocess.run([sys.executable, "-c", check, mode, case, *args], check=True, timeout=120)
+
+
+def _guard_history_sql(db):
+    """Observe statement preparation, including attempts rolled back or caught by the reader."""
+    import sqlite3
+
+    denied = []
+    reads = set()
+
+    def authorize(action, name, arg, database, trigger):
+        if action == sqlite3.SQLITE_READ:
+            reads.add(name)
+            return sqlite3.SQLITE_OK
+        if action in (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE):
+            return sqlite3.SQLITE_OK
+        if action == sqlite3.SQLITE_PRAGMA and name.lower() in ("data_version", "query_only") and arg is None:
+            return sqlite3.SQLITE_OK
+        denied.append((action, name, arg))
+        return sqlite3.SQLITE_DENY
+
+    db.set_authorizer(authorize)
+    # EXPLAIN compiles the operation without executing it, even if the guard breaks.
+    with pytest.raises(sqlite3.DatabaseError):
+        db.execute("EXPLAIN UPDATE l5_drafts SET seq=seq WHERE 0")
+    assert (sqlite3.SQLITE_UPDATE, "l5_drafts", "seq") in denied
+    denied.clear()
+    reads.clear()
+    return denied, reads
+
+
+def _cold_group_reads(path, run, branch, before, played, posted, head, eid, winner, mid, rallies):
+    from contextlib import closing
+    from pathlib import Path
+
+    from beta_engine.api.gen2_managed_history import saved_match_details, saved_sport_history
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+
+    with closing(L5Store(Path(path), run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as runtime:
+        assert runtime.head_id == head and len({before, played, posted, head}) == 4
+        changes = store.db.total_changes
+        denied, reads = _guard_history_sql(store.db)
+        try:
+            _check_group_revisions(runtime, saved_sport_history, saved_match_details,
+                                   before, played, posted, head, eid, winner, mid, int(rallies))
+            assert "l5_drafts" in reads
+            assert store.db.total_changes == changes and runtime.head_id == head
+            assert not store.db.in_transaction and not runtime.pending and not runtime.sink.pending
+        finally:
+            store.db.set_authorizer(None)
+            assert not denied, denied
+
+
+def _check_group_revisions(runtime, history, details, before, played, posted, head, eid, winner, mid, rallies):
+    def rows(revision, kind):
+        page = history(runtime, revision, kind=kind, player_id=winner)
+        assert page["revision_id"] == revision and page["branch_id"] == runtime.pointer_id
+        return page["rows"]
+
+    def detail(revision):
+        page = details(runtime, revision, match_ids=(mid,), rally_offset=0)
+        assert page["revision_id"] == revision
+        (match,) = page["matches"]
+        return match
+
+    for revision in (before, played):
+        assert rows(revision, "player-results") == []
+    (record,) = rows(played, "player-open-matches")
+    assert (record["edition_id"], record["match_id"], record["winner_player_id"]) == (eid, mid, winner)
+    assert record["rally_count"] == rallies > 0
+    evidence = detail(played)
+    assert evidence["match_id"] == mid and evidence["rally_count"] == rallies
+    for revision in (posted, head):
+        assert rows(revision, "player-open-matches") == []
+        (result,) = rows(revision, "player-results")
+        assert result["edition_id"] == eid and result["ranked"] is False
+        assert result["stage"] == "champion" and result["wins"] == 1 and result["losses"] == 0
+        assert result["main_points"] is None and result["qualification_points"] is None
+        assert detail(revision) == evidence
+    # Return through the cache after observing both later revisions.
+    assert rows(before, "player-open-matches") == []
+    with pytest.raises(ValueError, match="absent at this Saved position"):
+        detail(before)
+    assert rows(played, "player-open-matches") == [record]
 
 
 def test_player_results_selects_page_before_opening_match_evidence(monkeypatch):
@@ -529,3 +844,206 @@ def test_player_results_selects_page_before_opening_match_evidence(monkeypatch):
     page = history.saved_sport_history(None, "saved", **selectors)
     assert page["rows"] == entries[4:8] and page["next_offset"] == 8
     assert opened == [row["edition_id"] for row in entries[4:8]]
+
+
+@pytest.mark.parametrize("width", (52, 61))
+def test_saved_intake_name_visible_only_from_its_actual_week_on_closed_copy(tmp_path, width):
+    import sqlite3
+    from contextlib import closing
+    from hashlib import sha256
+
+    from tests.experiment_gen2.test_gen2_sport_rng_v3 import BIRTHS, _phase
+
+    # Reuse the reviewed W2 birth vector on an isolated generated career.
+    source = tmp_path / "source.sqlite"
+    run, branch, opening = _phase(source, "create", "other", (str(width), "1"))
+    folder = tmp_path / "inspection"
+    folder.mkdir()
+    copy = folder / "career.sqlite"
+    with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as src:
+        with closing(sqlite3.connect(copy)) as dst:
+            src.backup(dst)
+
+    def capture():
+        stat = copy.stat()
+        return (stat.st_size, stat.st_mtime_ns, sha256(copy.read_bytes()).hexdigest())
+
+    # Only this private, closed backup is immutable. No original WAL is ignored.
+    assert list(folder.iterdir()) == [copy]
+    before = capture()
+    for mode in ("0", "1"):
+        _run_cold_history("intake", mode, str(copy), run, branch, opening, BIRTHS[width])
+        assert list(folder.iterdir()) == [copy]
+        assert capture() == before
+
+
+def _cold_intake_reads(path, run, branch, opening, player):
+    from contextlib import closing
+    from pathlib import Path
+
+    from beta_engine.api.gen2_managed_history import saved_sport_history
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+
+    stat = Path(path).stat()
+    with closing(L5Store.inspection_reader(path, run, (stat.st_dev, stat.st_ino), immutable=True)) as store:
+        store.db.execute("PRAGMA query_only=ON")
+        with closing(L5Runtime.open(store, run, branch, recover=False)) as runtime:
+            assert runtime.cp.week.ordinal == 1
+            snapshot = runtime.source.for_week(1)
+            (birth,) = [row for row in snapshot.records if row["prospect_id"] == player]
+            later = next(row["prospect_id"] for row in snapshot.records if row["season_week"] > 2)
+            assert any(b.player_id == player for b in runtime.lifecycle[1].birth_event.births)
+            denied, reads = _guard_history_sql(store.db)
+            try:
+                def search(revision, query):
+                    page = saved_sport_history(runtime, revision, kind="players", query=query)
+                    assert page["revision_id"] == revision and page["q"] == query
+                    return page["rows"]
+
+                expected = {"player_id": player, "display_name": birth["display_name"]}
+                for revision in (opening, runtime.head_id, opening, runtime.head_id):
+                    arrived = revision == runtime.head_id
+                    assert search(revision, player) == ([expected] if arrived else [])
+                    assert (expected in search(revision, birth["display_name"])) == arrived
+                    assert search(revision, later) == []
+                    if not arrived:
+                        with pytest.raises(ValueError, match="unavailable at this Saved position"):
+                            saved_sport_history(runtime, revision, kind="player-open-matches", player_id=player)
+                assert "l5_drafts" in reads and store.db.total_changes == 0
+            finally:
+                store.db.set_authorizer(None)
+                assert not denied, denied
+
+
+def test_admitted_names_do_not_enumerate_future_source_or_override_existing_names():
+    from beta_engine.api.gen2_managed_history import _add_admitted_names
+
+    clock = RunCalendar(61, 37, 2030, 2)
+    week = SimpleNamespace(ordinal=1)
+    owner = {"run_id": "r", "branch_id": "b"}
+    players = [SimpleNamespace(player_id=pid, birth_year=2015, birth_year_week=38)
+               for pid in ("a", "b", "c")]
+    records = tuple(
+        dict(prospect_id=pid, birth_year=2015, birth_year_week=year_week, season_start_year=2030,
+             season_week=year_week - 36, calendar_year=2030, year_week=year_week, age=15, display_name=pid.upper())
+        for pid, year_week in (("a", 38), ("b", 38), ("future", 39))
+    )
+    def source_at(ordinal):
+        assert ordinal == 1
+        return SimpleNamespace(run_id="r", records=records)
+
+    probe = SimpleNamespace(
+        **owner, clock=clock, signed=SimpleNamespace(week=week, lifecycle_fingerprint="life"),
+        source=SimpleNamespace(for_week=source_at),
+        cp=SimpleNamespace(**owner, week=week, players=players),
+        lifecycle={1: SimpleNamespace(**owner, week=week, players=players, fingerprint="life")},
+    )
+    names = {"a": "Already recorded"}
+    _add_admitted_names(probe, names)
+    assert names == {"a": "Already recorded", "b": "B"}
+    assert _roster(probe, names, None) == ["a", "b", "c"]
+    assert _roster(probe, names, "future") == []
+    probe.lifecycle[1].fingerprint = "foreign"
+    with pytest.raises(G2IntegrityError, match="selected lifecycle"):
+        _add_admitted_names(probe, names)
+    probe.lifecycle[1].fingerprint = "life"
+    players.append(SimpleNamespace(player_id="future", birth_year=2015, birth_year_week=39))
+    with pytest.raises(G2IntegrityError, match="admitted birthday"):
+        _add_admitted_names(probe, names)
+    assert "future" not in names
+
+
+@pytest.mark.parametrize(("width", "offset"), [(52, 1), (61, 37)])
+@pytest.mark.parametrize("kept", [False, True])
+def test_saved_entry_publication_boundary_even_for_empty_lists(monkeypatch, width, offset, kept):
+    from beta_engine.api import gen2_managed_history as history
+
+    clock = RunCalendar(width, offset, 2030, 2)
+    probe = SimpleNamespace(clock=clock, signed=SimpleNamespace(week=SimpleNamespace(ordinal=width - 1)))
+    publication = dict(season_index=1, week=1, slot=1, draw_outcome=None)
+    rows = [dict(edition_id="e", name="Cup", **publication)]
+    monkeypatch.setattr(history, "_revision", lambda runtime, target, project: project(probe))
+    monkeypatch.setattr(history.saved_reader, "enabled", lambda: kept)
+    monkeypatch.setattr(history, "ShownEditions", lambda rt: rows)
+    monkeypatch.setattr(history, "published_entries", lambda rt, eid=None: (rows, None) if eid is None else ([], publication))
+    monkeypatch.setattr(history, "shown_entries", lambda rt, eid: ([], publication))
+
+    def read(eid):
+        kind = "entry-applications" if eid else "entry-editions"
+        return history.saved_sport_history(None, "selected", kind=kind, edition_id=eid)
+
+    for eid in (None, "e"):
+        with pytest.raises(G2IntegrityError, match="Entry publication is later"):
+            read(eid)
+    probe.signed.week.ordinal = width
+    assert read(None)["rows"] == rows
+    empty = read("e")
+    assert empty["rows"] == [] and empty["entry_publication"] == publication
+    probe.signed.week.ordinal -= 1
+    with pytest.raises(G2IntegrityError, match="Entry publication is later"):
+        read("e")
+
+
+@pytest.mark.parametrize(("width", "offset"), [(52, 1), (61, 37)])
+def test_saved_seasons_require_a_visible_transition_or_actual_final_closure(monkeypatch, width, offset):
+    from beta_engine.api import gen2_managed_history as history
+    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+
+    clock = RunCalendar(width, offset, 2030, 2)
+    last = RunWeekPosition(calendar=clock, season_index=0, week=width)
+    first = RunWeekPosition(calendar=clock, season_index=1, week=1)
+    transition = SimpleNamespace(completed_week=last, target_week=first,
+                                 public_event={"kind": "season_transition_completed"})
+    probe = SimpleNamespace(clock=clock, signed=SimpleNamespace(week=last, transitions=(transition,)),
+                            pointer_id="b", payload={})
+    monkeypatch.setattr(history, "_directory", lambda rt, name: ())
+    with pytest.raises(G2IntegrityError, match="Season transition is later"):
+        history._season_rows(probe)
+    probe.signed.week = first
+    assert history._season_rows(probe) == (0,)
+    closure = {"completed_week": {"season_index": 1, "week": width}}
+    probe.payload = {"run": {"native_branch_closures": {"b": closure}}}
+    with pytest.raises(G2IntegrityError, match="Final closure is later"):
+        history._season_rows(probe)
+    probe.signed.week = RunWeekPosition(calendar=clock, season_index=1, week=width)
+    assert history._season_rows(probe) == (0, 1)
+    closure["completed_week"]["week"] -= 1
+    with pytest.raises(G2IntegrityError, match="season boundary"):
+        history._season_rows(probe)
+
+
+@pytest.mark.parametrize(("width", "offset"), [(52, 1), (61, 37)])
+def test_saved_breakdown_checks_first_publication_before_paging(monkeypatch, width, offset):
+    from beta_engine.api import gen2_managed_history as history
+    from beta_engine.domain.rankings.calendar_official import CalendarRankingWeek
+
+    clock = RunCalendar(width, offset, 2030, 2)
+    last = CalendarRankingWeek(season_index=0, week=width)
+    first = CalendarRankingWeek(season_index=1, week=1)
+    later = CalendarRankingWeek(season_index=1, week=2)
+    results = tuple(SimpleNamespace(edition_id=eid, completed_week=last, first_publication_week=first,
+                                    qualification_points=0, main_points=10) for eid in ("one", "two"))
+    player = SimpleNamespace(player_id="p", rank=1, points=20, disciplinary_zeros=(), counted_results=results)
+    snapshot = SimpleNamespace(run_id="r", branch_id="b", week=first, rows=(player,), fingerprint="a" * 64)
+    probe = SimpleNamespace(run_id="r", branch_id="b", clock=clock,
+                            signed=SimpleNamespace(week=SimpleNamespace(ordinal=width + 1), rankings=(snapshot,)))
+    monkeypatch.setattr(history, "_revision", lambda runtime, target, project: project(probe))
+    monkeypatch.setattr(history, "_directory", lambda selected, name: ())
+
+    def read(page):
+        return history.saved_ranking(None, "saved", ordinal=width, player_id="p", offset=page, limit=1)
+
+    assert read(0)["next_offset"] == 1
+    assert read(1)["rows"][0]["edition_id"] == "two"
+    # W2 is visible at HEAD but not in the W1 ranking. Corrupt only the
+    # second contribution. Even page one must not expose the combined total.
+    results[1].first_publication_week = later
+    for page in (0, 1):
+        with pytest.raises(G2IntegrityError, match="selected ranking"):
+            read(page)
+    results[1].first_publication_week = first
+    results[1].completed_week = first
+    with pytest.raises(G2IntegrityError, match="selected ranking"):
+        read(0)
+    results[1].completed_week = last
+    assert read(0)["points"] == 20

@@ -3,10 +3,13 @@
 import json
 import re
 import unicodedata
+from bisect import bisect_left
+from operator import itemgetter
 from types import SimpleNamespace
 
 from beta_engine.api.gen2_admin import _consistent_history
 from beta_engine.api import gen2_saved_player_results as player_results
+from beta_engine.api.gen2_saved_open_matches import player_open_matches
 from beta_engine.api.gen2_saved_entries import (
     ShownEditions,
     published_entries,
@@ -32,9 +35,9 @@ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 MAX_ROWS = 30
 VIEWS = ("editions", "seasons", "players", "results", "matches", "publications", "player-rankings",
-         "entry-editions", "entry-applications", "player-publications", "player-matches", "player-results")
+         "entry-editions", "entry-applications", "player-publications", "player-matches", "player-results", "player-open-matches")
 PLAYER_PUBLICATIONS = ("player-rankings", "player-publications")
-PLAYER_PAGE_LIMITS = dict.fromkeys(PLAYER_PUBLICATIONS, 8) | {"player-results": player_results.PAGE_SIZE}
+PLAYER_PAGE_LIMITS = dict.fromkeys(PLAYER_PUBLICATIONS, 8) | {"player-results": player_results.PAGE_SIZE, "player-open-matches": MAX_ROWS}
 EDITION_VIEWS = ("results", "matches", "entry-applications", "player-matches")
 
 
@@ -128,6 +131,14 @@ def _rankings(probe):
     return _members(probe, "tour.rankings", probe.signed.rankings)
 
 
+def _saved_ordinal(probe, week, label):
+    """Use the selected revision's Run calendar even for closed evidence."""
+    ordinal = probe.clock.ordinal(week.season_index, week.week)
+    if ordinal > probe.signed.week.ordinal:
+        raise G2IntegrityError(f"{label} is later than the Saved Tour")
+    return ordinal
+
+
 def _ranking_at(probe, ordinal):
     # The signed sequence need not contain every week, so an ordinal is
     # never used as a physical offset. Look at its authenticated week.
@@ -142,12 +153,52 @@ def _ranking_at(probe, ordinal):
         else:
             snapshot = item
         if probe.clock.ordinal(snapshot.week.season_index, snapshot.week.week) == ordinal:
-            return history_lookup.owned(probe, snapshot)
+            return snapshot
     raise ValueError("No ranking was published at that Saved position")
 
 
 def _names(probe):
-    return {pid: player.name for pid, player in native_tour_identities(probe.signed, probe.world).items()}
+    names = {pid: player.name for pid, player in native_tour_identities(probe.signed, probe.world).items()}
+    if probe.source is not None:
+        _add_admitted_names(probe, names)
+    return names
+
+
+def _add_admitted_names(probe, names):
+    """Fill unnamed arrivals before their first match. A source is not a roster."""
+    from beta_engine.domain.saved_run_prospect_source import _effective_birth_ordinal
+
+    missing = {p.player_id for p in probe.cp.players if not names.get(p.player_id)}
+    if not missing:
+        return
+    week = probe.signed.week
+    life = probe.lifecycle.get(week.ordinal)
+    if (life is None or life.week != week or probe.cp.week != week
+            or life.fingerprint != probe.signed.lifecycle_fingerprint):
+        raise G2IntegrityError("Saved prospect names require the selected lifecycle")
+    history_lookup.owned(probe, life)
+    history_lookup.owned(probe, probe.cp)
+    source = probe.source.for_week(week.ordinal)
+    if source.run_id != probe.run_id:
+        raise G2IntegrityError("Saved prospect names belong to another Run")
+    # The authenticated source enforces unique ascending IDs. Look up only
+    # identities present in both the checkpoint and this week's lifecycle.
+    records = source.records
+    key = itemgetter("prospect_id")
+    for person in life.players:
+        pid = person.player_id
+        if pid not in missing:
+            continue
+        index = bisect_left(records, pid, key=key)
+        if index == len(records) or key(records[index]) != pid:
+            continue
+        row = records[index]
+        if (_effective_birth_ordinal(row, probe.clock) > week.ordinal
+                or (row["birth_year"], row["birth_year_week"]) != (person.birth_year, person.birth_year_week)):
+            raise G2IntegrityError("Saved prospect name disagrees with the admitted birthday")
+        name = row.get("display_name")
+        if isinstance(name, str) and name.strip():
+            names[pid] = name
 
 
 def _player_ids(probe, names):
@@ -160,11 +211,19 @@ def saved_ranking(runtime, target_id, *, ordinal=None, player_id=None, offset=0,
     """Default still returns the latest actual ranking on the selected revision."""
     def project(probe):
         snapshot = probe.signed.rankings[-1] if ordinal is None else _ranking_at(probe, ordinal)
+        history_lookup.owned(probe, snapshot)
+        publication = _saved_ordinal(probe, snapshot.week, "Ranking publication")
         if player_id is not None:
-            snapshot = history_lookup.owned(probe, snapshot)
             row = next((item for item in snapshot.rows if item.player_id == player_id), None)
             if row is None:
                 raise ValueError("Player is not ranked in this Saved publication")
+            # The selected ranking can predate the Saved HEAD. Check the
+            # whole breakdown before exposing even a page count or a total.
+            for result in row.counted_results:
+                completed = _saved_ordinal(probe, result.completed_week, "Counted result")
+                first = _saved_ordinal(probe, result.first_publication_week, "First publication")
+                if not completed < first <= publication:
+                    raise G2IntegrityError("Counted result is unavailable at the selected ranking")
             part, page = _page(len(row.counted_results), offset, limit)
             return {
                 "schema_version": "gen2_managed_saved_ranking_contributions.v1",
@@ -191,7 +250,10 @@ def saved_ranking(runtime, target_id, *, ordinal=None, player_id=None, offset=0,
     return _revision(runtime, target_id, project)
 
 
-def _summary(edition):
+def _summary(probe, edition):
+    # Scheduled Editions may be known in advance. Results cannot be.
+    if edition.result_confirmed:
+        _saved_ordinal(probe, edition.edition.week, "Confirmed Edition")
     return {"edition_id": edition.edition.edition_id, "name": edition.edition.name,
             "season_index": edition.edition.week.season_index, "week": edition.edition.week.week,
             "confirmed": edition.result_confirmed}
@@ -205,6 +267,7 @@ def _read_played(probe, edition_id):
     authority = probe.history_edition(edition_id)
     if authority is None or not authority.result_confirmed:
         raise ValueError("Edition is absent or not confirmed at this Saved position")
+    _saved_ordinal(probe, authority.edition.week, "Confirmed Edition")
     for event in (*probe.cp.tournaments, *completed_tournaments(probe.cp.events, edition_ids=(edition_id,))):
         if event.tournament_id == edition_id:
             return project_edition(authority, event, probe.cp.events)[0]
@@ -234,29 +297,41 @@ def _roster(probe, names, query):
     return [pid for pid in ids if needle in _search_key(pid) or needle in _search_key(names.get(pid) or "")]
 
 
-def _publication(probe, snapshot):
+def _publication(probe, snapshot, *, with_source=True):
     week = snapshot.week
-    ordinal = probe.clock.ordinal(week.season_index, week.week)
-    if ordinal > probe.signed.week.ordinal:
-        raise G2IntegrityError("Ranking publication is later than the Saved Tour")
-    return {"ordinal": ordinal, "season_index": week.season_index, "week": week.week,
-            "fingerprint": snapshot.fingerprint}
+    ordinal = _saved_ordinal(probe, week, "Ranking publication")
+    source = {"season_index": week.season_index, "week": week.week}
+    if with_source:
+        source.update(ordinal=ordinal, fingerprint=snapshot.fingerprint)
+    return source
 
 
 def _player_publication(probe, item, player_id, *, with_source):
     snapshot = history_lookup.owned(probe, _blob(probe, item, CalendarOfficialRankingSnapshot))
-    source = _publication(probe, snapshot) if with_source else {
-        "season_index": snapshot.week.season_index, "week": snapshot.week.week,
-    }
+    source = _publication(probe, snapshot, with_source=with_source)
     row = next((r for r in snapshot.rows if r.player_id == player_id), None)
     return {**source, "rank": row.rank if row is not None else None, "points": row.points if row is not None else None}
+
+
+def _entry_week(probe, publication):
+    # This is the completed decision slot, not the scheduled tournament date.
+    _saved_ordinal(probe, SimpleNamespace(**publication), "Entry publication")
 
 
 def _entry_rows(probe, edition_id):
     if edition_id is None:
         source = ShownEditions(probe) if saved_reader.enabled() else published_entries(probe)[0]
-        return source, lambda row: row, {}
+
+        def checked(row):
+            _entry_week(probe, row)
+            return row
+
+        return source, checked, {}
     published, publication = (shown_entries if saved_reader.enabled() else published_entries)(probe, edition_id)
+    if publication is not None:
+        _entry_week(probe, publication)
+    elif published:
+        raise G2IntegrityError("Applicants lack a Saved Entry publication")
     names = _names(probe) if published else {}
     # Never model or expose private priorities through ordering.
     source = sorted(published, key=lambda it: (names.get(it["player_id"], "").casefold(), it["player_id"]))
@@ -266,6 +341,11 @@ def _entry_rows(probe, edition_id):
                 "origin": it["origin"], "status": it["status"]}
 
     return source, applicant, {"entry_publication": publication}
+
+
+def _named_match(it, names):
+    return {**it, **{key.replace("_id", "_name"): names.get(it[key])
+                    for key in ("player_a_id", "player_b_id", "winner_player_id")}}
 
 
 def _confirmed_rows(probe, kind, edition_id, player_id):
@@ -280,19 +360,27 @@ def _confirmed_rows(probe, kind, edition_id, player_id):
         # Filter actual matches before pagination. No BYEs or inferred wins from ranking points.
         matches = [m for m in matches if player_id in (m["player_a_id"], m["player_b_id"])]
 
-    def match(it):
-        return {**it, **{key.replace("_id", "_name"): names.get(it[key])
-                        for key in ("player_a_id", "player_b_id", "winner_player_id")}}
-
-    return matches, match, {}
+    return matches, lambda it: _named_match(it, names), {}
 
 
 def _season_rows(probe):
     transitions = _members(probe, "tour.transitions", probe.signed.transitions)
-    view = SimpleNamespace(week=probe.signed.week, transitions=(
-        _blob(probe, it, CalendarTourTransition) for it in transitions
-    ))
-    return completed_season_indices(view, saved_final_closure(probe.payload, probe.pointer_id))
+
+    def checked_transitions():
+        for item in transitions:
+            transition = _blob(probe, item, CalendarTourTransition)
+            if transition.public_event.get("kind") == "season_transition_completed":
+                _saved_ordinal(probe, transition.target_week, "Season transition")
+            yield transition
+
+    closure = saved_final_closure(probe.payload, probe.pointer_id)
+    if closure:
+        completed = SimpleNamespace(**closure["completed_week"])
+        _saved_ordinal(probe, completed, "Final closure")
+        if completed.week != probe.clock.weeks_per_year:
+            raise G2IntegrityError("Final closure is not at the season boundary")
+    view = SimpleNamespace(week=probe.signed.week, transitions=checked_transitions())
+    return completed_season_indices(view, closure)
 
 
 def _player_result_rows(probe, player_id):
@@ -300,6 +388,13 @@ def _player_result_rows(probe, player_id):
         raise ValueError("Player is unavailable at this Saved position")
     source = player_results.player_editions(probe, player_id)
     return source, lambda row: player_results.player_result(probe, row, player_id, _played), {}
+
+
+def _open_match_rows(probe, player_id):
+    names = _names(probe)
+    if player_id not in _player_ids(probe, names):
+        raise ValueError("Player is unavailable at this Saved position")
+    return player_open_matches(probe, player_id), lambda it: _named_match(it, names), {}
 
 
 def _sport_rows(probe, kind, edition_id, player_id, query):
@@ -311,7 +406,7 @@ def _sport_rows(probe, kind, edition_id, player_id, query):
         return _entry_rows(probe, edition_id)
     if kind == "editions":
         source = _members(probe, "tour.editions", probe.signed.editions)
-        return source, lambda it: _summary(_blob(probe, it, CalendarEditionAuthority)), {}
+        return source, lambda it: _summary(probe, _blob(probe, it, CalendarEditionAuthority)), {}
     if kind == "seasons":
         return _season_rows(probe), lambda it: {"season_index": it}, {}
     if kind == "players":
@@ -330,6 +425,8 @@ def _sport_rows(probe, kind, edition_id, player_id, query):
         return _rankings(probe)[::-1], lambda it: _player_publication(probe, it, player_id, with_source=with_source), {}
     if kind == "player-results":
         return _player_result_rows(probe, player_id)
+    if kind == "player-open-matches":
+        return _open_match_rows(probe, player_id)
     return _confirmed_rows(probe, kind, edition_id, player_id)
 
 
@@ -413,6 +510,8 @@ def saved_match_details(runtime, target_id, *, match_ids, rally_offset):
                 match_ids, saved_revision=(probe.head_id, probe.head_root), named_only=saved_reader.enabled())
         except KeyError:
             raise ValueError("A requested match is absent at this Saved position") from None
+        for record in records:
+            _saved_ordinal(probe, record.week, "Recorded match")
         return {
             "schema_version": "gen2_managed_saved_match_details.v1",
             "matches": [_match_detail(record, rally_offset) for record in records],

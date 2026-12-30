@@ -1,19 +1,20 @@
 import {useState} from 'react'
 
 import type {TourView} from '../../api/calendarTour'
-import type {ManagedSavedRow} from '../../api/gen2ManagedTour'
 import {
   inspectPagedRanking, inspectRankingContributions, inspectSavedMatchDetails, inspectSavedSport, MATCH_DETAILS_LIMIT, MATCH_RALLIES_LIMIT,
-  isMatches, sportPageSize, type RankingPage, type SavedMatchDetail, type SportFilter, type SportKind, type SportPage,
+  isMatches, sportPageSize, type ContributionPage, type RankingPage, type RankingPublication, type SavedMatchDetail, type SavedSportRevision, type SportFilter, type SportKind, type SportPage,
 } from '../../api/gen2SavedSport'
 import {useLanguage} from '../../i18n/LanguageContext'
 import {useManagedOperation} from './managedOperation'
-import {CountedResults, PlayerHistory, PlayerSearch, type Breakdown, type PlayerPublication} from './ManagedPlayerHistory'
+import {CountedResults, PlayerHistory, PlayerSearch, type PlayerPublication} from './ManagedPlayerHistory'
 import {ManagedPlayerResults} from './ManagedPlayerResults'
 
+type Breakdown = {player: PlayerPublication; page: ContributionPage}
 type Mode = Exclude<SportKind,'player-rankings'> | 'ranking'
 type Selection = {
-  mode: Mode; item?: string; itemName?: string; publication?: {ordinal: number; fingerprint: string}
+  mode: Mode; item?: string; itemName?: string; publication?: RankingPublication
+  entry?: Record<string,unknown>
   filter?: SportFilter; back?: {selected: SelectedPage; contributions?: Breakdown}
 }
 type SelectedPage = Selection & {page: SportPage}
@@ -27,12 +28,24 @@ const labels: Record<Mode, readonly [string, string]> = {
   'player-publications': ['Vývoj oficiálního žebříčku hráče','Player’s Official ranking history'],
   'player-matches': ['Zápasy hráče v turnaji','Player matches in tournament'],
   'player-results': ['Potvrzená turnajová historie','Confirmed tournament history'],
+  'player-open-matches': ['Zápasy v dosud nepotvrzených turnajích','Matches in unconfirmed tournaments'],
   seasons: ['Dokončené uložené sezóny','Completed Saved seasons'],
   results: ['Potvrzené výsledky a body','Confirmed results and points'],
   matches: ['Potvrzené zápasy','Confirmed matches'],
 }
 
-export function ManagedSavedSport({view,row,locked}: {view: TourView; row: ManagedSavedRow; locked: boolean}): JSX.Element {
+function sameSavedScore(previous: SavedMatchDetail, next: SavedMatchDetail) {
+  return previous.season_index === next.season_index && previous.week === next.week
+    && previous.termination_reason === next.termination_reason
+    && previous.sets_a === next.sets_a && previous.sets_b === next.sets_b
+    && previous.games.length === next.games.length && previous.games.every((game, i) => {
+      const other = next.games[i]
+      return other && game.number === other.number && game.points_a === other.points_a
+        && game.points_b === other.points_b && game.ended_by_retirement === other.ended_by_retirement
+    })
+}
+
+export function ManagedSavedSport({view,row,locked}: {view: TourView; row: SavedSportRevision; locked: boolean}): JSX.Element {
   const cs = useLanguage().language === 'cs'
   const operation = useManagedOperation()
   const [selected,setSelected] = useState<SelectedPage>()
@@ -47,18 +60,26 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
     setDetails([])
     void operation.run(async signal => {
       if (mode === 'ranking') {
-        const page = await inspectPagedRanking(view,row,offset,signal,publication)
-        if (offset > 0 && selected?.mode === 'ranking' && page.fingerprint !== (selected.page as RankingPage).fingerprint) {
-          throw new Error('Saved ranking publication changed')
-        }
-        return page
+        // Paging reuses the current selection even on the way back to offset zero.
+        // A fresh click on the ranking button starts an independent read.
+        const previous = selected?.mode === 'ranking' && selection === selected ? selected.page as RankingPage : undefined
+        return inspectPagedRanking(view,row,offset,signal,publication,previous)
       }
-      return inspectSavedSport(view,row,mode,offset,signal,item,filter)
+      const page = await inspectSavedSport(view,row,mode,offset,signal,item,filter)
+      if (mode === 'entry-applications') {
+        const expected = selection.entry
+        const actual = page.entryPublication
+        if (!expected || !actual || expected.season_index !== actual.season_index || expected.week !== actual.week
+          || expected.slot !== actual.slot || expected.draw_outcome !== actual.draw_outcome) {
+          throw new Error('Saved Entry publication changed')
+        }
+      }
+      return page
     }, page => setSelected({...selection,page}), () => setSelected(undefined))
   }
-  function loadContributions(player: PlayerPublication, offset=0) {
+  function loadContributions(player: PlayerPublication, offset=0, previous?: ContributionPage) {
     setContributions(undefined)
-    void operation.run(signal => inspectRankingContributions(view,row,offset,signal,player),
+    void operation.run(signal => inspectRankingContributions(view,row,offset,signal,player,previous),
       page => setContributions({player,page}), () => setContributions(undefined))
   }
   function fromRanking(player: Record<string,unknown>) {
@@ -82,9 +103,14 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
     void operation.run(async signal => {
       const loaded = await inspectSavedMatchDetails(view,row,ids,signal,offset ?? 0)
       for (const match of loaded) {
+        const previous = details.find(item => item.match_id === match.match_id)
+        if ((offset !== undefined && !previous) || (previous && !sameSavedScore(previous, match))) {
+          throw new Error('Saved match score or week changed between requests')
+        }
         const summary = rows.find(r => r.match_id === match.match_id)
         if (!summary || summary.player_a_id !== match.player_a_id || summary.player_b_id !== match.player_b_id
-          || summary.winner_player_id !== match.winner_player_id || summary.rally_count !== match.rally_count) {
+          || summary.winner_player_id !== match.winner_player_id || summary.rally_count !== match.rally_count
+          || (selected.mode === 'player-open-matches' && (summary.season_index !== match.season_index || summary.week !== match.week))) {
           throw new Error('Saved match detail differs from the selected match')
         }
       }
@@ -115,12 +141,17 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
       {!selected.page.rows.length && <p>{selected.filter?.query
         ? (cs ? 'V této revizi hledání neodpovídá žádný hráč.' : 'No players match this search in this revision.')
         : (cs ? 'Pro tento výběr nejsou v revizi žádné záznamy.' : 'No records for this selection at this Saved revision.')}</p>}
+      {selected.mode === 'player-open-matches' && <p>{cs
+        ? 'Pouze skutečně odehrané zápasy uložené v globálních slotech; výsledek turnaje ještě nebyl potvrzen.'
+        : 'Only played matches Saved in global slots; the tournament result is not yet confirmed.'}</p>}
       {isMatches(selected.mode) && <button type="button" disabled={busy || !picked.length} onClick={() => loadDetails(picked)}>
         {cs ? 'Načíst detaily vybraných zápasů' : 'Load selected match details'} ({picked.length}/{MATCH_DETAILS_LIMIT})
       </button>}
       {selected.mode === 'player-publications' ? <>
         <button type="button" disabled={busy} onClick={() => load({mode:'player-results',
           item:selected.item,itemName:selected.itemName,back:{selected,contributions}})}>{label('player-results')}</button>
+        <button type="button" disabled={busy} onClick={() => load({mode:'player-open-matches',
+          item:selected.item,itemName:selected.itemName,back:{selected,contributions}})}>{label('player-open-matches')}</button>
         <PlayerHistory cs={cs} busy={busy} page={selected.page}
           playerId={selected.item!} name={selected.itemName!} show={loadContributions}/>
       </> : selected.mode === 'player-results' ? <ManagedPlayerResults cs={cs} busy={busy} page={selected.page}
@@ -136,7 +167,8 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
           {who(r)}{r.display_name != null && ' · ' + String(r.player_id)}</button>}
         {selected.mode === 'seasons' && 'S' + (Number(r.season_index) + 1)}
         {selected.mode === 'publications' && <button type="button" disabled={busy} onClick={() =>
-          load({mode:'ranking',publication:{ordinal:Number(r.ordinal),fingerprint:String(r.fingerprint)}})}>
+          load({mode:'ranking',publication:{ordinal:Number(r.ordinal),fingerprint:String(r.fingerprint),
+            season_index:Number(r.season_index),week:Number(r.week)}})}>
           S{Number(r.season_index) + 1} · W{String(r.week)}
         </button>}
         {selected.mode === 'editions' && <>{String(r.name)} · S{Number(r.season_index)+1} · W{String(r.week)}{' '}
@@ -146,7 +178,7 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
         {selected.mode === 'entry-editions' && <>{String(r.name)} · S{Number(r.season_index)+1} · W{String(r.week)}
           {' · '}{cs ? 'Slot přihlášek' : 'Entry slot'} {String(r.slot)}{' '}
           <button type="button" disabled={busy} onClick={() =>
-            load({mode:'entry-applications',item:String(r.edition_id),itemName:String(r.name)})}
+            load({mode:'entry-applications',item:String(r.edition_id),itemName:String(r.name),entry:r})}
             aria-label={label('entry-applications') + ': ' + String(r.name)}>{label('entry-applications')}</button></>}
         {selected.mode === 'entry-applications' && <>{who(r)} · {r.origin === 'main'
           ? (cs ? 'Přihláška z hlavního okna' : 'Applied in Main Entry window')
@@ -157,6 +189,8 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
           <button type="button" disabled={busy} onClick={() => load({mode:'player-matches',item:selected.item,
             itemName:who(r) + ' · ' + selected.itemName,filter:{playerId:String(r.player_id)},back:{selected}})}>
             {cs ? 'Zápasy hráče' : 'Player matches'} · {who(r)}</button></>}
+        {selected.mode === 'player-open-matches' && <p>{String(r.edition_name)} · S{Number(r.season_index)+1} · W{String(r.week)}
+          {' · '}Slot {String(r.slot)}</p>}
         {isMatches(selected.mode) && <><label>
           <input type="checkbox" checked={picked.includes(String(r.match_id))}
             disabled={busy || (picked.length >= MATCH_DETAILS_LIMIT && !picked.includes(String(r.match_id)))}
@@ -173,7 +207,7 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
           {' · '}{cs ? 'Výměny' : 'Rallies'}: {String(r.rally_count)}</>}
       </li>)}</ul>}
       {contributions && <CountedResults cs={cs} busy={busy} details={contributions}
-        changePage={offset => loadContributions(contributions.player,offset)}
+        changePage={offset => loadContributions(contributions.player,offset,contributions.page)}
         open={edition => load({mode:'player-matches',item:edition,itemName:contributions.player.name + ' · ' + edition,
           filter:{playerId:contributions.player.playerId},back:{selected,contributions}})}/>}
       {isMatches(selected.mode) && details.map(match => {

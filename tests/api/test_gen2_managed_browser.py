@@ -126,7 +126,7 @@ def test_managed_admin_browser_qualification_main_and_published_ranking(tmp_path
         assert len(played) >= 2
         subprocess.run(
             ["node", str(PROJECT / "web/scripts/gen2-managed-player-browser.mjs"), base, main["exact_path"],
-             main["saved"], player, str(awarded[player]), str(len(played))],
+             main["saved"], player, str(awarded[player]), str(len(played)), qualified["saved"]],
             check=True, timeout=100,
         )
         reopened = call(client, "GET", url, 200).json()

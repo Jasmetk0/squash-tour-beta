@@ -1,0 +1,3665 @@
+{
+  "issue": 2483,
+  "state": "HOLD. Measurements only. No career or production code in the laboratory delta.",
+  "checkouts": {
+    "B": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+    "P": "639e2a4a3629b6850df99623b166f235c07d17c2",
+    "Z": "5192c59b932761949f76c135aa8c5657247b39e4",
+    "PZ": "1e7471ab134e2ac6dc4d46af5c2bddba19176687",
+    "C": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+    "CP": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+    "early_P": "a5eb231ef94837240ccc8ea101657f80b6bee7da"
+  },
+  "host": "Linux x86_64, CPython 3.11.16, fast-ci-linux.lock.txt, 4 CPU quota, 16 GiB cgroup, tmpfs. No Windows, physical SSD or 8 GiB claim.",
+  "setup": "See measure.py docstring and #2483 CP-004 onward. Separate processes in run order, no other test/build in parallel. No regenerated input between arms.",
+  "inputs": {
+    "medium": "Pilot FAX ordinal 65, 1040 players, 276 matches, Fork, 1 shared active event.",
+    "active": "Same FAX, Restore rev-000103 and Fork, 16 shared active events in the two windows. Used for Full verify/import, first open, audit and export.",
+    "full": "W52, 72 players, 10 weeks and Fork, 2 branches. Used for controls, first open and staging trial.",
+    "custom": "Same W52, selected alternate with required ancestry.",
+    "single": "Same W52, Custom selection of the original branch.",
+    "compact": "Separate 24-player cup, Compact on fork-alt-a excluding older saved revisions."
+  },
+  "fields": {
+    "seconds": "wall, cpu and nested phases exclude worker startup. Do not sum phases. open_s for import includes the probe. For cold/lend it excludes the additional audit, which is included in wall.",
+    "memory": "RSS/PSS sampled per session via /proc every 75 ms plus collection overhead. Covers whole process including subsequent open and proofs. Short peaks can be missed. held_pss_kib taken after import and GC, before open. worker_peak_kib is ru_maxrss.",
+    "storage": "disk_bytes is sampled logical size of files in the temporary installation directory. I/O from worker /proc/self/io includes setup and proofs. rchar and wchar are logical traffic. Physical write counters may include bytecode and are not SSD timings.",
+    "borrowed": "Counts offered to each decode, not independently confirmed object reuse counts. Real identities are asserted separately in the handover tests.",
+    "proof": "SHA-256 of ordered verified lineage headers, serialized events in head windows and digests of all packed bodies ordered by key. Compared with original database for Full imports. sha is archive SHA-256.",
+    "gate": "Diagnostic only. CP vs C max observed PSS in the same workload may increase by at most 10% and all proofs must match. No product threshold change."
+  },
+  "series": {
+    "pilot_note": "CP-005, c39500373. Faulty process discovery. Excluded memory, process and I/O counts. For context only.",
+    "pilot_verify": {
+      "summary": {
+        "C": {
+          "n": 2,
+          "mean_wall": 16.025702,
+          "mean_cpu": 20.958898,
+          "max_disk_bytes": 130174976
+        },
+        "CP": {
+          "n": 2,
+          "mean_wall": 14.1481,
+          "mean_cpu": 18.870909,
+          "max_disk_bytes": 130174976
+        }
+      },
+      "runs": [
+        {
+          "wall": 16.621609229000114,
+          "cpu": 21.852904251,
+          "phases": {
+            "digest_archive_stream": 0.13852561699991384,
+            "_stage_sqlite_from_zip": 4.62217678900015,
+            "authenticated_lineage": 0.028874017000362073,
+            "_decode_cp": 1.6392897400003221,
+            "audit_checkpoint": 4.418650267000203,
+            "_verify_staged_runtime": 11.822942952000176
+          },
+          "borrowed": [
+            0,
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            },
+            {
+              "revision_id": "rev-000104",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            }
+          ],
+          "sha": "451e860a992672529e4877cc7dd8dec75af4aae1171c3be602639b20db0c476f",
+          "size": 129548434,
+          "branches": 2,
+          "disk_bytes": 130174976,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "verify",
+          "name": "medium",
+          "profile": "fast"
+        },
+        {
+          "wall": 13.86263562299996,
+          "cpu": 18.499008992,
+          "phases": {
+            "digest_archive_stream": 0.17386469399980342,
+            "_stage_sqlite_from_zip": 4.0611926489998496,
+            "authenticated_lineage": 0.022398607000013726,
+            "_decode_cp": 1.16754478200005,
+            "audit_checkpoint": 3.4812288139999055,
+            "_verify_staged_runtime": 9.573661608000066
+          },
+          "borrowed": [
+            0,
+            1
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            },
+            {
+              "revision_id": "rev-000104",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            }
+          ],
+          "sha": "451e860a992672529e4877cc7dd8dec75af4aae1171c3be602639b20db0c476f",
+          "size": 129548434,
+          "branches": 2,
+          "disk_bytes": 130174976,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "verify",
+          "name": "medium",
+          "profile": "fast"
+        },
+        {
+          "wall": 14.433563634999928,
+          "cpu": 19.242809152,
+          "phases": {
+            "digest_archive_stream": 0.1356821229999241,
+            "_stage_sqlite_from_zip": 4.343090160000202,
+            "authenticated_lineage": 0.03544830199984972,
+            "_decode_cp": 1.3613915710000128,
+            "audit_checkpoint": 3.7338094020001336,
+            "_verify_staged_runtime": 9.916404587999978
+          },
+          "borrowed": [
+            0,
+            1
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            },
+            {
+              "revision_id": "rev-000104",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            }
+          ],
+          "sha": "451e860a992672529e4877cc7dd8dec75af4aae1171c3be602639b20db0c476f",
+          "size": 129548434,
+          "branches": 2,
+          "disk_bytes": 130174976,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "verify",
+          "name": "medium",
+          "profile": "fast"
+        },
+        {
+          "wall": 15.429794184000002,
+          "cpu": 20.064892308,
+          "phases": {
+            "digest_archive_stream": 0.11865440399992622,
+            "_stage_sqlite_from_zip": 4.27596488800009,
+            "authenticated_lineage": 0.023649861999956556,
+            "_decode_cp": 1.4334120409998832,
+            "audit_checkpoint": 3.7886044770000353,
+            "_verify_staged_runtime": 11.000828309000099
+          },
+          "borrowed": [
+            0,
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            },
+            {
+              "revision_id": "rev-000104",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            }
+          ],
+          "sha": "451e860a992672529e4877cc7dd8dec75af4aae1171c3be602639b20db0c476f",
+          "size": 129548434,
+          "branches": 2,
+          "disk_bytes": 130174976,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "verify",
+          "name": "medium",
+          "profile": "fast"
+        }
+      ]
+    },
+    "pilot_import": {
+      "summary": {
+        "C": {
+          "n": 2,
+          "mean_wall": 11.69979,
+          "mean_cpu": 15.704673,
+          "mean_open_s": 2.7608,
+          "max_disk_bytes": 130174976
+        },
+        "CP": {
+          "n": 2,
+          "mean_wall": 11.942528,
+          "mean_cpu": 16.11356,
+          "mean_open_s": 2.554095,
+          "max_disk_bytes": 130174976
+        }
+      },
+      "runs": [
+        {
+          "wall": 11.295538725999904,
+          "cpu": 15.264053654,
+          "phases": {
+            "digest_archive_stream": 0.1286064589999114,
+            "_stage_sqlite_from_zip": 3.469763429000068,
+            "authenticated_lineage": 0.018206938000048467,
+            "_decode_cp": 1.0458024649999516,
+            "audit_checkpoint": 2.8904820870000094,
+            "_verify_staged_runtime": 7.6695208430001,
+            "sync_path": 7.636100008312496e-05,
+            "_publish_fresh_file": 0.0001374759999634989
+          },
+          "borrowed": [
+            0,
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            },
+            {
+              "revision_id": "rev-000104",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            }
+          ],
+          "sha": "451e860a992672529e4877cc7dd8dec75af4aae1171c3be602639b20db0c476f",
+          "size": 129548434,
+          "branches": 2,
+          "open_s": 2.54998,
+          "open_cpu_s": 4.36144,
+          "proof": "e39de8278b35d40babea0d26eda41df6ce0f7be1aa14d4682ae1378a19a68b58",
+          "disk_bytes": 130174976,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "import",
+          "name": "medium",
+          "profile": "fast"
+        },
+        {
+          "wall": 12.140269124999804,
+          "cpu": 16.437809878,
+          "phases": {
+            "digest_archive_stream": 0.12727404700012812,
+            "_stage_sqlite_from_zip": 3.764642465999941,
+            "authenticated_lineage": 0.02145353700029773,
+            "_decode_cp": 0.8522100970001247,
+            "audit_checkpoint": 3.322707763999915,
+            "_verify_staged_runtime": 8.205948674999945,
+            "sync_path": 4.865099981543608e-05,
+            "_publish_fresh_file": 0.00010623799994391447
+          },
+          "borrowed": [
+            0,
+            1
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            },
+            {
+              "revision_id": "rev-000104",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            }
+          ],
+          "sha": "451e860a992672529e4877cc7dd8dec75af4aae1171c3be602639b20db0c476f",
+          "size": 129548434,
+          "branches": 2,
+          "open_s": 2.4095500000000003,
+          "open_cpu_s": 4.13464,
+          "proof": "e39de8278b35d40babea0d26eda41df6ce0f7be1aa14d4682ae1378a19a68b58",
+          "disk_bytes": 130174976,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "import",
+          "name": "medium",
+          "profile": "fast"
+        },
+        {
+          "wall": 11.744786213999987,
+          "cpu": 15.78930961,
+          "phases": {
+            "digest_archive_stream": 0.12256239199996344,
+            "_stage_sqlite_from_zip": 3.332932436999954,
+            "authenticated_lineage": 0.02054448500007311,
+            "_decode_cp": 1.0297567710001658,
+            "audit_checkpoint": 3.00926732500011,
+            "_verify_staged_runtime": 8.264199556999984,
+            "sync_path": 3.6468999951466685e-05,
+            "_publish_fresh_file": 7.78950000039913e-05
+          },
+          "borrowed": [
+            0,
+            1
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            },
+            {
+              "revision_id": "rev-000104",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            }
+          ],
+          "sha": "451e860a992672529e4877cc7dd8dec75af4aae1171c3be602639b20db0c476f",
+          "size": 129548434,
+          "branches": 2,
+          "open_s": 2.6986399999999997,
+          "open_cpu_s": 4.58191,
+          "proof": "e39de8278b35d40babea0d26eda41df6ce0f7be1aa14d4682ae1378a19a68b58",
+          "disk_bytes": 130174976,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "import",
+          "name": "medium",
+          "profile": "fast"
+        },
+        {
+          "wall": 12.104041788999893,
+          "cpu": 16.145293037,
+          "phases": {
+            "digest_archive_stream": 0.2320494000000508,
+            "_stage_sqlite_from_zip": 3.667524010000079,
+            "authenticated_lineage": 0.022366124999962267,
+            "_decode_cp": 1.132951834000096,
+            "audit_checkpoint": 2.9251325259999703,
+            "_verify_staged_runtime": 8.169629698000108,
+            "sync_path": 3.7028999940957874e-05,
+            "_publish_fresh_file": 9.465599987379392e-05
+          },
+          "borrowed": [
+            0,
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            },
+            {
+              "revision_id": "rev-000104",
+              "events": 79,
+              "fingerprint": "10687a9af316bb00c3fedda44746b1e45f3a753338ca34a77935e2899c954c03"
+            }
+          ],
+          "sha": "451e860a992672529e4877cc7dd8dec75af4aae1171c3be602639b20db0c476f",
+          "size": 129548434,
+          "branches": 2,
+          "open_s": 2.9716199999999997,
+          "open_cpu_s": 5.00263,
+          "proof": "e39de8278b35d40babea0d26eda41df6ce0f7be1aa14d4682ae1378a19a68b58",
+          "disk_bytes": 130174976,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "import",
+          "name": "medium",
+          "profile": "fast"
+        }
+      ]
+    },
+    "full_verify": {
+      "summary": {
+        "C": {
+          "n": 2,
+          "mean_wall": 51.917111,
+          "mean_cpu": 57.833925,
+          "max_rss_kib": 935368,
+          "max_pss_kib": 931773,
+          "max_disk_bytes": 130179072
+        },
+        "CP": {
+          "n": 2,
+          "mean_wall": 38.281761,
+          "mean_cpu": 43.951674,
+          "max_rss_kib": 951364,
+          "max_pss_kib": 947747,
+          "max_disk_bytes": 130179072
+        }
+      },
+      "runs": [
+        {
+          "wall": 51.899884953999845,
+          "cpu": 58.218168653,
+          "phases": {
+            "digest_archive_stream": 0.12770316099999945,
+            "_stage_sqlite_from_zip": 4.148763495000139,
+            "authenticated_lineage": 0.01996559300005174,
+            "_decode_cp": 33.721801713000104,
+            "audit_checkpoint": 3.458086088999835,
+            "_verify_staged_runtime": 47.55652391400008
+          },
+          "borrowed": [
+            0,
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 962687428,
+          "wchar": 130675133,
+          "worker_peak_kib": 935136,
+          "rss_kib": 935368,
+          "pss_kib": 931773,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "verify",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 39.38241328699996,
+          "cpu": 45.157002944,
+          "phases": {
+            "digest_archive_stream": 0.11878355300018484,
+            "_stage_sqlite_from_zip": 3.9169842759999938,
+            "authenticated_lineage": 0.030162408000251162,
+            "_decode_cp": 22.34920428999999,
+            "audit_checkpoint": 2.8967536269999528,
+            "_verify_staged_runtime": 35.3002895059999
+          },
+          "borrowed": [
+            0,
+            16
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 962701038,
+          "wchar": 130675133,
+          "worker_peak_kib": 953008,
+          "rss_kib": 951364,
+          "pss_kib": 947747,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "verify",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 37.181108184000095,
+          "cpu": 42.746345362,
+          "phases": {
+            "digest_archive_stream": 0.13681343799999013,
+            "_stage_sqlite_from_zip": 4.332090273000176,
+            "authenticated_lineage": 0.02233589699994809,
+            "_decode_cp": 20.54579323500002,
+            "audit_checkpoint": 2.856206504000056,
+            "_verify_staged_runtime": 32.66819881200013
+          },
+          "borrowed": [
+            0,
+            16
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 962701038,
+          "wchar": 130675133,
+          "worker_peak_kib": 961968,
+          "rss_kib": 932704,
+          "pss_kib": 929087,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "verify",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 51.934337429999914,
+          "cpu": 57.449681539,
+          "phases": {
+            "digest_archive_stream": 0.11509275600019464,
+            "_stage_sqlite_from_zip": 3.752217051999878,
+            "authenticated_lineage": 0.024052704000041558,
+            "_decode_cp": 34.91085266699997,
+            "audit_checkpoint": 3.259450074999677,
+            "_verify_staged_runtime": 48.02365331300007
+          },
+          "borrowed": [
+            0,
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 962687428,
+          "wchar": 130675133,
+          "worker_peak_kib": 934636,
+          "rss_kib": 934848,
+          "pss_kib": 931231,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "verify",
+          "name": "active",
+          "profile": "fast"
+        }
+      ]
+    },
+    "full_import": {
+      "summary": {
+        "C": {
+          "n": 2,
+          "mean_wall": 56.548189,
+          "mean_cpu": 62.477261,
+          "mean_open_s": 22.25007,
+          "max_rss_kib": 979060,
+          "max_pss_kib": 975515,
+          "max_disk_bytes": 130179072
+        },
+        "CP": {
+          "n": 2,
+          "mean_wall": 39.662289,
+          "mean_cpu": 45.460533,
+          "mean_open_s": 20.33096,
+          "max_rss_kib": 953280,
+          "max_pss_kib": 949713,
+          "max_disk_bytes": 130179072
+        }
+      },
+      "runs": [
+        {
+          "wall": 52.47145072000012,
+          "cpu": 58.084593823,
+          "phases": {
+            "digest_archive_stream": 0.11546396200014897,
+            "_stage_sqlite_from_zip": 4.206991108000011,
+            "authenticated_lineage": 0.027557233999914388,
+            "_decode_cp": 35.13313946500011,
+            "audit_checkpoint": 3.185796830000072,
+            "_verify_staged_runtime": 48.12111437500016,
+            "sync_path": 3.930299976673268e-05,
+            "_publish_fresh_file": 7.899699994595721e-05
+          },
+          "borrowed": [
+            0,
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "open_s": 21.02722,
+          "open_cpu_s": 24.097720000000002,
+          "proof": "7a33724633536f83d71e30cc151fa687fe95d322dbdf61d53f896f750cfdc361",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 1740088779,
+          "wchar": 130683869,
+          "worker_peak_kib": 987900,
+          "rss_kib": 979060,
+          "pss_kib": 975515,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "import",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 41.25712380499999,
+          "cpu": 47.206712277,
+          "phases": {
+            "digest_archive_stream": 0.12145237900017491,
+            "_stage_sqlite_from_zip": 4.222921913999926,
+            "authenticated_lineage": 0.026929874000188647,
+            "_decode_cp": 22.49140991399986,
+            "audit_checkpoint": 3.2482207779999044,
+            "_verify_staged_runtime": 36.883339428,
+            "sync_path": 0.00011457400023573427,
+            "_publish_fresh_file": 0.00015281600008165697
+          },
+          "borrowed": [
+            0,
+            16
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "open_s": 21.383770000000002,
+          "open_cpu_s": 24.33334,
+          "proof": "7a33724633536f83d71e30cc151fa687fe95d322dbdf61d53f896f750cfdc361",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 1740102389,
+          "wchar": 130683869,
+          "worker_peak_kib": 955220,
+          "rss_kib": 952980,
+          "pss_kib": 949413,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "import",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 38.06745369500004,
+          "cpu": 43.714352838,
+          "phases": {
+            "digest_archive_stream": 0.13883418999989772,
+            "_stage_sqlite_from_zip": 4.2153347739999845,
+            "authenticated_lineage": 0.0201427380000041,
+            "_decode_cp": 20.944164156999932,
+            "audit_checkpoint": 3.1627520320000713,
+            "_verify_staged_runtime": 33.663548569999875,
+            "sync_path": 4.1167000290442957e-05,
+            "_publish_fresh_file": 7.99489998826175e-05
+          },
+          "borrowed": [
+            0,
+            16
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "open_s": 19.27815,
+          "open_cpu_s": 21.8906,
+          "proof": "7a33724633536f83d71e30cc151fa687fe95d322dbdf61d53f896f750cfdc361",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 1740102389,
+          "wchar": 130683869,
+          "worker_peak_kib": 955464,
+          "rss_kib": 953280,
+          "pss_kib": 949713,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "import",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 60.62492642799998,
+          "cpu": 66.869929162,
+          "phases": {
+            "digest_archive_stream": 0.14508393899996008,
+            "_stage_sqlite_from_zip": 4.097283669000035,
+            "authenticated_lineage": 0.021476227999983166,
+            "_decode_cp": 41.756311148999885,
+            "audit_checkpoint": 3.550024183000005,
+            "_verify_staged_runtime": 56.353713527999844,
+            "sync_path": 6.229599989637791e-05,
+            "_publish_fresh_file": 0.00045385699991129513
+          },
+          "borrowed": [
+            0,
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "open_s": 23.47292,
+          "open_cpu_s": 26.93257,
+          "proof": "7a33724633536f83d71e30cc151fa687fe95d322dbdf61d53f896f750cfdc361",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 1740088779,
+          "wchar": 130683869,
+          "worker_peak_kib": 973280,
+          "rss_kib": 973828,
+          "pss_kib": 970261,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "import",
+          "name": "active",
+          "profile": "fast"
+        }
+      ]
+    },
+    "earlier_audit": {
+      "summary": {
+        "B": {
+          "n": 2,
+          "mean_wall": 4.667211,
+          "mean_cpu": 9.9841,
+          "max_rss_kib": 329424,
+          "max_pss_kib": 325832,
+          "max_disk_bytes": 0
+        },
+        "early_P": {
+          "n": 2,
+          "mean_wall": 5.096929,
+          "mean_cpu": 11.196979,
+          "max_rss_kib": 195800,
+          "max_pss_kib": 192206,
+          "max_disk_bytes": 0
+        }
+      },
+      "runs": [
+        {
+          "wall": 5.577132273000188,
+          "cpu": 11.650668658,
+          "phases": {
+            "authenticated_lineage": 0.27175280899973586,
+            "audit_checkpoint": 5.302728949000084
+          },
+          "borrowed": [],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 770048,
+          "write_bytes": 4096,
+          "rchar": 748721223,
+          "wchar": 178477,
+          "worker_peak_kib": 312884,
+          "rss_kib": 313444,
+          "pss_kib": 309862,
+          "processes": 1,
+          "disk_bytes": 0,
+          "sha_commit": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+          "task": "audit",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 5.872499473000062,
+          "cpu": 12.86753098,
+          "phases": {
+            "authenticated_lineage": 0.20738754700005302,
+            "audit_checkpoint": 5.66253262500004
+          },
+          "borrowed": [],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 729088,
+          "write_bytes": 0,
+          "rchar": 748730607,
+          "wchar": 178477,
+          "worker_peak_kib": 195564,
+          "rss_kib": 189876,
+          "pss_kib": 186284,
+          "processes": 1,
+          "disk_bytes": 0,
+          "sha_commit": "a5eb231ef94837240ccc8ea101657f80b6bee7da",
+          "task": "audit",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 4.321357885999987,
+          "cpu": 9.526427532,
+          "phases": {
+            "authenticated_lineage": 0.16006437999976697,
+            "audit_checkpoint": 4.1594381069999145
+          },
+          "borrowed": [],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 748730607,
+          "wchar": 178477,
+          "worker_peak_kib": 202164,
+          "rss_kib": 195800,
+          "pss_kib": 192206,
+          "processes": 1,
+          "disk_bytes": 0,
+          "sha_commit": "a5eb231ef94837240ccc8ea101657f80b6bee7da",
+          "task": "audit",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 3.757290028999705,
+          "cpu": 8.317531263,
+          "phases": {
+            "authenticated_lineage": 0.166345703999923,
+            "audit_checkpoint": 3.587433649000104
+          },
+          "borrowed": [],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 748721223,
+          "wchar": 178477,
+          "worker_peak_kib": 331248,
+          "rss_kib": 329424,
+          "pss_kib": 325832,
+          "processes": 1,
+          "disk_bytes": 0,
+          "sha_commit": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+          "task": "audit",
+          "name": "active",
+          "profile": "fast"
+        }
+      ]
+    },
+    "final_audit": {
+      "summary": {
+        "B": {
+          "n": 4,
+          "mean_wall": 4.150705,
+          "mean_cpu": 9.098691,
+          "max_rss_kib": 337076,
+          "max_pss_kib": 333482,
+          "max_disk_bytes": 0
+        },
+        "P": {
+          "n": 4,
+          "mean_wall": 3.281377,
+          "mean_cpu": 7.522437,
+          "max_rss_kib": 193748,
+          "max_pss_kib": 190154,
+          "max_disk_bytes": 0
+        }
+      },
+      "runs": [
+        {
+          "wall": 4.0859587489999285,
+          "cpu": 9.059353426,
+          "phases": {
+            "authenticated_lineage": 0.20163517199989656,
+            "audit_checkpoint": 3.8811201379999147
+          },
+          "borrowed": [],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 667648,
+          "write_bytes": 0,
+          "rchar": 748727571,
+          "wchar": 178477,
+          "worker_peak_kib": 324640,
+          "rss_kib": 324876,
+          "pss_kib": 321292,
+          "processes": 1,
+          "disk_bytes": 0,
+          "sha_commit": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+          "task": "audit",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 2.8924189379999916,
+          "cpu": 6.995371853,
+          "phases": {
+            "authenticated_lineage": 0.12586672799989174,
+            "audit_checkpoint": 2.764241806999962
+          },
+          "borrowed": [],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 748739622,
+          "wchar": 178477,
+          "worker_peak_kib": 194616,
+          "rss_kib": 193748,
+          "pss_kib": 190154,
+          "processes": 1,
+          "disk_bytes": 0,
+          "sha_commit": "639e2a4a3629b6850df99623b166f235c07d17c2",
+          "task": "audit",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 3.3370505600000797,
+          "cpu": 7.716590921,
+          "phases": {
+            "authenticated_lineage": 0.16004548799992335,
+            "audit_checkpoint": 3.1754755060001116
+          },
+          "borrowed": [],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 748739622,
+          "wchar": 178477,
+          "worker_peak_kib": 195188,
+          "rss_kib": 186552,
+          "pss_kib": 182958,
+          "processes": 1,
+          "disk_bytes": 0,
+          "sha_commit": "639e2a4a3629b6850df99623b166f235c07d17c2",
+          "task": "audit",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 4.973065756000324,
+          "cpu": 10.600829039,
+          "phases": {
+            "authenticated_lineage": 0.18428240499997628,
+            "audit_checkpoint": 4.786354458000005
+          },
+          "borrowed": [],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 748727571,
+          "wchar": 178477,
+          "worker_peak_kib": 323444,
+          "rss_kib": 323792,
+          "pss_kib": 320198,
+          "processes": 1,
+          "disk_bytes": 0,
+          "sha_commit": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+          "task": "audit",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 3.7843981360001635,
+          "cpu": 8.081260823,
+          "phases": {
+            "authenticated_lineage": 0.14803411000002598,
+            "audit_checkpoint": 3.6347001510002883
+          },
+          "borrowed": [],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 748739622,
+          "wchar": 178477,
+          "worker_peak_kib": 197664,
+          "rss_kib": 192552,
+          "pss_kib": 188968,
+          "processes": 1,
+          "disk_bytes": 0,
+          "sha_commit": "639e2a4a3629b6850df99623b166f235c07d17c2",
+          "task": "audit",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 3.4412998329999027,
+          "cpu": 7.865071112,
+          "phases": {
+            "authenticated_lineage": 0.12461641199979567,
+            "audit_checkpoint": 3.314879836000273
+          },
+          "borrowed": [],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 748727571,
+          "wchar": 178477,
+          "worker_peak_kib": 322300,
+          "rss_kib": 322740,
+          "pss_kib": 319146,
+          "processes": 1,
+          "disk_bytes": 0,
+          "sha_commit": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+          "task": "audit",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 4.1024955030002275,
+          "cpu": 8.869512235,
+          "phases": {
+            "authenticated_lineage": 0.17116926599965154,
+            "audit_checkpoint": 3.9266690699996616
+          },
+          "borrowed": [],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 748727571,
+          "wchar": 178477,
+          "worker_peak_kib": 336336,
+          "rss_kib": 337076,
+          "pss_kib": 333482,
+          "processes": 1,
+          "disk_bytes": 0,
+          "sha_commit": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+          "task": "audit",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 3.1116400410001006,
+          "cpu": 7.296523843,
+          "phases": {
+            "authenticated_lineage": 0.12394163199951436,
+            "audit_checkpoint": 2.9848795529997005
+          },
+          "borrowed": [],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 748739622,
+          "wchar": 178477,
+          "worker_peak_kib": 198192,
+          "rss_kib": 190852,
+          "pss_kib": 187258,
+          "processes": 1,
+          "disk_bytes": 0,
+          "sha_commit": "639e2a4a3629b6850df99623b166f235c07d17c2",
+          "task": "audit",
+          "name": "active",
+          "profile": "fast"
+        }
+      ]
+    },
+    "export": {
+      "summary": {
+        "B": {
+          "n": 2,
+          "mean_wall": 5.239826,
+          "mean_cpu": 5.199314,
+          "max_rss_kib": 124268,
+          "max_pss_kib": 120733,
+          "max_disk_bytes": 129548584
+        },
+        "Z": {
+          "n": 2,
+          "mean_wall": 4.460982,
+          "mean_cpu": 4.438157,
+          "max_rss_kib": 122392,
+          "max_pss_kib": 118847,
+          "max_disk_bytes": 129548584
+        }
+      },
+      "runs": [
+        {
+          "wall": 4.750353765999989,
+          "cpu": 4.72755666,
+          "phases": {
+            "authenticated_lineage": 0.01300342099966656,
+            "sync_path": 6.791599980715546e-05,
+            "_publish_fresh_file": 0.00015572099982819054
+          },
+          "borrowed": [],
+          "audits": [],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 800981942,
+          "wchar": 129548584,
+          "worker_peak_kib": 124916,
+          "rss_kib": 124268,
+          "pss_kib": 120733,
+          "processes": 1,
+          "disk_bytes": 129548584,
+          "sha_commit": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+          "task": "export",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 4.1218727249997755,
+          "cpu": 4.103380158,
+          "phases": {
+            "authenticated_lineage": 0.009956647999842971,
+            "sync_path": 0.00015351599995483411,
+            "_publish_fresh_file": 0.0002200799999627634
+          },
+          "borrowed": [],
+          "audits": [],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 782336,
+          "write_bytes": 45056,
+          "rchar": 800980711,
+          "wchar": 129559550,
+          "worker_peak_kib": 121892,
+          "rss_kib": 122392,
+          "pss_kib": 118847,
+          "processes": 1,
+          "disk_bytes": 129548584,
+          "sha_commit": "5192c59b932761949f76c135aa8c5657247b39e4",
+          "task": "export",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 4.800092035000034,
+          "cpu": 4.77293459,
+          "phases": {
+            "authenticated_lineage": 0.010920897000232799,
+            "sync_path": 0.0001257039998563414,
+            "_publish_fresh_file": 0.0011776159999499214
+          },
+          "borrowed": [],
+          "audits": [],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 800985471,
+          "wchar": 129548584,
+          "worker_peak_kib": 121820,
+          "rss_kib": 122072,
+          "pss_kib": 118527,
+          "processes": 1,
+          "disk_bytes": 129548584,
+          "sha_commit": "5192c59b932761949f76c135aa8c5657247b39e4",
+          "task": "export",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 5.7292981850000615,
+          "cpu": 5.671070819,
+          "phases": {
+            "authenticated_lineage": 0.015417906000038784,
+            "sync_path": 0.00017372399997839238,
+            "_publish_fresh_file": 0.0010993239998242643
+          },
+          "borrowed": [],
+          "audits": [],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 800981942,
+          "wchar": 129548584,
+          "worker_peak_kib": 125100,
+          "rss_kib": 121980,
+          "pss_kib": 118435,
+          "processes": 1,
+          "disk_bytes": 129548584,
+          "sha_commit": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+          "task": "export",
+          "name": "active",
+          "profile": "fast"
+        }
+      ]
+    },
+    "custom_import": {
+      "summary": {
+        "C": {
+          "n": 4,
+          "mean_wall": 3.086781,
+          "mean_cpu": 3.273009,
+          "mean_open_s": 0.47211,
+          "max_rss_kib": 186700,
+          "max_pss_kib": 183083,
+          "max_disk_bytes": 4083712
+        },
+        "CP": {
+          "n": 4,
+          "mean_wall": 3.158625,
+          "mean_cpu": 3.352327,
+          "mean_open_s": 0.5474,
+          "max_rss_kib": 188924,
+          "max_pss_kib": 185307,
+          "max_disk_bytes": 4083712
+        }
+      },
+      "runs": [
+        {
+          "wall": 2.509640008000133,
+          "cpu": 2.652354005,
+          "phases": {
+            "digest_archive_stream": 0.003394150000076479,
+            "_stage_sqlite_from_zip": 0.1460089820000121,
+            "authenticated_lineage": 0.008537583000133964,
+            "_decode_cp": 0.14315837200001624,
+            "audit_checkpoint": 0.13609666799993647,
+            "_verify_staged_runtime": 2.352285163000033,
+            "sync_path": 3.663699999378878e-05,
+            "_publish_fresh_file": 6.809699993937102e-05
+          },
+          "borrowed": [
+            0,
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            },
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "bac1f560ac18173798c103a4c8087a87f0aaccccb734efcc4b68bf2cd044724d",
+          "size": 3870565,
+          "branches": 2,
+          "open_s": 0.37372000000000005,
+          "open_cpu_s": 0.43385,
+          "proof": "1c8f3c5c652c18bf59e993dd49dfe013944872e33f8af482dc8ec7f86d678365",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 60884121,
+          "wchar": 4391901,
+          "worker_peak_kib": 187176,
+          "rss_kib": 183092,
+          "pss_kib": 179001,
+          "processes": 1,
+          "disk_bytes": 4083712,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "import",
+          "name": "custom",
+          "profile": "fast"
+        },
+        {
+          "wall": 2.644464921000008,
+          "cpu": 2.824374499,
+          "phases": {
+            "digest_archive_stream": 0.0035691870000391646,
+            "_stage_sqlite_from_zip": 0.1440753389999827,
+            "authenticated_lineage": 0.009250476999795865,
+            "_decode_cp": 0.1704221959998904,
+            "audit_checkpoint": 0.1605623469999955,
+            "_verify_staged_runtime": 2.488885626999945,
+            "sync_path": 3.447400013101287e-05,
+            "_publish_fresh_file": 6.435999989662378e-05
+          },
+          "borrowed": [
+            0,
+            1
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            },
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "bac1f560ac18173798c103a4c8087a87f0aaccccb734efcc4b68bf2cd044724d",
+          "size": 3870565,
+          "branches": 2,
+          "open_s": 0.48047,
+          "open_cpu_s": 0.56621,
+          "proof": "1c8f3c5c652c18bf59e993dd49dfe013944872e33f8af482dc8ec7f86d678365",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 60889539,
+          "wchar": 4391901,
+          "worker_peak_kib": 188100,
+          "rss_kib": 186132,
+          "pss_kib": 182515,
+          "processes": 2,
+          "disk_bytes": 4083712,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "import",
+          "name": "custom",
+          "profile": "fast"
+        },
+        {
+          "wall": 3.1239941349999754,
+          "cpu": 3.286386242,
+          "phases": {
+            "digest_archive_stream": 0.0036382460000368155,
+            "_stage_sqlite_from_zip": 0.16344476699987354,
+            "authenticated_lineage": 0.0108233929997823,
+            "_decode_cp": 0.34236542099984035,
+            "audit_checkpoint": 0.1725698810000722,
+            "_verify_staged_runtime": 2.947434938000015,
+            "sync_path": 3.7471000041477964e-05,
+            "_publish_fresh_file": 7.150399983402167e-05
+          },
+          "borrowed": [
+            0,
+            1
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            },
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "bac1f560ac18173798c103a4c8087a87f0aaccccb734efcc4b68bf2cd044724d",
+          "size": 3870565,
+          "branches": 2,
+          "open_s": 0.4477,
+          "open_cpu_s": 0.54127,
+          "proof": "1c8f3c5c652c18bf59e993dd49dfe013944872e33f8af482dc8ec7f86d678365",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 60889539,
+          "wchar": 4391901,
+          "worker_peak_kib": 189152,
+          "rss_kib": 188924,
+          "pss_kib": 185307,
+          "processes": 1,
+          "disk_bytes": 4083712,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "import",
+          "name": "custom",
+          "profile": "fast"
+        },
+        {
+          "wall": 2.6242265460000453,
+          "cpu": 2.77839842,
+          "phases": {
+            "digest_archive_stream": 0.004100918999938585,
+            "_stage_sqlite_from_zip": 0.163817760000029,
+            "authenticated_lineage": 0.01223383699993974,
+            "_decode_cp": 0.13849508999987847,
+            "audit_checkpoint": 0.14761007199990672,
+            "_verify_staged_runtime": 2.443647162000161,
+            "sync_path": 4.5774999762215884e-05,
+            "_publish_fresh_file": 0.00010246100009680958
+          },
+          "borrowed": [
+            0,
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            },
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "bac1f560ac18173798c103a4c8087a87f0aaccccb734efcc4b68bf2cd044724d",
+          "size": 3870565,
+          "branches": 2,
+          "open_s": 0.5626599999999999,
+          "open_cpu_s": 0.6399900000000001,
+          "proof": "1c8f3c5c652c18bf59e993dd49dfe013944872e33f8af482dc8ec7f86d678365",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 60884121,
+          "wchar": 4391901,
+          "worker_peak_kib": 187132,
+          "rss_kib": 186700,
+          "pss_kib": 183083,
+          "processes": 1,
+          "disk_bytes": 4083712,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "import",
+          "name": "custom",
+          "profile": "fast"
+        },
+        {
+          "wall": 4.134498387999884,
+          "cpu": 4.411355695,
+          "phases": {
+            "digest_archive_stream": 0.005862773999979254,
+            "_stage_sqlite_from_zip": 0.2142881419999867,
+            "authenticated_lineage": 0.017029110999828845,
+            "_decode_cp": 0.24099683900021773,
+            "audit_checkpoint": 0.30401266299986673,
+            "_verify_staged_runtime": 3.903134350000073,
+            "sync_path": 5.1064000217593275e-05,
+            "_publish_fresh_file": 0.00010204000000157976
+          },
+          "borrowed": [
+            0,
+            1
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            },
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "bac1f560ac18173798c103a4c8087a87f0aaccccb734efcc4b68bf2cd044724d",
+          "size": 3870565,
+          "branches": 2,
+          "open_s": 0.83525,
+          "open_cpu_s": 0.926,
+          "proof": "1c8f3c5c652c18bf59e993dd49dfe013944872e33f8af482dc8ec7f86d678365",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 60889539,
+          "wchar": 4391901,
+          "worker_peak_kib": 186012,
+          "rss_kib": 185028,
+          "pss_kib": 181342,
+          "processes": 1,
+          "disk_bytes": 4083712,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "import",
+          "name": "custom",
+          "profile": "fast"
+        },
+        {
+          "wall": 4.101623079000092,
+          "cpu": 4.334494062,
+          "phases": {
+            "digest_archive_stream": 0.007926224000129878,
+            "_stage_sqlite_from_zip": 0.2129467590002605,
+            "authenticated_lineage": 0.022876671000631177,
+            "_decode_cp": 0.2903077790001589,
+            "audit_checkpoint": 0.24032020300001022,
+            "_verify_staged_runtime": 3.857006530000035,
+            "sync_path": 0.0006137559998933284,
+            "_publish_fresh_file": 0.0006686669998998696
+          },
+          "borrowed": [
+            0,
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            },
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "bac1f560ac18173798c103a4c8087a87f0aaccccb734efcc4b68bf2cd044724d",
+          "size": 3870565,
+          "branches": 2,
+          "open_s": 0.57504,
+          "open_cpu_s": 0.70698,
+          "proof": "1c8f3c5c652c18bf59e993dd49dfe013944872e33f8af482dc8ec7f86d678365",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 60884121,
+          "wchar": 4391901,
+          "worker_peak_kib": 188692,
+          "rss_kib": 186680,
+          "pss_kib": 183063,
+          "processes": 1,
+          "disk_bytes": 4083712,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "import",
+          "name": "custom",
+          "profile": "fast"
+        },
+        {
+          "wall": 3.111635961999582,
+          "cpu": 3.326789596,
+          "phases": {
+            "digest_archive_stream": 0.0033509650002088165,
+            "_stage_sqlite_from_zip": 0.15149195100002544,
+            "authenticated_lineage": 0.011956697999266908,
+            "_decode_cp": 0.20238436399995408,
+            "audit_checkpoint": 0.2714038009999058,
+            "_verify_staged_runtime": 2.9470708389999345,
+            "sync_path": 5.674600015481701e-05,
+            "_publish_fresh_file": 0.00011199899972780258
+          },
+          "borrowed": [
+            0,
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            },
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "bac1f560ac18173798c103a4c8087a87f0aaccccb734efcc4b68bf2cd044724d",
+          "size": 3870565,
+          "branches": 2,
+          "open_s": 0.37701999999999997,
+          "open_cpu_s": 0.43672000000000005,
+          "proof": "1c8f3c5c652c18bf59e993dd49dfe013944872e33f8af482dc8ec7f86d678365",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 60884121,
+          "wchar": 4391901,
+          "worker_peak_kib": 185300,
+          "rss_kib": 184824,
+          "pss_kib": 181205,
+          "processes": 1,
+          "disk_bytes": 4083712,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "import",
+          "name": "custom",
+          "profile": "fast"
+        },
+        {
+          "wall": 2.7315431580000222,
+          "cpu": 2.887191479,
+          "phases": {
+            "digest_archive_stream": 0.004276006000054622,
+            "_stage_sqlite_from_zip": 0.1809156429999348,
+            "authenticated_lineage": 0.007444783000664756,
+            "_decode_cp": 0.22526662500013117,
+            "audit_checkpoint": 0.17138394500034337,
+            "_verify_staged_runtime": 2.5365810810003495,
+            "sync_path": 3.7290999898687005e-05,
+            "_publish_fresh_file": 7.347700011450797e-05
+          },
+          "borrowed": [
+            0,
+            1
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            },
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "bac1f560ac18173798c103a4c8087a87f0aaccccb734efcc4b68bf2cd044724d",
+          "size": 3870565,
+          "branches": 2,
+          "open_s": 0.42618,
+          "open_cpu_s": 0.50032,
+          "proof": "1c8f3c5c652c18bf59e993dd49dfe013944872e33f8af482dc8ec7f86d678365",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 60889539,
+          "wchar": 4391901,
+          "worker_peak_kib": 188812,
+          "rss_kib": 187520,
+          "pss_kib": 183903,
+          "processes": 1,
+          "disk_bytes": 4083712,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "import",
+          "name": "custom",
+          "profile": "fast"
+        }
+      ]
+    },
+    "compact_import": {
+      "summary": {
+        "C": {
+          "n": 4,
+          "mean_wall": 1.214614,
+          "mean_cpu": 1.221484,
+          "mean_open_s": 0.325013,
+          "max_rss_kib": 154072,
+          "max_pss_kib": 150455,
+          "max_disk_bytes": 1110016
+        },
+        "CP": {
+          "n": 4,
+          "mean_wall": 1.265279,
+          "mean_cpu": 1.27939,
+          "mean_open_s": 0.316902,
+          "max_rss_kib": 153756,
+          "max_pss_kib": 150137,
+          "max_disk_bytes": 1110016
+        }
+      },
+      "runs": [
+        {
+          "wall": 1.317686784000216,
+          "cpu": 1.327539068,
+          "phases": {
+            "digest_archive_stream": 0.001459290999946461,
+            "_stage_sqlite_from_zip": 0.05177917399987564,
+            "authenticated_lineage": 0.0006535180000355467,
+            "_decode_cp": 0.13591901899985714,
+            "audit_checkpoint": 0.036068144000182656,
+            "_verify_staged_runtime": 1.2568062179998378,
+            "sync_path": 3.6137000051894574e-05,
+            "_publish_fresh_file": 9.024800010593026e-05
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "compact-base-c458d53460efbe3327f6cd9230f4f035",
+              "events": 10,
+              "fingerprint": "7a2ca15327dd1468404f3c1d3d2b2b050fad2768c618c8c6f2f23d50079b5e96"
+            }
+          ],
+          "sha": "ca4e804da588a610b7ff6cf4366a7b018a15ce7f4f72f94e655ddd01054b7d28",
+          "size": 994735,
+          "branches": 1,
+          "open_s": 0.30575,
+          "open_cpu_s": 0.32259,
+          "proof": "8198a13652494833d7ba8007c2db9a3a0d074d523f6974093497f3dc8df901da",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 30888517,
+          "wchar": 1426397,
+          "worker_peak_kib": 158896,
+          "rss_kib": 153100,
+          "pss_kib": 149505,
+          "processes": 1,
+          "disk_bytes": 1110016,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "import",
+          "name": "compact",
+          "profile": "fast"
+        },
+        {
+          "wall": 1.0849775469998804,
+          "cpu": 1.0953403,
+          "phases": {
+            "digest_archive_stream": 0.0008606950000284996,
+            "_stage_sqlite_from_zip": 0.0396567379998487,
+            "authenticated_lineage": 0.0025460969998221117,
+            "_decode_cp": 0.12288210099995922,
+            "audit_checkpoint": 0.026738950999970257,
+            "_verify_staged_runtime": 1.0377023009998538,
+            "sync_path": 3.814100000454346e-05,
+            "_publish_fresh_file": 7.115200014595757e-05
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "compact-base-c458d53460efbe3327f6cd9230f4f035",
+              "events": 10,
+              "fingerprint": "7a2ca15327dd1468404f3c1d3d2b2b050fad2768c618c8c6f2f23d50079b5e96"
+            }
+          ],
+          "sha": "ca4e804da588a610b7ff6cf4366a7b018a15ce7f4f72f94e655ddd01054b7d28",
+          "size": 994735,
+          "branches": 1,
+          "open_s": 0.27349,
+          "open_cpu_s": 0.2864,
+          "proof": "8198a13652494833d7ba8007c2db9a3a0d074d523f6974093497f3dc8df901da",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 30893924,
+          "wchar": 1426397,
+          "worker_peak_kib": 158264,
+          "rss_kib": 153080,
+          "pss_kib": 149463,
+          "processes": 1,
+          "disk_bytes": 1110016,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "import",
+          "name": "compact",
+          "profile": "fast"
+        },
+        {
+          "wall": 1.4338832969999658,
+          "cpu": 1.461894263,
+          "phases": {
+            "digest_archive_stream": 0.0012582970000494242,
+            "_stage_sqlite_from_zip": 0.061319961999970474,
+            "authenticated_lineage": 0.00111889799995879,
+            "_decode_cp": 0.1655205950000891,
+            "audit_checkpoint": 0.07135738300007688,
+            "_verify_staged_runtime": 1.3626475319999827,
+            "sync_path": 5.519199999071134e-05,
+            "_publish_fresh_file": 0.00011976399991908693
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "compact-base-c458d53460efbe3327f6cd9230f4f035",
+              "events": 10,
+              "fingerprint": "7a2ca15327dd1468404f3c1d3d2b2b050fad2768c618c8c6f2f23d50079b5e96"
+            }
+          ],
+          "sha": "ca4e804da588a610b7ff6cf4366a7b018a15ce7f4f72f94e655ddd01054b7d28",
+          "size": 994735,
+          "branches": 1,
+          "open_s": 0.34562,
+          "open_cpu_s": 0.35885,
+          "proof": "8198a13652494833d7ba8007c2db9a3a0d074d523f6974093497f3dc8df901da",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 30893924,
+          "wchar": 1426397,
+          "worker_peak_kib": 158768,
+          "rss_kib": 152748,
+          "pss_kib": 149131,
+          "processes": 1,
+          "disk_bytes": 1110016,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "import",
+          "name": "compact",
+          "profile": "fast"
+        },
+        {
+          "wall": 1.0232749330000388,
+          "cpu": 1.027905295,
+          "phases": {
+            "digest_archive_stream": 0.0008919029999105987,
+            "_stage_sqlite_from_zip": 0.03936179600009382,
+            "authenticated_lineage": 0.0010377539999808505,
+            "_decode_cp": 0.09102027499989163,
+            "audit_checkpoint": 0.0263636449999467,
+            "_verify_staged_runtime": 0.977826264999976,
+            "sync_path": 3.71789999462635e-05,
+            "_publish_fresh_file": 6.839800016678055e-05
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "compact-base-c458d53460efbe3327f6cd9230f4f035",
+              "events": 10,
+              "fingerprint": "7a2ca15327dd1468404f3c1d3d2b2b050fad2768c618c8c6f2f23d50079b5e96"
+            }
+          ],
+          "sha": "ca4e804da588a610b7ff6cf4366a7b018a15ce7f4f72f94e655ddd01054b7d28",
+          "size": 994735,
+          "branches": 1,
+          "open_s": 0.35155000000000003,
+          "open_cpu_s": 0.37481,
+          "proof": "8198a13652494833d7ba8007c2db9a3a0d074d523f6974093497f3dc8df901da",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 30888517,
+          "wchar": 1426397,
+          "worker_peak_kib": 159756,
+          "rss_kib": 154072,
+          "pss_kib": 150455,
+          "processes": 1,
+          "disk_bytes": 1110016,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "import",
+          "name": "compact",
+          "profile": "fast"
+        },
+        {
+          "wall": 1.2514726100002918,
+          "cpu": 1.257247715,
+          "phases": {
+            "digest_archive_stream": 0.0013730430000578053,
+            "_stage_sqlite_from_zip": 0.057013652000023285,
+            "authenticated_lineage": 0.0009576939996804867,
+            "_decode_cp": 0.09273145099996327,
+            "audit_checkpoint": 0.05046899899980417,
+            "_verify_staged_runtime": 1.1874246630000016,
+            "sync_path": 3.559600008884445e-05,
+            "_publish_fresh_file": 6.753599973308155e-05
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "compact-base-c458d53460efbe3327f6cd9230f4f035",
+              "events": 10,
+              "fingerprint": "7a2ca15327dd1468404f3c1d3d2b2b050fad2768c618c8c6f2f23d50079b5e96"
+            }
+          ],
+          "sha": "ca4e804da588a610b7ff6cf4366a7b018a15ce7f4f72f94e655ddd01054b7d28",
+          "size": 994735,
+          "branches": 1,
+          "open_s": 0.35669,
+          "open_cpu_s": 0.36941,
+          "proof": "8198a13652494833d7ba8007c2db9a3a0d074d523f6974093497f3dc8df901da",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 30893924,
+          "wchar": 1426397,
+          "worker_peak_kib": 157900,
+          "rss_kib": 152224,
+          "pss_kib": 148629,
+          "processes": 1,
+          "disk_bytes": 1110016,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "import",
+          "name": "compact",
+          "profile": "fast"
+        },
+        {
+          "wall": 1.3991197600003034,
+          "cpu": 1.401904478,
+          "phases": {
+            "digest_archive_stream": 0.0008008530003280612,
+            "_stage_sqlite_from_zip": 0.05103378399962821,
+            "authenticated_lineage": 0.002145106999705604,
+            "_decode_cp": 0.12401966400011588,
+            "audit_checkpoint": 0.06513031900021815,
+            "_verify_staged_runtime": 1.3331376289997934,
+            "sync_path": 5.462099989017588e-05,
+            "_publish_fresh_file": 9.543800024403026e-05
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "compact-base-c458d53460efbe3327f6cd9230f4f035",
+              "events": 10,
+              "fingerprint": "7a2ca15327dd1468404f3c1d3d2b2b050fad2768c618c8c6f2f23d50079b5e96"
+            }
+          ],
+          "sha": "ca4e804da588a610b7ff6cf4366a7b018a15ce7f4f72f94e655ddd01054b7d28",
+          "size": 994735,
+          "branches": 1,
+          "open_s": 0.32956,
+          "open_cpu_s": 0.34405,
+          "proof": "8198a13652494833d7ba8007c2db9a3a0d074d523f6974093497f3dc8df901da",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 30888517,
+          "wchar": 1426397,
+          "worker_peak_kib": 158320,
+          "rss_kib": 152136,
+          "pss_kib": 148517,
+          "processes": 1,
+          "disk_bytes": 1110016,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "import",
+          "name": "compact",
+          "profile": "fast"
+        },
+        {
+          "wall": 1.1183749400001943,
+          "cpu": 1.128588055,
+          "phases": {
+            "digest_archive_stream": 0.0008886680002433422,
+            "_stage_sqlite_from_zip": 0.03382748100011668,
+            "authenticated_lineage": 0.0010680620002858632,
+            "_decode_cp": 0.10817068200003632,
+            "audit_checkpoint": 0.03771404300005088,
+            "_verify_staged_runtime": 1.079323777999889,
+            "sync_path": 3.424400028961827e-05,
+            "_publish_fresh_file": 6.457100016632467e-05
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "compact-base-c458d53460efbe3327f6cd9230f4f035",
+              "events": 10,
+              "fingerprint": "7a2ca15327dd1468404f3c1d3d2b2b050fad2768c618c8c6f2f23d50079b5e96"
+            }
+          ],
+          "sha": "ca4e804da588a610b7ff6cf4366a7b018a15ce7f4f72f94e655ddd01054b7d28",
+          "size": 994735,
+          "branches": 1,
+          "open_s": 0.31319,
+          "open_cpu_s": 0.32936,
+          "proof": "8198a13652494833d7ba8007c2db9a3a0d074d523f6974093497f3dc8df901da",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 30888517,
+          "wchar": 1426397,
+          "worker_peak_kib": 157188,
+          "rss_kib": 152028,
+          "pss_kib": 148409,
+          "processes": 1,
+          "disk_bytes": 1110016,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "import",
+          "name": "compact",
+          "profile": "fast"
+        },
+        {
+          "wall": 1.2907819770002789,
+          "cpu": 1.303078042,
+          "phases": {
+            "digest_archive_stream": 0.000827263000246603,
+            "_stage_sqlite_from_zip": 0.05894276400022136,
+            "authenticated_lineage": 0.0011651830004666408,
+            "_decode_cp": 0.11304485600021508,
+            "audit_checkpoint": 0.04591724800002339,
+            "_verify_staged_runtime": 1.2148321710001255,
+            "sync_path": 3.305199970782269e-05,
+            "_publish_fresh_file": 6.0974000007263385e-05
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "compact-base-c458d53460efbe3327f6cd9230f4f035",
+              "events": 10,
+              "fingerprint": "7a2ca15327dd1468404f3c1d3d2b2b050fad2768c618c8c6f2f23d50079b5e96"
+            }
+          ],
+          "sha": "ca4e804da588a610b7ff6cf4366a7b018a15ce7f4f72f94e655ddd01054b7d28",
+          "size": 994735,
+          "branches": 1,
+          "open_s": 0.29181,
+          "open_cpu_s": 0.30619,
+          "proof": "8198a13652494833d7ba8007c2db9a3a0d074d523f6974093497f3dc8df901da",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 30893924,
+          "wchar": 1426397,
+          "worker_peak_kib": 158796,
+          "rss_kib": 153756,
+          "pss_kib": 150137,
+          "processes": 1,
+          "disk_bytes": 1110016,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "import",
+          "name": "compact",
+          "profile": "fast"
+        }
+      ]
+    },
+    "single_verify": {
+      "summary": {
+        "C": {
+          "n": 4,
+          "mean_wall": 2.089246,
+          "mean_cpu": 2.196092,
+          "max_rss_kib": 185932,
+          "max_pss_kib": 182387,
+          "max_disk_bytes": 4079616
+        },
+        "CP": {
+          "n": 4,
+          "mean_wall": 2.058329,
+          "mean_cpu": 2.174181,
+          "max_rss_kib": 185520,
+          "max_pss_kib": 181953,
+          "max_disk_bytes": 4079616
+        }
+      },
+      "runs": [
+        {
+          "wall": 2.1501968959998976,
+          "cpu": 2.278767936,
+          "phases": {
+            "digest_archive_stream": 0.00514788099985708,
+            "_stage_sqlite_from_zip": 0.15826794100007646,
+            "authenticated_lineage": 0.00610539800004517,
+            "_decode_cp": 0.17020777699985956,
+            "audit_checkpoint": 0.11358255499999359,
+            "_verify_staged_runtime": 1.9682203079998999
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "f0f41d4dcd33ca624003247881350688ebbe1ab1f8381af177c4aef408899289",
+          "size": 3869860,
+          "branches": 1,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 47800862,
+          "wchar": 4379069,
+          "worker_peak_kib": 185180,
+          "rss_kib": 185932,
+          "pss_kib": 182387,
+          "processes": 1,
+          "disk_bytes": 4079616,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "verify",
+          "name": "single",
+          "profile": "fast"
+        },
+        {
+          "wall": 1.7893294450002486,
+          "cpu": 1.915123148,
+          "phases": {
+            "digest_archive_stream": 0.0031743300000925956,
+            "_stage_sqlite_from_zip": 0.13635898699999416,
+            "authenticated_lineage": 0.006564441999898918,
+            "_decode_cp": 0.1045611550000558,
+            "audit_checkpoint": 0.12331226100013737,
+            "_verify_staged_runtime": 1.6368117239999265
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "f0f41d4dcd33ca624003247881350688ebbe1ab1f8381af177c4aef408899289",
+          "size": 3869860,
+          "branches": 1,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 47806280,
+          "wchar": 4379069,
+          "worker_peak_kib": 184424,
+          "rss_kib": 183736,
+          "pss_kib": 180169,
+          "processes": 1,
+          "disk_bytes": 4079616,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "verify",
+          "name": "single",
+          "profile": "fast"
+        },
+        {
+          "wall": 1.9153173360000437,
+          "cpu": 2.016822206,
+          "phases": {
+            "digest_archive_stream": 0.0035498309998729383,
+            "_stage_sqlite_from_zip": 0.15309069900013128,
+            "authenticated_lineage": 0.006898336999711319,
+            "_decode_cp": 0.15398630399977264,
+            "audit_checkpoint": 0.0827705460001198,
+            "_verify_staged_runtime": 1.750680882999859
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "f0f41d4dcd33ca624003247881350688ebbe1ab1f8381af177c4aef408899289",
+          "size": 3869860,
+          "branches": 1,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 47806280,
+          "wchar": 4379069,
+          "worker_peak_kib": 183848,
+          "rss_kib": 184080,
+          "pss_kib": 180511,
+          "processes": 1,
+          "disk_bytes": 4079616,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "verify",
+          "name": "single",
+          "profile": "fast"
+        },
+        {
+          "wall": 1.908297819999916,
+          "cpu": 2.00255005,
+          "phases": {
+            "digest_archive_stream": 0.0034740299997793045,
+            "_stage_sqlite_from_zip": 0.21856131000004098,
+            "authenticated_lineage": 0.005855052000242722,
+            "_decode_cp": 0.11082245799980228,
+            "audit_checkpoint": 0.058379369000249426,
+            "_verify_staged_runtime": 1.6768872820002798
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "f0f41d4dcd33ca624003247881350688ebbe1ab1f8381af177c4aef408899289",
+          "size": 3869860,
+          "branches": 1,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 47800862,
+          "wchar": 4379069,
+          "worker_peak_kib": 184980,
+          "rss_kib": 179724,
+          "pss_kib": 176155,
+          "processes": 1,
+          "disk_bytes": 4079616,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "verify",
+          "name": "single",
+          "profile": "fast"
+        },
+        {
+          "wall": 2.162081260999912,
+          "cpu": 2.265510827,
+          "phases": {
+            "digest_archive_stream": 0.005334577000212448,
+            "_stage_sqlite_from_zip": 0.19089623999980176,
+            "authenticated_lineage": 0.006801295999594004,
+            "_decode_cp": 0.19211460300039107,
+            "audit_checkpoint": 0.08565157599969098,
+            "_verify_staged_runtime": 1.9515060869998706
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "f0f41d4dcd33ca624003247881350688ebbe1ab1f8381af177c4aef408899289",
+          "size": 3869860,
+          "branches": 1,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 47806280,
+          "wchar": 4379069,
+          "worker_peak_kib": 187216,
+          "rss_kib": 181664,
+          "pss_kib": 178119,
+          "processes": 1,
+          "disk_bytes": 4079616,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "verify",
+          "name": "single",
+          "profile": "fast"
+        },
+        {
+          "wall": 1.8897889599998052,
+          "cpu": 1.977111753,
+          "phases": {
+            "digest_archive_stream": 0.005335950000244338,
+            "_stage_sqlite_from_zip": 0.2452500469998995,
+            "authenticated_lineage": 0.0067551259994615975,
+            "_decode_cp": 0.12303473100018891,
+            "audit_checkpoint": 0.07052227500025765,
+            "_verify_staged_runtime": 1.6278417280000212
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "f0f41d4dcd33ca624003247881350688ebbe1ab1f8381af177c4aef408899289",
+          "size": 3869860,
+          "branches": 1,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 47800862,
+          "wchar": 4379069,
+          "worker_peak_kib": 185288,
+          "rss_kib": 182024,
+          "pss_kib": 178455,
+          "processes": 1,
+          "disk_bytes": 4079616,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "verify",
+          "name": "single",
+          "profile": "fast"
+        },
+        {
+          "wall": 2.4087020639999537,
+          "cpu": 2.525936311,
+          "phases": {
+            "digest_archive_stream": 0.003628820000358246,
+            "_stage_sqlite_from_zip": 0.1475409180002316,
+            "authenticated_lineage": 0.009692697999980737,
+            "_decode_cp": 0.21670451699992554,
+            "audit_checkpoint": 0.12868666800022766,
+            "_verify_staged_runtime": 2.248519711999961
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "f0f41d4dcd33ca624003247881350688ebbe1ab1f8381af177c4aef408899289",
+          "size": 3869860,
+          "branches": 1,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 47800862,
+          "wchar": 4379069,
+          "worker_peak_kib": 183644,
+          "rss_kib": 181868,
+          "pss_kib": 178301,
+          "processes": 1,
+          "disk_bytes": 4079616,
+          "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+          "task": "verify",
+          "name": "single",
+          "profile": "fast"
+        },
+        {
+          "wall": 2.36658975499995,
+          "cpu": 2.499269812,
+          "phases": {
+            "digest_archive_stream": 0.0057321879999108205,
+            "_stage_sqlite_from_zip": 0.2362275639998188,
+            "authenticated_lineage": 0.013769833999958792,
+            "_decode_cp": 0.21510916600027485,
+            "audit_checkpoint": 0.1028669809998064,
+            "_verify_staged_runtime": 2.109897312999692
+          },
+          "borrowed": [
+            0
+          ],
+          "audits": [
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "f0f41d4dcd33ca624003247881350688ebbe1ab1f8381af177c4aef408899289",
+          "size": 3869860,
+          "branches": 1,
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 47806280,
+          "wchar": 4379069,
+          "worker_peak_kib": 184968,
+          "rss_kib": 185520,
+          "pss_kib": 181953,
+          "processes": 1,
+          "disk_bytes": 4079616,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "verify",
+          "name": "single",
+          "profile": "fast"
+        }
+      ]
+    },
+    "controls_note": "Verification only. Each adjacent C, CP pair has the same profile and native installation. Not timing evidence.",
+    "controls": [
+      {
+        "wall": 3.3270922780002365,
+        "cpu": 3.532775671,
+        "phases": {
+          "digest_archive_stream": 0.005027960000006715,
+          "_stage_sqlite_from_zip": 0.20812974299997222,
+          "authenticated_lineage": 0.011460001000159536,
+          "_decode_cp": 0.14131741599976522,
+          "audit_checkpoint": 0.12576551400024982,
+          "_verify_staged_runtime": 3.1053393600000163
+        },
+        "borrowed": [
+          0,
+          0
+        ],
+        "audits": [
+          {
+            "revision_id": "review-fork",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          },
+          {
+            "revision_id": "rev-000039",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          }
+        ],
+        "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+        "size": 3870547,
+        "branches": 2,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "rchar": 51929892,
+        "wchar": 4383165,
+        "worker_peak_kib": 188984,
+        "rss_kib": 187688,
+        "pss_kib": 184091,
+        "processes": 1,
+        "disk_bytes": 4083712,
+        "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+        "task": "verify",
+        "name": "full",
+        "profile": "off",
+        "native_installation": "present"
+      },
+      {
+        "wall": 2.7303576660001454,
+        "cpu": 2.891709174,
+        "phases": {
+          "digest_archive_stream": 0.003793266000229778,
+          "_stage_sqlite_from_zip": 0.19927127900018604,
+          "authenticated_lineage": 0.00912615600054778,
+          "_decode_cp": 0.11841155499996603,
+          "audit_checkpoint": 0.0935475139999653,
+          "_verify_staged_runtime": 2.5179956749998382
+        },
+        "borrowed": [
+          0,
+          0
+        ],
+        "audits": [
+          {
+            "revision_id": "review-fork",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          },
+          {
+            "revision_id": "rev-000039",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          }
+        ],
+        "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+        "size": 3870547,
+        "branches": 2,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "rchar": 51935309,
+        "wchar": 4383165,
+        "worker_peak_kib": 188160,
+        "rss_kib": 188528,
+        "pss_kib": 184909,
+        "processes": 1,
+        "disk_bytes": 4083712,
+        "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+        "task": "verify",
+        "name": "full",
+        "profile": "off",
+        "native_installation": "present"
+      },
+      {
+        "wall": 3.30193234699982,
+        "cpu": 3.516476336,
+        "phases": {
+          "digest_archive_stream": 0.0031920059996082273,
+          "_stage_sqlite_from_zip": 0.12727623699993273,
+          "authenticated_lineage": 0.01379084799964403,
+          "_decode_cp": 0.4745848250004201,
+          "audit_checkpoint": 0.10485633700000108,
+          "_verify_staged_runtime": 3.160966677000033
+        },
+        "borrowed": [
+          0,
+          0
+        ],
+        "audits": [
+          {
+            "revision_id": "review-fork",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          },
+          {
+            "revision_id": "rev-000039",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          }
+        ],
+        "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+        "size": 3870547,
+        "branches": 2,
+        "read_bytes": 3309568,
+        "write_bytes": 294912,
+        "rchar": 72235289,
+        "wchar": 4461587,
+        "worker_peak_kib": 188320,
+        "rss_kib": 187912,
+        "pss_kib": 184315,
+        "processes": 1,
+        "disk_bytes": 4128768,
+        "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+        "task": "verify",
+        "name": "full",
+        "profile": "fast-verify",
+        "native_installation": "present"
+      },
+      {
+        "wall": 3.7812194380003348,
+        "cpu": 4.030068322,
+        "phases": {
+          "digest_archive_stream": 0.008644766999623243,
+          "_stage_sqlite_from_zip": 0.20811155799992775,
+          "authenticated_lineage": 0.015295786999558914,
+          "_decode_cp": 0.5906131929996263,
+          "audit_checkpoint": 0.1249144910002542,
+          "_verify_staged_runtime": 3.5489458060001198
+        },
+        "borrowed": [
+          0,
+          0
+        ],
+        "audits": [
+          {
+            "revision_id": "review-fork",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          },
+          {
+            "revision_id": "rev-000039",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          }
+        ],
+        "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+        "size": 3870547,
+        "branches": 2,
+        "read_bytes": 212992,
+        "write_bytes": 36864,
+        "rchar": 72244226,
+        "wchar": 4461588,
+        "worker_peak_kib": 189996,
+        "rss_kib": 188852,
+        "pss_kib": 185233,
+        "processes": 1,
+        "disk_bytes": 4128768,
+        "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+        "task": "verify",
+        "name": "full",
+        "profile": "fast-verify",
+        "native_installation": "present"
+      },
+      {
+        "wall": 2.850227851999989,
+        "cpu": 3.010097695,
+        "phases": {
+          "digest_archive_stream": 0.0035719860002245696,
+          "_stage_sqlite_from_zip": 0.16629419600030815,
+          "authenticated_lineage": 0.0130187439999645,
+          "_decode_cp": 0.18275628999981564,
+          "audit_checkpoint": 0.1554375210002945,
+          "_verify_staged_runtime": 2.6726926799997273
+        },
+        "borrowed": [
+          0,
+          0
+        ],
+        "audits": [
+          {
+            "revision_id": "review-fork",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          },
+          {
+            "revision_id": "rev-000039",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          }
+        ],
+        "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+        "size": 3870547,
+        "branches": 2,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "rchar": 51614500,
+        "wchar": 4383165,
+        "worker_peak_kib": 188456,
+        "rss_kib": 186816,
+        "pss_kib": 183219,
+        "processes": 1,
+        "disk_bytes": 4083712,
+        "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+        "task": "verify",
+        "name": "full",
+        "profile": "fast",
+        "native_installation": "disabled"
+      },
+      {
+        "wall": 2.850133699000253,
+        "cpu": 3.035388284,
+        "phases": {
+          "digest_archive_stream": 0.003071602000090934,
+          "_stage_sqlite_from_zip": 0.15374213100039924,
+          "authenticated_lineage": 0.01075733500010756,
+          "_decode_cp": 0.15051213699962318,
+          "audit_checkpoint": 0.17502627400017445,
+          "_verify_staged_runtime": 2.6828712780002206
+        },
+        "borrowed": [
+          0,
+          0
+        ],
+        "audits": [
+          {
+            "revision_id": "review-fork",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          },
+          {
+            "revision_id": "rev-000039",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          }
+        ],
+        "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+        "size": 3870547,
+        "branches": 2,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "rchar": 51619918,
+        "wchar": 4383165,
+        "worker_peak_kib": 187112,
+        "rss_kib": 181696,
+        "pss_kib": 178077,
+        "processes": 1,
+        "disk_bytes": 4083712,
+        "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+        "task": "verify",
+        "name": "full",
+        "profile": "fast",
+        "native_installation": "disabled"
+      },
+      {
+        "wall": 3.816630117999921,
+        "cpu": 4.018002925,
+        "phases": {
+          "digest_archive_stream": 0.003313443000024563,
+          "_stage_sqlite_from_zip": 0.1932247939998888,
+          "authenticated_lineage": 0.022082422000039514,
+          "_decode_cp": 0.2627452470001117,
+          "audit_checkpoint": 0.1734894519995578,
+          "_verify_staged_runtime": 3.6105878490002397
+        },
+        "borrowed": [
+          0,
+          0
+        ],
+        "audits": [
+          {
+            "revision_id": "review-fork",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          },
+          {
+            "revision_id": "rev-000039",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          }
+        ],
+        "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+        "size": 3870547,
+        "branches": 2,
+        "read_bytes": 0,
+        "write_bytes": 10809344,
+        "rchar": 49349212,
+        "wchar": 13729950,
+        "worker_peak_kib": 190304,
+        "rss_kib": 189836,
+        "pss_kib": 186289,
+        "processes": 1,
+        "disk_bytes": 4083712,
+        "sha_commit": "2d852d40aa7909a12d3aee83450466c75672ea0e",
+        "task": "verify",
+        "name": "full",
+        "profile": "fast",
+        "native_installation": "absent"
+      },
+      {
+        "wall": 3.078376715000104,
+        "cpu": 3.258668041,
+        "phases": {
+          "digest_archive_stream": 0.00528361800024868,
+          "_stage_sqlite_from_zip": 0.16973815500023193,
+          "authenticated_lineage": 0.011346711999976833,
+          "_decode_cp": 0.17073806600001262,
+          "audit_checkpoint": 0.1201455390000774,
+          "_verify_staged_runtime": 2.894861846999902
+        },
+        "borrowed": [
+          0,
+          0
+        ],
+        "audits": [
+          {
+            "revision_id": "review-fork",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          },
+          {
+            "revision_id": "rev-000039",
+            "events": 23,
+            "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+          }
+        ],
+        "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+        "size": 3870547,
+        "branches": 2,
+        "read_bytes": 0,
+        "write_bytes": 10805248,
+        "rchar": 49352735,
+        "wchar": 13735364,
+        "worker_peak_kib": 188924,
+        "rss_kib": 189476,
+        "pss_kib": 185905,
+        "processes": 1,
+        "disk_bytes": 4083712,
+        "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+        "task": "verify",
+        "name": "full",
+        "profile": "fast",
+        "native_installation": "absent"
+      }
+    ],
+    "lab_only_open_after_import_small": {
+      "summary": {
+        "cold": {
+          "n": 2,
+          "mean_wall": 0.435124,
+          "mean_cpu": 0.5208,
+          "mean_open_s": 0.351257,
+          "mean_held_pss_kib": 177344,
+          "max_rss_kib": 186076,
+          "max_pss_kib": 182459,
+          "max_disk_bytes": 4083712
+        },
+        "lend": {
+          "n": 2,
+          "mean_wall": 0.424624,
+          "mean_cpu": 0.493078,
+          "mean_open_s": 0.356401,
+          "mean_held_pss_kib": 180721,
+          "max_rss_kib": 186680,
+          "max_pss_kib": 183063,
+          "max_disk_bytes": 4083712
+        }
+      },
+      "runs": [
+        {
+          "wall": 0.4641475299999911,
+          "cpu": 0.550156407,
+          "open_s": 0.36427932900005544,
+          "held_pss_kib": 178097,
+          "events": 0,
+          "audits": [
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 52820084,
+          "wchar": 4391893,
+          "worker_peak_kib": 187480,
+          "rss_kib": 185256,
+          "pss_kib": 181661,
+          "processes": 1,
+          "disk_bytes": 4083712,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "cold",
+          "name": "full",
+          "profile": "fast"
+        },
+        {
+          "wall": 0.3763519220001399,
+          "cpu": 0.440158553,
+          "open_s": 0.3200168210000811,
+          "held_pss_kib": 181223,
+          "events": 1,
+          "audits": [
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 52820089,
+          "wchar": 4391893,
+          "worker_peak_kib": 188524,
+          "rss_kib": 186080,
+          "pss_kib": 182463,
+          "processes": 1,
+          "disk_bytes": 4083712,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "lend",
+          "name": "full",
+          "profile": "fast"
+        },
+        {
+          "wall": 0.47289676099990174,
+          "cpu": 0.545998324,
+          "open_s": 0.39278608499989787,
+          "held_pss_kib": 180219,
+          "events": 1,
+          "audits": [
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 52820092,
+          "wchar": 4391893,
+          "worker_peak_kib": 185984,
+          "rss_kib": 186680,
+          "pss_kib": 183063,
+          "processes": 1,
+          "disk_bytes": 4083712,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "lend",
+          "name": "full",
+          "profile": "fast"
+        },
+        {
+          "wall": 0.4061005489998024,
+          "cpu": 0.491442616,
+          "open_s": 0.3382352459998401,
+          "held_pss_kib": 176591,
+          "events": 0,
+          "audits": [
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 52820093,
+          "wchar": 4391893,
+          "worker_peak_kib": 186340,
+          "rss_kib": 186076,
+          "pss_kib": 182459,
+          "processes": 1,
+          "disk_bytes": 4083712,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "cold",
+          "name": "full",
+          "profile": "fast"
+        }
+      ]
+    },
+    "lab_only_open_after_import_active": {
+      "summary": {
+        "cold": {
+          "n": 2,
+          "mean_wall": 19.731871,
+          "mean_cpu": 22.549525,
+          "mean_open_s": 18.242201,
+          "mean_held_pss_kib": 845598,
+          "max_rss_kib": 954484,
+          "max_pss_kib": 950889,
+          "max_disk_bytes": 130179072
+        },
+        "lend": {
+          "n": 2,
+          "mean_wall": 7.724391,
+          "mean_cpu": 10.486354,
+          "mean_open_s": 6.204539,
+          "mean_held_pss_kib": 858959,
+          "max_rss_kib": 961752,
+          "max_pss_kib": 958135,
+          "max_disk_bytes": 130179072
+        }
+      },
+      "runs": [
+        {
+          "wall": 20.468959928000004,
+          "cpu": 23.312348911,
+          "open_s": 18.996974180000052,
+          "held_pss_kib": 845821,
+          "events": 0,
+          "audits": [
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 972732878,
+          "wchar": 130683861,
+          "worker_peak_kib": 955464,
+          "rss_kib": 954484,
+          "pss_kib": 950889,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "cold",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 7.998392087999946,
+          "cpu": 10.840719047,
+          "open_s": 6.416795539999839,
+          "held_pss_kib": 862975,
+          "events": 16,
+          "audits": [
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 972732887,
+          "wchar": 130683861,
+          "worker_peak_kib": 969788,
+          "rss_kib": 961752,
+          "pss_kib": 958135,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "lend",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 7.450390892000087,
+          "cpu": 10.131989001,
+          "open_s": 5.992283211000085,
+          "held_pss_kib": 854943,
+          "events": 16,
+          "audits": [
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 972732890,
+          "wchar": 130683861,
+          "worker_peak_kib": 969424,
+          "rss_kib": 957120,
+          "pss_kib": 953503,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "lend",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 18.994782441000098,
+          "cpu": 21.786700909,
+          "open_s": 17.487427671000205,
+          "held_pss_kib": 845375,
+          "events": 0,
+          "audits": [
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 972732890,
+          "wchar": 130683861,
+          "worker_peak_kib": 959512,
+          "rss_kib": 930800,
+          "pss_kib": 927183,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "cold",
+          "name": "active",
+          "profile": "fast"
+        }
+      ]
+    },
+    "lab_only_preview_confirm_note": "CP installation, double = standalone verify + standalone import, sealed = Linux anonymous sealed file with rehash on confirmation. passes counts deep checks only. Both hash the archive twice. sealed_bytes is *additional* shmem not covered by process PSS or path sampling. No Windows, UI or crash recovery coverage.",
+    "lab_only_preview_confirm_small": {
+      "summary": {
+        "double": {
+          "n": 2,
+          "mean_wall": 3.958711,
+          "mean_cpu": 4.292959,
+          "mean_open_s": 0.5904,
+          "mean_preview_s": 2.595351,
+          "mean_confirm_s": 1.36336,
+          "mean_sealed_bytes": 0,
+          "max_rss_kib": 188084,
+          "max_pss_kib": 184465,
+          "max_disk_bytes": 4083712
+        },
+        "sealed": {
+          "n": 2,
+          "mean_wall": 2.639338,
+          "mean_cpu": 2.792178,
+          "mean_open_s": 0.3998,
+          "mean_preview_s": 2.601388,
+          "mean_confirm_s": 0.03795,
+          "mean_sealed_bytes": 4050944,
+          "max_rss_kib": 186132,
+          "max_pss_kib": 182513,
+          "max_disk_bytes": 4083712
+        }
+      },
+      "runs": [
+        {
+          "wall": 4.2348300720000225,
+          "cpu": 4.610214301,
+          "phases": {
+            "digest_archive_stream": 0.008516472999872349,
+            "_stage_sqlite_from_zip": 0.31764082399968174,
+            "authenticated_lineage": 0.022582696999961627,
+            "_decode_cp": 0.43302122699969914,
+            "audit_checkpoint": 0.4652694040005372,
+            "_verify_staged_runtime": 3.8855591810006445,
+            "sync_path": 3.754999988814234e-05,
+            "_publish_fresh_file": 7.56909998926858e-05
+          },
+          "borrowed": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            },
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+          "size": 3870547,
+          "branches": 2,
+          "preview_s": 2.7541700390002006,
+          "sealed_bytes": 0,
+          "confirm_s": 1.4806600329998219,
+          "passes": 2,
+          "open_s": 0.66449,
+          "open_cpu_s": 0.74676,
+          "proof": "1c8f3c5c652c18bf59e993dd49dfe013944872e33f8af482dc8ec7f86d678365",
+          "read_bytes": 20480,
+          "write_bytes": 32768,
+          "rchar": 94223687,
+          "wchar": 8614023,
+          "worker_peak_kib": 188016,
+          "rss_kib": 187584,
+          "pss_kib": 183987,
+          "processes": 1,
+          "disk_bytes": 4083712,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "double",
+          "name": "full",
+          "profile": "fast"
+        },
+        {
+          "wall": 2.5402058420004323,
+          "cpu": 2.668824576,
+          "phases": {
+            "digest_archive_stream": 0.008396752000408014,
+            "_stage_sqlite_from_zip": 0.23882073900040268,
+            "authenticated_lineage": 0.009529888999622926,
+            "_decode_cp": 0.12927765699987503,
+            "audit_checkpoint": 0.1251799189999474,
+            "_verify_staged_runtime": 2.275671955999769,
+            "sync_path": 6.191600004967768e-05,
+            "_publish_fresh_file": 0.0003499620002003212
+          },
+          "borrowed": [
+            0,
+            1
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            },
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+          "size": 3870547,
+          "branches": 2,
+          "sealed_bytes": 4050944,
+          "preview_s": 2.5293481370003974,
+          "confirm_s": 0.010857705000034912,
+          "passes": 1,
+          "open_s": 0.42402,
+          "open_cpu_s": 0.4953,
+          "proof": "1c8f3c5c652c18bf59e993dd49dfe013944872e33f8af482dc8ec7f86d678365",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 85218713,
+          "wchar": 12493793,
+          "worker_peak_kib": 187500,
+          "rss_kib": 186132,
+          "pss_kib": 182513,
+          "processes": 1,
+          "disk_bytes": 4083712,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "sealed",
+          "name": "full",
+          "profile": "fast"
+        },
+        {
+          "wall": 2.7384707649998745,
+          "cpu": 2.915531561,
+          "phases": {
+            "digest_archive_stream": 0.007261749999997846,
+            "_stage_sqlite_from_zip": 0.13991691100000025,
+            "authenticated_lineage": 0.011990754000180459,
+            "_decode_cp": 0.15328262799994263,
+            "audit_checkpoint": 0.1313095099999373,
+            "_verify_staged_runtime": 2.5182692759999554,
+            "sync_path": 4.64459994873323e-05,
+            "_publish_fresh_file": 9.362399987367098e-05
+          },
+          "borrowed": [
+            0,
+            1
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            },
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+          "size": 3870547,
+          "branches": 2,
+          "sealed_bytes": 4050944,
+          "preview_s": 2.6734280280002167,
+          "confirm_s": 0.06504273699965779,
+          "passes": 1,
+          "open_s": 0.37557999999999997,
+          "open_cpu_s": 0.42732,
+          "proof": "1c8f3c5c652c18bf59e993dd49dfe013944872e33f8af482dc8ec7f86d678365",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 85218713,
+          "wchar": 12493793,
+          "worker_peak_kib": 187768,
+          "rss_kib": 184032,
+          "pss_kib": 180413,
+          "processes": 1,
+          "disk_bytes": 4083712,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "sealed",
+          "name": "full",
+          "profile": "fast"
+        },
+        {
+          "wall": 3.6825912550002613,
+          "cpu": 3.975702836,
+          "phases": {
+            "digest_archive_stream": 0.010031627000444132,
+            "_stage_sqlite_from_zip": 0.2764007219998348,
+            "authenticated_lineage": 0.02026967099891408,
+            "_decode_cp": 0.24297517900004095,
+            "audit_checkpoint": 0.22533725699986462,
+            "_verify_staged_runtime": 3.3745110459999523,
+            "sync_path": 3.514500031087664e-05,
+            "_publish_fresh_file": 7.35969997549546e-05
+          },
+          "borrowed": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            },
+            {
+              "revision_id": "rev-000039",
+              "events": 23,
+              "fingerprint": "3d15aa07bd67c8fd04f2f69fd6dc9693d7ab6bd94c7ccd0f7721bf42a10de9fe"
+            }
+          ],
+          "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+          "size": 3870547,
+          "branches": 2,
+          "preview_s": 2.436531873000149,
+          "sealed_bytes": 0,
+          "confirm_s": 1.2460593820001122,
+          "passes": 2,
+          "open_s": 0.5163099999999999,
+          "open_cpu_s": 0.5788300000000001,
+          "proof": "1c8f3c5c652c18bf59e993dd49dfe013944872e33f8af482dc8ec7f86d678365",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 94232449,
+          "wchar": 8596589,
+          "worker_peak_kib": 187720,
+          "rss_kib": 188084,
+          "pss_kib": 184465,
+          "processes": 1,
+          "disk_bytes": 4083712,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "double",
+          "name": "full",
+          "profile": "fast"
+        }
+      ]
+    },
+    "lab_only_preview_confirm_active": {
+      "summary": {
+        "double": {
+          "n": 2,
+          "mean_wall": 73.389286,
+          "mean_cpu": 84.595795,
+          "mean_open_s": 19.8449,
+          "mean_preview_s": 36.960533,
+          "mean_confirm_s": 36.428753,
+          "mean_sealed_bytes": 0,
+          "max_rss_kib": 986012,
+          "max_pss_kib": 982415,
+          "max_disk_bytes": 130179072
+        },
+        "sealed": {
+          "n": 2,
+          "mean_wall": 43.181218,
+          "mean_cpu": 49.281549,
+          "mean_open_s": 21.01358,
+          "mean_preview_s": 42.730575,
+          "mean_confirm_s": 0.450643,
+          "mean_sealed_bytes": 130146304,
+          "max_rss_kib": 952092,
+          "max_pss_kib": 948473,
+          "max_disk_bytes": 130179072
+        }
+      },
+      "runs": [
+        {
+          "wall": 72.97796105399993,
+          "cpu": 84.553237102,
+          "phases": {
+            "digest_archive_stream": 0.27090745899977264,
+            "_stage_sqlite_from_zip": 8.210739430000103,
+            "authenticated_lineage": 0.05118127499918046,
+            "_decode_cp": 39.59951582299982,
+            "audit_checkpoint": 6.418441494000035,
+            "_verify_staged_runtime": 64.42762710399984,
+            "sync_path": 4.1184999645338394e-05,
+            "_publish_fresh_file": 9.995699974751915e-05
+          },
+          "borrowed": [
+            0,
+            16,
+            0,
+            16
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "preview_s": 37.03455936099999,
+          "sealed_bytes": 0,
+          "confirm_s": 35.94340169299994,
+          "passes": 2,
+          "open_s": 18.558439999999997,
+          "open_cpu_s": 21.19122,
+          "proof": "7a33724633536f83d71e30cc151fa687fe95d322dbdf61d53f896f750cfdc361",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 2411320177,
+          "wchar": 261180525,
+          "worker_peak_kib": 985788,
+          "rss_kib": 986012,
+          "pss_kib": 982415,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "double",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 42.466541644000245,
+          "cpu": 48.412740527,
+          "phases": {
+            "digest_archive_stream": 0.2655960789998062,
+            "_stage_sqlite_from_zip": 4.552694664000228,
+            "authenticated_lineage": 0.026272904000052222,
+            "_decode_cp": 23.580255405000116,
+            "audit_checkpoint": 2.9765750249998746,
+            "_verify_staged_runtime": 37.21238610899991,
+            "sync_path": 4.314899979362963e-05,
+            "_publish_fresh_file": 8.934600009524729e-05
+          },
+          "borrowed": [
+            0,
+            16
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "sealed_bytes": 130146304,
+          "preview_s": 42.22939071000019,
+          "confirm_s": 0.2371509340000557,
+          "passes": 1,
+          "open_s": 21.11038,
+          "open_cpu_s": 24.19689,
+          "proof": "7a33724633536f83d71e30cc151fa687fe95d322dbdf61d53f896f750cfdc361",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 2129967363,
+          "wchar": 390976481,
+          "worker_peak_kib": 953628,
+          "rss_kib": 952092,
+          "pss_kib": 948473,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "sealed",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 43.8958941169999,
+          "cpu": 50.15035779,
+          "phases": {
+            "digest_archive_stream": 0.2969706120002229,
+            "_stage_sqlite_from_zip": 4.654506849999962,
+            "authenticated_lineage": 0.027754393000122946,
+            "_decode_cp": 23.80734505999999,
+            "audit_checkpoint": 3.422456627000429,
+            "_verify_staged_runtime": 38.10152781199986,
+            "sync_path": 0.00020840999923166237,
+            "_publish_fresh_file": 0.00027156599981026375
+          },
+          "borrowed": [
+            0,
+            16
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "sealed_bytes": 130146304,
+          "preview_s": 43.2317583869999,
+          "confirm_s": 0.6641357299999981,
+          "passes": 1,
+          "open_s": 20.91678,
+          "open_cpu_s": 23.856669999999998,
+          "proof": "7a33724633536f83d71e30cc151fa687fe95d322dbdf61d53f896f750cfdc361",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 2129967363,
+          "wchar": 390976481,
+          "worker_peak_kib": 954948,
+          "rss_kib": 944344,
+          "pss_kib": 940725,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "sealed",
+          "name": "active",
+          "profile": "fast"
+        },
+        {
+          "wall": 73.80061166500036,
+          "cpu": 84.638352041,
+          "phases": {
+            "digest_archive_stream": 0.2564655689993742,
+            "_stage_sqlite_from_zip": 8.659114931000204,
+            "authenticated_lineage": 0.04283847400074592,
+            "_decode_cp": 41.906694452000465,
+            "audit_checkpoint": 5.627949312000055,
+            "_verify_staged_runtime": 64.81441711099978,
+            "sync_path": 0.00025544600021021324,
+            "_publish_fresh_file": 0.0004594570000335807
+          },
+          "borrowed": [
+            0,
+            16,
+            0,
+            16
+          ],
+          "audits": [
+            {
+              "revision_id": "review-fork",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            },
+            {
+              "revision_id": "review-restore",
+              "events": 78,
+              "fingerprint": "4c1c6ca7c726c318eb62278b2ec6f81a4b8957fcf273f011dd34d91a2711daa7"
+            }
+          ],
+          "sha": "b6f5cf478ec0d003b29c3561056c41b8021940d89a5755c3834f0d45929fe5d2",
+          "size": 129548584,
+          "branches": 2,
+          "preview_s": 36.88650637699993,
+          "sealed_bytes": 0,
+          "confirm_s": 36.91410528800043,
+          "passes": 2,
+          "open_s": 21.13136,
+          "open_cpu_s": 23.8987,
+          "proof": "7a33724633536f83d71e30cc151fa687fe95d322dbdf61d53f896f750cfdc361",
+          "read_bytes": 0,
+          "write_bytes": 0,
+          "rchar": 2411320177,
+          "wchar": 261180525,
+          "worker_peak_kib": 986704,
+          "rss_kib": 985512,
+          "pss_kib": 981893,
+          "processes": 1,
+          "disk_bytes": 130179072,
+          "sha_commit": "942669bbc42b1cb2193f853fd1a80eb0d6eadb08",
+          "task": "double",
+          "name": "active",
+          "profile": "fast"
+        }
+      ]
+    },
+    "lab_only_linux_memfd": {
+      "sha": "85db436c57dd118c0e428b1b8b91efb6ae15b52db1982dbe02317ed1d7f9e221",
+      "sealed_bytes": 4050944,
+      "verify_seal_s": 5.411827454000104,
+      "confirm_race_s": 0.008210992999920563,
+      "cold_open_ms": 514.35
+    }
+  }
+}

@@ -10,45 +10,14 @@ from collections.abc import Iterator
 from itertools import chain
 from typing import Literal
 
+from beta_engine.experiment_gen2.l5_blocks import BLOCK_BYTES as _BLOCK
+from beta_engine.experiment_gen2.l5_blocks import PackedStreamError, decoded_blocks
 from beta_engine.experiment_gen2.l5store import MAX_BODY_BYTES, XZ_MAGIC
-from beta_engine.experiment_gen2.portable.models import CancelCheck, check_cancelled, fail
-
-_BLOCK = 256 * 1024
-
-
-def _zlib_blocks(chunks: Iterator[bytes | memoryview]) -> Iterator[bytes]:
-    reader = zlib.decompressobj()
-    for compressed in chunks:
-        while True:
-            decoded = reader.decompress(compressed, _BLOCK)
-            yield decoded
-            if reader.eof:
-                _check_end(chunks, reader.unused_data)
-                return
-            compressed = reader.unconsumed_tail
-            if not compressed and len(decoded) < _BLOCK:
-                break
-    fail("hash_mismatch", "Packed blob is truncated")
-
-
-def _xz_blocks(chunks: Iterator[bytes | memoryview]) -> Iterator[bytes]:
-    reader = lzma.LZMADecompressor(format=lzma.FORMAT_XZ)
-    for compressed in chunks:
-        while True:
-            yield reader.decompress(compressed, _BLOCK)
-            if reader.eof:
-                _check_end(chunks, reader.unused_data)
-                return
-            if reader.needs_input:
-                break
-            compressed = b""
-    fail("hash_mismatch", "Packed blob is truncated")
-
-
-def _check_end(chunks: Iterator[bytes | memoryview], unused_data: bytes) -> None:
-    # Exhaust the exact end of a member so the ZIP reader also verifies its packed digest.
-    if unused_data or any(chunks):
-        fail("hash_mismatch", "Packed blob has trailing bytes")
+from beta_engine.experiment_gen2.portable.models import (
+    CancelCheck,
+    check_cancelled,
+    fail,
+)
 
 
 def verify_packed_blob(
@@ -79,7 +48,7 @@ def _verify_decoded(
     is_xz: bool,
     cancel_check: CancelCheck | None,
 ) -> Literal["zlib", "xz"]:
-    blocks = _xz_blocks(chunks) if is_xz else _zlib_blocks(chunks)
+    blocks = decoded_blocks(chunks, is_xz=is_xz)
     utf8 = codecs.getincrementaldecoder("utf-8")()
     hasher = hashlib.sha256()
     size = 0
@@ -92,6 +61,8 @@ def _verify_decoded(
             hasher.update(decoded)
             utf8.decode(decoded)
         utf8.decode(b"", final=True)
+    except PackedStreamError as exc:
+        fail("hash_mismatch", str(exc))
     except (zlib.error, lzma.LZMAError, UnicodeDecodeError) as exc:
         fail("hash_mismatch", f"Packed blob {digest[:12]} failed integrity verification: {exc}")
     if hasher.hexdigest() != digest:

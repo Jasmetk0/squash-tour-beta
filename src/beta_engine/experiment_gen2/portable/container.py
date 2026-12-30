@@ -23,6 +23,7 @@ from beta_engine.experiment_gen2.portable.models import (
     MAX_SINGLE_BLOB_BYTES,
     MAX_ZIP_DIRECTORY_BYTES,
     MINIMUM_ENGINE,
+    STREAM_CHUNK_BYTES,
     ZIP_DATE,
     CancelCheck,
     ManifestBlobEntry,
@@ -36,6 +37,8 @@ from beta_engine.experiment_gen2.portable.models import (
     report_progress,
 )
 from beta_engine.experiment_gen2.portable.packed_blob import verify_packed_blob
+
+_RETAIN_BYTES_AT = 256 * 1024
 
 
 class _MemberWindowHashStream(io.RawIOBase):
@@ -53,7 +56,13 @@ class _MemberWindowHashStream(io.RawIOBase):
         self._base_offset = 0
         self._pos = 0
         self._buf = bytearray()
+        self._tail = b""
         self._write_failed = False
+        self._in_sink = False
+
+    def _check_access(self) -> None:
+        if self._in_sink:
+            raise io.UnsupportedOperation("Cannot change a ZIP window from its sink callback")
 
     def writable(self) -> bool:
         return True
@@ -64,8 +73,12 @@ class _MemberWindowHashStream(io.RawIOBase):
     def tell(self) -> int:
         return self._pos
 
+    def _window_size(self) -> int:
+        return len(self._buf) + len(self._tail)
+
     def seek(self, offset: int, whence: int = io.SEEK_SET) -> int:
-        end = self._base_offset + len(self._buf)
+        self._check_access()
+        end = self._base_offset + self._window_size()
         if whence == io.SEEK_SET:
             target = offset
         elif whence == io.SEEK_CUR:
@@ -80,9 +93,21 @@ class _MemberWindowHashStream(io.RawIOBase):
         return self._pos
 
     def write(self, b: bytes | bytearray | memoryview) -> int:
+        self._check_access()
         data = memoryview(b)
         rel = self._pos - self._base_offset
         end = rel + len(data)
+        # ZIP_STORED sends a packed body and then patches its local header.
+        # Retain only immutable bytes, as a read-only suffix of the window.
+        if type(b) is bytes and len(b) >= _RETAIN_BYTES_AT and not self._tail and rel == len(self._buf):
+            self._tail = b
+            self._pos += len(data)
+            return len(data)
+
+        # Revert to one mutable buffer for a different write pattern.
+        if self._tail and (end > len(self._buf) or type(b) is not bytes):
+            self._buf.extend(self._tail)
+            self._tail = b""
         if rel > len(self._buf):
             self._buf.extend(b"\x00" * (rel - len(self._buf)))
         if rel == len(self._buf):
@@ -92,32 +117,67 @@ class _MemberWindowHashStream(io.RawIOBase):
         self._pos += len(data)
         return len(data)
 
+    def _write_and_hash(self, part: bytes) -> None:
+        if self._sink.write(part) != len(part):
+            fail("storage_unavailable", "Incomplete portable archive write")
+        self._hasher.update(part)
+
+    def _abort_window(self) -> None:
+        # ZipFile.close writes the directory even when a member exceeds the
+        # budget. Give it a fresh window so it cannot copy a rejected body.
+        self._write_failed = True
+        self._base_offset = self._pos
+        self._buf = bytearray()
+        self._tail = b""
+
     def commit_window(self) -> None:
+        self._check_access()
         if self._write_failed:
             fail("storage_unavailable", "Cannot resume an incomplete archive write")
-        if not self._buf:
+        size = self._window_size()
+        if not size:
             return
         # Include the central directory committed by finalize(), not just payloads.
-        if self._base_offset + len(self._buf) > DEFAULT_MAX_ARCHIVE_BYTES:
+        if self._base_offset + size > DEFAULT_MAX_ARCHIVE_BYTES:
+            self._abort_window()
             fail("archive_too_large", "Archive exceeds supported size budget")
-        if self._sink is not None:
+        if self._sink is None:
+            self._hasher.update(self._buf)
+            self._hasher.update(self._tail)
+        else:
             # A partial write may already have advanced the sink. Never retry
             # that window or issue a digest for bytes that did not reach it.
             self._write_failed = True
-            written = self._sink.write(self._buf)
-            if written != len(self._buf):
-                fail("storage_unavailable", "Incomplete portable archive write")
-            self._write_failed = False
-        self._hasher.update(self._buf)
-        self._base_offset += len(self._buf)
-        self._buf.clear()
+            self._in_sink = True
+            try:
+                # Even a read-only view exposes the mutable prefix via .obj.
+                # Give the sink and hash exactly the same immutable bytes.
+                with memoryview(self._buf) as prefix:
+                    for start in range(0, len(prefix), STREAM_CHUNK_BYTES):
+                        self._write_and_hash(bytes(prefix[start : start + STREAM_CHUNK_BYTES]))
+                if self._tail:
+                    self._write_and_hash(self._tail)
+            except BaseException:
+                self._abort_window()
+                raise
+            finally:
+                self._in_sink = False
+        self._buf = bytearray()
+        self._tail = b""
+        self._base_offset += size
+        self._write_failed = False
 
     def finalize(self) -> tuple[int, str]:
-        if len(self._buf) > MAX_ZIP_DIRECTORY_BYTES:
+        self._check_access()
+        if self._window_size() > MAX_ZIP_DIRECTORY_BYTES:
             fail("archive_too_large", "ZIP directory exceeds its size budget")
         self.commit_window()
         if self._sink is not None:
-            self._sink.flush()
+            self._in_sink = True
+            try:
+                self._sink.flush()
+            finally:
+                self._in_sink = False
         return self._base_offset, self._hasher.hexdigest()
 
 
@@ -291,6 +351,7 @@ def stream_archive_with_digest(
                     progress=progress,
                     cancel_check=cancel_check,
                 )
+                check_cancelled(cancel_check)
                 manifest = _build_manifest(snapshot, entries, blob_entries)
                 write_zip_member(
                     zf,
@@ -302,7 +363,9 @@ def stream_archive_with_digest(
         finally:
             if store.db.in_transaction:
                 store.db.execute("ROLLBACK")
+    check_cancelled(cancel_check)
     size, archive_digest = window.finalize()
+    check_cancelled(cancel_check)
     return manifest, size, archive_digest
 
 

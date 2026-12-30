@@ -460,8 +460,6 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
     if not own:
         # Directory keys are backend-owned; use the established native audit
         # on the only SQLite containing this Run's identity.
-        import sqlite3
-        from contextlib import closing
         for db in root.rglob("career.sqlite"):
             with closing(sqlite3.connect(db)) as conn:
                 if conn.execute("SELECT 1 FROM l5_branches WHERE branch_id=?", (run["branch_id"],)).fetchone():

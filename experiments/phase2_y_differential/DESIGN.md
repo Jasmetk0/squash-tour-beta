@@ -129,8 +129,9 @@ pipes, peak Job commit and a simultaneous sum of sampled process working sets
 measurement time. Transient peaks may be missed. Sampling time excludes
 log-drain and instrumentation inside the worker. Counts include venv launchers.
 Linux uses the existing process-tree sampler and waited-child CPU and block
-accounting. Linux/other POSIX were not run on this Windows host. Disk limits
-are sampled logical leg bytes, not a filesystem quota. Operation CPU excludes
+accounting. Linux/other POSIX were not run on this Windows host. Trace writes reserve space for the terminal seal and stop before a frame
+crosses the per-leg trace limit. Aggregate disk use is sampled across SQLite,
+journals and output, so a transient overshoot is possible. There is no filesystem quota. Operation CPU excludes
 separate child processes. Trace volume is observable. Engine-internal decoded
 SQLite bytes are unavailable through the chosen service boundary and are not
 estimated from trace length.

@@ -11,7 +11,7 @@ from experiments.phase2_y_differential import __main__ as cli
 from experiments.phase2_y_differential.build import BASE, LAB, REPO, build
 from experiments.phase2_y_differential.compare import digest
 from experiments.phase2_y_differential.performance import summarize
-from experiments.phase2_y_differential.runner import MODULE, classify, save
+from experiments.phase2_y_differential.runner import MODULE, classify, diagnose, save
 from experiments.phase2_y_differential.scenario import generate, valid
 
 
@@ -156,6 +156,26 @@ def test_signal_requires_both_orders():
     ab = dict(order="AB", runs=dict(A=run(0.01), B=run(0.05)), diff_s=0.01)
     assert summarize([ab])["first_slow"] is None
     assert summarize([ab, dict(ab, order="BA")])["first_slow"]["index"] == 1
+
+
+@pytest.mark.parametrize(
+    "reason,code,verdict,detail",
+    [
+        ("exit", 0, "INCONCLUSIVE", "incomplete trace or telemetry"),
+        ("exit", 73, "INFRA ERROR", "worker exit 73"),
+        ("timeout", 1, "INCONCLUSIVE", "timeout"),
+        ("disk", None, "INFRA ERROR", "disk"),
+    ],
+)
+def test_failure_reason_in_console_and_report(tmp_path, reason, code, verdict, detail):
+    class Aborted:
+        def pair(self, *_, **kwargs):
+            run = dict(status=verdict, reason=reason, exit_code=code)
+            return diagnose(None, None, [run], {})
+
+    report = cli.series(Aborted(), {}, cli.parse(["quick"]), tmp_path, "key")
+    assert report["status"] == verdict
+    assert report["reason"] == detail
 
 
 def test_pinned_input():

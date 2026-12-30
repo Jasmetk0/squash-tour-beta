@@ -132,6 +132,8 @@ def series(lab, case, args, folder, key):
             break
     status = pairs[-1]["status"]
     output = dict(status=status, pairs=pairs, reused=reused, expected_pairs=args.pairs)
+    if status != "PASS":
+        output["reason"] = pairs[-1].get("reason")
     if status == "PASS":
         # A=A drift across complete repetitions is never a fresh PASS.
         if (
@@ -183,7 +185,7 @@ def shrink_case(lab, case, args, folder, context):
             "--disk-mib",
             str(args.disk_mib),
         ]
-    return dict(status=result["status"], shrink=result)
+    return dict(status=result["status"], shrink=result, reason=result["stop_reason"])
 
 
 def run(args, case, argv):
@@ -236,6 +238,7 @@ def run(args, case, argv):
         status=result["status"],
         report=report.relative_to(LAB.parents[1]).as_posix(),
         first=result.get("pairs", [{}])[-1].get("first"),
+        witness=result.get("shrink", {}).get("reproduce"),
         reason=result.get("reason"),
         slow=result.get("performance", {}).get("first_slow"),
     )

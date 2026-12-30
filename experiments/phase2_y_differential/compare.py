@@ -39,8 +39,13 @@ def decode(raw):
     return obj
 
 
+class TraceLimit(Exception):
+    """Stop before writing an observation larger than the leg's disk budget."""
+
+
 class Trace:
-    def __init__(self, path, case_hash):
+    def __init__(self, path, case_hash, *, byte_limit=None):
+        self.byte_limit = byte_limit
         self.path = path
         self.case_hash = case_hash
         self.sha = hashlib.sha256()
@@ -56,6 +61,13 @@ class Trace:
         raw = encode([self.count, operation, payload]) + b"\n"
         if len(raw) > LIMIT:
             raise ValueError("frame exceeds v1 resource limit")
+        # Reserve enough for the final seal. The supervisor separately checks
+        # combined SQLite, journal, timing and trace bytes as the leg runs.
+        if (
+            self.byte_limit is not None
+            and self.file.tell() + len(raw) + 1024 > self.byte_limit
+        ):
+            raise TraceLimit("trace budget exhausted before writing frame")
         self.file.write(raw)
         self.file.flush()
         self.sha.update(raw)

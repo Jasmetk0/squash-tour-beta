@@ -3,6 +3,19 @@
 from experiments.phase2_y_differential.compare import Trace, compare, sealed
 
 
+def test_trace_refuses_large_crossing_before_one_write(tmp_path):
+    import pytest
+    from experiments.phase2_y_differential.compare import TraceLimit
+
+    path = tmp_path / "trace"
+    with pytest.raises(TraceLimit), Trace(path, "a", byte_limit=2048) as out:
+        out.add("create", {})
+        before = path.stat().st_size
+        out.add("semis", {"log": "a" * 2048})
+    assert path.stat().st_size == before
+    assert not sealed(path, "a", ["create"])
+
+
 def test_seal_required_before_leg_status(tmp_path):
     path = tmp_path / "trace"
     assert not sealed(path, "a", ["semis"])

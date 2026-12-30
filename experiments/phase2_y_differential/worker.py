@@ -9,7 +9,7 @@ from contextlib import ExitStack, closing
 from hashlib import sha256
 from pathlib import Path
 
-from .compare import Trace, digest, encode
+from .compare import Trace, TraceLimit, digest, encode
 from .oracle import check_match, check_ranking, check_round, require
 from .scenario import valid
 
@@ -318,7 +318,9 @@ class Cup:
 
 def record(folder, case, fault, timing):
     with (
-        Trace(folder / "trace", digest(case)) as trace,
+        Trace(
+            folder / "trace", digest(case), byte_limit=int(os.environ["Y_TRACE_LIMIT"])
+        ) as trace,
         closing(Cup(folder / "cup.sqlite", case)) as cup,
     ):
         for index, op in enumerate(case["operations"]):
@@ -403,6 +405,9 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except TraceLimit as exc:
+        print("TRACE LIMIT", str(exc))
+        sys.exit(6)
     except (Unsupported, NotImplementedError) as exc:
         print(str(exc))
         sys.exit(4)

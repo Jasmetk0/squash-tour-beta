@@ -53,9 +53,15 @@ def execute(folder, root, case, build, fault, limits):
     folder.mkdir()
     (folder / "case.json").write_bytes(encode(case))
     argv = [sys.executable, "-B", "-P", "-S", "-m", MODULE + ".worker", fault]
-    run = run_process(
-        argv, cwd=folder, env=child_env(root, folder, build["profile"]), **limits
-    )
+    env = child_env(root, folder, build["profile"])
+    env["Y_TRACE_LIMIT"] = str(limits["disk_limit"])
+    run = run_process(argv, cwd=folder, env=env, **limits)
+    if (
+        run["reason"] == "exit"
+        and run["exit_code"] == 6
+        and "TRACE LIMIT" in run["excerpt"]
+    ):
+        run["reason"] = "disk"
     run["command"] = ["python", *argv[1:]]
     samples = []
     trace = folder / "trace"
@@ -99,7 +105,14 @@ def execute(folder, root, case, build, fault, limits):
 def diagnose(a, b, runs, case, *, eager=False):
     for run in runs:
         if run["status"] != "PASS":
-            result = dict(status=run["status"], reason=run["reason"], first=None)
+            cause = run["reason"]
+            if cause == "exit":
+                cause = (
+                    "incomplete trace or telemetry"
+                    if run["exit_code"] == 0
+                    else f"worker exit {run['exit_code']}"
+                )
+            result = dict(status=run["status"], reason=cause, first=None)
             if result["status"] == "FAIL":
                 index = len(run["samples"])
                 operation = (

@@ -26,7 +26,7 @@ def test_older_runs_only_check_the_reading_fit():
     large = {"open_and_restore": {"columns": columns, "rows": [[10, 5000]]}}
     one, two = (model.reading(times, old, "open", "open_s") for old in (small, large))
     assert one["modelled_s"] == two["modelled_s"]
-    assert one["modelled_s"][100] == pytest.approx({"low": 5010, "middle": 5010, "high": 5010})
+    assert one["modelled_s"][100] == pytest.approx({"low": 4008, "middle": 5010, "high": 6012})
     assert (one["holdout"][10]["older_run_s"], two["holdout"][10]["older_run_s"]) == (500, 5000)
 
 

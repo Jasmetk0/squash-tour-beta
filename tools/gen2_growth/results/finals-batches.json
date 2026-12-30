@@ -775,5 +775,192 @@
   }
  },
  "schema": "gen2.growth.finals-batches.v1",
+ "times": {
+  "s4-k2": {
+   "audit": {
+    "cpu_s": 93.553,
+    "peak_rss_mib": 1528,
+    "wall_s": 45.043
+   },
+   "counting": false,
+   "finals_batch": 2,
+   "lineage": {
+    "cpu_s": 0.105,
+    "peak_rss_mib": 1297,
+    "wall_s": 0.113
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 17.915,
+      "finals": 2,
+      "wall_s": 17.305
+     },
+     {
+      "cpu_s": 2.675,
+      "finals": 2,
+      "wall_s": 2.797
+     }
+    ],
+    "cpu_s": 53.844,
+    "peak_rss_mib": 1297,
+    "revision": "rev-002335",
+    "root": "faf6aafe43f3a6d025df6fa97b532f5d463ccfab3a311d8ea668a5d75be93520",
+    "wall_s": 55.206,
+    "week": 305
+   },
+   "python": "3.12.3",
+   "schema": "gen2.growth.reads.v1",
+   "switches": {
+    "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+    "SQUASH_GEN2_ARCHIVE_READERS": "load",
+    "SQUASH_GEN2_COMPACT_HISTORY": "1",
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+    "SQUASH_GEN2_CONTENT_GUARD": "1",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+    "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+    "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+    "SQUASH_GEN2_FINALS_AHEAD": "1",
+    "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+    "SQUASH_GEN2_MATCH_WORKERS": "1",
+    "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+    "SQUASH_GEN2_PROFILE": "fast",
+    "SQUASH_GEN2_SAVED_READER": "1",
+    "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+    "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+    "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+    "SQUASH_GEN2_THREADED_DEFLATE": "1",
+    "SQUASH_GEN2_VERIFIED_HEADS": "process",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+   }
+  },
+  "s5-k2": {
+   "audit": {
+    "cpu_s": 118.901,
+    "peak_rss_mib": 1497,
+    "wall_s": 57.728
+   },
+   "counting": false,
+   "finals_batch": 2,
+   "lineage": {
+    "cpu_s": 0.136,
+    "peak_rss_mib": 1323,
+    "wall_s": 0.161
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 22.379,
+      "finals": 2,
+      "wall_s": 21.741
+     },
+     {
+      "cpu_s": 4.707,
+      "finals": 2,
+      "wall_s": 4.85
+     },
+     {
+      "cpu_s": 0.0,
+      "finals": 1,
+      "wall_s": 0.0
+     }
+    ],
+    "cpu_s": 68.985,
+    "peak_rss_mib": 1323,
+    "revision": "rev-002902",
+    "root": "205f0a95a9a5daa85835c5dc151d0602091a5fd7643e1ef3d58ae576846347e4",
+    "wall_s": 70.732,
+    "week": 366
+   },
+   "python": "3.12.3",
+   "schema": "gen2.growth.reads.v1",
+   "switches": {
+    "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+    "SQUASH_GEN2_ARCHIVE_READERS": "load",
+    "SQUASH_GEN2_COMPACT_HISTORY": "1",
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+    "SQUASH_GEN2_CONTENT_GUARD": "1",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+    "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+    "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+    "SQUASH_GEN2_FINALS_AHEAD": "1",
+    "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+    "SQUASH_GEN2_MATCH_WORKERS": "1",
+    "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+    "SQUASH_GEN2_PROFILE": "fast",
+    "SQUASH_GEN2_SAVED_READER": "1",
+    "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+    "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+    "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+    "SQUASH_GEN2_THREADED_DEFLATE": "1",
+    "SQUASH_GEN2_VERIFIED_HEADS": "process",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+   }
+  },
+  "s5-k3": {
+   "audit": {
+    "cpu_s": 122.75,
+    "peak_rss_mib": 1546,
+    "wall_s": 59.545
+   },
+   "counting": false,
+   "finals_batch": 3,
+   "lineage": {
+    "cpu_s": 0.142,
+    "peak_rss_mib": 1316,
+    "wall_s": 0.173
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 26.429,
+      "finals": 3,
+      "wall_s": 26.296
+     },
+     {
+      "cpu_s": 2.865,
+      "finals": 2,
+      "wall_s": 3.107
+     }
+    ],
+    "cpu_s": 76.201,
+    "peak_rss_mib": 1316,
+    "revision": "rev-002902",
+    "root": "205f0a95a9a5daa85835c5dc151d0602091a5fd7643e1ef3d58ae576846347e4",
+    "wall_s": 76.903,
+    "week": 366
+   },
+   "python": "3.12.3",
+   "schema": "gen2.growth.reads.v1",
+   "switches": {
+    "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+    "SQUASH_GEN2_ARCHIVE_READERS": "load",
+    "SQUASH_GEN2_COMPACT_HISTORY": "1",
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+    "SQUASH_GEN2_CONTENT_GUARD": "1",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+    "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+    "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+    "SQUASH_GEN2_FINALS_AHEAD": "1",
+    "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+    "SQUASH_GEN2_MATCH_WORKERS": "1",
+    "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+    "SQUASH_GEN2_PROFILE": "fast",
+    "SQUASH_GEN2_SAVED_READER": "1",
+    "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+    "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+    "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+    "SQUASH_GEN2_THREADED_DEFLATE": "1",
+    "SQUASH_GEN2_VERIFIED_HEADS": "process",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+   }
+  }
+ },
  "what": "Laboratory: past Finals proven 2 or 3 at a time instead of 4, same careers as reads.json. Exact counts; times here ran three at once and are not used."
 }

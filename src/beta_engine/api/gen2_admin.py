@@ -299,11 +299,11 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
             with closing(runtime_source) as runtime:
                 if (runtime.head_id, runtime.head_root) != head:
                     raise ValueError("Saved Branch HEAD changed during Admin startup")
-                app.state.gen2 = runtime
-                app.state.edition_history = edition_history()
-                app.state.live_evidence = live_evidence()
-                _open_admin_readers(app, runtime, ranking_web=ranking_web, experimental=experimental)
                 try:
+                    app.state.gen2 = runtime
+                    app.state.edition_history = edition_history()
+                    app.state.live_evidence = live_evidence()
+                    _open_admin_readers(app, runtime, ranking_web=ranking_web, experimental=experimental)
                     yield
                 finally:
                     # FastAPI keeps the routes of a closed app in caches of the

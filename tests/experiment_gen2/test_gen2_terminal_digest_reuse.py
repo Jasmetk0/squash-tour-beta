@@ -220,8 +220,9 @@ def test_without_the_direct_encoder_digests_are_the_same(missing, encoder, monke
 
 
 @pytest.fixture
-def ordinary():
+def ordinary(monkeypatch):
     """A process without the compiled encoder, like a plain ``internal audit``."""
+    monkeypatch.setattr(canonical_records, "_process_writer", None)
     scoped_writer.set(None)
 
 

@@ -12,7 +12,7 @@ computation and rejects any difference.
 
 | Switch | Values | Effect |
 | --- | --- | --- |
-| `SQUASH_GEN2_TERMINAL_DIGEST_REUSE` | `1`, `verify` | A finished Edition with equal, freshly hashed content is not encoded again by confirmation and publication. Needs the model encoder of #2381: `1` is inert without it, `verify` refuses to run. |
+| `SQUASH_GEN2_TERMINAL_DIGEST_REUSE` | `1`, `verify` | A finished Edition with equal, freshly hashed content is not encoded again by confirmation and publication. `verify` needs the model encoder of #2381 and refuses to run without it. `1` was inert without it until 30 Dec 2026, now it compares a strict text of each match instead. A Replay uses it without the switch, `0` turns it off. |
 | `SQUASH_GEN2_PREPARED_APPLICATION_REUSE` | `1`, `verify` | Execute applies the exact private result its own Preview computed. |
 | `SQUASH_GEN2_WEEK_TEXT_REUSE` | `1` | A transition stages the week text it has just encoded for the checkpoint fingerprint. |
 | `SQUASH_GEN2_SHARED_FIELD_SETS` | `1`, `verify` | Models of decoded and accepted events share equal `__pydantic_fields_set__` objects. Memory only. Needs the rebuilt native extension. |

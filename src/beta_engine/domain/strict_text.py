@@ -5,12 +5,16 @@ equal texts would not prove equal content. This text keeps them apart. It is
 written from the models themselves, without the Python dump that a canonical
 text needs, and costs a third of it. It is only compared with other texts of
 this form in this process, never stored or shown.
+
+A value that its field does not declare is written by the ordinary dump
+instead. One exchange stays unseen: a ``Decimal`` put in memory in the place of
+an equal float. Neither the engine nor a stored text can produce it.
 """
 
 from functools import lru_cache
 
 from pydantic import BaseModel
-from pydantic_core import SchemaSerializer, to_json
+from pydantic_core import PydanticSerializationError, SchemaSerializer, to_json
 
 _CONSTANTS = {"ser_json_inf_nan": "constants"}
 _VALUES = ("cls", "default", "metadata")  # may hold anything, never a schema
@@ -23,7 +27,9 @@ class _Probe(BaseModel):
 def _apart(schema):
     """The same schema, in which every model writes NaN and infinities as such."""
     if isinstance(schema, dict):
-        found = {key: value if key in _VALUES else _apart(value) for key, value in schema.items()}
+        # A map of fields or choices has no type, its keys are only names.
+        kept = _VALUES if isinstance(schema.get("type"), str) else ()
+        found = {key: value if key in kept else _apart(value) for key, value in schema.items()}
         if found.get("type") in ("model", "dataclass", "typed-dict"):
             found["config"] = {**(found.get("config") or {}), **_CONSTANTS}
         return found
@@ -59,8 +65,14 @@ def _writer(cls):
 
 
 def strict_text(model) -> bytes:
-    """Equal bytes mean equal ``model_dump(mode="json")``. Only for models without custom serializers."""
+    """Equal bytes mean equal ``model_dump(mode="json")``, but for the exchange above.
+
+    Only for models without custom serializers.
+    """
     writer = _writer(type(model))
-    if writer is None:
-        return to_json(model.model_dump(), inf_nan_mode="constants")
-    return writer.to_json(model, by_alias=False)
+    if writer is not None:
+        try:
+            return writer.to_json(model, by_alias=False, warnings="error")
+        except PydanticSerializationError:
+            pass  # a value of another type
+    return to_json(model.model_dump(), inf_nan_mode="constants")

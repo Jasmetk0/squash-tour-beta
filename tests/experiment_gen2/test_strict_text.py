@@ -3,6 +3,7 @@ import json
 
 import pytest
 from pydantic import BaseModel
+from pydantic_core import to_json
 
 from beta_engine.domain import strict_text as module
 from beta_engine.domain.canonical_records import canonical_bytes
@@ -57,12 +58,35 @@ def test_the_text_is_the_ordinary_dump_and_is_written_again_every_time(form):
     assert strict_text(model) != text
 
 
+class Named(BaseModel, frozen=True):
+    metadata: Inner
+    default: Inner
+
+
+def test_field_names_that_schemas_use_themselves_are_ordinary_names(form):
+    def named(value, where):
+        return Named.model_construct(**{name: Inner.model_construct(points=(value if name == where else 1.0,),
+                                                                   by_name={}) for name in ("metadata", "default")})
+
+    for where in ("metadata", "default"):
+        assert len({strict_text(named(value, where)) for value in VALUES}) == len(VALUES)
+
+
+@pytest.mark.filterwarnings("ignore:Pydantic serializer warnings")
+@pytest.mark.parametrize("value", ["1.0", (1.0,), {"a": float("nan")}, Inner.model_construct(points=(), by_name={})])
+def test_a_value_of_another_type_is_written_by_the_ordinary_dump(value, form):
+    model = outer(value, "many")
+    assert strict_text(model) == to_json(model.model_dump(), inf_nan_mode="constants")
+    assert strict_text(model) != strict_text(outer(1.0, "many"))
+
+
 def _models(schema, found):
+    """Walk everything that is not a class, also under names the module leaves alone."""
     if isinstance(schema, dict):
         if schema.get("type") in ("model", "dataclass", "typed-dict"):
             found.append(schema)
         for key, value in schema.items():
-            if key not in module._VALUES:
+            if key != "cls":
                 _models(value, found)
     elif isinstance(schema, (list, tuple)):
         for item in schema:

@@ -1,5 +1,11 @@
 """Paged Entry lists of finished Editions: same content as before, bound to one Saved revision."""
 
+import json
+import os
+import shutil
+import subprocess
+import sys
+
 import pytest
 
 from tests.api.test_gen2_native_entry_portfolio import entry_career, finish_due
@@ -142,6 +148,57 @@ def test_kept_saved_entries_equal_a_reading_of_every_page(tmp_path, monkeypatch,
     assert len(seen["read"]) > 40 and seen["kept"] == seen["read"]
     lists = [page[2]["edition_lists"] for page in seen["read"]]
     assert sum(a != b for a, b in zip(lists, lists[1:])) > 5
+
+
+# How many Entry decisions each page parses, in the real Admin, on a week transition and its Save.
+_COUNT = """
+import json, sys
+from beta_engine.experiment_gen2.internal import configure_internal_runtime
+configure_internal_runtime()
+from fastapi.testclient import TestClient
+from beta_engine.api.gen2_admin import create_gen2_admin_app
+from beta_engine.experiment_gen2 import entry_evidence
+from tools.gen2_phase2.player_season import Player
+
+parsed, read, pages, real = [], entry_evidence.read_result, [], Player.call
+entry_evidence.read_result = lambda rt, entry: parsed.append(1) or read(rt, entry)
+
+def call(self, method, path="", **kwargs):
+    before = len(parsed)
+    answer = real(self, method, path, **kwargs)
+    if method == "get":
+        pages.append(len(parsed) - before)
+    return answer
+
+Player.call = call
+path, run, branch = sys.argv[1:]
+app = create_gen2_admin_app(path, run, branch)
+with TestClient(app) as client:
+    player = Player(client, app, f"/admin/runs/{run}/branches/{branch}/calendar-tour")
+    player.call("get")
+    player.step({"action": "transition", "command_id": "counted"})
+print(json.dumps(pages))
+"""
+
+
+def test_a_transition_and_its_save_do_not_parse_the_same_decision_again(tmp_path):
+    career = entry_career(tmp_path)
+    with career.serve() as tour:
+        for week in range(1, 7):
+            finish_due(tour, week)
+            if week < 6:
+                tour.step("transition", f"open-w{week + 1}")
+                tour.save()
+    counts = {}
+    for flag in ("0", "1"):
+        copy = tmp_path / f"copy-{flag}.sqlite"
+        shutil.copyfile(career.database, copy)
+        done = subprocess.run(
+            [sys.executable, "-c", _COUNT, str(copy), career.run, career.source], text=True, capture_output=True,
+            timeout=120, env={**os.environ, "SQUASH_GEN2_HISTORY_ON_DEMAND": flag})
+        assert done.returncode == 0, done.stderr[-2000:]
+        counts[flag] = json.loads(done.stdout)
+    assert counts == {"0": [1, 1, 1], "1": [1, 0, 0]}
 
 
 def test_managed_origin_serves_entry_lists_with_its_position(tmp_path):

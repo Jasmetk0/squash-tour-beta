@@ -34,6 +34,7 @@ def _case(monkeypatch, *, commitment=False):
         hashes["portfolio"] += 1
         return original(instance)
 
+    monkeypatch.delenv("SQUASH_GEN2_HISTORY_ON_DEMAND", raising=False)  # counts every read
     monkeypatch.setattr(portfolio.EntryPortfolio, "fingerprint", property(fingerprint))
     monkeypatch.setattr(portfolio, "_announced", lambda *_: True)
     runtime = SimpleNamespace(

@@ -35,6 +35,33 @@ all kept evidence dropped, with an equal digest.
 Neither changes what is checked the first time, any stored byte or any command. Readers of
 older revisions keep using only their own archive.
 
+## Editions finished in the open Admin
+
+The first page of a closed Edition decodes its slots strictly, 1.4 to 7.8 s here. An
+Edition that was played in the open Admin had already been projected from its validated
+live objects in every overview. `LiveEvidence` now hands the last projection to
+`ClosedSeasons`, which adopts it when the closed authority has exactly the same digest and
+the cache only saw an append of this Admin.
+
+Played through the Admin on copies of the FAX career, two processes at once: five week
+changes closed ten Editions, all ten were adopted, every row was equal to its strict decoding, and
+the first detail page took 3 to 15 ms. After a restart, a Restore or any foreign write the
+archive is decoded as before. The page then shows what this process computed and saved, not
+what it read back from the file. That was already so for an Edition whose week is still open.
+
+## Rejected: reading the four Editions of a player page at once
+
+Same machine, page of four Editions, spawned readers, peak PSS of the whole tree:
+
+| Readers | Time | Peak |
+|---|---|---|
+| none (today) | 12.9 and 13.7 s | 1.2 GiB |
+| 2 | 9.1 s | 2.8 GiB |
+| 3 | 8.3 s | 3.5 GiB |
+| 4 | 7.5 and 7.9 s | 3.9 GiB |
+
+Results were equal. Four seconds are not worth 1.6 GiB on a computer with 8 GiB.
+
 ## Limits
 
 - The first opening is as slow as before. It is the strict decoding of the played slots.

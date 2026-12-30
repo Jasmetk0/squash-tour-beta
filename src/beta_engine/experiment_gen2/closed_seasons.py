@@ -4,8 +4,9 @@ The ordinary inspection projects every closed Edition before the Admin can
 show anything, so its first answer grows with each played tournament. This
 opt-in reader answers with the open Editions and a catalogue of the closed
 ones, those of the current season included. Their matches are read when an
-operator opens an Edition or a season, by the same strict projection. Preview, simulation, Save and replay use none
-of it, and nothing here is persisted.
+operator opens an Edition or a season, by the same strict projection. An Edition
+that this Admin closes itself keeps the projection of its last overview. Preview,
+simulation, Save and replay use none of it, and nothing here is persisted.
 """
 
 import json
@@ -272,7 +273,7 @@ def closed_edition(runtime, edition_id):
 
 
 class ClosedSeasons(EditionInspection):
-    """The Admin cache of one runtime, holding only the Editions asked for so far."""
+    """The Admin cache of one runtime: the Editions asked for so far and those it has just closed itself."""
 
     def __init__(self):
         super().__init__()

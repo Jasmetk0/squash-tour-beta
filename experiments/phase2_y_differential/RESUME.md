@@ -71,6 +71,19 @@ different revisions in different checkouts or use separate labels.
 python -B -m experiments.phase2_y_differential.evidence aa profile replay cross reduce short_clean short_bad replay_bad
 ```
 
+For the full set of experiment invocations read the `argv` arrays in
+[manifest.json](manifest.json). Prefix each array with
+`python -B -m experiments.phase2_y_differential`. The two hardening runs
+`cut_final` and `disk_final` use the same commands with new local labels.
+A complete run of the Y tests uses the CLI twice on fresh real pairs,
+plus one cached comparison and an independent fresh control capture.
+The original suite can separately verify the slot representation and
+profile settings on the same pins.
+
+```sh
+python -B -m pytest -p no:cacheprovider -o addopts= -q tests/experiment_gen2/test_gen2_slot_bytes.py tests/experiment_gen2/test_performance_profile.py::test_the_profile_is_exactly_the_reviewed_set tests/experiment_gen2/test_performance_profile.py::test_every_switch_of_the_source_is_listed tests/experiment_gen2/test_performance_profile.py::test_the_runtime_and_its_helper_processes_receive_the_profile
+```
+
 ## Next useful integration decision
 
 A future opt-in local developer check could run the small case and the

@@ -1,0 +1,2694 @@
+{
+  "builds": {
+    "1e1a9c110f6aeb4cca1f969a469a87d0a5239975ab9dbfba4f618a99837641bf": {
+      "abi": ".cp312-win_amd64.pyd",
+      "compiler": "MSC v.1943 64 bit (AMD64)",
+      "dependencies": {
+        "fastapi": "0.135.3",
+        "httpx": "0.28.1",
+        "pydantic": "2.12.5",
+        "pydantic-core": "2.41.5",
+        "pytest": "9.0.3",
+        "sqlalchemy": "2.0.48"
+      },
+      "lab_code": "010aaacdff7f35e022271c69ede756b24062a7120b4e87f693e49d4b16368fb4",
+      "lab_commit": "faae7f2e958e25fc93e5bcc37c0907a3e330ee75",
+      "logical_cpus": 12,
+      "platform": "Windows-10-10.0.19045-SP0",
+      "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+      "sqlite": "3.49.1"
+    },
+    "3a7649ff058f508e353c4e48584e4a1334f3b20536f8ee082495de8e6f187226": {
+      "abi": ".cp312-win_amd64.pyd",
+      "compiler": "MSC v.1943 64 bit (AMD64)",
+      "dependencies": {
+        "fastapi": "0.135.3",
+        "httpx": "0.28.1",
+        "pydantic": "2.12.5",
+        "pydantic-core": "2.41.5",
+        "pytest": "9.0.3",
+        "sqlalchemy": "2.0.48"
+      },
+      "lab_code": "e6a7df486fb7b9be63a59df7fe499db1a9e39e056ff128abdea80cfeacb687c1",
+      "lab_commit": "eee846e1e3a1316828ac6112a08a035b37007812",
+      "logical_cpus": 12,
+      "platform": "Windows-10-10.0.19045-SP0",
+      "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+      "sqlite": "3.49.1"
+    },
+    "a98fc8c68613034b23b823a7e41ffb18d85e33f33ebcb1fefba1eb2935ff09c9": {
+      "abi": ".cp312-win_amd64.pyd",
+      "compiler": "MSC v.1943 64 bit (AMD64)",
+      "dependencies": {
+        "fastapi": "0.135.3",
+        "httpx": "0.28.1",
+        "pydantic": "2.12.5",
+        "pydantic-core": "2.41.5",
+        "pytest": "9.0.3",
+        "sqlalchemy": "2.0.48"
+      },
+      "lab_code": "c4c8bdaec3e4ee2ace56f8b2a7976b68d20394e903767eb57a646c1806b15331",
+      "lab_commit": "c3db27eb7cb2e90d9b6e017a4097d1d80c15ffc6",
+      "logical_cpus": 12,
+      "platform": "Windows-10-10.0.19045-SP0",
+      "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+      "sqlite": "3.49.1"
+    },
+    "eceec54efe6db6c8aeba802894dee6d9944ae7e9eeabb86f5a16c37aa99aac1a": {
+      "abi": ".cp312-win_amd64.pyd",
+      "compiler": "MSC v.1943 64 bit (AMD64)",
+      "dependencies": {
+        "fastapi": "0.135.3",
+        "httpx": "0.28.1",
+        "pydantic": "2.12.5",
+        "pydantic-core": "2.41.5",
+        "pytest": "9.0.3",
+        "sqlalchemy": "2.0.48"
+      },
+      "lab_code": "e6a7df486fb7b9be63a59df7fe499db1a9e39e056ff128abdea80cfeacb687c1",
+      "lab_commit": "e13ede5f5902a6097ed4c9437b2af2fc9a3591c3",
+      "logical_cpus": 12,
+      "platform": "Windows-10-10.0.19045-SP0",
+      "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+      "sqlite": "3.49.1"
+    }
+  },
+  "cases": {
+    "aa": {
+      "argv": [
+        "quick",
+        "--pairs",
+        "2",
+        "--name",
+        "aa"
+      ],
+      "case_sha256": "73cec247edaf7da44a960b3afa979f01790bf28dffcc9f0a88d42cb05c8f13bd",
+      "diff_s": [
+        0.006818199995905161,
+        0.006523100193589926
+      ],
+      "elapsed_s": 25.161193799925968,
+      "environment": "eceec54efe6db6c8aeba802894dee6d9944ae7e9eeabb86f5a16c37aa99aac1a",
+      "exit_codes": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "5898b3aa89a45876ee2ae40f1a8b69ad9525a00f4bf84e87e5046493e4205b2a",
+      "fault": "none",
+      "first_slow": null,
+      "last": {
+        "db_bytes": 114688,
+        "head": "a30c333c7fb01f9734b708dcc85428bf799e8a7b24b59bcbeb97e5f43b297b65",
+        "matches": 0,
+        "rallies": 0,
+        "slots": 0
+      },
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ],
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 5,
+      "order": "ABBA",
+      "p50_AB": {
+        "operations_capture_s": [
+          0.005330300307832658,
+          0.005827750195749104
+        ],
+        "operations_wall_s": [
+          1.6390920999692753,
+          1.399827599991113
+        ],
+        "processes_total": [
+          2.0,
+          2.0
+        ],
+        "read_bytes": [
+          21265721.0,
+          21265721.0
+        ],
+        "sample_wall_s": [
+          0.03760180145036429,
+          0.030211050296202302
+        ],
+        "tree_cpu_s": [
+          5.0078125,
+          5.0546875
+        ],
+        "tree_peak_commit_bytes": [
+          210585600.0,
+          210405376.0
+        ],
+        "tree_peak_rss_bytes": [
+          226981888.0,
+          226883584.0
+        ],
+        "wall_s": [
+          6.360383999999613,
+          5.299711550003849
+        ],
+        "write_bytes": [
+          652858.0,
+          652856.5
+        ]
+      },
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 22589,
+        "sha256": "1f7f40a4cb6781244bd61b632171c6a6038d08b789a4d3e6d2d259f81c55e7f5"
+      },
+      "reused": [],
+      "slot_wall_s": [],
+      "status": "PASS",
+      "trace_sizes": {
+        "2bef87b0199665e35ab81f753bfb73f41fe8daa7a591dffecd41a45ac2138246": 189835
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ],
+      "wall_p95_AB": [
+        7.593801600160077,
+        5.368768600048497
+      ],
+      "wall_ratio": {
+        "maximum": 1.020224064687318,
+        "minimum": 0.7069935300831831,
+        "n": 2,
+        "p50": 0.8636087973852505,
+        "p95": 1.020224064687318
+      },
+      "week2": {
+        "A": {
+          "maximum": 0.03270069998688996,
+          "minimum": 0.030315699987113476,
+          "n": 2,
+          "p50": 0.03150819998700172,
+          "p95": 0.03270069998688996
+        },
+        "B": {
+          "maximum": 0.03533459990285337,
+          "minimum": 0.03294529998674989,
+          "n": 2,
+          "p50": 0.03413994994480163,
+          "p95": 0.03533459990285337
+        },
+        "ratio": {
+          "maximum": 1.0867405338077034,
+          "minimum": 1.0805456738546688,
+          "n": 2,
+          "p50": 1.0836431038311862,
+          "p95": 1.0867405338077034
+        }
+      }
+    },
+    "abba_confirm": {
+      "argv": [
+        "medium",
+        "--b",
+        "fast",
+        "--pairs",
+        "2",
+        "--name",
+        "abba_confirm"
+      ],
+      "case_sha256": "cee2bdc19ba8dd5ce61fb62e0215726d81b8a1caebceae40801b2d1d29a7f8e0",
+      "diff_s": [
+        0.10712100006639957,
+        0.11026560002937913
+      ],
+      "elapsed_s": 37.186460700118914,
+      "environment": "1e1a9c110f6aeb4cca1f969a469a87d0a5239975ab9dbfba4f618a99837641bf",
+      "exit_codes": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "0015d508a292a4604a8cd61cd73dad63fa31c8b9442bfc2765ac54dde2e26b79",
+      "fault": "none",
+      "first_slow": "final",
+      "last": {
+        "db_bytes": 471040,
+        "head": "38b0dfaca66a46aa7baeca1ebb5938c65ce845e74699ae663cd510147e7a363b",
+        "matches": 3,
+        "rallies": 144,
+        "slots": 2
+      },
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ],
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 13,
+      "order": "ABBA",
+      "p50_AB": {
+        "operations_capture_s": [
+          2.1843052498297766,
+          2.2039617996197194
+        ],
+        "operations_wall_s": [
+          2.3362938998034224,
+          2.399431299767457
+        ],
+        "processes_total": [
+          2.0,
+          6.0
+        ],
+        "read_bytes": [
+          23542396.0,
+          46871598.0
+        ],
+        "sample_wall_s": [
+          0.05475099931936711,
+          0.05876085092313588
+        ],
+        "tree_cpu_s": [
+          7.7421875,
+          12.90625
+        ],
+        "tree_peak_commit_bytes": [
+          241752064.0,
+          435247104.0
+        ],
+        "tree_peak_rss_bytes": [
+          256839680.0,
+          487041024.0
+        ],
+        "wall_s": [
+          9.121479399967939,
+          8.492930700071156
+        ],
+        "write_bytes": [
+          4413371.0,
+          4422148.0
+        ]
+      },
+      "profiles": [
+        "off",
+        "fast"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 46164,
+        "sha256": "f32ec09350443828ec8b652293925f9e249a77a084edaeaf65ae1336a3e7caab"
+      },
+      "reused": [],
+      "slot_wall_s": [
+        {
+          "index": 7,
+          "operation": "semis",
+          "wall_s": {
+            "A": {
+              "maximum": 0.2938075999263674,
+              "minimum": 0.2804318000562489,
+              "n": 2,
+              "p50": 0.28711969999130815,
+              "p95": 0.2938075999263674
+            },
+            "B": {
+              "maximum": 0.36097769998013973,
+              "minimum": 0.35364699992351234,
+              "n": 2,
+              "p50": 0.35731234995182604,
+              "p95": 0.36097769998013973
+            },
+            "ratio": {
+              "maximum": 1.2872209924399978,
+              "minimum": 1.2036686593952695,
+              "n": 2,
+              "p50": 1.2454448259176336,
+              "p95": 1.2872209924399978
+            }
+          }
+        },
+        {
+          "index": 8,
+          "operation": "final",
+          "wall_s": {
+            "A": {
+              "maximum": 0.28095029992982745,
+              "minimum": 0.28077500010840595,
+              "n": 2,
+              "p50": 0.2808626500191167,
+              "p95": 0.28095029992982745
+            },
+            "B": {
+              "maximum": 0.484201000072062,
+              "minimum": 0.3961358000524342,
+              "n": 2,
+              "p50": 0.4401684000622481,
+              "p95": 0.484201000072062
+            },
+            "ratio": {
+              "maximum": 1.7234400539632817,
+              "minimum": 1.4108656393891479,
+              "n": 2,
+              "p50": 1.5671528466762148,
+              "p95": 1.7234400539632817
+            }
+          }
+        }
+      ],
+      "status": "PASS",
+      "trace_sizes": {
+        "66d84ad9850e88ae74cffb4ac658f7c2722b9b149b796ab386781f720cb65bef": 2816676
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ],
+      "wall_p95_AB": [
+        10.303055400028825,
+        8.570360700134188
+      ],
+      "wall_ratio": {
+        "maximum": 1.0598996330492685,
+        "minimum": 0.8318271005424479,
+        "n": 2,
+        "p50": 0.9458633667958583,
+        "p95": 1.0598996330492685
+      },
+      "week2": {
+        "A": {
+          "maximum": 0.030478299828246236,
+          "minimum": 0.030096800066530704,
+          "n": 2,
+          "p50": 0.03028754994738847,
+          "p95": 0.030478299828246236
+        },
+        "B": {
+          "maximum": 0.03990440000779927,
+          "minimum": 0.038239700021222234,
+          "n": 2,
+          "p50": 0.03907205001451075,
+          "p95": 0.03990440000779927
+        },
+        "ratio": {
+          "maximum": 1.3258685282019451,
+          "minimum": 1.2546533184827784,
+          "n": 2,
+          "p50": 1.2902609233423616,
+          "p95": 1.3258685282019451
+        }
+      }
+    },
+    "abba_final": {
+      "argv": [
+        "medium",
+        "--b",
+        "fast",
+        "--pairs",
+        "2",
+        "--name",
+        "abba_final"
+      ],
+      "case_sha256": "cee2bdc19ba8dd5ce61fb62e0215726d81b8a1caebceae40801b2d1d29a7f8e0",
+      "diff_s": [
+        0.11298329988494515,
+        0.11046310001984239
+      ],
+      "elapsed_s": 37.96855379990302,
+      "environment": "1e1a9c110f6aeb4cca1f969a469a87d0a5239975ab9dbfba4f618a99837641bf",
+      "exit_codes": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "0015d508a292a4604a8cd61cd73dad63fa31c8b9442bfc2765ac54dde2e26b79",
+      "fault": "none",
+      "first_slow": "final",
+      "last": {
+        "db_bytes": 471040,
+        "head": "38b0dfaca66a46aa7baeca1ebb5938c65ce845e74699ae663cd510147e7a363b",
+        "matches": 3,
+        "rallies": 144,
+        "slots": 2
+      },
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ],
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 13,
+      "order": "ABBA",
+      "p50_AB": {
+        "operations_capture_s": [
+          2.2049298002384603,
+          2.3227014500880614
+        ],
+        "operations_wall_s": [
+          2.3761768002295867,
+          2.381822000257671
+        ],
+        "processes_total": [
+          2.0,
+          6.0
+        ],
+        "read_bytes": [
+          23542396.0,
+          46871598.0
+        ],
+        "sample_wall_s": [
+          0.05660240026190877,
+          0.06003670045174658
+        ],
+        "tree_cpu_s": [
+          7.9609375,
+          12.90625
+        ],
+        "tree_peak_commit_bytes": [
+          241342464.0,
+          436174848.0
+        ],
+        "tree_peak_rss_bytes": [
+          256569344.0,
+          487774208.0
+        ],
+        "wall_s": [
+          9.316411550040357,
+          8.6035257501062
+        ],
+        "write_bytes": [
+          4413367.0,
+          4422152.0
+        ]
+      },
+      "profiles": [
+        "off",
+        "fast"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 46170,
+        "sha256": "851fca357b06771adeab95d81c6810b8bc35372b0a4e20b96479bcde4abf424e"
+      },
+      "reused": [],
+      "slot_wall_s": [
+        {
+          "index": 7,
+          "operation": "semis",
+          "wall_s": {
+            "A": {
+              "maximum": 0.30835170019418,
+              "minimum": 0.27912730001844466,
+              "n": 2,
+              "p50": 0.29373950010631233,
+              "p95": 0.30835170019418
+            },
+            "B": {
+              "maximum": 0.41232619993388653,
+              "minimum": 0.3746088999323547,
+              "n": 2,
+              "p50": 0.3934675499331206,
+              "p95": 0.41232619993388653
+            },
+            "ratio": {
+              "maximum": 1.3420718787005093,
+              "minimum": 1.3371945076814238,
+              "n": 2,
+              "p50": 1.3396331931909664,
+              "p95": 1.3420718787005093
+            }
+          }
+        },
+        {
+          "index": 8,
+          "operation": "final",
+          "wall_s": {
+            "A": {
+              "maximum": 0.2886905998457223,
+              "minimum": 0.2811231999658048,
+              "n": 2,
+              "p50": 0.28490689990576357,
+              "p95": 0.2886905998457223
+            },
+            "B": {
+              "maximum": 0.38520150003023446,
+              "minimum": 0.37929559987969697,
+              "n": 2,
+              "p50": 0.3822485499549657,
+              "p95": 0.38520150003023446
+            },
+            "ratio": {
+              "maximum": 1.3702230910756903,
+              "minimum": 1.3138481131093094,
+              "n": 2,
+              "p50": 1.3420356020925,
+              "p95": 1.3702230910756903
+            }
+          }
+        }
+      ],
+      "status": "PASS",
+      "trace_sizes": {
+        "66d84ad9850e88ae74cffb4ac658f7c2722b9b149b796ab386781f720cb65bef": 2816676
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ],
+      "wall_p95_AB": [
+        10.449122800026089,
+        8.619563200045377
+      ],
+      "wall_ratio": {
+        "maximum": 1.0493405165521157,
+        "minimum": 0.8249078286288162,
+        "n": 2,
+        "p50": 0.937124172590466,
+        "p95": 1.0493405165521157
+      },
+      "week2": {
+        "A": {
+          "maximum": 0.03274070005863905,
+          "minimum": 0.030420899856835604,
+          "n": 2,
+          "p50": 0.03158079995773733,
+          "p95": 0.03274070005863905
+        },
+        "B": {
+          "maximum": 0.04101739986799657,
+          "minimum": 0.04001179989427328,
+          "n": 2,
+          "p50": 0.04051459988113493,
+          "p95": 0.04101739986799657
+        },
+        "ratio": {
+          "maximum": 1.3483296043519215,
+          "minimum": 1.2220813795249212,
+          "n": 2,
+          "p50": 1.2852054919384215,
+          "p95": 1.3483296043519215
+        }
+      }
+    },
+    "command": {
+      "argv": [
+        "medium",
+        "--fault",
+        "command",
+        "--name",
+        "command"
+      ],
+      "case_sha256": "cee2bdc19ba8dd5ce61fb62e0215726d81b8a1caebceae40801b2d1d29a7f8e0",
+      "diff_s": [
+        0.24017259990796447
+      ],
+      "elapsed_s": 20.381426899926737,
+      "environment": "3a7649ff058f508e353c4e48584e4a1334f3b20536f8ee082495de8e6f187226",
+      "exit_codes": [
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "a41c1a5b2a6e3eb5d3c7b25172cc51d81d1ebb6f6c25b9d65190e49d2a041000",
+      "fault": "command",
+      "first": {
+        "index": 7,
+        "operation": "semis",
+        "path": "/revision/change_summary/tour_fingerprint"
+      },
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 13,
+      "order": "AB",
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 12568,
+        "sha256": "af2e6ba4163914e96f1e807dda55fbac48034f883253e717a43d619018304612"
+      },
+      "reused": [],
+      "status": "FAIL",
+      "trace_sizes": {
+        "2ecdc39025b18bf48dec79b0ba2d020c33aeb788e3d78d19e8c7db7f55002497": 2815255,
+        "9aceb17f0e095859376eef738952d523ef5272ab305ad4432293c75cab0e5047": 2815255
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ]
+    },
+    "command_final": {
+      "argv": [
+        "medium",
+        "--fault",
+        "command",
+        "--name",
+        "command_final"
+      ],
+      "case_sha256": "cee2bdc19ba8dd5ce61fb62e0215726d81b8a1caebceae40801b2d1d29a7f8e0",
+      "diff_s": [
+        0.19545629993081093
+      ],
+      "elapsed_s": 20.62313750013709,
+      "environment": "a98fc8c68613034b23b823a7e41ffb18d85e33f33ebcb1fefba1eb2935ff09c9",
+      "exit_codes": [
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "2b6d3aa507311d01ae8fcf25b96881f31871c817b38a2c2b51e7cb7ac0d5fa7a",
+      "fault": "command",
+      "first": {
+        "index": 7,
+        "location": {},
+        "operation": "semis",
+        "path": "/request/seed"
+      },
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 13,
+      "order": "AB",
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 12296,
+        "sha256": "280e58cc4dd4e5104f3b3d6fed1d7f66736c1193f6ac249861dc86eb6fc5c953"
+      },
+      "reused": [],
+      "status": "FAIL",
+      "trace_sizes": {
+        "66d84ad9850e88ae74cffb4ac658f7c2722b9b149b796ab386781f720cb65bef": 2816676,
+        "dbeecff707e5f505b2aa9fe8705a0c848f42060df4d0b10e6fc9e60b4da3783d": 2816676
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ]
+    },
+    "crash": {
+      "argv": [
+        "quick",
+        "--fault",
+        "crash",
+        "--name",
+        "crash"
+      ],
+      "case_sha256": "73cec247edaf7da44a960b3afa979f01790bf28dffcc9f0a88d42cb05c8f13bd",
+      "diff_s": [
+        4.09991480410099e-06
+      ],
+      "elapsed_s": 12.675691399956122,
+      "environment": "a98fc8c68613034b23b823a7e41ffb18d85e33f33ebcb1fefba1eb2935ff09c9",
+      "exit_codes": [
+        [
+          0,
+          73
+        ]
+      ],
+      "experiment": "95a69fdc1222cfb87fa5166762cbaa842c2fc26780019bde23caf11e14f6c2fb",
+      "fault": "crash",
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 5,
+      "order": "AB",
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 4734,
+        "sha256": "b4d7965bcd2e3a35f00307ef74959c5797c4144784fd242fd8570a96bcf0588e"
+      },
+      "reused": [],
+      "status": "INFRA ERROR",
+      "trace_sizes": {
+        "97674ca1de71318b725908542b1c064e0b741d4e90f2b66e66287995c7223fdf": 190602,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ]
+    },
+    "cross": {
+      "argv": [
+        "medium",
+        "--generate",
+        "7",
+        "--b-ref",
+        "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+        "--name",
+        "cross"
+      ],
+      "case_sha256": "05e2c76f6a54a72f74ef75fbacf0471e1299f18390ce9263c24f9a95e8063071",
+      "diff_s": [
+        0.1264501998666674
+      ],
+      "elapsed_s": 25.504852100042626,
+      "environment": "3a7649ff058f508e353c4e48584e4a1334f3b20536f8ee082495de8e6f187226",
+      "exit_codes": [
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "bd2a62a8dcffdb4d7914df0fdb517a5976bad91634c18e09a0ac6ef2a6fbf623",
+      "fault": "none",
+      "first_slow": null,
+      "last": {
+        "db_bytes": 499712,
+        "head": "58b929b8e67be69db6f6399539ce324087d90cfa5a3e80222216bfc26663de47",
+        "matches": 3,
+        "rallies": 165,
+        "slots": 2
+      },
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 16,
+      "order": "AB",
+      "p50_AB": {
+        "operations_capture_s": [
+          2.852047299966216,
+          2.8150771998334676
+        ],
+        "operations_wall_s": [
+          2.778522700071335,
+          2.8095084000378847
+        ],
+        "processes_total": [
+          2,
+          2
+        ],
+        "read_bytes": [
+          24310442,
+          24310442
+        ],
+        "sample_wall_s": [
+          0.06697929953224957,
+          0.06671569962054491
+        ],
+        "tree_cpu_s": [
+          8.421875,
+          8.5
+        ],
+        "tree_peak_commit_bytes": [
+          251981824,
+          252624896
+        ],
+        "tree_peak_rss_bytes": [
+          263016448,
+          263663616
+        ],
+        "wall_s": [
+          11.104672000044957,
+          11.044122399995103
+        ],
+        "write_bytes": [
+          4946185,
+          4946203
+        ]
+      },
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "a67574fa6f28b89820ff3126b68d9f07d05cae7f"
+      ],
+      "report": {
+        "bytes": 41288,
+        "sha256": "8386156d4b78e07948e585120c5243a9d5af3bcb4ab2cf20ff23da3c4407e24e"
+      },
+      "reused": [],
+      "slot_wall_s": [
+        {
+          "index": 10,
+          "operation": "semis",
+          "wall_s": {
+            "A": {
+              "maximum": 0.4124117000028491,
+              "minimum": 0.4124117000028491,
+              "n": 1,
+              "p50": 0.4124117000028491,
+              "p95": 0.4124117000028491
+            },
+            "B": {
+              "maximum": 0.4432771001011133,
+              "minimum": 0.4432771001011133,
+              "n": 1,
+              "p50": 0.4432771001011133,
+              "p95": 0.4432771001011133
+            },
+            "ratio": {
+              "maximum": 1.0748412329185884,
+              "minimum": 1.0748412329185884,
+              "n": 1,
+              "p50": 1.0748412329185884,
+              "p95": 1.0748412329185884
+            }
+          }
+        },
+        {
+          "index": 12,
+          "operation": "final",
+          "wall_s": {
+            "A": {
+              "maximum": 0.2141722000669688,
+              "minimum": 0.2141722000669688,
+              "n": 1,
+              "p50": 0.2141722000669688,
+              "p95": 0.2141722000669688
+            },
+            "B": {
+              "maximum": 0.23024209984578192,
+              "minimum": 0.23024209984578192,
+              "n": 1,
+              "p50": 0.23024209984578192,
+              "p95": 0.23024209984578192
+            },
+            "ratio": {
+              "maximum": 1.0750326128871455,
+              "minimum": 1.0750326128871455,
+              "n": 1,
+              "p50": 1.0750326128871455,
+              "p95": 1.0750326128871455
+            }
+          }
+        }
+      ],
+      "status": "PASS",
+      "trace_sizes": {
+        "18831ff7468d1af8e1a623e85b8d53dc73c97bb2e53e4c840ae704eb1399f47e": 3237685
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "396870afe616931b87678a0bad18e4f2426f156a"
+      ],
+      "wall_p95_AB": [
+        11.104672000044957,
+        11.044122399995103
+      ],
+      "wall_ratio": {
+        "maximum": 0.9945473760909275,
+        "minimum": 0.9945473760909275,
+        "n": 1,
+        "p50": 0.9945473760909275,
+        "p95": 0.9945473760909275
+      },
+      "week2": {
+        "A": {
+          "maximum": 0.03157150000333786,
+          "minimum": 0.03157150000333786,
+          "n": 1,
+          "p50": 0.03157150000333786,
+          "p95": 0.03157150000333786
+        },
+        "B": {
+          "maximum": 0.031144600128754973,
+          "minimum": 0.031144600128754973,
+          "n": 1,
+          "p50": 0.031144600128754973,
+          "p95": 0.031144600128754973
+        },
+        "ratio": {
+          "maximum": 0.986478315108951,
+          "minimum": 0.986478315108951,
+          "n": 1,
+          "p50": 0.986478315108951,
+          "p95": 0.986478315108951
+        }
+      }
+    },
+    "cut_final": {
+      "argv": [
+        "quick",
+        "--fault",
+        "incomplete",
+        "--name",
+        "cut_final"
+      ],
+      "case_sha256": "73cec247edaf7da44a960b3afa979f01790bf28dffcc9f0a88d42cb05c8f13bd",
+      "diff_s": [
+        4.300149157643318e-06
+      ],
+      "elapsed_s": 14.081840799888596,
+      "environment": "1e1a9c110f6aeb4cca1f969a469a87d0a5239975ab9dbfba4f618a99837641bf",
+      "exit_codes": [
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "5ea8f8e636e186d10e340fd5895c4bd9856d3bca3288da2d1d66a26233529439",
+      "fault": "incomplete",
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 5,
+      "order": "AB",
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 6561,
+        "sha256": "970ec82b458ecf33b6079758f2ffa4a2d5739fd60f4d277d6bc8b20092af728c"
+      },
+      "reused": [],
+      "status": "INCONCLUSIVE",
+      "trace_sizes": {
+        "97674ca1de71318b725908542b1c064e0b741d4e90f2b66e66287995c7223fdf": 190602,
+        "f52f5a8a803144fb8bb22842e5625f35e79e4c7f79d25e0746ff6f00e2ebeb63": 190572
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ]
+    },
+    "disk": {
+      "argv": [
+        "medium",
+        "--disk-mib",
+        "1",
+        "--name",
+        "disk"
+      ],
+      "case_sha256": "cee2bdc19ba8dd5ce61fb62e0215726d81b8a1caebceae40801b2d1d29a7f8e0",
+      "diff_s": [
+        4.100147634744644e-06
+      ],
+      "elapsed_s": 11.752352100098506,
+      "environment": "a98fc8c68613034b23b823a7e41ffb18d85e33f33ebcb1fefba1eb2935ff09c9",
+      "exit_codes": [
+        [
+          1,
+          null
+        ]
+      ],
+      "experiment": "2c2120673a2a50c7e159925ab2c89b3971243f11bae6791f0097c91f7db8644f",
+      "fault": "none",
+      "leg_outcomes": [
+        [
+          "disk",
+          null
+        ]
+      ],
+      "operations": 13,
+      "order": "AB",
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 6926,
+        "sha256": "66675c2d1d11ee8090e70fa7952940fef142c89f6794f811db11d6e1aee8060d"
+      },
+      "reused": [],
+      "status": "INFRA ERROR",
+      "trace_sizes": {
+        "66d84ad9850e88ae74cffb4ac658f7c2722b9b149b796ab386781f720cb65bef": 2816676
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ]
+    },
+    "disk_final": {
+      "argv": [
+        "medium",
+        "--disk-mib",
+        "1",
+        "--name",
+        "disk_final"
+      ],
+      "case_sha256": "cee2bdc19ba8dd5ce61fb62e0215726d81b8a1caebceae40801b2d1d29a7f8e0",
+      "diff_s": [
+        3.8000289350748062e-06
+      ],
+      "elapsed_s": 9.456195499980822,
+      "environment": "1e1a9c110f6aeb4cca1f969a469a87d0a5239975ab9dbfba4f618a99837641bf",
+      "exit_codes": [
+        [
+          6,
+          null
+        ]
+      ],
+      "experiment": "8741c15d9f6f5935f93b27210047db994eeea3e357c6849557e60e3430d4514f",
+      "fault": "none",
+      "leg_outcomes": [
+        [
+          "disk",
+          null
+        ]
+      ],
+      "operations": 13,
+      "order": "AB",
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 4927,
+        "sha256": "1a4b70cf028bb2d8bc84f82fe5b04a924f3066bbea363dada7f0686062ab45eb"
+      },
+      "reused": [],
+      "status": "INFRA ERROR",
+      "trace_sizes": {
+        "b121add8292409c7eff9212224f39f7a8016eb9dac21194943ae556e6182394a": 328859
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ]
+    },
+    "incomplete": {
+      "argv": [
+        "quick",
+        "--fault",
+        "incomplete",
+        "--name",
+        "incomplete"
+      ],
+      "case_sha256": "73cec247edaf7da44a960b3afa979f01790bf28dffcc9f0a88d42cb05c8f13bd",
+      "diff_s": [
+        4.299916326999664e-06
+      ],
+      "elapsed_s": 14.393391999881715,
+      "environment": "a98fc8c68613034b23b823a7e41ffb18d85e33f33ebcb1fefba1eb2935ff09c9",
+      "exit_codes": [
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "71ed17ad4168b0233be3da878c4806bc0a011d01377b209f06cec653c323f165",
+      "fault": "incomplete",
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 5,
+      "order": "AB",
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 6484,
+        "sha256": "edc1ae865a198305e1cf6f4e7dd14ce0b5843e9da675374d18882694e7646c17"
+      },
+      "reused": [],
+      "status": "INCONCLUSIVE",
+      "trace_sizes": {
+        "97674ca1de71318b725908542b1c064e0b741d4e90f2b66e66287995c7223fdf": 190602,
+        "f52f5a8a803144fb8bb22842e5625f35e79e4c7f79d25e0746ff6f00e2ebeb63": 190572
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ]
+    },
+    "profile": {
+      "argv": [
+        "medium",
+        "--b",
+        "fast",
+        "--pairs",
+        "2",
+        "--diff-bench",
+        "--name",
+        "profile"
+      ],
+      "case_sha256": "cee2bdc19ba8dd5ce61fb62e0215726d81b8a1caebceae40801b2d1d29a7f8e0",
+      "decode_p50_s": {
+        "one": 0.1096825998974964,
+        "two": 0.20559555001091212
+      },
+      "diff_s": [
+        0.1137234999332577,
+        0.11373819992877543
+      ],
+      "elapsed_s": 39.3612366002053,
+      "environment": "eceec54efe6db6c8aeba802894dee6d9944ae7e9eeabb86f5a16c37aa99aac1a",
+      "exit_codes": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "c52a8eb18e1f5b1d270b2bbd3d585f17086d2d6aa78e9e1c42dab53cdeee684f",
+      "fault": "none",
+      "first_slow": null,
+      "last": {
+        "db_bytes": 471040,
+        "head": "38b0dfaca66a46aa7baeca1ebb5938c65ce845e74699ae663cd510147e7a363b",
+        "matches": 3,
+        "rallies": 144,
+        "slots": 2
+      },
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ],
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 13,
+      "order": "ABBA",
+      "p50_AB": {
+        "operations_capture_s": [
+          2.2085606502369046,
+          2.220116749755107
+        ],
+        "operations_wall_s": [
+          2.3255573000060394,
+          2.2831826000474393
+        ],
+        "processes_total": [
+          2.0,
+          6.0
+        ],
+        "read_bytes": [
+          23539337.0,
+          46856303.0
+        ],
+        "sample_wall_s": [
+          0.0550311510451138,
+          0.055122050107456744
+        ],
+        "tree_cpu_s": [
+          7.796875,
+          12.21875
+        ],
+        "tree_peak_commit_bytes": [
+          241127424.0,
+          431253504.0
+        ],
+        "tree_peak_rss_bytes": [
+          256282624.0,
+          487806976.0
+        ],
+        "wall_s": [
+          9.207546650082804,
+          8.251349449972622
+        ],
+        "write_bytes": [
+          4411939.5,
+          4420724.0
+        ]
+      },
+      "profiles": [
+        "off",
+        "fast"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 45985,
+        "sha256": "9570f5df765ba94389fe2304bbe79353cc198709b066c3499a8dfc7fd2ea11f5"
+      },
+      "reused": [],
+      "slot_wall_s": [
+        {
+          "index": 7,
+          "operation": "semis",
+          "wall_s": {
+            "A": {
+              "maximum": 0.2800020999275148,
+              "minimum": 0.2695794999599457,
+              "n": 2,
+              "p50": 0.27479079994373024,
+              "p95": 0.2800020999275148
+            },
+            "B": {
+              "maximum": 0.35149029991589487,
+              "minimum": 0.33932989998720586,
+              "n": 2,
+              "p50": 0.34541009995155036,
+              "p95": 0.35149029991589487
+            },
+            "ratio": {
+              "maximum": 1.303846546076833,
+              "minimum": 1.2118834111424504,
+              "n": 2,
+              "p50": 1.2578649786096416,
+              "p95": 1.303846546076833
+            }
+          }
+        },
+        {
+          "index": 8,
+          "operation": "final",
+          "wall_s": {
+            "A": {
+              "maximum": 0.2896859999746084,
+              "minimum": 0.2803277999628335,
+              "n": 2,
+              "p50": 0.285006899968721,
+              "p95": 0.2896859999746084
+            },
+            "B": {
+              "maximum": 0.3743108999915421,
+              "minimum": 0.36193410004489124,
+              "n": 2,
+              "p50": 0.36812250001821667,
+              "p95": 0.3743108999915421
+            },
+            "ratio": {
+              "maximum": 1.292126302356176,
+              "minimum": 1.2911102648145394,
+              "n": 2,
+              "p50": 1.2916182835853576,
+              "p95": 1.292126302356176
+            }
+          }
+        }
+      ],
+      "status": "PASS",
+      "trace_sizes": {
+        "2ecdc39025b18bf48dec79b0ba2d020c33aeb788e3d78d19e8c7db7f55002497": 2815255
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ],
+      "wall_p95_AB": [
+        10.353389200055972,
+        8.283373999875039
+      ],
+      "wall_ratio": {
+        "maximum": 1.0195517967421335,
+        "minimum": 0.8000640022139086,
+        "n": 2,
+        "p50": 0.909807899478021,
+        "p95": 1.0195517967421335
+      },
+      "week2": {
+        "A": {
+          "maximum": 0.03102170000784099,
+          "minimum": 0.030966300051659346,
+          "n": 2,
+          "p50": 0.03099400002975017,
+          "p95": 0.03102170000784099
+        },
+        "B": {
+          "maximum": 0.03974829986691475,
+          "minimum": 0.035264400066807866,
+          "n": 2,
+          "p50": 0.03750634996686131,
+          "p95": 0.03974829986691475
+        },
+        "ratio": {
+          "maximum": 1.2813063067745494,
+          "minimum": 1.1387992755989007,
+          "n": 2,
+          "p50": 1.2100527911867252,
+          "p95": 1.2813063067745494
+        }
+      }
+    },
+    "reduce": {
+      "argv": [
+        "long",
+        "--fault",
+        "rng",
+        "--shrink",
+        "24",
+        "--name",
+        "reduce"
+      ],
+      "attempts_log": {
+        "bytes": 206963,
+        "sha256": "740b56dc40551a59696c8ce58214265a35d4e25e286ec3a0d8f89283b9589674"
+      },
+      "case_sha256": "d7f64b63db4d10b4ddcea14a79c3a4fcf2394c734afd64ed9e5405d8a0c54fc2",
+      "elapsed_s": 219.09894299996085,
+      "environment": "eceec54efe6db6c8aeba802894dee6d9944ae7e9eeabb86f5a16c37aa99aac1a",
+      "experiment": "086dcca1637b08c73e375d9b099175950001b03d01dcb01d64b864c24542962e",
+      "fault": "rng",
+      "operations": 40,
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 3235,
+        "sha256": "f9c09d0b76faa716f6edfdfc0e386d4d57c7f0d63cf2164a55ce3daed811c1ec"
+      },
+      "search": {
+        "attempts": 18,
+        "cache_hits": 1,
+        "complete": true,
+        "elapsed_s": 217.48018050007522,
+        "invalid_skips": 25,
+        "rejected": {
+          "PASS": 5,
+          "different_failure": 4
+        },
+        "scope_sha256": "5b04bda56d75a5c6850b3f34e1ca7ccde56992b3443afb2da11218b9b210a4b9",
+        "signature": {
+          "actual": "267369463105185012471595213792068704613",
+          "expected": "267369463105185012471595213792068704612",
+          "missing": null,
+          "operation": "semis",
+          "path": "/matches/native-cup:sf1/result/rally_log/events/1/rally_seed"
+        },
+        "status": "FAIL",
+        "stop_reason": "exhausted"
+      },
+      "status": "FAIL",
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ],
+      "witness_sha256": "151d23d50f4999485f2124c6c7b55f389ebc255cd78316868090ecda9a6a9655"
+    },
+    "replay": {
+      "argv": [
+        "replay",
+        "--b",
+        "fast",
+        "--name",
+        "replay"
+      ],
+      "case_sha256": "18cc93179eaa12495c2a636a506f8e9ace9d8ad369b62a4308b9955d867419da",
+      "diff_s": [
+        0.27033500000834465
+      ],
+      "elapsed_s": 50.05524080013856,
+      "environment": "eceec54efe6db6c8aeba802894dee6d9944ae7e9eeabb86f5a16c37aa99aac1a",
+      "exit_codes": [
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "8e58f654f385f2b26e04cc855c144313bcb133a38330dc9a637fb34135ae8206",
+      "fault": "none",
+      "first_slow": null,
+      "last": {
+        "db_bytes": 856064,
+        "head": "ac837ad984ff6c2dea05e30c862c1825bb5ec6d1c231fb25aeb39e2ee8d958a4",
+        "matches": 6,
+        "rallies": 360,
+        "slots": 4
+      },
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 19,
+      "order": "AB",
+      "p50_AB": {
+        "operations_capture_s": [
+          3.643168600043282,
+          3.966170499334112
+        ],
+        "operations_wall_s": [
+          15.455544399097562,
+          15.735803199699149
+        ],
+        "processes_total": [
+          6,
+          18
+        ],
+        "read_bytes": [
+          71261893,
+          123076300
+        ],
+        "sample_wall_s": [
+          0.15995200001634657,
+          0.16797569929622114
+        ],
+        "tree_cpu_s": [
+          21.78125,
+          33.171875
+        ],
+        "tree_peak_commit_bytes": [
+          484880384,
+          484274176
+        ],
+        "tree_peak_rss_bytes": [
+          510091264,
+          510500864
+        ],
+        "wall_s": [
+          24.598530699964613,
+          23.512599299894646
+        ],
+        "write_bytes": [
+          9242678,
+          9269009
+        ]
+      },
+      "profiles": [
+        "off",
+        "fast"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 48372,
+        "sha256": "2396d003b51abb4fe1f6bd0d93db8c8c7d8067e4491acb26eaa4c5e8046eea09"
+      },
+      "reused": [],
+      "slot_wall_s": [
+        {
+          "index": 9,
+          "operation": "semis",
+          "wall_s": {
+            "A": {
+              "maximum": 0.3115620999597013,
+              "minimum": 0.3115620999597013,
+              "n": 1,
+              "p50": 0.3115620999597013,
+              "p95": 0.3115620999597013
+            },
+            "B": {
+              "maximum": 0.3915694998577237,
+              "minimum": 0.3915694998577237,
+              "n": 1,
+              "p50": 0.3915694998577237,
+              "p95": 0.3915694998577237
+            },
+            "ratio": {
+              "maximum": 1.256794391578343,
+              "minimum": 1.256794391578343,
+              "n": 1,
+              "p50": 1.256794391578343,
+              "p95": 1.256794391578343
+            }
+          }
+        },
+        {
+          "index": 10,
+          "operation": "final",
+          "wall_s": {
+            "A": {
+              "maximum": 0.37304470012895763,
+              "minimum": 0.37304470012895763,
+              "n": 1,
+              "p50": 0.37304470012895763,
+              "p95": 0.37304470012895763
+            },
+            "B": {
+              "maximum": 0.5120729000773281,
+              "minimum": 0.5120729000773281,
+              "n": 1,
+              "p50": 0.5120729000773281,
+              "p95": 0.5120729000773281
+            },
+            "ratio": {
+              "maximum": 1.372685096183674,
+              "minimum": 1.372685096183674,
+              "n": 1,
+              "p50": 1.372685096183674,
+              "p95": 1.372685096183674
+            }
+          }
+        },
+        {
+          "index": 13,
+          "operation": "semis",
+          "wall_s": {
+            "A": {
+              "maximum": 0.2971270999405533,
+              "minimum": 0.2971270999405533,
+              "n": 1,
+              "p50": 0.2971270999405533,
+              "p95": 0.2971270999405533
+            },
+            "B": {
+              "maximum": 0.4714576001279056,
+              "minimum": 0.4714576001279056,
+              "n": 1,
+              "p50": 0.4714576001279056,
+              "p95": 0.4714576001279056
+            },
+            "ratio": {
+              "maximum": 1.5867202965405407,
+              "minimum": 1.5867202965405407,
+              "n": 1,
+              "p50": 1.5867202965405407,
+              "p95": 1.5867202965405407
+            }
+          }
+        },
+        {
+          "index": 14,
+          "operation": "final",
+          "wall_s": {
+            "A": {
+              "maximum": 0.36339870002120733,
+              "minimum": 0.36339870002120733,
+              "n": 1,
+              "p50": 0.36339870002120733,
+              "p95": 0.36339870002120733
+            },
+            "B": {
+              "maximum": 0.6277586000505835,
+              "minimum": 0.6277586000505835,
+              "n": 1,
+              "p50": 0.6277586000505835,
+              "p95": 0.6277586000505835
+            },
+            "ratio": {
+              "maximum": 1.7274651780921302,
+              "minimum": 1.7274651780921302,
+              "n": 1,
+              "p50": 1.7274651780921302,
+              "p95": 1.7274651780921302
+            }
+          }
+        }
+      ],
+      "status": "PASS",
+      "trace_sizes": {
+        "f29095772e9c59970657490258e9cfbc97d10a722b69d4a1600ad8550c432cc9": 6623399
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ],
+      "wall_p95_AB": [
+        24.598530699964613,
+        23.512599299894646
+      ],
+      "wall_ratio": {
+        "maximum": 0.9558538104037437,
+        "minimum": 0.9558538104037437,
+        "n": 1,
+        "p50": 0.9558538104037437,
+        "p95": 0.9558538104037437
+      },
+      "week2": {
+        "A": {
+          "maximum": 0.03793550003319979,
+          "minimum": 0.03793550003319979,
+          "n": 1,
+          "p50": 0.03793550003319979,
+          "p95": 0.03793550003319979
+        },
+        "B": {
+          "maximum": 0.0565486999694258,
+          "minimum": 0.0565486999694258,
+          "n": 1,
+          "p50": 0.0565486999694258,
+          "p95": 0.0565486999694258
+        },
+        "ratio": {
+          "maximum": 1.4906538709107935,
+          "minimum": 1.4906538709107935,
+          "n": 1,
+          "p50": 1.4906538709107935,
+          "p95": 1.4906538709107935
+        }
+      }
+    },
+    "replay_bad": {
+      "argv": [
+        "replay",
+        "--fault",
+        "reread",
+        "--pairs",
+        "2",
+        "--name",
+        "replay_bad"
+      ],
+      "case_sha256": "18cc93179eaa12495c2a636a506f8e9ace9d8ad369b62a4308b9955d867419da",
+      "diff_s": [
+        0.26167059992440045,
+        0.26388809992931783
+      ],
+      "elapsed_s": 95.48421919997782,
+      "environment": "3a7649ff058f508e353c4e48584e4a1334f3b20536f8ee082495de8e6f187226",
+      "exit_codes": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "c91482ed0a80196ea06f12844c64c397b92607b4a9f025d8b1c7f154b6c74ce5",
+      "fault": "reread",
+      "first_slow": "week2",
+      "last": {
+        "db_bytes": 856064,
+        "head": "ac837ad984ff6c2dea05e30c862c1825bb5ec6d1c231fb25aeb39e2ee8d958a4",
+        "matches": 6,
+        "rallies": 360,
+        "slots": 4
+      },
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ],
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 19,
+      "order": "ABBA",
+      "p50_AB": {
+        "operations_capture_s": [
+          3.8033574506407604,
+          3.6747653504135087
+        ],
+        "operations_wall_s": [
+          15.156065300339833,
+          15.57515094988048
+        ],
+        "processes_total": [
+          6.0,
+          6.0
+        ],
+        "read_bytes": [
+          71261893.0,
+          71899993.0
+        ],
+        "sample_wall_s": [
+          0.15855730103794485,
+          0.15315030282363296
+        ],
+        "tree_cpu_s": [
+          21.984375,
+          22.3203125
+        ],
+        "tree_peak_commit_bytes": [
+          484061184.0,
+          483821568.0
+        ],
+        "tree_peak_rss_bytes": [
+          514101248.0,
+          512352256.0
+        ],
+        "wall_s": [
+          23.61803700006567,
+          23.00053400010802
+        ],
+        "write_bytes": [
+          9242673.5,
+          9263190.5
+        ]
+      },
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 63735,
+        "sha256": "abf9a5e8c1fe0063f47c0771155323369e55d6ca7291345a786276048fb79833"
+      },
+      "reused": [],
+      "slot_wall_s": [
+        {
+          "index": 9,
+          "operation": "semis",
+          "wall_s": {
+            "A": {
+              "maximum": 0.31503150006756186,
+              "minimum": 0.30615300009958446,
+              "n": 2,
+              "p50": 0.31059225008357316,
+              "p95": 0.31503150006756186
+            },
+            "B": {
+              "maximum": 0.33422159985639155,
+              "minimum": 0.3017619999591261,
+              "n": 2,
+              "p50": 0.31799179990775883,
+              "p95": 0.33422159985639155
+            },
+            "ratio": {
+              "maximum": 1.0609148602114842,
+              "minimum": 0.9856574975942419,
+              "n": 2,
+              "p50": 1.023286178902863,
+              "p95": 1.0609148602114842
+            }
+          }
+        },
+        {
+          "index": 10,
+          "operation": "final",
+          "wall_s": {
+            "A": {
+              "maximum": 0.39809189992956817,
+              "minimum": 0.37745640007779,
+              "n": 2,
+              "p50": 0.3877741500036791,
+              "p95": 0.39809189992956817
+            },
+            "B": {
+              "maximum": 0.37154649989679456,
+              "minimum": 0.3679839000105858,
+              "n": 2,
+              "p50": 0.36976519995369017,
+              "p95": 0.37154649989679456
+            },
+            "ratio": {
+              "maximum": 0.9749043861350555,
+              "minimum": 0.9333184120614609,
+              "n": 2,
+              "p50": 0.9541113990982582,
+              "p95": 0.9749043861350555
+            }
+          }
+        },
+        {
+          "index": 13,
+          "operation": "semis",
+          "wall_s": {
+            "A": {
+              "maximum": 0.3321396999526769,
+              "minimum": 0.2906022001989186,
+              "n": 2,
+              "p50": 0.31137095007579774,
+              "p95": 0.3321396999526769
+            },
+            "B": {
+              "maximum": 0.2961434000171721,
+              "minimum": 0.292822000104934,
+              "n": 2,
+              "p50": 0.29448270006105304,
+              "p95": 0.2961434000171721
+            },
+            "ratio": {
+              "maximum": 1.0076386204388539,
+              "minimum": 0.8916230130254422,
+              "n": 2,
+              "p50": 0.9496308167321481,
+              "p95": 1.0076386204388539
+            }
+          }
+        },
+        {
+          "index": 14,
+          "operation": "final",
+          "wall_s": {
+            "A": {
+              "maximum": 0.41052399994805455,
+              "minimum": 0.37020100001245737,
+              "n": 2,
+              "p50": 0.39036249998025596,
+              "p95": 0.41052399994805455
+            },
+            "B": {
+              "maximum": 0.38371350010856986,
+              "minimum": 0.3637964001391083,
+              "n": 2,
+              "p50": 0.3737549501238391,
+              "p95": 0.38371350010856986
+            },
+            "ratio": {
+              "maximum": 1.0365004419103616,
+              "minimum": 0.8861757173396466,
+              "n": 2,
+              "p50": 0.9613380796250042,
+              "p95": 1.0365004419103616
+            }
+          }
+        }
+      ],
+      "status": "PASS",
+      "trace_sizes": {
+        "f29095772e9c59970657490258e9cfbc97d10a722b69d4a1600ad8550c432cc9": 6623399
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ],
+      "wall_p95_AB": [
+        24.729817599989474,
+        23.19540990004316
+      ],
+      "wall_ratio": {
+        "maximum": 1.0306205300272395,
+        "minimum": 0.9221927338510812,
+        "n": 2,
+        "p50": 0.9764066319391604,
+        "p95": 1.0306205300272395
+      },
+      "week2": {
+        "A": {
+          "maximum": 0.039211199851706624,
+          "minimum": 0.036261399975046515,
+          "n": 2,
+          "p50": 0.03773629991337657,
+          "p95": 0.039211199851706624
+        },
+        "B": {
+          "maximum": 0.8354991998057812,
+          "minimum": 0.7679269998334348,
+          "n": 2,
+          "p50": 0.801713099819608,
+          "p95": 0.8354991998057812
+        },
+        "ratio": {
+          "maximum": 23.041007803910897,
+          "minimum": 19.58437902277075,
+          "n": 2,
+          "p50": 21.312693413340824,
+          "p95": 23.041007803910897
+        }
+      }
+    },
+    "replay_final": {
+      "argv": [
+        "replay",
+        "--b",
+        "fast",
+        "--name",
+        "replay_final"
+      ],
+      "case_sha256": "18cc93179eaa12495c2a636a506f8e9ace9d8ad369b62a4308b9955d867419da",
+      "diff_s": [
+        0.30175450001843274
+      ],
+      "elapsed_s": 49.547082000179216,
+      "environment": "a98fc8c68613034b23b823a7e41ffb18d85e33f33ebcb1fefba1eb2935ff09c9",
+      "exit_codes": [
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "d4c8929359542a5d1901bf90378414efa0c77e06415838b1b7fb04a28529762a",
+      "fault": "none",
+      "first_slow": null,
+      "last": {
+        "db_bytes": 856064,
+        "head": "ac837ad984ff6c2dea05e30c862c1825bb5ec6d1c231fb25aeb39e2ee8d958a4",
+        "matches": 6,
+        "rallies": 360,
+        "slots": 4
+      },
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 19,
+      "order": "AB",
+      "p50_AB": {
+        "operations_capture_s": [
+          3.633600999834016,
+          3.9080732001457363
+        ],
+        "operations_wall_s": [
+          15.147633700398728,
+          15.428579199360684
+        ],
+        "processes_total": [
+          6,
+          18
+        ],
+        "read_bytes": [
+          71268973,
+          123442546
+        ],
+        "sample_wall_s": [
+          0.15763720078393817,
+          0.17176510323770344
+        ],
+        "tree_cpu_s": [
+          21.5,
+          32.90625
+        ],
+        "tree_peak_commit_bytes": [
+          480419840,
+          485167104
+        ],
+        "tree_peak_rss_bytes": [
+          509943808,
+          511090688
+        ],
+        "wall_s": [
+          24.270271599991247,
+          23.267041800078005
+        ],
+        "write_bytes": [
+          9244268,
+          9270597
+        ]
+      },
+      "profiles": [
+        "off",
+        "fast"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 48098,
+        "sha256": "4f6ad02e52ad0ec496023e1a904838f32e9edbe95e93bc38e664e334172aeea2"
+      },
+      "reused": [],
+      "slot_wall_s": [
+        {
+          "index": 9,
+          "operation": "semis",
+          "wall_s": {
+            "A": {
+              "maximum": 0.30863179988227785,
+              "minimum": 0.30863179988227785,
+              "n": 1,
+              "p50": 0.30863179988227785,
+              "p95": 0.30863179988227785
+            },
+            "B": {
+              "maximum": 0.394505999982357,
+              "minimum": 0.394505999982357,
+              "n": 1,
+              "p50": 0.394505999982357,
+              "p95": 0.394505999982357
+            },
+            "ratio": {
+              "maximum": 1.2782415814988421,
+              "minimum": 1.2782415814988421,
+              "n": 1,
+              "p50": 1.2782415814988421,
+              "p95": 1.2782415814988421
+            }
+          }
+        },
+        {
+          "index": 10,
+          "operation": "final",
+          "wall_s": {
+            "A": {
+              "maximum": 0.3784828002098948,
+              "minimum": 0.3784828002098948,
+              "n": 1,
+              "p50": 0.3784828002098948,
+              "p95": 0.3784828002098948
+            },
+            "B": {
+              "maximum": 0.45306840003468096,
+              "minimum": 0.45306840003468096,
+              "n": 1,
+              "p50": 0.45306840003468096,
+              "p95": 0.45306840003468096
+            },
+            "ratio": {
+              "maximum": 1.197064700914872,
+              "minimum": 1.197064700914872,
+              "n": 1,
+              "p50": 1.197064700914872,
+              "p95": 1.197064700914872
+            }
+          }
+        },
+        {
+          "index": 13,
+          "operation": "semis",
+          "wall_s": {
+            "A": {
+              "maximum": 0.3098830000963062,
+              "minimum": 0.3098830000963062,
+              "n": 1,
+              "p50": 0.3098830000963062,
+              "p95": 0.3098830000963062
+            },
+            "B": {
+              "maximum": 0.4254310999531299,
+              "minimum": 0.4254310999531299,
+              "n": 1,
+              "p50": 0.4254310999531299,
+              "p95": 0.4254310999531299
+            },
+            "ratio": {
+              "maximum": 1.3728765366958282,
+              "minimum": 1.3728765366958282,
+              "n": 1,
+              "p50": 1.3728765366958282,
+              "p95": 1.3728765366958282
+            }
+          }
+        },
+        {
+          "index": 14,
+          "operation": "final",
+          "wall_s": {
+            "A": {
+              "maximum": 0.36641780007630587,
+              "minimum": 0.36641780007630587,
+              "n": 1,
+              "p50": 0.36641780007630587,
+              "p95": 0.36641780007630587
+            },
+            "B": {
+              "maximum": 0.5935637000948191,
+              "minimum": 0.5935637000948191,
+              "n": 1,
+              "p50": 0.5935637000948191,
+              "p95": 0.5935637000948191
+            },
+            "ratio": {
+              "maximum": 1.6199095676334787,
+              "minimum": 1.6199095676334787,
+              "n": 1,
+              "p50": 1.6199095676334787,
+              "p95": 1.6199095676334787
+            }
+          }
+        }
+      ],
+      "status": "PASS",
+      "trace_sizes": {
+        "c7e15b26ff5eb872ebae6f3fad3eeb797943d60d8ca8aa16e7b4506e4b885350": 6625000
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ],
+      "wall_p95_AB": [
+        24.270271599991247,
+        23.267041800078005
+      ],
+      "wall_ratio": {
+        "maximum": 0.9586642532705071,
+        "minimum": 0.9586642532705071,
+        "n": 1,
+        "p50": 0.9586642532705071,
+        "p95": 0.9586642532705071
+      },
+      "week2": {
+        "A": {
+          "maximum": 0.03672549990005791,
+          "minimum": 0.03672549990005791,
+          "n": 1,
+          "p50": 0.03672549990005791,
+          "p95": 0.03672549990005791
+        },
+        "B": {
+          "maximum": 0.04965369985438883,
+          "minimum": 0.04965369985438883,
+          "n": 1,
+          "p50": 0.04965369985438883,
+          "p95": 0.04965369985438883
+        },
+        "ratio": {
+          "maximum": 1.3520224364409683,
+          "minimum": 1.3520224364409683,
+          "n": 1,
+          "p50": 1.3520224364409683,
+          "p95": 1.3520224364409683
+        }
+      }
+    },
+    "short_bad": {
+      "argv": [
+        "experiments/phase2_y_differential/corpus/prefix.json",
+        "--fault",
+        "reread",
+        "--pairs",
+        "2",
+        "--name",
+        "short_bad"
+      ],
+      "case_sha256": "1e71de930d9198f216bbbd512e383156d3b73ceb8fb0e35a0802a330f849e2ec",
+      "diff_s": [
+        0.004980199970304966,
+        0.005045600002631545
+      ],
+      "elapsed_s": 26.27146410010755,
+      "environment": "3a7649ff058f508e353c4e48584e4a1334f3b20536f8ee082495de8e6f187226",
+      "exit_codes": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "a3315c7b7e7f5c20c6033d05190dd74d117f8492f74e0f9db81ca82248cb83a9",
+      "fault": "reread",
+      "first_slow": "week2",
+      "last": {
+        "db_bytes": 77824,
+        "head": "bcce26b0233eab30869b837eda7d0f7fbe211a8c5dbd2bce4e9b58bdb380ba88",
+        "matches": 0,
+        "rallies": 0,
+        "slots": 0
+      },
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ],
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 3,
+      "order": "ABBA",
+      "p50_AB": {
+        "operations_capture_s": [
+          0.0037939001340419054,
+          0.003804700099863112
+        ],
+        "operations_wall_s": [
+          1.5169563500676304,
+          2.166294999886304
+        ],
+        "processes_total": [
+          2.0,
+          2.0
+        ],
+        "read_bytes": [
+          21152630.0,
+          21790730.0
+        ],
+        "sample_wall_s": [
+          0.03759439941495657,
+          0.037440350162796676
+        ],
+        "tree_cpu_s": [
+          4.8671875,
+          5.75
+        ],
+        "tree_peak_commit_bytes": [
+          210763776.0,
+          212307968.0
+        ],
+        "tree_peak_rss_bytes": [
+          226357248.0,
+          228552704.0
+        ],
+        "wall_s": [
+          6.217824349994771,
+          6.007528349990025
+        ],
+        "write_bytes": [
+          583887.5,
+          583887.5
+        ]
+      },
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 17385,
+        "sha256": "7bd25af256860f74e234d14197d9b5c32e6fe54d4e6a5056809f69c07944c33d"
+      },
+      "reused": [],
+      "slot_wall_s": [],
+      "status": "PASS",
+      "trace_sizes": {
+        "d1350965b9c2bf5ff9eb15835717c3ddbdb0b6c9b1619c98dc2328371ccc899e": 133889
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ],
+      "wall_p95_AB": [
+        7.359167000046,
+        6.103281300049275
+      ],
+      "wall_ratio": {
+        "maximum": 1.164541851888587,
+        "minimum": 0.8293440412496584,
+        "n": 2,
+        "p50": 0.9969429465691227,
+        "p95": 1.164541851888587
+      },
+      "week2": {
+        "A": {
+          "maximum": 0.03960800007916987,
+          "minimum": 0.036423300160095096,
+          "n": 2,
+          "p50": 0.03801565011963248,
+          "p95": 0.03960800007916987
+        },
+        "B": {
+          "maximum": 0.8737234000582248,
+          "minimum": 0.797848799964413,
+          "n": 2,
+          "p50": 0.8357861000113189,
+          "p95": 0.8737234000582248
+        },
+        "ratio": {
+          "maximum": 23.988035027519693,
+          "minimum": 20.143627508827628,
+          "n": 2,
+          "p50": 22.06583126817366,
+          "p95": 23.988035027519693
+        }
+      }
+    },
+    "short_clean": {
+      "argv": [
+        "experiments/phase2_y_differential/corpus/prefix.json",
+        "--pairs",
+        "2",
+        "--name",
+        "short_clean"
+      ],
+      "case_sha256": "1e71de930d9198f216bbbd512e383156d3b73ceb8fb0e35a0802a330f849e2ec",
+      "diff_s": [
+        0.004636000143364072,
+        0.004970600130036473
+      ],
+      "elapsed_s": 24.395249499939382,
+      "environment": "3a7649ff058f508e353c4e48584e4a1334f3b20536f8ee082495de8e6f187226",
+      "exit_codes": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "1aea758500a5775b02628271263c29c21a79a0a3b9b51b3b1796447477847eda",
+      "fault": "none",
+      "first_slow": null,
+      "last": {
+        "db_bytes": 77824,
+        "head": "bcce26b0233eab30869b837eda7d0f7fbe211a8c5dbd2bce4e9b58bdb380ba88",
+        "matches": 0,
+        "rallies": 0,
+        "slots": 0
+      },
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ],
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 3,
+      "order": "ABBA",
+      "p50_AB": {
+        "operations_capture_s": [
+          0.003519049845635891,
+          0.003592199762351811
+        ],
+        "operations_wall_s": [
+          1.5406468498986214,
+          1.2618228499777615
+        ],
+        "processes_total": [
+          2.0,
+          2.0
+        ],
+        "read_bytes": [
+          21152630.0,
+          21152630.0
+        ],
+        "sample_wall_s": [
+          0.03535855014342815,
+          0.029150650720112026
+        ],
+        "tree_cpu_s": [
+          4.953125,
+          4.703125
+        ],
+        "tree_peak_commit_bytes": [
+          211326976.0,
+          210925568.0
+        ],
+        "tree_peak_rss_bytes": [
+          226859008.0,
+          226492416.0
+        ],
+        "wall_s": [
+          6.356280499952845,
+          4.994548400049098
+        ],
+        "write_bytes": [
+          583887.5,
+          583887.0
+        ]
+      },
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 16938,
+        "sha256": "32649e7ac5aa83e2fb3704516fc0ed2b8ddf839a7b7c97d6151e7500779aeaad"
+      },
+      "reused": [],
+      "slot_wall_s": [],
+      "status": "PASS",
+      "trace_sizes": {
+        "d1350965b9c2bf5ff9eb15835717c3ddbdb0b6c9b1619c98dc2328371ccc899e": 133889
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ],
+      "wall_p95_AB": [
+        7.806271199835464,
+        4.998433700064197
+      ],
+      "wall_ratio": {
+        "maximum": 1.0171969662213114,
+        "minimum": 0.6403100240956977,
+        "n": 2,
+        "p50": 0.8287534951585045,
+        "p95": 1.0171969662213114
+      },
+      "week2": {
+        "A": {
+          "maximum": 0.036655599949881434,
+          "minimum": 0.03613849985413253,
+          "n": 2,
+          "p50": 0.036397049902006984,
+          "p95": 0.036655599949881434
+        },
+        "B": {
+          "maximum": 0.03723230003379285,
+          "minimum": 0.036868999944999814,
+          "n": 2,
+          "p50": 0.037050649989396334,
+          "p95": 0.03723230003379285
+        },
+        "ratio": {
+          "maximum": 1.0302668949755878,
+          "minimum": 1.0058217569869312,
+          "n": 2,
+          "p50": 1.0180443259812595,
+          "p95": 1.0302668949755878
+        }
+      }
+    },
+    "timeout": {
+      "argv": [
+        "quick",
+        "--fault",
+        "timeout",
+        "--timeout",
+        "12",
+        "--name",
+        "timeout"
+      ],
+      "case_sha256": "73cec247edaf7da44a960b3afa979f01790bf28dffcc9f0a88d42cb05c8f13bd",
+      "diff_s": [
+        4.09991480410099e-06
+      ],
+      "elapsed_s": 20.9183468001429,
+      "environment": "a98fc8c68613034b23b823a7e41ffb18d85e33f33ebcb1fefba1eb2935ff09c9",
+      "exit_codes": [
+        [
+          0,
+          1
+        ]
+      ],
+      "experiment": "3ed2b51e4d053e777b832e17a2c30abdd76bdf15c0279c8fa80b0564ca611b52",
+      "fault": "timeout",
+      "leg_outcomes": [
+        [
+          "exit",
+          "timeout"
+        ]
+      ],
+      "operations": 5,
+      "order": "AB",
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 4765,
+        "sha256": "9c04b4910ba14c7f0673d3e5cc35dab49c7c75cd757e3825d4bb6429a9a699f5"
+      },
+      "reused": [],
+      "status": "INCONCLUSIVE",
+      "trace_sizes": {
+        "97674ca1de71318b725908542b1c064e0b741d4e90f2b66e66287995c7223fdf": 190602,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ]
+    },
+    "witness": {
+      "argv": [
+        "experiments/phase2_y_differential/corpus/minimized.json",
+        "--fault",
+        "rng",
+        "--name",
+        "witness"
+      ],
+      "case_sha256": "151d23d50f4999485f2124c6c7b55f389ebc255cd78316868090ecda9a6a9655",
+      "diff_s": [
+        0.12391240010038018
+      ],
+      "elapsed_s": 15.218457499984652,
+      "environment": "3a7649ff058f508e353c4e48584e4a1334f3b20536f8ee082495de8e6f187226",
+      "exit_codes": [
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "69dc83be7f91386f1135bec66da82d2079bf6a25f39608ca2761acb63451e309",
+      "fault": "rng",
+      "first": {
+        "index": 7,
+        "operation": "semis",
+        "path": "/matches/native-cup:sf1/result/rally_log/events/1/rally_seed"
+      },
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 8,
+      "order": "AB",
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 9049,
+        "sha256": "5c1d395d83838c17ccd605a4d5d62ec15dbb4ed96da9d1ec93cee9e19a27095c"
+      },
+      "reused": [],
+      "status": "FAIL",
+      "trace_sizes": {
+        "55b9a6b1e41424c0e92b4c140a5d7c0fa1019d9f028ef264d6a231e7bd4e3966": 1883575,
+        "7dd10104777686cc232c5ffac4f0eaa0a7f7ff2387080dff10847d884450772e": 1883575
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ]
+    },
+    "witness_final": {
+      "argv": [
+        "experiments/phase2_y_differential/corpus/minimized.json",
+        "--fault",
+        "rng",
+        "--name",
+        "witness_final"
+      ],
+      "case_sha256": "151d23d50f4999485f2124c6c7b55f389ebc255cd78316868090ecda9a6a9655",
+      "diff_s": [
+        0.12433390016667545
+      ],
+      "elapsed_s": 15.331658599898219,
+      "environment": "a98fc8c68613034b23b823a7e41ffb18d85e33f33ebcb1fefba1eb2935ff09c9",
+      "exit_codes": [
+        [
+          0,
+          0
+        ]
+      ],
+      "experiment": "c6be9477ad338fc11febe9a7b2d81108c841414d68489fa87816c78ae18b26fc",
+      "fault": "rng",
+      "first": {
+        "index": 7,
+        "location": {
+          "match": "native-cup:sf1",
+          "rally_in_set": 2,
+          "rally_index": 2,
+          "set_number": 1,
+          "slot": 4
+        },
+        "operation": "semis",
+        "path": "/matches/native-cup:sf1/result/rally_log/events/1/rally_seed"
+      },
+      "leg_outcomes": [
+        [
+          "exit",
+          "exit"
+        ]
+      ],
+      "operations": 8,
+      "order": "AB",
+      "profiles": [
+        "off",
+        "off"
+      ],
+      "refs": [
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+        "ecdf78ffa25f32352c27218dd91f1fd3f3369db0"
+      ],
+      "report": {
+        "bytes": 9130,
+        "sha256": "e2ca20809665d2afd70d2e1ade03d72f5fcc1f439d3481491ce8357e0394f359"
+      },
+      "reused": [],
+      "status": "FAIL",
+      "trace_sizes": {
+        "01f98803acd97d5066e3bb8b4a0326a2905b9dfe0e69d98c0ea46233f2d164e9": 1884762,
+        "8827127662e6128194b7e28e01572353c738221172ae968a9a7251377d69ab03": 1884762
+      },
+      "trees": [
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+        "2f94ccb81a1fca6d59711bd30b7270bb9db559e8"
+      ]
+    }
+  },
+  "schema": "Y.evidence.v1"
+}

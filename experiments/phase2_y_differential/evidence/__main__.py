@@ -94,6 +94,11 @@ def compact(report):
                 ),
                 None,
             )
+            result["slot_wall_s"] = [
+                select(row, "index operation wall_s")
+                for row in perf["operations"]
+                if row["operation"] in ("semis", "final")
+            ]
             result["p50_AB"] = {
                 name: [perf[name][side]["p50"] for side in "AB"]
                 for name in (

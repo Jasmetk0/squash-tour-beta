@@ -112,7 +112,7 @@ cost includes setup, processes, comparisons and cleanup.
 
 | Case | ABBA wall, s | Week2 median A / B, ms | Paired B/A range | First flag |
 | --- | ---: | ---: | ---: | --- |
-| short_clean | 24.395 | 36 / 37 | within noise | none |
+| short_clean | 24.395 | 36 / 37 | 1.006–1.030 | none |
 | short_bad | 26.271 | 38 / 836 | 20.14–23.99 | week2 |
 | replay_bad | 95.484 | 38 / 802 | 19.58–23.04 | week2 |
 
@@ -124,6 +124,56 @@ two injected witnesses missed the cost. This tiny set cannot estimate a
 general false-negative rate. A witness ending before a later defect has
 no power to detect it. The injected work was real verification, not a
 production performance regression.
+
+### Repeat measurement without injected work
+
+Two fresh medium ABBA blocks, `abba_final` and `abba_confirm`, used the
+same lab build `faae7f2e958e25fc93e5bcc37c0907a3e330ee75`.
+All eight full traces matched, 2,816,676 bytes each. The same final-round
+operation (index 8, Preview + Execute + Save) was flagged in both blocks.
+
+| Block | Final off / fast p50, ms | Paired fast/off range | Whole-leg off / fast p50, s |
+| --- | ---: | ---: | ---: |
+| abba_final | 285 / 382 | 1.31–1.37 | 9.32 / 8.60 |
+| abba_confirm | 281 / 440 | 1.41–1.72 | 9.12 / 8.49 |
+
+The earlier `profile` block also measured a slower final in each pair,
+but its observations did not clear the cross-sample margin. The heuristic
+can miss a repeated difference, particularly on a noisy host. These
+short synthetic Python-fallback results warrant investigation of this
+operation if the profile is evaluated again. They do not identify a
+cause, predict performance with the compiled extension, establish a
+production regression between two versions, or justify a policy change.
+
+## Negative controls and follow-up checks
+
+The direct command control changed the actual semifinal input seed in B
+from 231 to 232. It preserved the observed totals of three matches and
+144 rallies and the size of the SQLite file. The Saved roots differed.
+The first diagnostic reported a changed tour fingerprint. After recording
+the supplied arguments explicitly, the same control located
+`/request/seed` at operation 7. The separate copied-observation witness
+identified slot 4, native-cup:sf1, game 1, rally 2. In that case the
+two actual SQLite roots stayed equal, as expected. No mutated engine
+code or database was published.
+
+On `c3db27eb7cb2e90d9b6e017a4097d1d80c15ffc6` the repeat of W61 replay
+passed with the same Saved root and 6,625,000 B per trace, including
+the extra input evidence. That build also exercised these controls.
+
+| Control | Observed outcome |
+| --- | --- |
+| Truncated B trace | INCONCLUSIVE despite two zero worker exits |
+| Abrupt B exit 73 | INFRA ERROR |
+| B blocked until its 12 s budget | INCONCLUSIVE at 12.002 s |
+| 1 MiB aggregate budget | INFRA ERROR on A, B NOT RUN, 3,292,401 B observed |
+
+The aggregate check caught the disk fault but sampled it too late to prevent
+the large write. Commit `faae7f2e958e25fc93e5bcc37c0907a3e330ee75` checks
+the trace allowance before writing a frame. The same 1 MiB case stopped
+after draw with 720,570 B sampled, worker exit 6 and CLI exit 4. A combined
+filesystem quota is still outside this runner. See `disk` and `disk_final`
+in the manifest.
 
 ## Failures encountered
 

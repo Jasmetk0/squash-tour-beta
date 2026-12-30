@@ -1,6 +1,6 @@
 # First pre-alpha release scope — 21 November 2026, owner scope update 16 December 2026
 
-Engine Master §31.41 sets the product scope (original v90 plus newer explicit owner decisions until the split is approved and integrated). After migration, FAX Master owns FAX-specific rules/defaults only; other packages are not governed by FAX. The owner requires playable ATP 2000–2026. Preserve the intermediate Admin path from ATP package selection through two complete adjacent W52 seasons, including explicit Save, restart and opening Season 3. Preserve the FAX single-season
+Engine Master §31.41 sets the product scope. Use original v90 and newer explicit owner decisions until the split is approved and integrated into `buuk`. After migration, FAX Master owns FAX-specific rules and defaults only. The owner requires playable ATP 2000–2026. Preserve the intermediate Admin path from ATP package selection through two complete adjacent W52 seasons, including explicit Save, restart and opening Season 3. Preserve the FAX single-season
 Admin flow, 25-season endurance gate and standalone match. Verify portable
 full, custom and compact branch data exports, historical career and season
 views, and performance on a modest Windows PC. Selective Save and the advanced

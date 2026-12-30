@@ -248,13 +248,15 @@ Původní rozhodnutí v70; počty referenčních Editions se při závěrečné 
 
 ## 14.4 Referenční sezona 76 Editions — v0.3 (18. 12. 2026)
 
-**[ROZHODNUTO PRO KANDIDÁTNÍ REFERENCI, NIKOLIV GLOBÁLNÍ CANON]** Samostatná verze W61/O37 s 76 World Tour Editions: WC 1, Finals 1, Diamond 3, Emerald 5, Platinum 7, Gold 11, Silver 17, Bronze 31. Původní v0.1 je návrh; opravy v komentářích mají přednost pro kandidáta v0.3. Detailní kalendář, tabulky a jednotlivé edice mají autoritativní návrhový zdroj [#2271](https://github.com/Jasmetk0/squash-tour-beta/issues/2271) a verzovaný testovací vstup v [#2272](https://github.com/Jasmetk0/squash-tour-beta/pull/2272); zde zůstává pouze scope a přehled.
+**[ROZHODNUTO 22. 12. 2026 – REFERENČNÍ FAX KALENDÁŘ]** W61/O37 se 76 World Tour Editions (75 řádných edic a Finals) je nová kanonická reference FAX. Starší 80ediční scénář zůstává samostatnou historickou evidencí. [Rozhodnutí D06](https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/docs/coordination/GEN2_COORDINATION_CHECKPOINT_2026_12_22.md#L197-L199)
+
+Verze v0.3 obsahuje WC 1, Finals 1, Diamond 3, Emerald 5, Platinum 7, Gold 11, Silver 17 a Bronze 31. Původní v0.1 je návrh. Podrobnosti této verze mají zdroj v [#2271](https://github.com/Jasmetk0/squash-tour-beta/issues/2271) a verzovaný testovací vstup v [#2272](https://github.com/Jasmetk0/squash-tour-beta/pull/2272).
 
 - [Výslovná volba vlastníka](https://github.com/Jasmetk0/squash-tour-beta/issues/2271#issuecomment-7853121527): Finals 8 účastníků, dvě skupiny po čtyřech, z každé dva do semifinále; nikoliv univerzální geometrie. Tím se nahrazuje v0.1 návrh 16 hráčů pouze pro tuto referenci.
 - [Delegované bodování Finals a harmonogram Entry v0.2](https://github.com/Jasmetk0/squash-tour-beta/issues/2271#issuecomment-7853221959): konkrétní testovací politika, nikoliv globální pravidlo.
 - [Oprava v0.3 od vlastníka](https://github.com/Jasmetk0/squash-tour-beta/issues/2271#issuecomment-7853281355): Qualified nesmí převýšit první prohru MD; v tomto profilu 0,8 % hodnoty titulu proti 1 % za první prohru MD. Oznámení všech 76 edic společně před první přihláškou (v konkrétním profilu předchozí SW56), nikoliv univerzální deadline pro všechny Runy. Samostatná Entry okna.
 - 5 258 plánovaných zápasů při plném obsazení (aritmetika návrhu, nikoliv tvrzení o aktuálním runtime).
-- Formální akceptační scénář v70/v88 (80 Editions, 25 sezon) se tímto automaticky nemění; #2271 explicitně vyžaduje souhlas vlastníka. Starý vstup a uložené historie se nepřepisují.
+- **[OTEVŘENO – POTVRZENÍ VLASTNÍKA]** Sladění formální akceptace v70/v88 (80 Editions, 25 sezon) s rozhodnutím D06. Dosavadní znění brány platí do výslovného rozhodnutí. W80 měří 80 týdnů. [Původní výhrada k akceptaci](https://github.com/Jasmetk0/squash-tour-beta/issues/2271)
 
 # 15. Přihlášky a kvalifikace FAX
 

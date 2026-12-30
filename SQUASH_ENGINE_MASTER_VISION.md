@@ -411,7 +411,9 @@ Přesná grafická podoba této nabídky se může doladit; nesmí však dojít 
 
 **[ROZHODNUTO]** Při přepnutí Admin → Viewer se nikdy automaticky nemění `Viewer Branch`. Pokud byl Admin v jiné branchi, Viewer použije současnou `Viewer Branch` daného Runu a pokusí se v ní nalézt tentýž objekt a odpovídající časový kontext.
 
-**[ROZHODNUTO]** Pokud přesný protějšek v cílovém módu neexistuje nebo není v daném weeku veřejně dostupný, otevře se nejbližší smysluplná nadřazená či související stránka a aplikace jasně vysvětlí, co nešlo přenést. Teprve bez jakéhokoliv smysluplného protějšku se použije hlavní stránka dostupného veřejného webu cílového Runu (nebo rozcestník Vieweru, není-li takový web dostupný) nebo Adminu; konkrétní výchozí FAX web viz FAX Master §23.5; nesmí dojít k tichému zobrazení neodpovídajících dat.
+**[ROZHODNUTO]** Pokud přesný protějšek v cílovém módu neexistuje nebo není v daném weeku veřejně dostupný, otevře se nejbližší smysluplná nadřazená či související stránka a aplikace jasně vysvětlí, co nešlo přenést. Teprve bez jakéhokoliv smysluplného protějšku se použije hlavní stránka veřejného webu cílového Runu, pokud je dostupná, nebo hlavní stránka Adminu při přepnutí do Adminu. Výchozí FAX web určuje [FAX Master §23.5](FAX_MASTER_VISION.md#235-veřejné-weby-a-značky). Nesmí dojít k tichému zobrazení neodpovídajících dat.
+
+**[OTEVŘENO]** Přepnutí do Vieweru, když cílový Run nemá dostupný veřejný web. Rozcestník Vieweru je návrh k potvrzení vlastníkem.
 
 **[ROZHODNUTO V PRINCIPU]** Při přepnutí mezi Runy se engine pokusí zachovat stejný typ stránky i zvolenou sezonu/week, pokud jsou v cílovém Runu dostupné a v daném módu povolené. Pokud odpovídající objekt nebo časový bod neexistuje, otevře nejbližší logický přehled či dostupný bod a změnu kontextu viditelně vysvětlí; nesmí tiše ukázat neodpovídající data.
 
@@ -1602,6 +1604,8 @@ Výchozí režim je pouze celý věk. Zvolený režim se ukládá jako globáln�
 
 `World` není země a nesmí získat populaci, území, Country Model, národní federaci ani `country_id`. Neutral rovněž není země. Jméno `FAX Neutral` označuje konkrétní FAX variantu (§10.3 FAX Masteru); nejde o nové datové enum ani povinné přejmenování existujících uložených identit či API. Historické kódy a snapshoty se zachovají. Chybějící nebo `Unknown` hodnota není ani World, ani Neutral a u simulačně potřebného hráče zůstává validační chybou.
 
+**[OTEVŘENO PRO JINÉ BALÍČKY]** Rozsah týmové eligibility a workflow pro World a Neutral mimo FAX vyžaduje potvrzení vlastníka. Dosavadní pravidlo PAQ-043 a historická evidence FAX zůstávají dohledatelné. [FAX Master §10.3](FAX_MASTER_VISION.md#103-sporting-representation-a-msa-tour)
+
 > Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §10.3.
 
 **[ROZHODNUTO PRO PRVNÍ PRE-ALPHA VERZI][ENGINE INVARIANT]** Každý start a výsledek uloží snapshot Sporting Representation platný v daném okamžiku. Pozdější změna nikdy nepřepíše staré vlajky, symboly, výsledky ani statistiky. Výsledky pod World se nezapočtou žádné zemi a mohou se agregovat pod World; původová analytika je může současně přiřadit k `origin_country_id`. Hráč tedy může například pocházet z anglické pipeline, ale sportovně reprezentovat World.
@@ -1824,7 +1828,7 @@ Základní riziko se škáluje podle uplynulého času a skutečné zátěže, a
 
 **[ROZHODNUTO V PRINCIPU]** Hráč může nastoupit s lehčím nebo zvládnutelným zraněním či nemocí. Stav ovlivní výkon, gameplan, výdrž, riziko zhoršení a možnost pozdějšího `RET`; rozhodnutí nastoupit může záviset na důležitosti zápasu, osobnosti hráče a dalších okolnostech.
 
-**[ROZHODNUTO]** Pokud je hráč před zápasem objektivně neschopen nastoupit, vznikne `W/O`. FAX, turnajový lékař nebo jiná oprávněná autorita může v krajním případě start zdravotně nezpůsobilého hráče nepovolit.
+**[ROZHODNUTO]** Pokud je hráč před zápasem objektivně neschopen nastoupit, vznikne `W/O`. Turnajový lékař nebo jiná oprávněná autorita soutěže (například FAX v balíčku FAX) může v krajním případě start zdravotně nezpůsobilého hráče nepovolit.
 
 **[ROZHODNUTO PRO PRVNÍ VERZI]** Rally-context Health Check se provede po každé rally a zjištěný stav se projeví před další rally. Nejde o další nezávislé plné riziko, ale o zápasový kontext jednotného systému výše.
 
@@ -1934,7 +1938,7 @@ Nevzniká okamžitý dočasný skok základního atributu. Příklad: dvě hodin
 
 **[ROZHODNUTO]** Dlouhá doba bez zápasu je pouze historický údaj a může být ve Vieweru či Adminu vizuálně zvýrazněna. Sama o sobě nemění lifecycle status hráče.
 
-**[ROZHODNUTO]** `Inactive` hráč se stává znovu `Active` okamžikem první platné přihlášky do turnaje MSA Tour nebo definitivního přidělení platné wild card do fieldu. Samostatné výslovné přijetí WC se nevyžaduje. U běžné přihlášky není podmínkou, aby se následně vešel přes cut do Main Draw či kvalifikace; rozhodující je platný návrat do entry procesu.
+**[ROZHODNUTO]** `Inactive` hráč se stává znovu `Active` okamžikem první platné přihlášky do turnaje příslušné Tour (MSA Tour ve FAX) nebo definitivního přidělení platné wild card do fieldu. Samostatné výslovné přijetí WC se nevyžaduje. U běžné přihlášky není podmínkou, aby se následně vešel přes cut do Main Draw či kvalifikace; rozhodující je platný návrat do entry procesu.
 
 **[ROZHODNUTO V PRINCIPU]** Hráč může dobrovolně ukončit kariéru v kterémkoliv weeku; nejčastěji to pravděpodobně bude po sezoně.
 
@@ -3098,11 +3102,11 @@ Průběžný feed je pohled na právě relevantní momenty simulace, nikoliv ná
 
 **[ROZHODNUTO 22.–24. 12. 2026 – NOVÉ NATIVNÍ KARIÉRY GEN II]** Výchozí režim je `logical-week.v2`. RNG kontrakt nových kariér musí zajistit reprodukovatelnost nezávislou na verzi Pythonu a operačním systému při stejných relevantních vstupech a kompatibilní verzi algoritmu; uložená historie a připnuté starší profily se nepřepisují. Jde o produktový požadavek, nikoli důkaz dosažené platformní parity. Konkrétní novější algoritmus, jeho případné povýšení na default a další hranice kompatibility vyžadují samostatné rozhodnutí; PAQ-128 zůstává otevřeno. Viz [#2412 – potvrzení defaultu](https://github.com/Jasmetk0/squash-tour-beta/pull/2412#issuecomment-8031461280) a [navazující kontrakt](https://github.com/Jasmetk0/squash-tour-beta/pull/2412#issuecomment-8037439635).
 
-**[ROZHODNUTO 26. 12. 2026 – 3B]** Uživatel může v existujícím Runu výslovně přejít na novější simulační model pro budoucí simulaci. Zaznamená se verze a okamžik účinnosti. Dřívější výsledky, události a rally zůstávají beze změny. Replay a ověřování starších stavů vycházejí z původních dat a tehdy účinné verze. Přechod sám nemění výchozí režim RNG ani neuzavírá PAQ-128.
+**[ROZHODNUTO 26. 12. 2026 – 3B]** Uživatel může v existujícím Runu výslovně přejít na novější simulační model pro budoucí simulaci. Zaznamená se verze a okamžik účinnosti. Dřívější výsledky, události a rally zůstávají beze změny. Replay a ověřování starších stavů vycházejí z původních dat a tehdy účinné verze. Přechod sám nemění výchozí režim RNG ani neuzavírá PAQ-128. [Rozhodnutí vlastníka 3B](https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8169066851)
 
 *Příklad k 3B.* Po schváleném přechodu mezi dvěma týdny zůstává dokončený zápas čitelný s původním modelem. Zápasy dalšího týdne se simulují novou verzí.
 
-**[ROZHODNUTO – FORK]** Při nezměněných vstupech má běžný Fork stejnou sportovní budoucnost jako zdrojová větev. Nový zaznamenaný seed patří pouze výslovně zvolené alternativě, včetně alternativních simulací v Candidate Branches. Viz [rozhodnutí zaznamenané v #2453](https://github.com/Jasmetk0/squash-tour-beta/pull/2453). Například pouhé přejmenování kopie větve nesmí změnit los.
+**[ROZHODNUTO – FORK]** Běžný Fork zachová seed a při nezměněných relevantních vstupech také sportovní budoucnost zdrojové větve. Nový zaznamenaný seed patří pouze výslovně zvolené alternativě, včetně alternativních simulací v Candidate Branches. Viz [rozhodnutí zaznamenané v #2453](https://github.com/Jasmetk0/squash-tour-beta/pull/2453). Například pouhé přejmenování kopie větve nesmí změnit los.
 
 **[ROZHODNUTO PRO PRVNÍ VERZI – ÚZKÝ RETRY CONTRACT]** Opakování téže neúspěšné operace se stejnými vstupy musí vytvořit stejné kandidátní výsledky. Oprava lokální chyby nesmí bez kauzálního důvodu znovu vylosovat rozhodnutí, která na ni nezávisela; přepočítají se pouze dotčený výsledek a jeho skutečné závislosti. Tento starší užší kontrakt chrání opravitelnost batchů a audit; obecný pre-alpha determinismus je od v66 výslovně rozhodnutý výše.
 
@@ -3348,7 +3352,9 @@ Referenční distribuce vzniká ze simulací a nesmí být uměle nucena do Gaus
 
 **Rozsah kapitoly:** engine poskytuje Official/Live Ranking, historické snapshoty a konfigurovatelné sezonní rankingové policy. Best N je samostatnou hodnotou každé sezony: další sezona výchozím způsobem převezme efektivní hodnotu předchozí sezony. Konkrétní FAX parametry, včetně výchozího Best N a PR hodnot, jsou v [FAX Masteru](FAX_MASTER_VISION.md), §18; nejsou globálními konstantami.
 
-## 18.1 MSA Official Ranking
+**Výklad rozsahu:** znění pravidel aditivity Q/Main, LL bodů a výběru Best N vychází z v90. Pro historické ATP edice může konkrétní odlišnost zavést pouze schválená verzovaná politika dle §4.12. Snapshot vždy uchová účinnou Ranking Policy a pořadí podle §18.2.
+
+## 18.1 Official Ranking
 
 **[ROZHODNUTO]** Official Ranking se aktualizuje každý week.
 
@@ -3437,7 +3443,7 @@ Zpětná změna používá obecný workflow změny minulosti z kapitoly 7.4: nab
 
 **[ROZHODNUTO]** V příslušném Official Rankingu lze podle běžných rankingových bodů filtrovat hráče juniorského věku, kteří už vstoupili na Tour. Pre-Tour prospecti se zobrazují v samostatné juniorské/prospect sekci a toto pravidlo je do Official Rankingu nevkládá.
 
-**[ROZHODNUTO]** Retired hráč už v aktuálním oficiálním MSA rankingu není. Historická rankingová data a profil mu zůstávají.
+**[ROZHODNUTO]** Retired hráč už v aktuálním Official Rankingu není. Historická rankingová data a profil mu zůstávají.
 
 **[ROZHODNUTO V PRINCIPU]** Hráč, jehož poslední turnaj je starý alespoň 30 weeků, bude v rankingových seznamech vizuálně odlišený, například jinou barvou jména, ikonou nebo tooltipem. Přesný vzhled se rozhodne až s celkovým designem.
 
@@ -4609,13 +4615,13 @@ U spodního okraje je vizuálně oddělený `Run Management`. Nahrazuje dvě sam
 
 **[ROZHODNUTO]** Jednotlivé veřejné weby mohou pod společnou globální lištou používat vlastní logo, vizuální identitu a vlastní strom stránek. Přechod mezi nimi nemění zvolený Run ani časový kontext.
 
-**[ODLOŽENO]** Přesný vizuální vztah globální lišty a navbaru konkrétního webu, včetně toho, zda budou tvořit jeden nebo dva fyzické řádky. Přesné kategorie MSA navbaru byly výslovně přeskočeny a navrhne je později uživatel.
+**[ODLOŽENO]** Přesný vizuální vztah globální lišty a navbaru konkrétního webu, včetně toho, zda budou tvořit jeden nebo dva fyzické řádky. Přesné kategorie navbaru MSA pro FAX byly výslovně přeskočeny a navrhne je později uživatel.
 
 ## 27.11 Kontextové přepínání Viewer/Admin
 
 **[ROZHODNUTO]** Přepínač módů funguje jako kontextový odkaz na tentýž objekt, ne jako prostý návrat na naposledy navštívenou titulní stránku. Přenáší Run, sezonu/week, objekt a podle možností také odpovídající podstránku.
 
-**[ROZHODNUTO]** Viewer vždy řeší cíl v současné `Viewer Branch`. Neexistující nebo neveřejný přesný protějšek vede na nejbližší smysluplnou stránku s jasným vysvětlením; až poslední fallback použije pravidlo §3.9 (dostupný web/rozcestník Vieweru nebo Admin).
+**[ROZHODNUTO]** Viewer vždy řeší cíl v současné `Viewer Branch`. Neexistující nebo neveřejný přesný protějšek vede na nejbližší smysluplnou stránku s jasným vysvětlením. Poslední fallback a otevřený případ Runu bez veřejného webu popisuje §3.9.
 
 ## 27.12 Globální kořen a hierarchie log
 
@@ -5658,8 +5664,8 @@ Pre-alpha zde znamená první funkční end-to-end verzi s akceptačními průch
 56. **PAQ-056 [PA0][CALIBRATION] – Jaké křivky řídí individuální úbytek a obnovu všech tří fyzických barů po každé rally?** Příklad: hráč pod tlakem může ve stejné rally ztratit více než soupeř.
 57. **PAQ-057 [PA0][CALIBRATION] – Jak se inicializují a po rally mění `Current Focus` a `Current Confidence`?** Příklad: Focus může kolísat rychleji, zatímco Confidence se po jednom bodu změní méně.
 58. **PAQ-058 [RESOLVED v50][PA0][PRODUCT] – Jaký minimální Injury/Illness datový model rozlišuje typ, závažnost, omezení a trvání?** Odpověď: samostatné typy Injury/Illness, více souběžných záznamů, Severity `0–100`, typový profil omezení, lifecycle `At Risk / Active / Recovering / Recovered` včetně možnosti včasného `At Risk → Recovered`, nejisté rozmezí zotavení a individuální predispozice/recovery. Číselné křivky řeší PAQ-155.
-59. **PAQ-059 [PA0][CALIBRATION] – Co spustí zdravotní přestávku a jak přesně tři minuty ovlivní recovery a Injury State?** Příklad: oba hráči částečně obnoví stamina, ošetřovanému se navíc může mírně snížit akutní dopad zranění.
-60. **PAQ-060 [PA0][CALIBRATION] – Jak se určí skutečná délka přestávky mezi gamy a její recovery efekt?** Příklad: Official Run default jsou dvě minuty, ale hráči je nemusí dodržet na sekundu přesně.
+59. **PAQ-059 [PA0][CALIBRATION] – Co spustí zdravotní přestávku a jak její skutečná délka ovlivní recovery a Injury State?** Při výchozím FAX maximu tří minut oba hráči částečně obnoví stamina, ošetřovanému se navíc může mírně snížit akutní dopad zranění. [FAX Master §11.5](FAX_MASTER_VISION.md#115-přestávky)
+60. **PAQ-060 [PA0][CALIBRATION] – Jak se určí skutečná délka přestávky mezi gamy a její recovery efekt?** Výchozí nominální délka ve FAX je dvě minuty. Přesné skutečné mezihrové tempo zůstává prozatímním směrem v Engine §11.5. [FAX Master §11.5](FAX_MASTER_VISION.md#115-přestávky)
 61. **PAQ-061 [PA1][CALIBRATION] – Jaké prahy a účinky mají `Low / Medium / High Travel Load` a jak odeznívají?** Příklad: dlouhá cesta na východ sníží počáteční stamina více než krátký regionální přesun.
 62. **PAQ-062 [PA0][CALIBRATION] – Jak hráč a případně zdravotní pravidlo rozhodnou `nastoupit / W/O / pokračovat / medical timeout / RET`?** Příklad: vysoké riziko trvalého zhoršení může přebít motivaci dohrát finále.
 
@@ -5765,13 +5771,13 @@ Položky PAQ-135 až PAQ-141 mají obsahovou autoritu v FAX Masteru §31.19. Zde
 
 **[ROZHODNUTO v70]** Zdrojová šablona je verzovaná a při každém testu se zkopíruje do editovatelného Runu. Official Run může už nyní existovat, ale jeho skutečné budování uživatel plánuje nejdříve pro hlavní verzi; jeho dokončení neblokuje pre-alpha. Starší označení „Official sada“ v PAQ znamená v této akceptační vrstvě testovací data, nikoliv oprávnění měnit chráněný originál.
 
-135. **PAQ-135 [PA0][CONTENT]** — obsahová položka FAX akceptační šablony; úplné znění a původní stav v [FAX Master §31.19](FAX_MASTER_VISION.md).
-136. **PAQ-136 [ČÁSTEČNĚ ROZHODNUTO v70][PA0][CONTENT]** — obsahová položka FAX akceptační šablony; úplné znění a původní stav v [FAX Master §31.19](FAX_MASTER_VISION.md).
-137. **PAQ-137 [PA0][CONTENT]** — obsahová položka FAX akceptační šablony; úplné znění a původní stav v [FAX Master §31.19](FAX_MASTER_VISION.md).
-138. **PAQ-138 [ČÁSTEČNĚ ROZHODNUTO v70][PA0][CONTENT]** — obsahová položka FAX akceptační šablony; úplné znění a původní stav v [FAX Master §31.19](FAX_MASTER_VISION.md).
-139. **PAQ-139 [PA0][CONTENT]** — obsahová položka FAX akceptační šablony; úplné znění a původní stav v [FAX Master §31.19](FAX_MASTER_VISION.md).
-140. **PAQ-140 [PA0][CONTENT]** — obsahová položka FAX akceptační šablony; úplné znění a původní stav v [FAX Master §31.19](FAX_MASTER_VISION.md).
-141. **PAQ-141 [RESOLVED v70][PA1][CONTENT]** — obsahová položka FAX akceptační šablony; úplné znění a původní stav v [FAX Master §31.19](FAX_MASTER_VISION.md).
+135. **PAQ-135 [PA0][CONTENT]** — obsahová položka FAX akceptační šablony; úplné znění a původní stav v [FAX Master §31.19](FAX_MASTER_VISION.md#3119-minimální-fax-testovací-šablona-pro-akceptační-průchod).
+136. **PAQ-136 [ČÁSTEČNĚ ROZHODNUTO v70][PA0][CONTENT]** — obsahová položka FAX akceptační šablony; úplné znění a původní stav v [FAX Master §31.19](FAX_MASTER_VISION.md#3119-minimální-fax-testovací-šablona-pro-akceptační-průchod).
+137. **PAQ-137 [PA0][CONTENT]** — obsahová položka FAX akceptační šablony; úplné znění a původní stav v [FAX Master §31.19](FAX_MASTER_VISION.md#3119-minimální-fax-testovací-šablona-pro-akceptační-průchod).
+138. **PAQ-138 [ČÁSTEČNĚ ROZHODNUTO v70][PA0][CONTENT]** — obsahová položka FAX akceptační šablony; úplné znění a původní stav v [FAX Master §31.19](FAX_MASTER_VISION.md#3119-minimální-fax-testovací-šablona-pro-akceptační-průchod).
+139. **PAQ-139 [PA0][CONTENT]** — obsahová položka FAX akceptační šablony; úplné znění a původní stav v [FAX Master §31.19](FAX_MASTER_VISION.md#3119-minimální-fax-testovací-šablona-pro-akceptační-průchod).
+140. **PAQ-140 [PA0][CONTENT]** — obsahová položka FAX akceptační šablony; úplné znění a původní stav v [FAX Master §31.19](FAX_MASTER_VISION.md#3119-minimální-fax-testovací-šablona-pro-akceptační-průchod).
+141. **PAQ-141 [RESOLVED v70][PA1][CONTENT]** — obsahová položka FAX akceptační šablony; úplné znění a původní stav v [FAX Master §31.19](FAX_MASTER_VISION.md#3119-minimální-fax-testovací-šablona-pro-akceptační-průchod).
 142. **PAQ-142 [ČÁSTEČNĚ ROZHODNUTO v72][PA0][CONTENT] – Referenční scénáře?** FAX šablona kopírovaná do editovatelného Runu, prázdný Run a globální Match/Tournament/Player Lab. Úplný katalog případů/assertions se doplní při implementaci/testování. Lab nenahrazuje povinné Run průchody včetně dlouhodobého testu 25 úplných FAX sezon pro první pre-alphu; viz 31.28.
 
 ## 31.20 Doplňkové průřezové mechanismy pre-alpha
@@ -6106,7 +6112,7 @@ Aktuální rozsah kariérních a sezonních přehledů pro první vydání urču
 
 - **[ROZHODNUTO 16. 12. 2026 – ATP RELEASE SCOPE]** První pre-alpha musí zahrnovat kompletně funkční ATP simulaci sezon 2000–2026 (27 W52 sezon, ATP Tour a Grand Slamy podle §4.12); všechna simulovaná utkání jsou squashová. [Výslovné rozhodnutí Radima](https://github.com/Jasmetk0/squash-tour-beta/issues/2243#issuecomment-7787556011) rozšiřuje předchozí dvousezonový release rozsah, nikoliv dlouhodobý historický rozsah §4.12. Jeden nepřerušený 27sezonový běh je doporučený způsob technického ověření, nikoliv nově schválená samostatná akceptační brána.
 - **ATP, Earth s 52 týdny [upřesněno v90 – dílčí akceptační průchod].** V běžném průchodu v Adminu založit Run a při jeho vytváření vybrat a importovat kompatibilní ATP Tour i Grand Slam balíčky podle 4.12. Zvolit dva po sobě jdoucí doložené ročníky, ve kterých se konaly všechny čtyři Grand Slamy. V jednom Runu podle jejich skutečných dat odehrát dvě celé sezony včetně všech čtyř Grand Slamů v každé sezoně, uzavřít oba ročníky a otevřít Week 1 třetí sezony. U všech osmi Grand Slam Editions ověřit přihlášky, kvalifikaci, hlavní los, skutečně odehrané squashové zápasy, publikaci bodů a historii. Po prvním přechodu provést explicitní Save, zavřít aplikaci, znovu ji spustit a pokračovat. Ověřit návaznost kalendáře, turnajů, rankingu a kariérní historie i zobrazení obou dokončených sezon. Příprava musí projít uživatelskou cestou s balíčky.
-- **FAX, referenčních 61 týdnů.** Kopie verzované FAX šablony v Adminu zvládne celou sezonu, Save/reopen a Season Transition. Dlouhodobý automatizovaný průchod zahrnuje 25 celých sezon v měřítku podle 31.28. Prodloužené ověření může využít celý 50sezonní referenční rozsah.
+- **FAX, referenčních 61 týdnů.** Kopie verzované FAX šablony v Adminu zvládne celou sezonu, Save/reopen a Season Transition. Dlouhodobý automatizovaný průchod zahrnuje 25 celých sezon v měřítku podle 31.28. Prodloužené ověření může využít celý 50sezonní referenční rozsah. [FAX Master §14.4](FAX_MASTER_VISION.md#144-referenční-sezona-76-editions--v03-18-12-2026) eviduje schválenou 76ediční referenci a otevřené sladění s formálním zněním 80 Editions.
 - **Prázdný Run.** V Adminu přidat dva hráče, bezpečně odsimulovat samostatný zápas bez kalendáře a ověřit uložení. Trvá determinismus, izolace Runu a branche, obnova uložených stavů, neměnnost historie a skutečná účinnost manuálního Save podle kapitol 7, 8 a 31.
 
 ### Externí vydání — nezávislá compliance brána

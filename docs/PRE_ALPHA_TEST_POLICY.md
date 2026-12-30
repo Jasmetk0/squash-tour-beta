@@ -254,6 +254,7 @@ The first pre-alpha release gate follows Master §§31.3, 31.28, 31.37 and 31.41
 
 - an editable copy of the versioned FAX reference template completing a full season through Season Transition into next Season Week 1; do not mutate protected built-in/Official sources;
 - an Admin Run created by selecting and importing compatible ATP packages, completing two real W52 seasons and opening Season 3 Week 1, with explicit Save, application shutdown, reopen and continuation after the first season transition. Verify calendar, tournaments, ranking, career continuity and both completed seasons;
+- keep the two-season scenario as an intermediate acceptance flow within the full ATP 2000–2026 release scope under [the owner's 16 December decision](https://github.com/Jasmetk0/squash-tour-beta/issues/2243#issuecomment-7787556011) and Master §§4.12 and 31.41;
 - empty Run -> two manual players -> one standalone match;
 - save/reopen/replay integrity required by those flows;
 - correct data selection and dependency handling for full, custom and compact branch exports and independent recovery from a full archive;

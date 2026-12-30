@@ -1,0 +1,130 @@
+{
+  "paq": {
+    "PAQ-001": {
+      "sourceLine": 5894,
+      "variants": [
+        "a258b35d40da564827fe4ae008bff3b9afb748ce0762e54fbf1ed86e5f65f771"
+      ],
+      "disposition": "Explicit owner decision updates ATP release scope; two-season milestone retained.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/issues/2243#issuecomment-7787556011"
+    },
+    "PAQ-004": {
+      "sourceLine": 5897,
+      "variants": [
+        "b0cdfe3e727cc21c8bdf21b37bcfe5acfb74eba68953fb54a81ab9dc0cbd9a11"
+      ],
+      "disposition": "Explicit owner decision updates ATP release scope; existing gates retained.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/issues/2243#issuecomment-7787556011"
+    },
+    "PAQ-005": {
+      "sourceLine": 5898,
+      "variants": [
+        "7805a5c37127c9cc6a269796fe87ed3130eb28854bb2412e062c2edf23d29d69"
+      ],
+      "disposition": "Cross-reference to approved ATP scope; existing FAX and empty Run paths retained.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/issues/2243#issuecomment-7787556011"
+    },
+    "PAQ-043": {
+      "sourceLine": 5951,
+      "variants": [
+        "19a4f4c6accc03e374a3ee3b4e452a895ea82a3344b1d41b63b0a1318aa1edc6"
+      ],
+      "disposition": "Scope terminology; FAX stored identity and existing PAQ preserved. Non-FAX eligibility awaits owner.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/issues/2486#issuecomment-8218973040"
+    },
+    "PAQ-059": {
+      "sourceLine": 5973,
+      "variants": [
+        "a1564a243a3141a26e668134899be553c0eb3859da7beb62bc0825157438af77"
+      ],
+      "disposition": "FAX-only example; open recovery calibration preserved.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/blob/a67574fa6f28b89820ff3126b68d9f07d05cae7f/SQUASH_ENGINE_MASTER_VISION.md#L5973",
+      "addedByD": true
+    },
+    "PAQ-060": {
+      "sourceLine": 5974,
+      "variants": [
+        "88551084c3fef3a8b5c6d30b1e9b4441afaf205d9025cf8b7241cd76abdf3f52"
+      ],
+      "disposition": "FAX-only example; provisional actual timing preserved.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/blob/a67574fa6f28b89820ff3126b68d9f07d05cae7f/SQUASH_ENGINE_MASTER_VISION.md#L5974",
+      "addedByD": true
+    },
+    "PAQ-127": {
+      "sourceLine": 6065,
+      "variants": [
+        "8b4e931be4b6bb7def4c4b4120ff320f4159b269991b6129d748ee46d982dc2e"
+      ],
+      "disposition": "Cross-reference; no status change or RNG default change.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8169066851"
+    }
+  },
+  "scope": [
+    {
+      "id": "branding",
+      "source": "3.9",
+      "engine": "3.9",
+      "fax": "23.5",
+      "sourceText": "hlavní stránka MSA nebo Adminu",
+      "engineText": "nejbližší smysluplná nadřazená či související stránka",
+      "faxText": "Pro FAX je hlavní oficiální web MSA",
+      "disposition": "Existing fallback order; no-web treatment awaits owner.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/blob/a67574fa6f28b89820ff3126b68d9f07d05cae7f/SQUASH_ENGINE_MASTER_VISION.md#L579"
+    },
+    {
+      "id": "representation",
+      "source": "10.3",
+      "engine": "10.3",
+      "fax": "10.3",
+      "sourceText": "Sporting Representation",
+      "engineText": "Každý start a výsledek uloží snapshot Sporting Representation",
+      "faxText": "FAX Neutral` kód `NTL",
+      "disposition": "Historical snapshot and FAX identity retained; other-package eligibility awaits owner.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/issues/2486#issuecomment-8218973040"
+    },
+    {
+      "id": "recovery",
+      "source": "11.5",
+      "engine": "11.5",
+      "fax": "11.5",
+      "sourceText": "tři minuty",
+      "engineText": "Po skutečně uplynulou dobu",
+      "faxText": "výchozím Official Runu tři minuty",
+      "disposition": "Elapsed-time invariant and FAX duration defaults.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/blob/a67574fa6f28b89820ff3126b68d9f07d05cae7f/SQUASH_ENGINE_MASTER_VISION.md#L1977"
+    },
+    {
+      "id": "retirement",
+      "source": "12.2",
+      "engine": "12.2",
+      "fax": "12.2",
+      "sourceText": "46",
+      "engineText": "retirement",
+      "faxText": "46",
+      "disposition": "FAX age threshold stays with the FAX policy.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/blob/a67574fa6f28b89820ff3126b68d9f07d05cae7f/SQUASH_ENGINE_MASTER_VISION.md#L2146"
+    },
+    {
+      "id": "ranking",
+      "source": "18.2",
+      "engine": "18.2",
+      "fax": "18.2",
+      "sourceText": "Best 15",
+      "engineText": "Samotné technické pořadí vložení do databáze pořadí nikdy neurčuje",
+      "faxText": "Best 15",
+      "disposition": "Stable versioned Engine order and scoped FAX tie-break; ATP exceptions require approval.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/blob/a67574fa6f28b89820ff3126b68d9f07d05cae7f/SQUASH_ENGINE_MASTER_VISION.md#L3680"
+    },
+    {
+      "id": "acceptance",
+      "source": "31.28",
+      "engine": "31.41",
+      "fax": "14.4",
+      "sourceText": "25",
+      "engineText": "25 celých sezon",
+      "faxText": "76 World Tour Editions",
+      "disposition": "D06 approves the 76 reference; formal 80 wording awaits owner reconciliation.",
+      "evidence": "https://github.com/Jasmetk0/squash-tour-beta/blob/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3/docs/coordination/GEN2_COORDINATION_CHECKPOINT_2026_12_22.md#L197-L199"
+    }
+  ]
+}

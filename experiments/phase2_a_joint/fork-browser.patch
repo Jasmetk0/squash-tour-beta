@@ -1,0 +1,20 @@
+diff --git a/web/scripts/gen2-managed-browser.mjs b/web/scripts/gen2-managed-browser.mjs
+index 6446f161a7639bdaa172fb4247875d2ef0e28403..508a16286693edb65753a804aae99887a13db053 100644
+--- a/web/scripts/gen2-managed-browser.mjs
++++ b/web/scripts/gen2-managed-browser.mjs
+@@ -704,7 +704,14 @@ try {
+   } else if (phase === 'tour-fork' || phase === 'tour-fork-reopen') {
+     await click('a', 'Open ' + name)
+     await text('S1 · W5 · Saved')
+-    await paragraph('Played matches: 9')
++    await browser.until('nine played matches and their rally total', () => expr(() => {
++      const section = document.querySelector('[data-played-matches]')
++      if (section?.querySelector('[data-played-count]')?.textContent !== 'Played matches: 9') return false
++      const rows = [...section.querySelectorAll('tbody tr')]
++      const counts = rows.map(row => Number(row.cells[3]?.textContent))
++      return rows.length === 9 && counts.every(n => Number.isSafeInteger(n) && n > 0)
++        && section.querySelector('[data-rallies]')?.textContent === 'Rallies: ' + counts.reduce((a,b) => a+b, 0)
++    }), 20000)
+     if (phase === 'tour-fork') {
+       assert.match(selection ?? '', /^[A-Za-z0-9_-]{1,128}$/)
+       await click('button', 'Load Saved revisions')

@@ -214,8 +214,49 @@ def test_without_the_direct_encoder_digests_are_the_same(missing, encoder, monke
     memo = inputs.TerminalDigests()
     assert digest(memo, value) == expected
     assert dumped_bytes(value) == direct(value)
-    # Remembering needs guards that are cheaper than the encoding itself.
-    assert len(memo) == int(missing == "declined")
+    # Without the encoder the guards are digests of the strict text.
+    assert len(memo) == 1
+    assert digest(memo, value.model_copy(deep=True)) == expected and memo.hits == 1
+
+
+@pytest.fixture
+def ordinary():
+    """A process without the compiled encoder, like a plain ``internal audit``."""
+    scoped_writer.set(None)
+
+
+@pytest.mark.parametrize("change", [
+    lambda e: e.matches[1].points["Hráč"].reverse(),
+    lambda e: e.matches[1].points["Hráč"].__setitem__(0, 0.0),
+    lambda e: e.seeds.reverse(),
+])
+def test_without_the_encoder_a_mutation_never_returns_the_old_digest(change, ordinary):
+    memo = inputs.TerminalDigests()
+    value = event(row(11), row(9))
+    before = digest(memo, value)
+    change(value)
+    after = digest(memo, value)
+    assert after == (full(value), [full(r) for r in value.matches])
+    assert after[0] != before[0] and memo.hits == 0
+    with inputs.inspection_inputs(terminal_digests=memo, **GUARD):
+        inputs.tournament_digest(value)
+        value.matches[0].points["Hráč"].append(1.0)
+        with pytest.raises(ValueError, match="Match changed"):
+            inputs.match_digest(value.matches[0])
+
+
+def test_without_the_encoder_values_that_json_text_merges_still_miss(monkeypatch, ordinary):
+    monkeypatch.setattr(calendar_continuation_match, "CalendarContinuationMatch", Score)
+    memo = inputs.TerminalDigests()
+    for value in (None, float("nan"), float("inf"), float("-inf")):
+        digest(memo, Event.model_construct(owner="x", seeds=[], matches=(Score.model_construct(points=[value]),)))
+    assert (memo.hits, memo.misses) == (0, 4)
+
+
+def test_without_the_encoder_and_without_a_memo_nothing_changes(ordinary, monkeypatch):
+    monkeypatch.setattr(inputs, "_text_guard", None)
+    value = event(row(11), row(9))
+    assert digest(None, value) == (full(value), [full(r) for r in value.matches])
 
 
 def test_guard_stays_comparable_when_the_encoder_leaves_the_scope():
@@ -264,3 +305,13 @@ def test_runtime_flag_is_opt_in_and_head_reload_starts_a_new_epoch(monkeypatch):
         rt._terminal_digests()
     rt._native_writer = SimpleNamespace(model=lambda value: None)
     assert rt._terminal_digests().verify and rt._terminal_digests() is not memo
+
+
+def test_a_replay_keeps_its_own_digests_unless_told_otherwise(monkeypatch):
+    rt = object.__new__(L5Runtime)
+    rt._replay = True
+    monkeypatch.delenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", raising=False)
+    memo = rt._terminal_digests()
+    assert memo is rt._terminal_digests() and not memo.verify
+    monkeypatch.setenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", "0")
+    assert rt._terminal_digests() is None

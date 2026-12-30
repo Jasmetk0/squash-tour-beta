@@ -525,8 +525,13 @@ class L5Runtime(L2Runtime):
         self.store.write_guard = None
 
     def _terminal_digests(self):
-        """Opt-in digests of terminal results, reused only for equal current content."""
-        mode = os.environ.get("SQUASH_GEN2_TERMINAL_DIGEST_REUSE")
+        """Digests of terminal results, reused only for equal current content.
+
+        Opt-in for a live career. A Replay always keeps them: it publishes the
+        same finished Editions again at every Week Transition, and what it
+        keeps it has calculated itself. ``0`` calculates each one again.
+        """
+        mode = os.environ.get("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", "1" if self._replay else None)
         if mode not in {"1", "verify"}:
             return None
         memo = self._terminal_digest_memo

@@ -14,6 +14,7 @@ from beta_engine.domain.canonical_records import (
     dumped_bytes,
     model_writer,
 )
+from beta_engine.domain.strict_text import strict_text
 
 _inputs = ContextVar("closed_inspection_inputs", default=None)
 
@@ -198,6 +199,11 @@ def _canonical_guard(value):
     models. Without the compiled model encoder this is the ordinary full dump.
     """
     return hashlib.sha256(dumped_bytes(value)).digest()
+
+
+def _text_guard(record):
+    """The digest of the complete current match, for a process without the compiled encoder."""
+    return hashlib.sha256(strict_text(record)).digest()
 
 
 def _match_guard(record):
@@ -401,6 +407,8 @@ def tournament_digest(event):
         return None
     if model_writer() is not None and _plain_result(event):
         return _exact_tournament_digest(event, cache)
+    if cache.get("terminal_digests") is not None and _plain_result(event):
+        return _exact_tournament_digest(event, cache, guard=_text_guard)
     remaining = cache.get("remaining")
     verified = {}
 
@@ -410,20 +418,26 @@ def tournament_digest(event):
 
     result = _stream_event(event, write)
     cache.setdefault("matches", {}).update(verified)
-    cache.get("exact_guards", set()).difference_update(verified)
+    for row in verified:
+        cache.get("exact_guards", {}).pop(row, None)
     if remaining is not None:
         cache["remaining"] = remaining
     return result
 
 
-def _exact_tournament_digest(event, cache):
-    """``tournament_digest`` with 32-byte guards and optional reuse across commands."""
+def _exact_tournament_digest(event, cache, *, guard=None):
+    """``tournament_digest`` with 32-byte guards and optional reuse across commands.
+
+    ``guard`` replaces the guard of a match where the compiled encoder is missing.
+    """
+    ordinary = guard is None
+    guard = _match_guard if ordinary else guard
     memo = cache.get("terminal_digests")
     data = event.model_dump(mode="json", exclude={"matches"})
     known = None
     if memo is not None:
         key = memo.key(data)
-        known = memo.find(key, event.matches, _match_guard)
+        known = memo.find(key, event.matches, guard)
     if known is None or memo.verify:
         rows = ()
 
@@ -434,7 +448,9 @@ def _exact_tournament_digest(event, cache):
         result = _stream_event(event, write, data=data)
         if known is not None and known[:2] != (result, rows):
             raise ValueError("Remembered terminal digest differs from its complete encoding")
-        guards = tuple(map(_match_guard, event.matches)) if "match_guard" in cache else rows
+        # Without another guard the canonical digest of a match guards itself.
+        same = ordinary and "match_guard" not in cache
+        guards = rows if same else tuple(map(guard, event.matches))
         if memo is not None:
             memo.remember(key, result, rows, guards)
     else:
@@ -443,10 +459,10 @@ def _exact_tournament_digest(event, cache):
     if remaining is not None:
         rows = rows[:remaining // _GUARD_BYTES]
         cache["remaining"] = remaining - _GUARD_BYTES * len(rows)
-    verified = {id(row): (row, guard, digest.hex())
-                for row, guard, digest in zip(event.matches, guards, rows)}
+    verified = {id(row): (row, known_guard, digest.hex())
+                for row, known_guard, digest in zip(event.matches, guards, rows)}
     cache.setdefault("matches", {}).update(verified)
-    cache.setdefault("exact_guards", set()).update(verified)
+    cache.setdefault("exact_guards", {}).update(dict.fromkeys(verified, guard))
     return result
 
 
@@ -475,7 +491,7 @@ def match_digest(record):
     hit = cache.get("matches", {}).get(id(record))
     if hit is None or hit[0] is not record:
         return None
-    snapshot = _match_guard if id(record) in cache.get("exact_guards", ()) else _snapshot
+    snapshot = cache.get("exact_guards", {}).get(id(record), _snapshot)
     if snapshot(record) != hit[1]:
         raise ValueError("Match changed during tournament verification")
     return hit[2]

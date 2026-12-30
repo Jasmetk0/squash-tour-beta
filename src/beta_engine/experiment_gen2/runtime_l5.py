@@ -3055,7 +3055,7 @@ class _StartingFrame(NamedTuple):
     index_rows: list[tuple[str, str, str, int]]
 
 
-def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirror: bool):
+def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirror: bool, closing=None):
     """Encode validated starting authority in an unopened, throwaway runtime.
 
     The caller chooses whether to build the stock mirror. Without one, the
@@ -3064,7 +3064,7 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
     pointer and transaction untouched. The caller owns header and publication.
     """
     state, cp = src.state, src.cp.model_copy(update={"events": tuple(src.cp.events)})
-    rt.summary = {"ranking_results": [], "facts": facts, **closing_rule.chosen()}
+    rt.summary = {"ranking_results": [], "facts": facts, **(closing or {})}
     rt.closed = {name: ClosedSeq(name) for name in SEQ_NAMES + CLOSED_ONLY}
     rt._closed_subs = None
     life = tuple(src.lifecycle[k] for k in sorted(src.lifecycle))
@@ -3118,7 +3118,9 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
 def write_initial_root(src, rt, run_id, branch_id, facts, *, kind, change, payload_schema):
     """Serialize validated starting authority into a fresh L5 ledger."""
     store = rt.store
-    frame = prepare_starting_frame(src, rt, run_id, branch_id, facts, use_stock_mirror=kind != NATIVE_CREATION)
+    native = kind == NATIVE_CREATION
+    frame = prepare_starting_frame(src, rt, run_id, branch_id, facts, use_stock_mirror=not native,
+                                   closing=closing_rule.chosen() if native else None)
     header = {"format": HEADER_L5, "run_id": run_id, "revision_id": src.head_id, "branch_id": branch_id,
               "sporting_branch_id": branch_id, "sequence": 1, "parent_revision_id": None, "parent_root": None,
               "kind": kind, "payload_schema_version": payload_schema,

@@ -21,8 +21,8 @@ from beta_engine.application.calendar_tour_evidence import (
 from beta_engine.domain.tournaments.calendar_global_slots import (
     global_replay_projection_scope,
 )
+from beta_engine.experiment_gen2 import closing_rule, sealed_matches
 from beta_engine.experiment_gen2 import inspection_workers as workers
-from beta_engine.experiment_gen2 import sealed_matches
 from beta_engine.experiment_gen2.edition_inspection import (
     EditionInspection,
     _decode_event,
@@ -138,11 +138,12 @@ def _selected_rows(runtime, ids, events):
             with sporting_scope(runtime):
                 if _event(runtime, values[0]) is not None:
                     return {}  # Not a week boundary, so the segment cannot be read alone.
-        parts.append((start, values))
+        parts.append((start, values, keys))
         whole = whole and len(_editions(keys)) == len(owners)
         promised += [key[len(_MATCH):] for key in keys if _owners((key,), ids)]
     if not parts:
         return {}
+    parts = closing_rule.read_alone(runtime, parts)
     sealed = _sealed_rows(runtime, ids, parts, promised) if len(ids) == 1 and sealed_matches.mode() else None
     if sealed and sealed_matches.mode() == "1":
         return sealed

@@ -20,7 +20,8 @@ SEQUENCES = (
     *(("calendar_tour_authority", f"tour.{name}") for name in ("editions", "rankings", "transitions", "receipts")),
     ("player_lifecycle", "lifecycle.states"), ("player_health_state", "health.states"),
 )
-_DIGEST = re.compile(r"(?:[a-z-]+:)?[0-9a-f]{64}")
+# A fingerprint, or the random name of a Saved revision.
+_DIGEST = re.compile(r"(?:[a-z-]+:)?[0-9a-f]{64}|gen2-saved-[0-9a-f]{32}")
 
 
 def _head(path, revision):
@@ -59,29 +60,36 @@ def _differences(a, b, path, digests, others):
         (digests if both else others)[path] += 1
 
 
+def compare(first, second, revision, second_revision=None):
+    """One row for each sequence. ``other_differences`` must stay empty."""
+    (left, a), (right, b) = _head(first, revision), _head(second, second_revision or revision)
+    with closing(a), closing(b):
+        for component, name in SEQUENCES:
+            x, y = _elements(left, a, component, name), _elements(right, b, component, name)
+            digests, others = Counter(), Counter()
+            if len(x) != len(y):
+                others["number of elements"] += 1
+            matches = 0
+            for i, j in zip(x, y):
+                if i != j:
+                    one, two = a.get_json(i), b.get_json(j)
+                    matches += len(one.get("accepted", ()))
+                    _differences(one, two, name, digests, others)
+            yield {"sequence": name, "elements": len(x), "equal_bytes": sum(i == j for i, j in zip(x, y)),
+                   "compared_matches": matches, "different_fingerprints": sum(digests.values()),
+                   "other_differences": dict(others)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("first")
     parser.add_argument("second")
     parser.add_argument("revision")
     args = parser.parse_args()
-    (left, a), (right, b) = _head(args.first, args.revision), _head(args.second, args.revision)
     wrong = 0
-    for component, name in SEQUENCES:
-        x, y = _elements(left, a, component, name), _elements(right, b, component, name)
-        digests, others = Counter(), Counter()
-        if len(x) != len(y):
-            others["number of elements"] += 1
-        matches = 0
-        for i, j in zip(x, y):
-            if i != j:
-                one, two = a.get_json(i), b.get_json(j)
-                matches += len(one.get("accepted", ()))
-                _differences(one, two, name, digests, others)
-        wrong += bool(others)
-        print(json.dumps({"sequence": name, "elements": len(x), "equal_bytes": sum(i == j for i, j in zip(x, y)),
-                          "compared_matches": matches, "different_fingerprints": sum(digests.values()),
-                          "other_differences": dict(others)}), flush=True)
+    for row in compare(args.first, args.second, args.revision):
+        wrong += bool(row["other_differences"])
+        print(json.dumps(row), flush=True)
     return 1 if wrong else 0
 
 

@@ -8,8 +8,9 @@ weeks in the middle of a season.
 ``g2.l5.closing.v2`` keeps only what an Edition that is not closed yet needs.
 A closed Edition can then have its first slots in the archive and its last
 ones in the window. The rule is a part of the Saved summary: it is chosen once,
-when a career is created (``SQUASH_GEN2_CLOSING=v2``, experimental and off), and
-every later Save, Restore, Fork and Replay of that career follows it.
+when a career is created natively (``SQUASH_GEN2_CLOSING=v2``, experimental and
+off), never for a migrated career or a FAX setup frame. Every later Save,
+Restore, Fork and Replay of that career follows it.
 """
 
 import os
@@ -48,6 +49,8 @@ def check_window(rt, events):
     from beta_engine.domain.tournaments.calendar_global_slots import split_editions
 
     split = split_editions(events)
+    if is_tight(rt.summary):
+        split |= split_editions(events, rt.state.editions)  # also one with no slot in the window
     if split and not is_tight(rt.summary):
         raise G2IntegrityError("The window begins inside an Edition")
     closed = rt.closed["tour.editions"]
@@ -60,12 +63,18 @@ def _editions(keys):
     return {key.split(":", 2)[1] for key in keys if key.startswith("match:")}
 
 
+def read_alone(rt, parts):
+    """``(start, digests)`` of segments, joined where one Edition lies in several of them."""
+    if is_tight(getattr(rt, "summary", {})):
+        parts = chains(parts)
+    return [(start, digests) for start, digests, _ in parts]
+
+
 def chains(parts):
     """Join neighbouring ``(start, digests, keys)`` which share an Edition.
 
-    Under the first rule no close operation shares one with another, and the
-    parts stay as they are. The keys are hints: a wrong one can only join too
-    much or leave a reader with an incomplete Edition, which it refuses.
+    Under the first rule no close operation shares one with another. The keys
+    are hints: a wrong one can only join too much or leave a reader with an incomplete Edition, which it refuses.
     """
     parts = list(parts)
     last = {eid: index for index, part in enumerate(parts) for eid in _editions(part[2])}

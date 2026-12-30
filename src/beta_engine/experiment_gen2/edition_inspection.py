@@ -407,7 +407,8 @@ class EditionInspection:
         return editions[:len(self.editions)] == self.editions and events[:len(self.events)] == self.events
 
     def _extend(self, runtime, editions, events):
-        # L5 never closes the events of a still open Edition. Previously
+        # L5 never closes the events of a still open Edition. A closed one may
+        # end in the window, and was then joined when it closed. Previously
         # projected editions can therefore be skipped in both sequences.
         tail = _project_tail(runtime, editions[len(self.editions):], events[len(self.events):])
         if self.rows.keys() & tail.keys():

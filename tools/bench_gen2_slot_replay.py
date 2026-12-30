@@ -18,7 +18,7 @@ from tools.gen2_benchmark_memory import peak_rss_kib
 
 def measure(source, profile=None):
     configure_internal_runtime()
-    from beta_engine.experiment_gen2 import k27
+    from beta_engine.experiment_gen2 import closing_rule
     from tools.gen2_fax_w7 import BRANCH, RUN, L5Runtime, L5Store, lineage, sha
 
     with TemporaryDirectory() as directory:
@@ -32,7 +32,7 @@ def measure(source, profile=None):
             rt._load_head(semantic=False, head=chain[10])
             rid, root = chain[11]
             header = store.read_header(RUN, rid, root)
-            rt._activate_k27 = store.get_json(header["summary"])["closing_policy"] == k27.POLICY
+            rt._activate_k27 = store.get_json(header["summary"])["closing_policy"] in closing_rule.K27_POLICIES
             requests = [store.get_json(key) for key in header["steps"]]
             if len(requests) != 8 or any(r["command"]["action"] != "next-slot" for r in requests):
                 raise ValueError("Unexpected replay window")

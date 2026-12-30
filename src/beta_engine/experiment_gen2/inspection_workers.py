@@ -124,11 +124,12 @@ def _keyed_segments(runtime, events):
         offset += len(values)
     if offset != len(events):
         raise G2IntegrityError("Inspection segments do not cover the closed prefix")
-    return closing_rule.chains(parts)  # each can be read without its neighbours
+    return parts
 
 
 def _segments(runtime, events):
-    return [(start, values) for start, values, _ in _keyed_segments(runtime, events)]
+    """Parts of the closed prefix which can be read without their neighbours."""
+    return closing_rule.read_alone(runtime, _keyed_segments(runtime, events))
 
 
 def _collect(chunks):

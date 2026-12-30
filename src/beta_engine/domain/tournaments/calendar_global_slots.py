@@ -1214,15 +1214,17 @@ def _canonical_slot_result(authority, relevant, owner):
     )
 
 
-def split_editions(events):
-    """Cross-week Editions whose schedule begins before the week these events begin with."""
+def split_editions(events, authorities=None):
+    """Cross-week Editions, of the slots or given, whose schedule begins before the first week of ``events``."""
     from beta_engine.domain.tournaments.native_cross_week import is_cross_week
 
     if not events or not isinstance(events[0], CalendarNativeSportingWeek):
         return frozenset()
     start = events[0].advance.target_week.ordinal
+    if authorities is None:
+        authorities = (a for e in events if isinstance(e, GlobalSlot) for a in e.authorities)
     return frozenset(
-        a.edition.edition_id for e in events if isinstance(e, GlobalSlot) for a in e.authorities
+        a.edition.edition_id for a in authorities
         if is_cross_week(a) and a.canonical_binding.schedule.qualification[0].week.ordinal < start
     )
 

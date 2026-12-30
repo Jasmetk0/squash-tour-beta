@@ -61,7 +61,7 @@ def test_an_edition_is_split_when_its_schedule_begins_before_the_window():
     assert split_editions(events[1:]) == split_editions(()) == frozenset()  # no week to compare with
 
     def window(closed, policy):
-        return SimpleNamespace(summary={"closing_policy": policy}, sink=None, closed={
+        return SimpleNamespace(summary={"closing_policy": policy}, sink=None, state=SimpleNamespace(editions=()), closed={
             "tour.editions": SimpleNamespace(contains=lambda _, key: key in closed)})
 
     closing_rule.check_window(window({"ed:P01"}, "g2.l5.closing.v2"), events)

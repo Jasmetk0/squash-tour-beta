@@ -74,3 +74,38 @@ An integral maximum flow accounts for overlapping age and region groups.
 Shortfalls cannot be added across these views. A positive joint shortfall is a
 lower bound on missing players under the given constraints. Zero leaves open
 whether actual professionals would be eligible, available and willing to enter.
+
+## Separate SQLite verification
+
+The following command runs the strict MA-09-0009 matrix against the current
+engine and returns a failure if even one planned ID is missing. It uses
+disposable SQLite careers on W/O 1/1, 2/2, 4/3, 52/1, 61/37 and 80/80. The
+first three cross a real Season Transition. The others cover W1 and W2.
+Both full seasons of signed dates are compared with the native generator.
+
+```bash
+python -m tests.experiment_gen2.test_gen2_intake_boundaries
+```
+
+To test backward compatibility, create the private fixtures using the driver
+above the original source tree at commit
+`ecdf78ffa25f32352c27218dd91f1fd3f3369db0`. From this checkout, set
+`BASE` to an independent checkout of that commit, using the same locked
+Python interpreter for both commands. The first call uses the original src
+with the new test harness. The second uses the current src. Keep these
+synthetic files outside Git. Run only on a trusted test database.
+
+```bash
+d=$(mktemp -d)
+for w in 1 2 4 52 61
+do
+  mkdir "$d/$w"
+  PYTHONPATH="$BASE/src:." python -m tests.support.gen2_intake_check create "$d/$w" "$w" || exit 1
+  PYTHONHASHSEED=13 PYTHONPATH=src:. python -m tests.support.gen2_intake_check legacy "$d/$w" "$w" || exit 1
+done
+```
+
+Only legacy mode permits the historical W1 omission. It first requires the
+exact pinned root. The test copies a closed fixture, then performs real Save,
+Fork from W1, Restore, deterministic re-execution, read-only extension review,
+historical Lifecycle and Health inspection and Replay on both timelines.

@@ -56,6 +56,7 @@ from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.tournaments.opening_main import public_opening_notices
 from beta_engine.domain.tournaments.prestart_entry import canonical_announcement_week
 from beta_engine.domain.tournaments.configured_qmain import BINDING_SCHEMA, CONFIGURED_BINDINGS, CROSS_BINDING_SCHEMA, PADDED_BINDING_SCHEMA, saved_result_validity
+from beta_engine.domain.tournaments.inspection_inputs import terminal_awards
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding, is_canonical_edition,
     saved_ranked_point_table, validate_ranked_publication_week,
@@ -786,7 +787,7 @@ def edition_results(authority, event):
         published = CalendarRankingWeek(season_index=target.season_index, week=target.season_week)
         completed = ranking_week(event.week)
         results = []
-        for award in event.ranking_awards:
+        for award in terminal_awards(event, played_fingerprint):
             results.append(canonical_award_result(
                 authority, award, edition_id=event.tournament_id, completed=completed, published=published,
             ))

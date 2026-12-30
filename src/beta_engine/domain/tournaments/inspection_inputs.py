@@ -38,6 +38,9 @@ class TerminalDigests:
     It is not a validation proof: all terminal, feeder, authority and award
     checks still run. Only fixed-size digests are retained, for a bounded
     number of Editions. ``verify`` recomputes every hit in full.
+
+    The point awards of a finished Edition are a pure function of the same
+    content, so they are kept under its digest, with a digest of each award.
     """
 
     def __init__(self, *, limit=128, verify=False):
@@ -45,12 +48,28 @@ class TerminalDigests:
         self.verify = verify
         self.hits = self.misses = 0
         self._entries = OrderedDict()
+        self._awards = OrderedDict()  # event digest -> (awards, their guards)
 
     def __len__(self):
         return len(self._entries)
 
     def clear(self):
         self._entries.clear()
+        self._awards.clear()
+
+    def awards(self, digest, build):
+        """``build()`` for the event with this digest of its complete current content."""
+        awards, guards = self._awards.get(digest, (None, None))
+        if awards is None or tuple(map(_canonical_guard, awards)) != guards:
+            awards = tuple(build())
+            guards = tuple(map(_canonical_guard, awards))
+            self._awards[digest] = (awards, guards)
+            while len(self._awards) > self.limit:
+                self._awards.popitem(last=False)
+        elif self.verify and tuple(map(_canonical_guard, build())) != guards:
+            raise ValueError("Remembered awards differ from their complete rebuild")
+        self._awards.move_to_end(digest)
+        return awards
 
     @staticmethod
     def key(data):
@@ -423,6 +442,14 @@ def tournament_digest(event):
     if remaining is not None:
         cache["remaining"] = remaining
     return result
+
+
+def terminal_awards(event, digest):
+    """``event.ranking_awards``, where ``digest`` is the fingerprint the caller has just read from it."""
+    memo = (_current() or {}).get("terminal_digests")
+    if memo is None or not _plain_result(event):
+        return event.ranking_awards
+    return memo.awards(digest, lambda: event.ranking_awards)
 
 
 def _exact_tournament_digest(event, cache, *, guard=None):

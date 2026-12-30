@@ -163,6 +163,31 @@ def _warm(path, pin, index, authority, scope, samples):
                     batch_ms=batch["wall_ms"], page_ms=page["wall_ms"])
 
 
+def detailed_cost(path, pin, index, authority, scope, samples):
+    """Additional chronological decomposition. Do not mix with paired latencies."""
+    from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
+
+    phases = {name: [] for name in ("posting", "detail", "model_and_rules", "model_digest")}
+    with Store(path) as s, closing(projection.Reader(index, authority)) as reader:
+        s.bind(pin)
+        for key, mid, expected in samples:
+            start = time.perf_counter_ns()
+            row, = reader.page(scope, group="match", key=mid)
+            a = time.perf_counter_ns()
+            raw = s.detail(row.source, mid)
+            b = time.perf_counter_ns()
+            model = CalendarContinuationMatch.model_validate_json(raw)
+            c = time.perf_counter_ns()
+            digest = sha(model.model_dump_json().encode())
+            d = time.perf_counter_ns()
+            check(key == row.source and sha(raw) == expected and row.model == digest
+                  and row.mid == mid == model.match_id, "diagnostic mismatch")
+            for bucket, elapsed in zip(phases.values(), (a-start, b-a, c-b, d-c), strict=True):
+                bucket.append(elapsed / 1e6)
+            del model
+    return {name: dict(stats(series), total_ms=sum(series)) for name, series in phases.items()}
+
+
 def run(corpus, blobs, directory, repeats=2):
     check(repeats >= 2, "paired repetitions required")
     directory.mkdir()
@@ -200,12 +225,17 @@ def run(corpus, blobs, directory, repeats=2):
             cold_metrics = cold(path, pins[name], sample[0])
             rows, cost = measure(lambda: _warm(path, pins[name], index, authority, scope, sample))
             results[name]["trials"].append(dict(warm=cost, cold=cold_metrics, **rows))
+    # Keep these independent diagnostic reads outside the paired series.
+    breakdown = {}
+    for name in ("sql-0", "sql-1"):
+        breakdown[name] = detailed_cost(directory / name, pins[name], index, authority, scope, samples)
     for report in results.values():
         trials = report["trials"]
         for field in ("detail_ms", "decoded", "validated_ms"):
             report[field] = stats(x for trial in trials for x in trial.pop(field))
         report["cold_ms"] = stats(t["cold"]["wall_ms"] for t in trials)
     return dict(host=host, orders=orders, variants=results, index_bytes=index.stat().st_size,
+                diagnostic_ms=breakdown,
                 profile="x-published", sample_order="sha256(X-2489/repeat/match_id)",
                 cache="cold interpreter only, OS cache uncontrolled, warm after bind",
                 note="Each write and full verification timed once. No direct SQLite page miss counter.")

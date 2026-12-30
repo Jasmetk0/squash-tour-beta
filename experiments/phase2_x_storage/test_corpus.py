@@ -59,8 +59,7 @@ def test_native_w61_main_deterministic_regeneration_and_continuation(tmp_path):
         generate(tmp_path / "first", 61)
     with pytest.raises(ValueError, match="refusing to continue source"):
         prove_copy(first, first.path)
-    # This is a control using ordinary copying. Shadow reconstruction is tested separately.
-    path = Path(shutil.copy(first.path, tmp_path / "control.sqlite"))
+    path = _assert_w61_shadow(first, tmp_path)
     wal = Path(str(path) + "-wal")
     wal.touch(exist_ok=False)
     with pytest.raises(ValueError, match="sidecar"):
@@ -75,3 +74,39 @@ def test_native_w61_main_deterministic_regeneration_and_continuation(tmp_path):
     db.close()
     with pytest.raises(ValueError, match="changed HEAD"):
         prove_copy(first, damaged)
+
+def _assert_w61_shadow(first, tmp_path):
+    from experiments.phase2_x_storage import projection, snapshot
+    from experiments.phase2_x_storage.store import EMPTY, Store, file_hash
+
+    source = file_hash(first.path)
+    blobs, meta, inventory = snapshot.extract(first)
+    # Two real edition-state bodies lie outside the current per-revision
+    # walker. This is a preservation probe, never a licence to prune them.
+    extras = {
+        "81f0165916368eaac9668c9233501663775bdc70bbd327d60b1436e418be6961": 11548,
+        "dacd4f0cb97ced8e47aee633727c88f969769fa4c444b4e9ee784113f8201929": 7549,
+    }
+    assert inventory["extra_preserved"] == len(extras)
+    assert inventory["reachable_unique"] + sum(extras.values()) == inventory["raw_unique"]
+    with snapshot.oracle(first) as source:
+        referenced, _, _ = snapshot._reach(source, first.run)
+        assert blobs.keys() - referenced.keys() - {meta} == extras.keys()
+    assert inventory["frozen_wal"] == inventory["frozen_shm"] == 0
+    assert inventory["pages"]["page_count"] * inventory["pages"]["page_size"] == inventory["frozen_bytes"]
+    with Store(tmp_path / "shadow", segment_mib=16) as writer:
+        receipt = writer.put("originals", EMPTY, blobs)
+    target = tmp_path / "recreated.sqlite"
+    with Store(tmp_path / "shadow") as reader:
+        assert reader.verify(receipt) == len(blobs)
+        assert snapshot.compare(first, reader, meta) == len(first.report["roots"])
+        assert {k: len(reader.get(k)) for k in extras} == extras
+        assert projection.exercise(first, reader, tmp_path)["scopes"] == len(first.views)
+        snapshot.materialize(reader, meta, target)
+        with pytest.raises(FileExistsError):
+            snapshot.materialize(reader, meta, first.path)
+    assert file_hash(first.path) == source
+    with sqlite3.connect(target.as_uri() + "?mode=ro", uri=True) as db:
+        assert dict(db.execute("SELECT revision_id,root FROM l5_revisions")) == first.report["roots"]
+    db.close()
+    return target

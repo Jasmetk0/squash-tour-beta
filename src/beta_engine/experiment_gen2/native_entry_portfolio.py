@@ -3,7 +3,7 @@
 from bisect import bisect_left
 from dataclasses import dataclass
 from functools import partial
-from typing import Literal, NamedTuple
+from typing import Literal
 
 from pydantic import Field, StrictInt, model_validator
 
@@ -29,11 +29,9 @@ from beta_engine.domain.tournaments.edition_entry_timing import PrestartEntryTim
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
 from beta_engine.domain.tournaments.main_reservation_offer import reservation_plan
 from beta_engine.domain.tournaments.entry_portfolio import (
-    ClosedEntryList,
     EntryPortfolioResult,
     EntryPreference,
     close_entry_lists,
-    entry_list_fingerprint,
 )
 from beta_engine.domain.tournaments.entry_template import (
     entry_template_from_event_snapshot,
@@ -49,6 +47,7 @@ from beta_engine.experiment_gen2 import (
     native_post_draw_repair,
     native_qmain,
 )
+from beta_engine.experiment_gen2.shown_decisions import Decision, SavedDecisions, ShownApplication, closed_row
 from beta_engine.experiment_gen2.ordinary_template_carry import archived_specs, has_archived_main, reconstruct_main
 from beta_engine.experiment_gen2.native_finals_reservation import (
     NativeFinalsReservation, BLOCKER as FINALS_BLOCKER, CHRONOLOGICAL_ORDER,
@@ -661,14 +660,6 @@ def _draw_outcomes(rt, pilot, specs, fingerprint):
             for command, entry in _saved_entries(rt, pilot, commands, fingerprint)}
 
 
-class _ShownApplication(NamedTuple):
-    """What the overview shows of one application."""
-
-    player_id: str
-    origin: str
-    status: str
-
-
 def _shown_applications(rt, pilot, command, fingerprint):
     """``(saved slot, Edition ID -> applications)`` of the last Saved decision in the v1 format.
 
@@ -693,7 +684,7 @@ def _shown_applications(rt, pilot, command, fingerprint):
     entry = _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint)
     lists = {}
     for app in entry_evidence.read_result(rt, entry).applications:
-        lists.setdefault(app.edition_id, []).append(_ShownApplication(app.player_id, app.origin, app.status))
+        lists.setdefault(app.edition_id, []).append(ShownApplication(app.player_id, app.origin, app.status))
     slot = [entry["week"], entry["ordinal"]]
     if closed_seasons.enabled():
         rt.shown_applications = command, fingerprint, digest or rt.digest_of(signed), slot, lists
@@ -706,6 +697,8 @@ def inspect_saved_entries(rt, *, include_applications, editions=None, public_onl
     ``editions`` limits the result to a subset of the owned Editions.
     ``public_only`` may leave out the decision itself (``result`` and ``parsed``).
     """
+    from beta_engine.experiment_gen2 import closed_seasons
+
     pilot = rt.native_qmain
     if not isinstance(pilot, EntryPortfolio):
         return None
@@ -725,12 +718,22 @@ def inspect_saved_entries(rt, *, include_applications, editions=None, public_onl
     lists = {}
     if command is not None and public_only and include_applications and entry_evidence.result_format(rt) is None:
         slot, lists = _shown_applications(rt, pilot, command, fingerprint)
+    elif command is not None and public_only and include_applications and closed_seasons.enabled():
+        saved = SavedDecisions(rt, partial(_entry_from_receipt, pilot=pilot, portfolio_fingerprint=fingerprint),
+                               fingerprint)
+        slot = saved(command).slot
+        lists = _applications_by_edition(rt, pilot, command, saved, shown)
+        saved.keep()
     elif command is not None:
         last = _entry(rt, pilot, command, portfolio_fingerprint=fingerprint)
         parsed = entry_evidence.read_result(rt, last)
         slot = [last["week"], last["ordinal"]]
         if include_applications:
-            lists = _applications_by_edition(rt, pilot, command, last, parsed, fingerprint, shown)
+            def read(name):
+                entry = last if name == command else _entry(rt, pilot, name, portfolio_fingerprint=fingerprint)
+                return Decision(entry, (parsed if name == command else entry_evidence.read_result(rt, entry)).applications)
+
+            lists = _applications_by_edition(rt, pilot, command, read, shown)
     if include_applications and command is None and (archived := _root_main(rt, pilot)):
         wanted = {spec.edition_id for spec in shown}
         for app in archived.applications():
@@ -764,32 +767,33 @@ def is_public(rt, spec, *, opening_ids=None):
     return has_receipt(rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)) or _announced(rt.signed, spec)
 
 
-def _applications_by_edition(rt, pilot, last_command, last, parsed, fingerprint, shown):
-    """The list of each shown Edition; one closed in the v2 result comes from its own decision."""
+def _applications_by_edition(rt, pilot, last_command, read, shown):
+    """The list of each shown Edition; one closed in the v2 result comes from its own decision.
+
+    ``read(command)`` gives one Saved decision, see ``shown_decisions``.
+    """
     wanted = {spec.edition_id for spec in shown}
-    lists = {}
-    for app in parsed.applications:
-        if app.edition_id in wanted:
-            lists.setdefault(app.edition_id, []).append(app)
+    last = read(last_command)
+    lists = {name: apps for name, apps in last.lists.items() if name in wanted}
     if entry_evidence.result_format(rt) is None:
         return lists
-    consumed, dropped = _closed_list_commands(pilot, last["week"])
+    rows = {}
+    consumed, dropped = _closed_list_commands(pilot, last.slot[0])
     root_lists = {s.edition_id for s in shown if _closed_at_root(s) and s.edition_id not in lists}
     if root_lists:
         for app in _root_main(rt, pilot).applications():
             if app.edition_id in root_lists:
                 lists.setdefault(app.edition_id, []).append(app)
+        rows.update((name, closed_row(name, lists.get(name))) for name in root_lists)
     for week, command in sorted(at for at in {*consumed, *dropped}
                                 if wanted & (consumed.get(at, set()) | dropped.get(at, set()))):
-        entry = last if command == last_command else _entry(
-            rt, pilot, command, portfolio_fingerprint=fingerprint)
+        decision = last if command == last_command else read(command)
         # Lists dropped here were read from an earlier decision, so check them first.
-        _check_closed_lists(entry, dropped.get((week, command), set()),
-                            {name: lists.get(name, ()) for name in wanted})
-        if editions := wanted & consumed.get((week, command), set()):
-            for app in _carried(rt, entry)[0]:
-                if app.edition_id in editions:
-                    lists.setdefault(app.edition_id, []).append(app)
+        _check_closed_lists(decision.closed, dropped.get((week, command), set()), wanted, rows)
+        for name in wanted & consumed.get((week, command), set()) & decision.lists.keys():
+            if name in lists:
+                raise G2IntegrityError("A closed Entry list is still in a later decision")
+            lists[name], rows[name] = decision.lists[name], decision.row(name)
     return lists
 
 
@@ -826,19 +830,17 @@ def _closed_list_commands(pilot, week_ordinal):
     return consumed, dropped
 
 
-def _check_closed_lists(entry, dropped, lists):
+def _check_closed_lists(recorded, dropped, wanted, rows):
     """The closing decision must name exactly the lists that its predecessors hold.
 
-    It may close more Editions than the rebuilt ``lists``. Their names must still
-    follow from the schedule; their content is checked when they are read.
+    ``rows`` has the identity of each list that was read, of ``wanted`` Editions
+    only. The decision may close more of them. Their names must still follow from
+    the schedule; their content is checked when they are read.
     """
-    recorded = [ClosedEntryList.model_validate(row) for row in entry["portfolio_result"]["closed"]]
-    rebuilt = [ClosedEntryList(edition_id=name, applications=len(lists[name]),
-                               fingerprint=entry_list_fingerprint(lists[name]))
-               for name in sorted(dropped & lists.keys()) if lists[name]]
+    rebuilt = [rows[name] for name in sorted(dropped & wanted) if rows.get(name) is not None]
     names = [row.edition_id for row in recorded]
     if (names != sorted(set(names)) or not dropped.issuperset(names)
-            or [row for row in recorded if row.edition_id in lists] != rebuilt):
+            or [row for row in recorded if row.edition_id in wanted] != rebuilt):
         raise G2IntegrityError("Closed Entry lists differ from the decision that closed them")
 
 

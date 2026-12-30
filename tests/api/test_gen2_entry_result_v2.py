@@ -273,6 +273,42 @@ def test_v2_public_lists_reject_missing_foreign_or_changed_closed_evidence(tmp_p
         assert [read(rt) for read in reads] == before
 
 
+def test_v2_open_career_reads_each_shown_decision_once_and_still_refuses_a_damaged_one(tmp_path, monkeypatch):
+    _, career = _create(tmp_path, "kept", "--experimental-entry-result", V2)
+    with career.serve() as tour:
+        for week in range(1, 9):
+            _week(tour, week, {})
+    bench.configure_benchmark_runtime()
+    from beta_engine.experiment_gen2 import closed_seasons, native_entry_portfolio as portfolio
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    monkeypatch.delenv(closed_seasons.FLAG, raising=False)
+    decoded, genuine = [], portfolio.entry_evidence.read_result
+    monkeypatch.setattr(portfolio.entry_evidence, "read_result",
+                        lambda rt, entry: decoded.append(entry["week"]) or genuine(rt, entry))
+    consumed, closing = portfolio.key(4, "decide", 2), portfolio.key(7, "decide", 1)
+    with (closing_(L5Store(career.database, run_id=career.run)) as store,
+          closing_(L5Runtime.open(store, career.run, career.source)) as rt):
+        expected = portfolio.public_inspection(rt)
+        monkeypatch.setenv(closed_seasons.FLAG, "1")
+        assert portfolio.public_inspection(rt) == expected
+        assert {consumed, closing} <= rt.shown_applications.keys()
+        del decoded[:]
+        assert portfolio.public_inspection(rt) == expected and decoded == []
+        # The kept lists hold no private column, and another package never gets them.
+        kept = [app for _, _, decision in rt.shown_applications.values()
+                for apps in decision.lists.values() for app in apps]
+        assert kept and {app._fields for app in kept} == {("player_id", "origin", "status")}
+
+        # What was read before does not hide later damage of its archived row.
+        digest = rt.history_receipt_row(consumed)[0]
+        with store.db:
+            assert store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (b"damaged", digest)).rowcount == 1
+        with pytest.raises(G2IntegrityError):
+            portfolio.public_inspection(rt)
+
+
 def test_v2_restore_fork_and_replay_across_a_closed_list(tmp_path):
     _, career = _create(tmp_path, "career", "--experimental-entry-result", V2)
     with career.serve() as tour:

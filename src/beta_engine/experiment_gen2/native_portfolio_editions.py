@@ -1,6 +1,7 @@
 """Versioned edition sources and their geometry checks for native Entry portfolios."""
 
 from typing import ClassVar, Literal
+from weakref import ref
 
 from pydantic import Field, StrictInt, model_validator
 
@@ -35,6 +36,14 @@ from beta_engine.experiment_gen2.native_initial_wild_cards import (
     SyntheticInitialWildCards, ReviewedInitialMainWildCards, ReviewedInitialQualificationWildCards,
     ReviewedInitialWildCardFieldPositions, ReviewedInitialWildCardFieldPositionsV2,
 )
+
+_DATES = {}  # id of an Edition: (weak reference to it, its timing, its first play, the resolved dates)
+
+
+def _forget_dates(name, gone):
+    if name in _DATES and _DATES[name][0] is gone:
+        del _DATES[name]
+
 
 SCOPE = "native_entry_portfolio_edition.v1"
 PADDED_KIND = "native_entry_portfolio_edition.v2"
@@ -76,7 +85,14 @@ class PortfolioEdition(legacy.AutoQMainSpec):
         return self.week
 
     def dates(self):
-        return resolve_entry_timing(self.entry_timing, self.first_play)
+        """Every overview and decision asks all planned Editions, and the reviewed package never changes."""
+        timing, play = self.entry_timing, self.first_play
+        known = _DATES.get(id(self))
+        if known is None or known[0]() is not self or known[1] is not timing or known[2] is not play:
+            name = id(self)
+            known = _DATES[name] = (ref(self, lambda gone: _forget_dates(name, gone)), timing, play,
+                                    resolve_entry_timing(timing, play))
+        return dict(known[3])
 
     @property
     def initial_main_wild_cards(self):

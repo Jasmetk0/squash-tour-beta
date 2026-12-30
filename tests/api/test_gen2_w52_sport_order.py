@@ -77,7 +77,7 @@ def _read_sport(path, run, branch):
 
 def _inspect(career):
     result = subprocess.run(
-        [sys.executable, "-m", __name__, str(career.database), career.run, career.source],
+        [sys.executable, "-m", "tests.api.test_gen2_w52_sport_order", str(career.database), career.run, career.source],
         check=True, stdout=subprocess.PIPE, text=True, timeout=1_200,
     )
     return json.loads(result.stdout)

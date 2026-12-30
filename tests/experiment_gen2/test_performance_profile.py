@@ -101,6 +101,20 @@ def test_a_profile_can_be_repeated_replaced_and_left_out():
     assert environ == _full({"DRAW_PLAN_REUSE": "0"})
 
 
+def test_an_audit_leaves_the_profile_out_and_only_saves_memory():
+    from beta_engine.experiment_gen2.internal import _audit_settings
+
+    settings = {"SQUASH_GEN2_STEP_GC_PAUSE": "1", "SQUASH_GEN2_COMPACT_HISTORY": "1"}
+    environ = {profile.PROFILE: "fast"}
+    profile.apply(environ)
+    assert len(environ) > 10
+    _audit_settings(environ)
+    assert environ == settings
+    environ = {"SQUASH_GEN2_COMPACT_HISTORY": "0", "SQUASH_GEN2_STEP_GC_PAUSE": ""}
+    _audit_settings(environ)
+    assert environ == {**settings, "SQUASH_GEN2_COMPACT_HISTORY": "0"}
+
+
 @pytest.mark.pr_critical
 @pytest.mark.parametrize("wrong", [
     {"PROFILE": "quick"}, {"PROFILE": "1"},

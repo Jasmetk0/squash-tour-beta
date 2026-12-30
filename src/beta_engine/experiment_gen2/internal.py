@@ -155,6 +155,19 @@ def _open_private_report(parser, path):
         parser.error("--report-file must be a new writable local file")
 
 
+def _audit_settings(environ):
+    """The settings of an independent Replay, unless a switch is named one by one.
+
+    The proof of a career does not depend on how the career was played, so the
+    profile is left out. What is set here changes only when unused memory is
+    looked for and how finished matches lie in memory, never a value.
+    """
+    performance_profile.leave_out(environ)
+    for name in ("SQUASH_GEN2_STEP_GC_PAUSE", "SQUASH_GEN2_COMPACT_HISTORY"):
+        if not environ.get(name):
+            environ[name] = "1"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subcommands = parser.add_subparsers(dest="action", required=True)
@@ -592,12 +605,7 @@ def main():
 
     database = args.database.resolve(strict=True)
     if args.action == "audit":
-        # The proof of a career does not depend on how the career was played.
-        performance_profile.leave_out(os.environ)
-        # Only when unused memory is looked for changes, never a value. This
-        # process does nothing else, so no other request has to wait for it.
-        if not os.environ.get("SQUASH_GEN2_STEP_GC_PAUSE"):
-            os.environ["SQUASH_GEN2_STEP_GC_PAUSE"] = "1"
+        _audit_settings(os.environ)
         configure_internal_runtime()
         from beta_engine.experiment_gen2.l5audit import replay_audit
         from beta_engine.experiment_gen2.l5store import L5Store

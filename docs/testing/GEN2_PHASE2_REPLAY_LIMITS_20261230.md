@@ -50,7 +50,19 @@ Původní testy s původním limitem na `d83c72ea5`, s modulem C++. Jednotlivé 
 | Velká sezona W52, 275 kroků | 1 200 s | nestihlo (#2488) | 652 s |
 | Kariéra s 1 620 turnaji, 537 kroků | 1 200 s | nestihlo (#2488) | 465 s |
 
-Špička paměti W52 je asi 7 GiB. Je to paměť dlouho otevřeného okna W52, tyto úspory ji nesnižují.
+Bez modulu C++ trvala kariéra s 1 620 turnaji 960 s (jeden běh). W52 bez modulu změřená není.
+
+## Paměť
+
+Zápas zabírá v paměti asi 3,6 MB a 1,9 MB z toho jsou množiny názvů polí, u tisíců objektů stejné. `internal audit`
+vynechává výkonnostní profil, a proto běžel i bez existujících úsporných přepínačů. Teď si zapíná `COMPACT_HISTORY`,
+které stejné množiny a stejné neměnné hodnoty drží jednou. Hodnoty se nemění, `0` ho vypne. Bez modulu C++ se nepoužije.
+
+| W52, 275 kroků, CPython 3.11, tři přehrání najednou | Čas | Špička paměti |
+|---|---|---|
+| Bez úspory (dřívější běh) | 730 s | asi 7 GiB |
+| Jen `SHARED_FIELD_SETS` | 782 s | 4,2 GiB |
+| `COMPACT_HISTORY`, zvoleno | 846 s | 3,2 GiB |
 
 ## Verze Pythonu
 

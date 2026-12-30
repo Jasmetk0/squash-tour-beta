@@ -19,8 +19,11 @@ Platí jen pro přehrání, bez přepínače. Hrané kariéry se nemění.
 
 Při každém použití se znovu porovná celý současný obsah každého zápasu. Přehrání k tomu používá `content_guard`:
 modul C++ přečte všechny třídy, pole, hodnoty, pořadí a bity čísel, 0,7 ms na zápas. Hodnota, kterou její pole
-nedeklaruje, takový otisk nedostane a porovná se kanonický text. Bez modulu C++ se vždy porovnává kanonický text.
-To je správné, ale pomalejší, asi 12 ms na zápas.
+nedeklaruje, takový otisk nedostane a porovná se kanonický text. Bez modulu C++ se vždy porovnává kanonický text
+a body se počítají pokaždé. To je správné, ale pomalejší, asi 12 ms na zápas.
+
+Otisk se čte před kanonickým textem i po něm. Zápas, který se mezitím změnil, se odmítne a nezapamatuje. Převzaté body
+se vydají až po dalším porovnání všech zápasů, stejně jako při jejich výpočtu.
 
 Kromě toho `internal audit` odkládá sběr paměti na konec kroku (`SQUASH_GEN2_STEP_GC_PAUSE`).
 
@@ -40,15 +43,14 @@ ohlásilo úspěch, i když se hodnota při použití v paměti změnila a pak v
 
 ## Měření
 
-Jednotlivé běhy na stroji, kde běžela i jiná práce. Limity se neměnily.
+Původní testy s původním limitem na `d83c72ea5`, s modulem C++. Jednotlivé běhy na stroji, kde běžely i jiné testy.
 
-| Přehrání | Limit | Před | Úspory 1 a 2 | Všechny tři |
-|---|---|---|---|---|
-| Velká sezona W52, 275 kroků | 1 200 s | nestihlo (#2488) | 1 318 a 1 329 s | 542 s |
-| Kariéra s 1 620 turnaji, 537 kroků | 1 200 s | nestihlo (#2488) | 629 a 669 s | 454 s |
-| FULL128 po Forku a Restore, 30 kroků | 120 s | 105 s | 77 s | 69 s |
+| Přehrání | Limit | Před | Teď |
+|---|---|---|---|
+| Velká sezona W52, 275 kroků | 1 200 s | nestihlo (#2488) | 652 s |
+| Kariéra s 1 620 turnaji, 537 kroků | 1 200 s | nestihlo (#2488) | 465 s |
 
-Špička paměti W52 je 7,0 GiB (s úsporami 1 a 2 6,8 GiB). Je to paměť dlouho otevřeného okna W52, tyto úspory ji nesnižují.
+Špička paměti W52 je asi 7 GiB. Je to paměť dlouho otevřeného okna W52, tyto úspory ji nesnižují.
 
 ## Verze Pythonu
 
@@ -57,6 +59,7 @@ hranou na 3.11 je proto nutné přehrát na 3.11. Jinak přehrání skončí na 
 
 ## Testy
 
-- `test_gen2_terminal_digest_reuse.py`, `test_strict_text.py`, `test_gen2_terminal_awards.py`: obsah, změny, záměny, vyřazení.
-- `test_replay_segments.py`: skutečné přehrání, ve kterém se změní zápas po posledním použití. Musí skončit chybou při
-  týdenním uvolnění i na konci.
+- `test_gen2_terminal_digest_reuse.py`, `test_gen2_terminal_awards.py`, `test_gen2_content_guard.py`: obsah, změny, záměny
+  typů, změna mezi dvěma čteními, vyřazení.
+- `test_replay_segments.py`: skutečné přehrání, ve kterém se skóre nebo typ hodnoty změní jen na dobu jediného
+  použití. Musí se hned odmítnout, s modulem C++ i bez něj.

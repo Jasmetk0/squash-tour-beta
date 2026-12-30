@@ -1,0 +1,14 @@
+{
+  "backend": "zig",
+  "costs": {
+    "compute_ms": 170.31323749999999,
+    "ipc_ms": 12.841725937499998,
+    "launch_ms": 14.213316666666666,
+    "start_ms": 3072.0388000000003
+  },
+  "schema": "r2.fit.v1",
+  "train_seeds": [
+    "802"
+  ],
+  "validation": "NOT RUN"
+}

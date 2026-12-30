@@ -1,0 +1,438 @@
+{
+  "backend": "python",
+  "configs": {
+    "A": {
+      "cold_min": 16,
+      "cooldown_ms": 250.0,
+      "idle_ms": 1000.0,
+      "queue": 2,
+      "variant": "A",
+      "version": "r2.v1",
+      "warm_min": 2
+    },
+    "B": {
+      "cold_min": 16,
+      "cooldown_ms": 250.0,
+      "idle_ms": 1000.0,
+      "queue": 2,
+      "variant": "B",
+      "version": "r2.v1",
+      "warm_min": 2
+    }
+  },
+  "costs": {
+    "compute_ms": 187.74612812499998,
+    "ipc_ms": 45.549421875,
+    "launch_ms": 12.0612,
+    "start_ms": 2111.1762999999996
+  },
+  "environment": {
+    "compute_ms": 228.71063125,
+    "ipc_ms": 38.0769375,
+    "launch_ms": 11.148733333333332,
+    "start_ms": 2231.6061
+  },
+  "held_n": {
+    "compute_ms": 6,
+    "ipc_ms": 10,
+    "launch_ms": 3,
+    "start_ms": 3
+  },
+  "held_seeds": [
+    "803"
+  ],
+  "records": [
+    {
+      "block": 0,
+      "case": "small",
+      "models": {
+        "A": {
+          "accepted": 21,
+          "discarded": 0,
+          "elapsed_ms": 9530.16478333334,
+          "parent": 42,
+          "peak_pending": 8,
+          "reasons": {
+            "small": 1,
+            "startup": 4,
+            "threshold_cold": 1
+          },
+          "spawned": 4,
+          "timeline": [
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 1,
+              "ready": 0,
+              "reason": "small",
+              "size": 1,
+              "spawned": 0,
+              "wall_ms": 318.398
+            },
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 2,
+              "ready": 0,
+              "reason": "startup",
+              "size": 2,
+              "spawned": 0,
+              "wall_ms": 503.52660000000003
+            },
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 4,
+              "ready": 0,
+              "reason": "startup",
+              "size": 4,
+              "spawned": 0,
+              "wall_ms": 1048.9664
+            },
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 8,
+              "ready": 0,
+              "reason": "startup",
+              "size": 8,
+              "spawned": 0,
+              "wall_ms": 1416.4955
+            },
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 16,
+              "ready": 0,
+              "reason": "startup",
+              "size": 16,
+              "spawned": 0,
+              "wall_ms": 2662.0499999999997
+            },
+            {
+              "accepted": 21,
+              "discarded": 0,
+              "live": 4,
+              "parent": 11,
+              "ready": 0,
+              "reason": "threshold_cold",
+              "size": 32,
+              "spawned": 4,
+              "wall_ms": 3580.728283333341
+            }
+          ],
+          "wall_ms": 9530.16478333334
+        },
+        "B": {
+          "accepted": 21,
+          "discarded": 0,
+          "elapsed_ms": 9530.16478333334,
+          "parent": 42,
+          "peak_pending": 8,
+          "reasons": {
+            "cost": 4,
+            "cost_cold": 1,
+            "small": 1
+          },
+          "spawned": 4,
+          "timeline": [
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 1,
+              "ready": 0,
+              "reason": "small",
+              "size": 1,
+              "spawned": 0,
+              "wall_ms": 318.398
+            },
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 2,
+              "ready": 0,
+              "reason": "cost",
+              "size": 2,
+              "spawned": 0,
+              "wall_ms": 503.52660000000003
+            },
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 4,
+              "ready": 0,
+              "reason": "cost",
+              "size": 4,
+              "spawned": 0,
+              "wall_ms": 1048.9664
+            },
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 8,
+              "ready": 0,
+              "reason": "cost",
+              "size": 8,
+              "spawned": 0,
+              "wall_ms": 1416.4955
+            },
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 16,
+              "ready": 0,
+              "reason": "cost",
+              "size": 16,
+              "spawned": 0,
+              "wall_ms": 2662.0499999999997
+            },
+            {
+              "accepted": 21,
+              "discarded": 0,
+              "live": 4,
+              "parent": 11,
+              "ready": 0,
+              "reason": "cost_cold",
+              "size": 32,
+              "spawned": 4,
+              "wall_ms": 3580.728283333341
+            }
+          ],
+          "wall_ms": 9530.16478333334
+        },
+        "serial": {
+          "accepted": 0,
+          "discarded": 0,
+          "elapsed_ms": 12533.225600000002,
+          "parent": 63,
+          "peak_pending": 0,
+          "reasons": {
+            "serial": 6
+          },
+          "spawned": 0,
+          "timeline": [
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 1,
+              "ready": 0,
+              "reason": "serial",
+              "size": 1,
+              "spawned": 0,
+              "wall_ms": 318.398
+            },
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 2,
+              "ready": 0,
+              "reason": "serial",
+              "size": 2,
+              "spawned": 0,
+              "wall_ms": 503.52660000000003
+            },
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 4,
+              "ready": 0,
+              "reason": "serial",
+              "size": 4,
+              "spawned": 0,
+              "wall_ms": 1048.9664
+            },
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 8,
+              "ready": 0,
+              "reason": "serial",
+              "size": 8,
+              "spawned": 0,
+              "wall_ms": 1416.4955
+            },
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 16,
+              "ready": 0,
+              "reason": "serial",
+              "size": 16,
+              "spawned": 0,
+              "wall_ms": 2662.0499999999997
+            },
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 0,
+              "parent": 32,
+              "ready": 0,
+              "reason": "serial",
+              "size": 32,
+              "spawned": 0,
+              "wall_ms": 6583.789100000002
+            }
+          ],
+          "wall_ms": 12533.225600000002
+        },
+        "stock": {
+          "accepted": 53,
+          "discarded": 0,
+          "elapsed_ms": 6204.3353,
+          "parent": 10,
+          "peak_pending": 6,
+          "reasons": {
+            "stock": 6
+          },
+          "spawned": 3,
+          "timeline": [
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 3,
+              "parent": 1,
+              "ready": 0,
+              "reason": "stock",
+              "size": 1,
+              "spawned": 3,
+              "wall_ms": 351.8442
+            },
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 3,
+              "parent": 2,
+              "ready": 0,
+              "reason": "stock",
+              "size": 2,
+              "spawned": 0,
+              "wall_ms": 503.5265999999999
+            },
+            {
+              "accepted": 0,
+              "discarded": 0,
+              "live": 3,
+              "parent": 4,
+              "ready": 0,
+              "reason": "stock",
+              "size": 4,
+              "spawned": 0,
+              "wall_ms": 1048.9664
+            },
+            {
+              "accepted": 5,
+              "discarded": 0,
+              "live": 3,
+              "parent": 3,
+              "ready": 0,
+              "reason": "stock",
+              "size": 8,
+              "spawned": 0,
+              "wall_ms": 942.51985625
+            },
+            {
+              "accepted": 16,
+              "discarded": 0,
+              "live": 3,
+              "parent": 0,
+              "ready": 3,
+              "reason": "stock",
+              "size": 16,
+              "spawned": 0,
+              "wall_ms": 1036.5995000000012
+            },
+            {
+              "accepted": 32,
+              "discarded": 0,
+              "live": 3,
+              "parent": 0,
+              "ready": 3,
+              "reason": "stock",
+              "size": 32,
+              "spawned": 0,
+              "wall_ms": 2320.8787437499986
+            }
+          ],
+          "wall_ms": 6204.3353
+        }
+      },
+      "observed_stock_ms": 7803.082,
+      "order": 1,
+      "profile": true,
+      "seed": 803,
+      "sensitivity": {
+        "A.cooldown0": {
+          "accepted": 21,
+          "peak_pending": 8,
+          "spawned": 4,
+          "wall_ms": 9530.16478333334
+        },
+        "A.idle0": {
+          "accepted": 21,
+          "peak_pending": 8,
+          "spawned": 4,
+          "wall_ms": 9530.16478333334
+        },
+        "A.queue1": {
+          "accepted": 21,
+          "peak_pending": 4,
+          "spawned": 4,
+          "wall_ms": 9720.54947083335
+        },
+        "B.cooldown0": {
+          "accepted": 21,
+          "peak_pending": 8,
+          "spawned": 4,
+          "wall_ms": 9530.16478333334
+        },
+        "B.idle0": {
+          "accepted": 21,
+          "peak_pending": 8,
+          "spawned": 4,
+          "wall_ms": 9530.16478333334
+        },
+        "B.queue1": {
+          "accepted": 21,
+          "peak_pending": 4,
+          "spawned": 4,
+          "wall_ms": 9720.54947083335
+        }
+      },
+      "trained_stock_ms": 5875.468242187496
+    }
+  ],
+  "schema": "r2.replay.v1",
+  "simulated_median_ms": {
+    "A": 9530.16478333334,
+    "B": 9530.16478333334,
+    "serial": 12533.225600000002,
+    "stock": 6204.3353
+  },
+  "stock_median_absolute_error_ms": 1598.7467000000006,
+  "stock_paired_n": 1,
+  "train_n": {
+    "compute_ms": 6,
+    "ipc_ms": 12,
+    "launch_ms": 3,
+    "start_ms": 3
+  },
+  "train_seeds": [
+    "802"
+  ],
+  "trained_stock_median_absolute_error_ms": 1927.6137578125044
+}

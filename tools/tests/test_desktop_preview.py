@@ -120,6 +120,8 @@ def test_os_lock_prevents_second_writer_and_can_be_reacquired(tmp_path):
 def test_occupied_ports_reject_before_creating_data(bundle, tmp_path, port):
     root, _ = bundle
     with socket.socket() as foreign:
+        if os.name != "nt":
+            foreign.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # Previous TCP sessions in TIME_WAIT.
         foreign.bind(("127.0.0.1", port))
         foreign.listen(1)
         data = tmp_path / "untouched"
@@ -526,6 +528,9 @@ def test_a_profile_belongs_to_gen2_careers_only(bundle, monkeypatch, tmp_path, c
     data = ["--data-dir", str(tmp_path / "data")]
     assert launcher.main([*data, "--profile", "off"]) == 1
     assert "--profile requires --gen2" in capsys.readouterr().err
+    with pytest.raises(SystemExit) as wrong:
+        launcher.main([*data, "--gen2", "--profile", "quick"])
+    assert wrong.value.code == 2
     assert launcher.main(data) == 0
     assert seen == [("host", None)] and "SQUASH_GEN2_PROFILE" not in environ
 
@@ -697,17 +702,19 @@ def _preview_run(package, data, profile, *, native, kill=False, batch=False, rej
     tree = None
     with proc:
         try:
+            if os.name == "nt":
+                tree = ProcessTree(proc)
             if reject:
                 assert proc.wait(timeout=60) == 1
                 text = output.read_text(encoding="utf-8", errors="replace")
                 assert reject in text and "READY " not in text, text
                 yield
                 return
-            if os.name == "nt":
-                tree = ProcessTree(proc)
             wait_ready(proc, output=output)
             record = start_record(data, offset, output, env, profile)
             assert record["native"].startswith("native module in use:" if native else "Python only."), record
+            if profile == "fast-verify":
+                assert not record["profile_overrides"], record
             print(json.dumps(record))
             yield
             assert proc.poll() is None
@@ -802,6 +809,10 @@ def test_gen2_desktop_recovers_two_runs_and_replays_every_branch(bundle, tmp_pat
                                 kill=kill, native=True)
         return _source_run(root, data, env, profile, kill=kill)
 
+    if packaged:
+        build = launcher.read_build(packaged)
+        checkout = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
+        assert build["source_commit"] == checkout
     original, copy = tmp_path / "original", tmp_path / "copy"
     with desktop(original, "off", kill=True):
         first = create(client, "První", "synthetic-w52-w4-v1", "first")
@@ -853,6 +864,8 @@ def test_gen2_desktop_recovers_two_runs_and_replays_every_branch(bundle, tmp_pat
     assert set(heads) == {first["run_id"], second["run_id"]}
     assert set(heads[first["run_id"]]) == {first["branch_id"], fork["branch_id"]}
     assert set(heads[second["run_id"]]) == {second["branch_id"]}
+    for run, view in ((first, restored.json()), (second, unchanged), (fork, forked)):
+        assert heads[run["run_id"]][run["branch_id"]]["revision_id"] == view["saved_head_revision_id"]
     for index, db in enumerate(copy.rglob("career.sqlite")):
         with contextlib.closing(sqlite3.connect(db.as_uri() + "?immutable=1", uri=True)) as connection:
             run = connection.execute("SELECT value FROM l5_meta WHERE key='run_id'").fetchone()[0]
@@ -873,10 +886,15 @@ def test_gen2_desktop_recovers_two_runs_and_replays_every_branch(bundle, tmp_pat
     assert contents() == before
 
     if packaged:
-        _check_packaged_starts(packaged, copy, tmp_path)
+        def check_reopened():
+            view = call(client, "GET", url, 200).json()
+            for key in ("saved_head_revision_id", "checkpoint_fingerprint", "tour_fingerprint"):
+                assert view[key] == restored.json()[key]
+
+        _check_packaged_starts(packaged, copy, tmp_path, check_reopened)
 
 
-def _check_packaged_starts(package, data, tmp_path):
+def _check_packaged_starts(package, data, tmp_path, check_reopened):
     """A missing or rejected module must never turn a verification run into ordinary play."""
     import hashlib
     import shutil
@@ -894,9 +912,15 @@ def _check_packaged_starts(package, data, tmp_path):
     with _preview_run(package, data, "off", native=True, PROFILE="fast-verify"):
         pass
     with _preview_run(package, data, "fast-verify", native=True, PROFILE="off"):
-        pass
+        check_reopened()
+    with _preview_run(package, data, None, native=True, PROFILE="off"):
+        check_reopened()
     with _preview_run(package, data, "fast", native=True, MATCH_WORKERS="0"):
         pass
+    before = saved_bytes()
+    with _preview_run(package, data, None, native=False, reject="Wrong Gen II settings", PROFILE="quick"):
+        pass
+    assert saved_bytes() == before
     scratch = tmp_path / "Kopie programu"
     shutil.copytree(package, scratch)
     [module] = scratch.rglob("_g2_canonical*.pyd" if os.name == "nt" else "_g2_canonical*.so")
@@ -908,7 +932,7 @@ def _check_packaged_starts(package, data, tmp_path):
             module.unlink()
         for profile in ("off", "fast"):
             with _preview_run(scratch, data, profile, native=False, **settings):
-                pass
+                check_reopened()
         before = saved_bytes()
         with _preview_run(scratch, data, "fast-verify", native=False,
                           reject="verification requires the native module", **settings):

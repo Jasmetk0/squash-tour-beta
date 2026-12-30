@@ -6,7 +6,8 @@ default length ends with the first confirmed tournament result; ``--full-season`
 continues until the career has nothing left to play. The application chooses its
 own performance profile unless ``--profile`` names one. At the end the career
 goes on in the other mode, and once more without the native module. Memory is
-measured for observed Job members. No helper may remain after shutdown. Run it as a module from the repository root:
+measured for observed Job members. No helper may remain after shutdown.
+Run it as a module from the repository root:
 ``python -m tools.desktop.acceptance_gen2``.
 """
 from __future__ import annotations
@@ -259,7 +260,11 @@ def start_record(data, offset, output, env, requested):
     [native] = [line for line in lines if line.startswith("Gen II: ")]
     assert any(line.endswith(native) for line in logged), native
     assert "READY " + CATALOGUE in lines, "No READY from this launcher"
-    return {"settings": summary, "effective": actual, "native": native.removeprefix("Gen II: ")}
+    baseline = policy.values(expected.get(policy.PROFILE) or "off")
+    overrides = {name: value for name, value in actual.items()
+                 if name not in ("G2_CPP_CANONICAL", policy.PROFILE) and baseline.get(name) != value}
+    return {"settings": summary, "effective": actual, "profile_overrides": overrides,
+            "native": native.removeprefix("Gen II: ")}
 
 
 def confirm_and_save():
@@ -300,16 +305,19 @@ def main():
         raise SystemExit("This acceptance must execute the actual Windows executable on Windows.")
     from playwright.sync_api import sync_playwright
 
+    env = start_environment(args.fast_profile)
+    if env.get("SQUASH_GEN2_NATIVE") == "0":
+        raise SystemExit("FAX acceptance requires the native module on first start. "
+                         "Use the packaged desktop tests for NATIVE=0.")
     evidence = args.evidence.resolve()
     evidence.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="Squash Gen II "))
     package, data = work / "Program český prostor", work / "Kariéry žebříček"
     shutil.copytree(args.package.resolve(), package)
     metadata = json.loads((package / "build-info.json").read_text(encoding="utf-8"))
-    env = start_environment(args.fast_profile)
     expected = args.profile or env.get("SQUASH_GEN2_PROFILE") or GEN2_DEFAULT_PROFILE
     other = "off" if expected != "off" else "fast"
-    processes, report = [], {"source_commit": metadata["source_commit"], "career_profile": PROFILE,
+    processes, report = {}, {"source_commit": metadata["source_commit"], "career_profile": PROFILE,
                              "performance_profile": expected}
     [module] = package.rglob("_g2_canonical*.pyd")
     trees = {}
@@ -320,13 +328,13 @@ def main():
         log = data / "launcher.log"
         offset = log.stat().st_size if log.exists() else 0
         process = launch(package, data, evidence, label, work, gen2=True, profile=profile, env=env, **options)
-        processes.append(process)
+        processes[process] = label
         trees[process] = label, ProcessTree(process)
         output = evidence / (label + ".log")
         wait_ready(process, output=output)
         record = start_record(data, offset, output, env, profile)
         report["starts"][label] = record
-        native = "native module in use:" if module.exists() and env.get("SQUASH_GEN2_NATIVE") != "0" else "Python only."
+        native = "native module in use:" if module.exists() else "Python only."
         assert record["native"].startswith(native), record
         return process
 
@@ -452,8 +460,8 @@ def main():
         (evidence / "gen2-result.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
         print(json.dumps(report, indent=2, ensure_ascii=False))
     finally:
-        for process in processes:
-            if process in trees and trees[process][0] == "gen2-batch" and process.poll() is None:
+        for process, label in processes.items():
+            if label == "gen2-batch" and process.poll() is None:
                 # The EXE may have started before its cmd parent joined the Job.
                 with contextlib.suppress(OSError, subprocess.TimeoutExpired):
                     process.communicate(b"\n", timeout=60)

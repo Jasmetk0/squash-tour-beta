@@ -34,6 +34,29 @@ def _sport_result(result):
     return data
 
 
+@pytest.mark.pr_critical
+def test_sport_comparison_preserves_link_targets_and_carried_fatigue():
+    from beta_engine.core import DeterministicRng
+    from beta_engine.domain.matches import MatchEngine
+    from tests.domain.test_match_stamina import _context
+
+    def play(anchor, fatigue=0.0):
+        return MatchEngine(rng=DeterministicRng(919)).simulate(
+            _context(fatigue_a=fatigue), log_anchor_hash=anchor * 64,
+        )
+
+    first, second = play("a"), play("b")
+    assert first.model_dump(mode="json") != second.model_dump(mode="json")
+    sport = _sport_result(first)
+    assert sport == _sport_result(second)
+    timeline = sport["timeline_log"]["events"]
+    assert next(row["rally_event_hash"] for row in timeline if "rally_event_hash" in row) == "rally-0"
+    stamina = sport["stamina_log"]
+    assert stamina["transitions"][-1]["source_timeline_event_hash"] == f"timeline-{len(timeline)-1}"
+    tired = _sport_result(play("a", -0.2))
+    assert stamina["initial_states"] != tired["stamina_log"]["initial_states"]
+
+
 def _read_sport(path, run, branch):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
@@ -56,9 +79,14 @@ def _read_sport(path, run, branch):
                 assert result.rally_log and result.timeline_log and result.stamina_log
                 raw.append(digest(result.model_dump(mode="json")))
                 sport = _sport_result(result)
-                matches.append((match.match_id, match.seed, digest(match.input_context.model_dump(mode="json")),
-                                match.week.ordinal, match.sequence, digest(sport),
-                                digest(sport["rally_log"]), len(result.rally_log.events)))
+                inputs = match.model_dump(mode="json", include={
+                    "input_context", "canonical_projections", "projection_policy", "state_policy", "effective_health",
+                })
+                effects = [effect.model_dump(mode="json", exclude={
+                    "source_checkpoint_fingerprint", "result_fingerprint",
+                }) for effect in match.effects]
+                matches.append((match.match_id, match.seed, digest(inputs), match.week.ordinal, match.sequence,
+                                digest(sport), digest(sport["rally_log"]), digest(effects), len(result.rally_log.events)))
         rankings = []
         for ordinal in range(rt.state.week.ordinal + 1):
             snapshot = rt.ranking_at(ordinal)
@@ -66,12 +94,19 @@ def _read_sport(path, run, branch):
                 "counted_results": {"__all__": {"source_fingerprint"}},
                 "disciplinary_zeros": {"__all__": {"source_fingerprint", "run_id", "branch_id"}},
             }) for row in snapshot.rows]
-            rankings.append(digest(rows))
-        players = [player.model_dump(mode="json") for player in rt.lifecycle[max(rt.lifecycle)].players]
+            rankings.append(digest([snapshot.week.model_dump(mode="json"), snapshot.policy.model_dump(mode="json"), rows]))
+        players = {
+            key: digest([player.model_dump(mode="json") for player in collection])
+            for key, collection in (
+                ("lifecycle", rt.lifecycle[max(rt.lifecycle)].players),
+                ("sporting", rt.cp.players),
+                ("health", rt.health.players),
+            )
+        }
         return {
             "raw_result_digest": digest(raw), "head": rt.head_id, "root": rt.head_root, "active_events": len(rt.windows["cp.events"].objs),
             "closed_events": rt.windows["cp.events"].base, "closed_results": rt.closed["tour.results"].base,
-            "sport": {"matches": matches, "rankings": rankings, "players": digest(players)},
+            "sport": {"matches": matches, "rankings": rankings, "players": players},
         }
 
 
@@ -117,8 +152,8 @@ def _play(directory, key, *, chronological):
 def test_chronological_order_closes_w52_results_without_changing_v3_sport(tmp_path):
     from beta_engine.experiment_gen2.managed_profiles import W52_CAMPAIGN, W52_CHRONOLOGICAL
 
-    old, legacy = _play(tmp_path / "id", W52_CAMPAIGN, chronological=False)
     new, ordered = _play(tmp_path / "ordered", W52_CHRONOLOGICAL, chronological=True)
+    old, legacy = _play(tmp_path / "id", W52_CAMPAIGN, chronological=False)
     assert old["root"] != new["root"]
     assert old["closed_results"] == 0 and new["closed_results"] == 3
     assert new["active_events"] < old["active_events"]

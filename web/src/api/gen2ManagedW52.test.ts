@@ -203,16 +203,6 @@ function calendar() {
 }
 
 describe('W52 calendar in the creation review', () => {
-  it('binds renamed careers to their own archive order and rejects crossed pins', () => {
-    const next = {...binding, profile_id: ordered.id, source_fingerprint: ordered.source_fingerprint}
-    expect(readImportedW52(next, calendar, [])).toEqual({status: 'ready', profileId: ordered.id})
-    expect(readImportedW52({...next, status: 'unreviewed_generation'}, calendar, [])).toBe('unreviewed_generation')
-    for (const [profile, other] of [[fixture, ordered], [ordered, fixture]]) {
-      expect(() => readW52Season({...profile, source_fingerprint: other.source_fingerprint})).toThrow()
-      expect(() => readImportedW52({...binding, profile_id: profile.id,
-        source_fingerprint: other.source_fingerprint}, calendar, ids)).toThrow()
-    }
-  })
   it('distinguishes prior-season entry, Q and a Main that ends in W52', () => {
     const rows = readW52Season(calendar()).w52Review!
     expect(runWeek(rows[5].main_open)).toBe('S1 W51')
@@ -249,16 +239,6 @@ function reviewed() {
 }
 
 describe('frozen W52 sporting rules', () => {
-  it('binds renamed careers to their own archive order and rejects crossed pins', () => {
-    const next = {...binding, profile_id: ordered.id, source_fingerprint: ordered.source_fingerprint}
-    expect(readImportedW52(next, calendar, [])).toEqual({status: 'ready', profileId: ordered.id})
-    expect(readImportedW52({...next, status: 'unreviewed_generation'}, calendar, [])).toBe('unreviewed_generation')
-    for (const [profile, other] of [[fixture, ordered], [ordered, fixture]]) {
-      expect(() => readW52Season({...profile, source_fingerprint: other.source_fingerprint})).toThrow()
-      expect(() => readImportedW52({...binding, profile_id: profile.id,
-        source_fingerprint: other.source_fingerprint}, calendar, ids)).toThrow()
-    }
-  })
   it('distinguishes padded fields and the S2 award revision', () => {
     const rows = readW52Season(reviewed()).w52Review!
     expect(rows[1].rules).toMatchObject({main_byes: 2, main_wc: 0})

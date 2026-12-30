@@ -295,16 +295,22 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
                     raise ValueError("Saved Branch HEAD changed during Admin startup")
                 app.state.gen2 = runtime
                 app.state.edition_history = edition_history()
+                app.state.live_evidence = LiveEvidence()
                 _open_admin_readers(app, runtime, ranking_web=ranking_web, experimental=experimental)
-                yield
+                try:
+                    yield
+                finally:
+                    # FastAPI keeps the routes of a closed app in caches of the
+                    # process. Without this they would keep the whole career.
+                    app.state.gen2 = app.state.edition_history = app.state.live_evidence = None
+                    if experimental:
+                        app.state.active_read = None
 
     # The runtime and its SQLite connection belong to the event-loop thread.
     # This process has no stock engine routes sharing Gen II's scoped patches.
     app = FastAPI(title="Squash Engine Gen II Admin Pilot", lifespan=lifespan)
     branch_path = f"/admin/runs/{run_id}/branches/{branch_id}"
     prefix = branch_path + "/calendar-tour"
-
-    live_evidence = LiveEvidence()
 
     def inspection(runtime):
         runtime._check_head()
@@ -313,7 +319,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
                 runtime.mirror.session, run_id, runtime.branch_id, runtime._ctx(), runtime.state,
                 runtime.signed, {id(runtime.cp): (runtime.cp, runtime.cp_fp)},
                 state_exclude=closed_seasons.deferred_state(runtime.state) if on_demand else None,
-                live_evidence=live_evidence,
+                live_evidence=app.state.live_evidence,
             )
 
         if runtime.pointer_id != runtime.branch_id:

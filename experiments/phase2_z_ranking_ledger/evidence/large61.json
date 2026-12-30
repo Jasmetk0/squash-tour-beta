@@ -1,0 +1,207 @@
+{
+  "schema": "z.engine.v1",
+  "reports": {
+    "large61": {
+      "case": {
+        "version": 1,
+        "seed": 802,
+        "weeks": 61,
+        "players": 1040,
+        "rng": "logical-week.v2",
+        "operations": [
+          "create",
+          "schedule",
+          "week2",
+          "week3",
+          "submit",
+          "approve",
+          "draw",
+          "semis",
+          "final",
+          "confirm",
+          "publish",
+          "reopen"
+        ]
+      },
+      "inputs": [
+        "6ce56ffb533a192ab055b8c566ac6ea6a0a951468a27625ee0e7a377a945d9c9",
+        "6ce56ffb533a192ab055b8c566ac6ea6a0a951468a27625ee0e7a377a945d9c9",
+        "04998963404c6bb8b182160f40441e7c4cf488786324793e9bb0e72fa7d7cef3",
+        "04998963404c6bb8b182160f40441e7c4cf488786324793e9bb0e72fa7d7cef3",
+        "209f47e2102d00a5dd3f58d07bea5b58514395e26c06f1333040ef021723cdf7",
+        "209f47e2102d00a5dd3f58d07bea5b58514395e26c06f1333040ef021723cdf7",
+        "699fbec0b3547ab1175ce426aefb409658b26d50d4180b3404c664eeecf8134e",
+        "699fbec0b3547ab1175ce426aefb409658b26d50d4180b3404c664eeecf8134e"
+      ],
+      "matches": 3,
+      "rallies": 123,
+      "head_root": "312fe3b291594d6c4a4458b3025608328820d174be09423ad9e3543942cc93e4",
+      "ranking": "34d35d6a545c5efbf6e3123a0a9e7b3fa3683e6c5d1ae7a812abe996cc657336",
+      "arms": {
+        "stock": {
+          "ns": {
+            "create": 12571443800,
+            "schedule": 121159000,
+            "week2": 2726856600,
+            "week3": 2658031900,
+            "submit": 66413700,
+            "approve": 109486700,
+            "draw": 132029900,
+            "semis": 1630430400,
+            "final": 1169841500,
+            "confirm": 129160800,
+            "publish": 2814147800,
+            "reopen": 1586980500
+          },
+          "inclusive_ns": {
+            "pure": 138884500,
+            "source": 5385900,
+            "owner": 11678000,
+            "players": 37267000,
+            "k22": 40847000,
+            "receipts": 264400,
+            "bridge": 486724600
+          },
+          "per_command_ns": {
+            "create": {
+              "pure": 346900
+            },
+            "schedule": {},
+            "week2": {
+              "pure": 37209300,
+              "source": 74700,
+              "owner": 603200,
+              "players": 9148800,
+              "k22": 15790200,
+              "receipts": 21900,
+              "bridge": 157152800
+            },
+            "week3": {
+              "pure": 44531700,
+              "source": 60700,
+              "owner": 2859200,
+              "players": 10591200,
+              "k22": 9830500,
+              "receipts": 14300,
+              "bridge": 133127700
+            },
+            "submit": {},
+            "approve": {},
+            "draw": {},
+            "semis": {},
+            "final": {},
+            "confirm": {},
+            "publish": {
+              "pure": 56796600,
+              "source": 5250500,
+              "owner": 8215600,
+              "players": 17527000,
+              "k22": 15226300,
+              "receipts": 228200,
+              "bridge": 196444100
+            },
+            "reopen": {}
+          },
+          "calls": {
+            "pure": 8,
+            "source": 6,
+            "owner": 6,
+            "players": 6,
+            "k22": 6,
+            "receipts": 6,
+            "bridge": 6
+          },
+          "observed_share": 0.005400707496201215
+        },
+        "native": {
+          "ns": {
+            "create": 8278389000,
+            "schedule": 77827000,
+            "week2": 1674501000,
+            "week3": 2009843200,
+            "submit": 49764800,
+            "approve": 70888200,
+            "draw": 97694200,
+            "semis": 716714800,
+            "final": 895985500,
+            "confirm": 129008900,
+            "publish": 1923543900,
+            "reopen": 1584243700
+          },
+          "inclusive_ns": {
+            "strict_proof": 6256700,
+            "pure": 76564000,
+            "source": 3499900,
+            "owner": 5070800,
+            "players": 23271000,
+            "k22": 28637800,
+            "receipts": 162800,
+            "bridge": 298127700
+          },
+          "per_command_ns": {
+            "create": {
+              "strict_proof": 122300,
+              "pure": 422000
+            },
+            "schedule": {},
+            "week2": {
+              "strict_proof": 2373300,
+              "pure": 21852000,
+              "source": 53400,
+              "owner": 408500,
+              "players": 8558500,
+              "k22": 8436500,
+              "receipts": 11800,
+              "bridge": 95228900
+            },
+            "week3": {
+              "strict_proof": 1828900,
+              "pure": 28133700,
+              "source": 52500,
+              "owner": 2444900,
+              "players": 7633300,
+              "k22": 8549000,
+              "receipts": 12900,
+              "bridge": 101988100
+            },
+            "submit": {},
+            "approve": {},
+            "draw": {},
+            "semis": {},
+            "final": {},
+            "confirm": {},
+            "publish": {
+              "strict_proof": 1932200,
+              "pure": 26156300,
+              "source": 3394000,
+              "owner": 2217400,
+              "players": 7079200,
+              "k22": 11652300,
+              "receipts": 138100,
+              "bridge": 100910700
+            },
+            "reopen": {}
+          },
+          "calls": {
+            "strict_proof": 8,
+            "pure": 8,
+            "source": 6,
+            "owner": 6,
+            "players": 6,
+            "k22": 6,
+            "receipts": 6,
+            "bridge": 6
+          },
+          "comparison": {
+            "status": "PASS",
+            "first": null,
+            "compared": 12,
+            "differing_frames": 0,
+            "compared_bytes": 82273530
+          },
+          "observed_share": 0.004372985631665963
+        }
+      }
+    }
+  }
+}

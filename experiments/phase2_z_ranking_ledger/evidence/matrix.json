@@ -1,0 +1,493 @@
+{
+  "schema": "z.matrix.v1",
+  "per_season": 1024,
+  "runs": [
+    {
+      "dimensions": {
+        "players": 1000,
+        "ranked": 989,
+        "best": 15,
+        "history": 1024,
+        "expired": 43,
+        "counted": 949,
+        "bytes_in": 889096,
+        "bytes_out": 420331,
+        "input": "f4a6e20d233020e31e0927e12279ef6ba052fd4822929d51f6ab2068028af9e8",
+        "snapshot": "bdcd48676b593c9248f9b83e656129854bda38b8a2b6151f055db01c1196065f"
+      },
+      "ns": {
+        "stock": 59969300,
+        "batch": 54710000,
+        "ledger": 92429800,
+        "native": 54710400
+      },
+      "peak_ws": 71360512,
+      "peak_commit": 61394944,
+      "case": {
+        "n": 1000,
+        "seasons": 1,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 5000,
+        "ranked": 4944,
+        "best": 15,
+        "history": 1024,
+        "expired": 43,
+        "counted": 949,
+        "bytes_in": 1696945,
+        "bytes_out": 780225,
+        "input": "ed2bab450832ec52e0747153556433fbee367407d5f25b4717be28f773524bd0",
+        "snapshot": "0b29556e2b65615013182e2c2d729b868ea5e917c16f0d7521210ca7d02a3250"
+      },
+      "ns": {
+        "stock": 160442200,
+        "batch": 150797400,
+        "ledger": 280393000,
+        "native": 192298300
+      },
+      "peak_ws": 92213248,
+      "peak_commit": 82382848,
+      "case": {
+        "n": 5000,
+        "seasons": 1,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 10000,
+        "ranked": 9888,
+        "best": 15,
+        "history": 1024,
+        "expired": 43,
+        "counted": 949,
+        "bytes_in": 2706793,
+        "bytes_out": 1230129,
+        "input": "9ae07f353eedb38cecc461d1c72f56eaae660cdbd191cadb1ce69cb863b47ed3",
+        "snapshot": "67c716b6265305cd25eafebd1db31e7213131cd9446f50d3d9f86fd16c212dce"
+      },
+      "ns": {
+        "stock": 325458100,
+        "batch": 326576600,
+        "ledger": 352915700,
+        "native": 230660400
+      },
+      "peak_ws": 120680448,
+      "peak_commit": 111235072,
+      "case": {
+        "n": 10000,
+        "seasons": 1,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 1000,
+        "ranked": 989,
+        "best": 15,
+        "history": 5120,
+        "expired": 4139,
+        "counted": 950,
+        "bytes_in": 2314607,
+        "bytes_out": 420720,
+        "input": "f3a09337ae0e4b79fa63c082f4cdae2eab456f46c10e26834f08b68593f88700",
+        "snapshot": "a7d9db5ce88a536f840665e2e9f30670c4e6c4afdc0ca76ad236709ac808171a"
+      },
+      "ns": {
+        "stock": 187930700,
+        "batch": 166219400,
+        "ledger": 213628300,
+        "native": 98794800
+      },
+      "peak_ws": 84488192,
+      "peak_commit": 75141120,
+      "case": {
+        "n": 1000,
+        "seasons": 5,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 5000,
+        "ranked": 4944,
+        "best": 15,
+        "history": 5120,
+        "expired": 4139,
+        "counted": 949,
+        "bytes_in": 3122113,
+        "bytes_out": 780271,
+        "input": "8d94bf559fcaacdeb29291d9845836e91140c155559295f2ad3dd7ef05a3ae15",
+        "snapshot": "3e20c2ae75aa882a352ef5f92d6c98a421bd51731fde45a30e69799b559c3702"
+      },
+      "ns": {
+        "stock": 396212400,
+        "batch": 404144600,
+        "ledger": 377691400,
+        "native": 164896400
+      },
+      "peak_ws": 103657472,
+      "peak_commit": 94068736,
+      "case": {
+        "n": 5000,
+        "seasons": 5,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 10000,
+        "ranked": 9888,
+        "best": 15,
+        "history": 5120,
+        "expired": 4139,
+        "counted": 949,
+        "bytes_in": 4131961,
+        "bytes_out": 1230175,
+        "input": "3f01b6b6b6ed5e10602c1531ba46551528537b0eda266847e6aa1f65e2bc483a",
+        "snapshot": "57818303017440fa87e32e89e6eece146a5d8a1df882d4d1fcf4c580c25388a4"
+      },
+      "ns": {
+        "stock": 668699300,
+        "batch": 754079000,
+        "ledger": 808647800,
+        "native": 262996500
+      },
+      "peak_ws": 130732032,
+      "peak_commit": 121274368,
+      "case": {
+        "n": 10000,
+        "seasons": 5,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 1000,
+        "ranked": 989,
+        "best": 15,
+        "history": 10240,
+        "expired": 9259,
+        "counted": 949,
+        "bytes_in": 4095619,
+        "bytes_out": 420298,
+        "input": "5b7a45afddf243e12dae08e71cdd2d169d92c641257332e3910899276e005538",
+        "snapshot": "1e14b99986f88da0e64c4e22086f9932951c6f90589478021ecd5f1929a75fa4"
+      },
+      "ns": {
+        "stock": 261107900,
+        "batch": 192005800,
+        "ledger": 322358300,
+        "native": 79646700
+      },
+      "peak_ws": 101933056,
+      "peak_commit": 92004352,
+      "case": {
+        "n": 1000,
+        "seasons": 10,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 5000,
+        "ranked": 4944,
+        "best": 15,
+        "history": 10240,
+        "expired": 9259,
+        "counted": 949,
+        "bytes_in": 4903473,
+        "bytes_out": 780197,
+        "input": "a6835278a2ac6262d196ff8a12090c7ba8e4acd106fc7a8d6d272fcdd2115f68",
+        "snapshot": "86e66a85b8d15360b24288ae3e10b14355e5ea301ecd6b7ede63c01d7b716f8c"
+      },
+      "ns": {
+        "stock": 257571000,
+        "batch": 269464000,
+        "ledger": 347442200,
+        "native": 143625000
+      },
+      "peak_ws": 122863616,
+      "peak_commit": 114442240,
+      "case": {
+        "n": 5000,
+        "seasons": 10,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 10000,
+        "ranked": 9888,
+        "best": 15,
+        "history": 10240,
+        "expired": 9259,
+        "counted": 949,
+        "bytes_in": 5913321,
+        "bytes_out": 1230101,
+        "input": "691a36480da314440bf8bba749d211e8d91efa151e419930d8feb876d6493158",
+        "snapshot": "582b8b5739616635bf87ad1425e3fd804c91a882ea13143f77bb7c9daa7b1c67"
+      },
+      "ns": {
+        "stock": 425780100,
+        "batch": 359164800,
+        "ledger": 517163400,
+        "native": 245547500
+      },
+      "peak_ws": 145928192,
+      "peak_commit": 137027584,
+      "case": {
+        "n": 10000,
+        "seasons": 10,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 1000,
+        "ranked": 989,
+        "best": 15,
+        "history": 25600,
+        "expired": 24619,
+        "counted": 949,
+        "bytes_in": 9472635,
+        "bytes_out": 422203,
+        "input": "abf5e722e09cfc2077e6b4c26e7932ed7d46b0a0d7d678aa33a07ce456d6b60a",
+        "snapshot": "6f3eb3ea0729d489995c2ee09f4f8618c1a981fd490389edf80b22514eaff483"
+      },
+      "ns": {
+        "stock": 316314500,
+        "batch": 378491900,
+        "ledger": 533118300,
+        "native": 119329800
+      },
+      "peak_ws": 158928896,
+      "peak_commit": 153350144,
+      "case": {
+        "n": 1000,
+        "seasons": 25,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 5000,
+        "ranked": 4944,
+        "best": 15,
+        "history": 25600,
+        "expired": 24619,
+        "counted": 950,
+        "bytes_in": 10280841,
+        "bytes_out": 782454,
+        "input": "fbdb73102cdf5998f816462261853480deb01afd6fb0b06143ca92b26791d717",
+        "snapshot": "6656619e5f8c9c7a8470f0a5c89e80e593d83bc7d4f8bf7b018203cb75a2244d"
+      },
+      "ns": {
+        "stock": 443880200,
+        "batch": 430970500,
+        "ledger": 712442900,
+        "native": 197285100
+      },
+      "peak_ws": 177917952,
+      "peak_commit": 171220992,
+      "case": {
+        "n": 5000,
+        "seasons": 25,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 10000,
+        "ranked": 9888,
+        "best": 15,
+        "history": 25600,
+        "expired": 24619,
+        "counted": 950,
+        "bytes_in": 11290689,
+        "bytes_out": 1232358,
+        "input": "97a16d790131136dee2a5c4d3e788d40af2defc513ef3d29051259cbb8f7293a",
+        "snapshot": "edda1a56b87ecab300f632d316641506dbe036f15807c7b6b8e43a1f7ad32da6"
+      },
+      "ns": {
+        "stock": 666868200,
+        "batch": 548069400,
+        "ledger": 758763400,
+        "native": 404531800
+      },
+      "peak_ws": 200916992,
+      "peak_commit": 192557056,
+      "case": {
+        "n": 10000,
+        "seasons": 25,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 1000,
+        "ranked": 989,
+        "best": 15,
+        "history": 51200,
+        "expired": 50219,
+        "counted": 950,
+        "bytes_in": 18431672,
+        "bytes_out": 422637,
+        "input": "a04c1186af0df93c87b34d84642409e46d5a0f86559c2bddbf8c01d12922d34b",
+        "snapshot": "772776a1f681e4c119877d9b542a865beba186557fb45731a6bd92a753802c3e"
+      },
+      "ns": {
+        "stock": 564626700,
+        "batch": 701666200,
+        "ledger": 837599300,
+        "native": 238012300
+      },
+      "peak_ws": 253693952,
+      "peak_commit": 244424704,
+      "case": {
+        "n": 1000,
+        "seasons": 50,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 5000,
+        "ranked": 4944,
+        "best": 15,
+        "history": 51200,
+        "expired": 50219,
+        "counted": 951,
+        "bytes_in": 19239877,
+        "bytes_out": 782887,
+        "input": "09a21da9ee8320d8dfdd7096736b0a898e21c32a2ec6fe07434cfee5715c70db",
+        "snapshot": "fbb439d58060a92532e2dfc55b694d85fa849e2d4f38bdfea5f0ec1b1c8739b3"
+      },
+      "ns": {
+        "stock": 1517848400,
+        "batch": 877663400,
+        "ledger": 1696389800,
+        "native": 385850000
+      },
+      "peak_ws": 271126528,
+      "peak_commit": 261951488,
+      "case": {
+        "n": 5000,
+        "seasons": 50,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 10000,
+        "ranked": 9888,
+        "best": 15,
+        "history": 51200,
+        "expired": 50219,
+        "counted": 951,
+        "bytes_in": 20249725,
+        "bytes_out": 1232791,
+        "input": "71b5a81d0a14c13942d022f396d01196f2ed20d4ca50b0737d41fefd4cc1d1ac",
+        "snapshot": "54c7015b6612aa93d1d9d483f16f9d675d5c7964ef523fb5b321e9dd83205ce7"
+      },
+      "ns": {
+        "stock": 1848525500,
+        "batch": 1386951100,
+        "ledger": 1739744400,
+        "native": 853776500
+      },
+      "peak_ws": 296284160,
+      "peak_commit": 286650368,
+      "case": {
+        "n": 10000,
+        "seasons": 50,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 1000,
+        "ranked": 989,
+        "best": 15,
+        "history": 102400,
+        "expired": 101419,
+        "counted": 949,
+        "bytes_in": 36348281,
+        "bytes_out": 422233,
+        "input": "06c5682f134461ffff633a1a73d932be132d7861e50720f9e24b40e35bb1431a",
+        "snapshot": "6475e1cd816ab7d73650bd83a4fa7243d4a696e1165f131b2da13b79875a5709"
+      },
+      "ns": {
+        "stock": 1110739100,
+        "batch": 1339721000,
+        "ledger": 1809384700,
+        "native": 361948900
+      },
+      "peak_ws": 446418944,
+      "peak_commit": 439476224,
+      "case": {
+        "n": 1000,
+        "seasons": 100,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 5000,
+        "ranked": 4944,
+        "best": 15,
+        "history": 102400,
+        "expired": 101419,
+        "counted": 950,
+        "bytes_in": 37156482,
+        "bytes_out": 782479,
+        "input": "761885a63f9cab78214cf3ada8a4d354469448afb88b8f0ed5f7bb8b63880b96",
+        "snapshot": "c5545217289737e00258a2e083f33ce1ad4a5cb6656042d8c0fa422859792b4e"
+      },
+      "ns": {
+        "stock": 1205056900,
+        "batch": 1336228900,
+        "ledger": 1623095800,
+        "native": 709091100
+      },
+      "peak_ws": 463278080,
+      "peak_commit": 455852032,
+      "case": {
+        "n": 5000,
+        "seasons": 100,
+        "per_season": 1024
+      }
+    },
+    {
+      "dimensions": {
+        "players": 10000,
+        "ranked": 9888,
+        "best": 15,
+        "history": 102400,
+        "expired": 101419,
+        "counted": 950,
+        "bytes_in": 38166330,
+        "bytes_out": 1232383,
+        "input": "55cbb8799724b2c1880a778d715c991b66690bf1d95e3da61eeb36b71bbb1f77",
+        "snapshot": "ddf17ec807a092dc62bcc41eb1abd89a7e86eec224383f2c5109c4dd3192f12e"
+      },
+      "ns": {
+        "stock": 1463083900,
+        "batch": 1149019800,
+        "ledger": 2213999000,
+        "native": 839005700
+      },
+      "peak_ws": 485900288,
+      "peak_commit": 476274688,
+      "case": {
+        "n": 10000,
+        "seasons": 100,
+        "per_season": 1024
+      }
+    }
+  ],
+  "stopped": []
+}

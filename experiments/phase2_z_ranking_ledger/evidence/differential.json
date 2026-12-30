@@ -1,0 +1,1 @@
+{"reference":"836e2281ea38ac667b2d9be35febacff4c8d0d9d","rolling_seeds":[0,1,5],"schema":"phase2_z.differential.v1","seed_count":1024,"variants":{"batch":{"rejections":176,"snapshots":949},"heap":{"rejections":176,"snapshots":949},"ledger":{"rejections":176,"snapshots":949},"native":{"rejections":176,"snapshots":949}}}

@@ -1,0 +1,196 @@
+{
+  "s61": {
+    "case": {
+      "version": 1,
+      "seed": 802,
+      "weeks": 61,
+      "players": 8,
+      "rng": "logical-week.v2",
+      "operations": [
+        "create",
+        "schedule",
+        "week2",
+        "week3",
+        "submit",
+        "approve",
+        "draw",
+        "semis",
+        "final",
+        "confirm",
+        "publish",
+        "reopen"
+      ]
+    },
+    "variant": "stock",
+    "ns": {
+      "create": 4569846700,
+      "schedule": 182655100,
+      "week2": 91946000,
+      "week3": 90976600,
+      "submit": 122895400,
+      "approve": 42088900,
+      "draw": 30451100,
+      "semis": 955493900,
+      "final": 507468300,
+      "confirm": 71150600,
+      "publish": 67798800,
+      "reopen": 278239500
+    },
+    "inclusive_ns": {
+      "pure": 4747300,
+      "source": 2261500,
+      "owner": 294900,
+      "players": 451000,
+      "k22": 3833200,
+      "receipts": 328800,
+      "bridge": 20625300
+    },
+    "calls": {
+      "pure": 8,
+      "source": 6,
+      "owner": 6,
+      "players": 6,
+      "k22": 6,
+      "receipts": 6,
+      "bridge": 6
+    },
+    "matches": 3,
+    "rallies": 165,
+    "head_root": "4be04fffbfbaf7f31aa7241c5c40a97001bc32cc3c1ecd0c6ac518d3edacd792",
+    "ranking": "a5ea6cd9b2319ab17e61bffc8e9d87ac80d52177f0706630adad796d36037000",
+    "inputs": [
+      "7c37acb6d8c0d71457dc5d24d93e881c7f1c6aec302ce2bc9e5c0af051f63811",
+      "7c37acb6d8c0d71457dc5d24d93e881c7f1c6aec302ce2bc9e5c0af051f63811",
+      "21c92747ea32d78a47f7a8c219703329f790ea5bb4de7756b093ad7196e5e036",
+      "21c92747ea32d78a47f7a8c219703329f790ea5bb4de7756b093ad7196e5e036",
+      "e49c4d1a4d6ddade2fc13276784bce5a94b037de815f1b75d6e85b8772de1fd7",
+      "e49c4d1a4d6ddade2fc13276784bce5a94b037de815f1b75d6e85b8772de1fd7",
+      "3fba15618c5e77029dc6d4255287ef338575b59bfc01c06a7cc4fef9768a6a6f",
+      "3fba15618c5e77029dc6d4255287ef338575b59bfc01c06a7cc4fef9768a6a6f"
+    ]
+  },
+  "s4": {
+    "case": {
+      "version": 1,
+      "seed": 802,
+      "weeks": 4,
+      "players": 8,
+      "rng": "logical-week.v2",
+      "operations": [
+        "create",
+        "schedule",
+        "week2",
+        "week3",
+        "submit",
+        "approve",
+        "draw",
+        "semis",
+        "final",
+        "confirm",
+        "publish",
+        "season-transition",
+        "reopen"
+      ]
+    },
+    "variant": "stock",
+    "ns": {
+      "create": 1821376000,
+      "schedule": 73858700,
+      "week2": 37488500,
+      "week3": 47258900,
+      "submit": 29808500,
+      "approve": 12603300,
+      "draw": 12239100,
+      "semis": 347215900,
+      "final": 203930700,
+      "confirm": 44290500,
+      "publish": 48012500,
+      "season-transition": 51824500,
+      "reopen": 186705000
+    },
+    "inclusive_ns": {
+      "pure": 4354100,
+      "source": 2296700,
+      "owner": 240000,
+      "players": 370300,
+      "k22": 2901900,
+      "receipts": 300400,
+      "bridge": 16232400
+    },
+    "calls": {
+      "pure": 10,
+      "source": 8,
+      "owner": 8,
+      "players": 8,
+      "k22": 8,
+      "receipts": 8,
+      "bridge": 8
+    },
+    "matches": 3,
+    "rallies": 139,
+    "head_root": "1c0fb6b3f0e1918930e71a926b1435f3d29b772a7493eaa6d0d061e576915d0d",
+    "ranking": "cf80cf1af9d10031135469bf9b52483d65b187b586f41cfca00b2e7347d0cb46",
+    "inputs": [
+      "8ea4e9e8bce31a3b61803f7fc458b0f2eba29e4d82c0a3284dd20e1f55210dc5",
+      "8ea4e9e8bce31a3b61803f7fc458b0f2eba29e4d82c0a3284dd20e1f55210dc5",
+      "f1a3219b97df94c0e7b5f741903b3847ef21f60943cdb15f35cd0f4f9d260134",
+      "f1a3219b97df94c0e7b5f741903b3847ef21f60943cdb15f35cd0f4f9d260134",
+      "670158af7f563134aa77751f5d8f435125af77d8ee0f50d142f229e2e5e71974",
+      "670158af7f563134aa77751f5d8f435125af77d8ee0f50d142f229e2e5e71974",
+      "fe0c3f002efeeea57f28935f65c6edc41d70882e70573e1336f769751cf75e3e",
+      "fe0c3f002efeeea57f28935f65c6edc41d70882e70573e1336f769751cf75e3e",
+      "49705530d65fa2faad13753fff5394fc60978c3e8c6b7ab796f11bb0e2437c6b",
+      "49705530d65fa2faad13753fff5394fc60978c3e8c6b7ab796f11bb0e2437c6b"
+    ]
+  },
+  "open": {
+    "case": {
+      "version": 1,
+      "seed": 802,
+      "weeks": 61,
+      "players": 1040,
+      "rng": "logical-week.v2",
+      "operations": [
+        "create",
+        "schedule",
+        "week2",
+        "reopen"
+      ]
+    },
+    "variant": "stock",
+    "ns": {
+      "create": 11713829500,
+      "schedule": 184400800,
+      "week2": 3199981100,
+      "reopen": 3058004600
+    },
+    "inclusive_ns": {
+      "pure": 63903400,
+      "source": 80000,
+      "owner": 1147400,
+      "players": 19352000,
+      "k22": 21034500,
+      "receipts": 64300,
+      "bridge": 244361200
+    },
+    "calls": {
+      "pure": 4,
+      "source": 2,
+      "owner": 2,
+      "players": 2,
+      "k22": 2,
+      "receipts": 2,
+      "bridge": 2
+    },
+    "matches": 0,
+    "rallies": 0,
+    "head_root": "1ee4b269f47146fedd358fdc24c5d2e31328e6e5c76da9bb3b60729146fa21f8",
+    "ranking": "c297746a2b302138574bbeb1389ebf4a56216dfa2c538aaa19f715bee010fc7c",
+    "inputs": [
+      "6ce56ffb533a192ab055b8c566ac6ea6a0a951468a27625ee0e7a377a945d9c9",
+      "6ce56ffb533a192ab055b8c566ac6ea6a0a951468a27625ee0e7a377a945d9c9",
+      "04998963404c6bb8b182160f40441e7c4cf488786324793e9bb0e72fa7d7cef3",
+      "04998963404c6bb8b182160f40441e7c4cf488786324793e9bb0e72fa7d7cef3"
+    ]
+  }
+}

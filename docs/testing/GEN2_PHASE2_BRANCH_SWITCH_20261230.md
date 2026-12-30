@@ -51,8 +51,6 @@ A Fork from 50 revisions back is created in 6 s and opened in 5 s. Going back th
 ## Limits
 
 - The first open of a career is not faster. `SQUASH_GEN2_WINDOW_READERS=1` helps there.
-- Another career, not another Branch, still opens from the beginning, now without the memory
-  of the one that was left.
 - Shortly after the start of a season the window is small and there is little to gain.
 - Each change leaves a small number of cyclic objects (the engine of the working mirror) until
   an ordinary close. Not measured, one engine is a few hundred objects.
@@ -71,3 +69,56 @@ outlived a Restore, events kept after a failed start, a failed background check)
 
 Repeat: `python tools/gen2_phase2/branch_switch.py PORT RUN BRANCH` against a running
 `serve-managed` with its own copy of a career.
+
+# Viewer pages and changes between careers
+
+**Viewer.** With the career open in the Admin on the same Branch and head, a public page is
+answered from it. Otherwise every page loaded the career from the beginning. That is the case
+when only the Viewer is used and when the Admin works on another Branch, because the Viewer
+always shows the first Branch.
+
+Now the last reader keeps its strictly decoded events for the next page of the same career, or
+for the Admin when it opens this career. An Admin on another Branch lends its events for one page.
+Kept are only the events, never a runtime, a connection or a file handle. The next command and an
+open Admin career end it, so it adds no memory to them. Which Branch and revision the Viewer may
+show is decided exactly as before, on every page.
+
+**Another career.** A closed career drops its references to itself, so it is gone before the next
+load. The collection before that load then no longer walks its history.
+
+Measured in the managed app over HTTP with `fast`, FAX S2 W18, order buuk, branch, branch, buuk on
+an otherwise idle 4-core Linux machine (`tools/gen2_phase2/viewer_pages.py`). Seconds; the pages
+had equal sizes.
+
+| | `buuk` | Branch | Branch | `buuk` |
+|---|---:|---:|---:|---:|
+| First page, no Admin | 42.1 | 44.1 | 44.2 | 44.1 |
+| Four more pages, no Admin | 46.4 to 47.3 | 6.1 to 6.4 | 6.1 to 6.2 | 50.7 to 56.8 |
+| Admin opens this career after them | 46.8 | 6.4 | 6.2 | 54.9 |
+| Two pages, Admin on a Fork | 45.8, 67.6 | 6.3, 6.1 | 6.0, 6.3 | 50.5, 67.0 |
+| Peak memory of the process | 5.9 GiB | 2.5 GiB | 2.5 GiB | 5.9 GiB |
+
+Two careers, the large one above and a new one at its first week, opened in turn:
+
+| | Branch | `buuk` | `buuk` | Branch |
+|---|---:|---:|---:|---:|
+| Large career, first open | 44.4 | 42.6 | 41.7 | 42.4 |
+| Small career | 1.9 | 6.3 | 8.3 | 1.9 |
+| Back to the large one | 41.9 | 50.6 | 49.8 | 41.3 |
+| Small career again | 1.9 | 13.5 | 11.7 | 1.8 |
+| Peak memory of the process | 2.3 GiB | 4.0 GiB | 4.0 GiB | 2.3 GiB |
+
+**What remains.** A load with lent events takes 6.1 s. The window is 1,336 MB of canonical text.
+Encoding every lent event again takes 2.9 s of processor time in the compiled writer (measured
+beside running tests), the running fingerprint 0.9 s, their comparison 0.1 s. Restore pays this
+twice, before and after its write. It could only go away by trusting the objects in memory without
+looking at them. That would be a change of trust and is not proposed. Moving the running
+fingerprint to a thread could save at most about 0.7 s, not tried.
+
+An independent review by a separate agent found no way to show other content. Its three small
+findings (memory held during an import, the heap after a page of an older revision, a read of a
+shared variable) are fixed.
+
+Tests: `test_viewer_pages_decode_the_same_events_once` in
+`tests/api/test_gen2_managed_branch_switch.py` (both trust modes, an older revision, a command,
+the Admin taking over, a Fork) and `tests/api/test_gen2_saved_reader.py`.

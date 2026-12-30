@@ -60,6 +60,10 @@ def observed(monkeypatch):
     monkeypatch.setattr(L5Runtime, "_load_head", observe_load)
     monkeypatch.setattr(strict_events, "events_of", observe_lend)
     monkeypatch.setattr(staging, "audit_checkpoint", observe_audit)
+    # Exercise the profile itself even in lanes that explicitly override it.
+    # Negative cases below name their own overrides.
+    monkeypatch.delenv("SQUASH_GEN2_CPP_CANONICAL", raising=False)
+    monkeypatch.delenv("SQUASH_GEN2_VERIFIED_HEADS", raising=False)
     monkeypatch.setenv("SQUASH_GEN2_PROFILE", "fast")
     return opens, loans, audits
 
@@ -68,11 +72,15 @@ def observed(monkeypatch):
     ("fast", "on"), ("fast", "off"), ("off", "on"), ("fast-verify", "verify"),
 ])
 def test_each_head_verified_and_only_fast_lends(cup, observed, monkeypatch, profile, writer):
-    if writer == "verify" and not _native():
-        pytest.skip("fast-verify requires the compiled writer")
     monkeypatch.setenv("SQUASH_GEN2_PROFILE", profile)
     monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", writer)
     raw, shared, preview = cup
+    if writer == "verify" and not _native():
+        # A Python-only installation must never silently downgrade verification.
+        with pytest.raises(RuntimeError, match="requires the compiled canonical writer"):
+            validate_archive_file(raw)
+        assert observed == ([], [], [])
+        return
     assert validate_archive_file(raw) == preview
     opens, loans, audits = observed
     branches = preview["branches"]
@@ -83,6 +91,18 @@ def test_each_head_verified_and_only_fast_lends(cup, observed, monkeypatch, prof
     assert len(loans) == (2 if enabled else 0)
     gc.collect()
     assert all(ref() is None for ref in loans)
+
+
+@pytest.mark.parametrize("heads", ["0", "verify", "stored"])
+def test_fast_never_lends_without_process_proofs(cup, observed, monkeypatch, heads):
+    monkeypatch.setenv("SQUASH_GEN2_VERIFIED_HEADS", heads)
+    raw, _, preview = cup
+    assert validate_archive_file(raw) == preview
+    branches = preview["branches"]
+    opens, loans, audits = observed
+    assert opens == [(branch["branch_id"], set()) for branch in branches]
+    assert audits == [branch["head_revision_id"] for branch in branches]
+    assert not loans
 
 
 @pytest.mark.parametrize("count", [1, 2])
@@ -138,8 +158,6 @@ def test_failed_operation_drops_loans_even_with_retained_error(cup, observed, tm
 
 
 def test_wrong_lent_model_must_be_decoded_again(cup, observed, monkeypatch):
-    if not _native():
-        pytest.skip("Only the native writer enables a loan")
     raw, shared, preview = cup
     take = staging._BranchEvents.take
     substituted = []
@@ -154,7 +172,13 @@ def test_wrong_lent_model_must_be_decoded_again(cup, observed, monkeypatch):
 
     monkeypatch.setattr(staging._BranchEvents, "take", mismatch)
     assert validate_archive_file(raw) == preview
+    opens, loans, audits = observed
+    if not _native():
+        # Without a writer there is no loan to substitute. Decode every event.
+        assert not substituted and not loans
+        assert opens == [(branch["branch_id"], set()) for branch in preview["branches"]]
+        assert audits == [branch["head_revision_id"] for branch in preview["branches"]]
+        return
     assert substituted == [shared]
-    opens, _, audits = observed
     assert shared not in opens[1][1] and shared in opens[2][1]
     assert len(audits) == 3

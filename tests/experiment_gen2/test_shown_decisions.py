@@ -100,6 +100,15 @@ def test_another_content_package_or_missing_row_is_never_answered_from_a_kept_on
         _overview(missing, "one", fingerprint="other")
 
 
+def test_a_decision_asked_only_for_its_closed_rows_is_not_decoded_until_its_lists_are_needed(decoded):
+    rt = _Runtime(window=[_row("one", _app("a"))])
+    for _ in range(2):
+        saved = shown_decisions.SavedDecisions(rt, _entry_of, "package")
+        assert saved("one", lists=False).lists is None and decoded == []
+        saved.keep()
+    assert saved("one").lists and saved("one", lists=False).lists and decoded == ["a"]
+
+
 def test_an_overview_keeps_only_the_decisions_it_used(decoded):
     rt = _Runtime(window=[_row("one", _app("a")), _row("two", _app("b"))])
     _overview(rt, "one", "two")

@@ -33,13 +33,13 @@ def closed_row(edition_id, applications):
 
 
 class Decision:
-    """The lists of one Saved decision, complete."""
+    """One Saved decision: its slot, its closed rows and, when asked for, its complete lists."""
 
-    def __init__(self, entry, applications):
+    def __init__(self, entry, applications=None):
         self.slot = [entry["week"], entry["ordinal"]]
         self.closed = [ClosedEntryList.model_validate(row) for row in entry["portfolio_result"].get("closed", ())]
-        self.lists = {}
-        for app in applications:
+        self.lists = None if applications is None else {}
+        for app in applications or ():
             self.lists.setdefault(app.edition_id, []).append(app)
 
     def row(self, edition_id):
@@ -50,10 +50,11 @@ class ShownDecision:
     """The same without the private columns. The identities are of the complete lists."""
 
     def __init__(self, decision):
-        self.slot, self.closed = decision.slot, decision.closed
-        self.rows = {name: decision.row(name) for name in decision.lists}
-        self.lists = {name: [ShownApplication(app.player_id, app.origin, app.status) for app in apps]
-                      for name, apps in decision.lists.items()}
+        self.slot, self.closed, self.lists = decision.slot, decision.closed, None
+        if decision.lists is not None:
+            self.rows = {name: decision.row(name) for name in decision.lists}
+            self.lists = {name: [ShownApplication(app.player_id, app.origin, app.status) for app in apps]
+                          for name, apps in decision.lists.items()}
 
     def row(self, edition_id):
         return self.rows.get(edition_id)
@@ -71,21 +72,22 @@ class SavedDecisions:
         self.known = kept if isinstance(kept, dict) else {}
         self.used = {}
 
-    def __call__(self, command):
-        if command in self.used:
+    def __call__(self, command, lists=True):
+        """One decision. A decision that only closed lists is asked for without its own ``lists``."""
+        if command in self.used and (self.used[command][2].lists is not None or not lists):
             return self.used[command][2]
         rt = self.rt
         signed = next((row for row in rt.signed.receipts if row.command_id == command), None)
         known = self.known.get(command)
-        if known is None or known[0] != self.fingerprint or not (
+        if known is None or known[0] != self.fingerprint or lists and known[2].lists is None or not (
                 rt.digest_of(signed) == known[1] if signed is not None
                 else history_lookup.reread_receipt(rt, command, known[1])):
             digest = None
             if signed is None:
                 digest, signed = rt.history_receipt_row(command)
             entry = self.entry_of(signed)
-            known = (self.fingerprint, digest or rt.digest_of(signed),
-                     ShownDecision(Decision(entry, entry_evidence.read_result(rt, entry).applications)))
+            known = (self.fingerprint, digest or rt.digest_of(signed), ShownDecision(Decision(
+                entry, entry_evidence.read_result(rt, entry).applications if lists else None)))
         self.used[command] = known
         return known[2]
 

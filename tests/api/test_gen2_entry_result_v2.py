@@ -247,6 +247,27 @@ def test_v2_public_lists_reject_missing_foreign_or_changed_closed_evidence(tmp_p
             a for a in result["applications"] if a["edition_id"] == A).update(priority=99))
         reject(consumed, lambda result: result.update(applications=[
             a for a in result["applications"] if a["edition_id"] != A]))
+
+        # Three receipts that agree about A having no list, while the last decision still carries one.
+        last = portfolio.key(7, "decide", 2)
+        of_a = [a for a in genuine(rt, consumed).result["entry"]["portfolio_result"]["applications"]
+                if a["edition_id"] == A]
+
+        def late(owner, command_id):
+            row = genuine(owner, command_id)
+            if command_id not in (consumed, closing, last):
+                return row
+            row = row.model_copy(deep=True)
+            result = row.result["entry"]["portfolio_result"]
+            rows = [a for a in result["applications"] if a["edition_id"] != A] + (of_a if command_id == last else [])
+            result.update(applications=sorted(rows, key=lambda a: (a["player_id"], a["edition_id"], a["origin"])))
+            if command_id == closing:
+                result["closed"].clear()
+            return row
+        monkeypatch.setattr(portfolio, "receipt", late)
+        with pytest.raises(G2IntegrityError, match="Closed Entry lists differ"):
+            portfolio.public_inspection(rt)
+        monkeypatch.setattr(portfolio, "receipt", genuine)
         assert portfolio.public_inspection(rt) == expected
 
     # Once A is past, the view no longer reads its list, but its own pages check the same evidence.
@@ -298,7 +319,7 @@ def test_v2_open_career_reads_each_shown_decision_once_and_still_refuses_a_damag
         assert portfolio.public_inspection(rt) == expected and decoded == []
         # The kept lists hold no private column, and another package never gets them.
         kept = [app for _, _, decision in rt.shown_applications.values()
-                for apps in decision.lists.values() for app in apps]
+                for apps in (decision.lists or {}).values() for app in apps]
         assert kept and {app._fields for app in kept} == {("player_id", "origin", "status")}
 
         # What was read before does not hide later damage of its archived row.

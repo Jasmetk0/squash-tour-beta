@@ -729,9 +729,11 @@ def inspect_saved_entries(rt, *, include_applications, editions=None, public_onl
         parsed = entry_evidence.read_result(rt, last)
         slot = [last["week"], last["ordinal"]]
         if include_applications:
-            def read(name):
-                entry = last if name == command else _entry(rt, pilot, name, portfolio_fingerprint=fingerprint)
-                return Decision(entry, (parsed if name == command else entry_evidence.read_result(rt, entry)).applications)
+            def read(name, lists=True):
+                if name == command:
+                    return Decision(last, parsed.applications)
+                entry = _entry(rt, pilot, name, portfolio_fingerprint=fingerprint)
+                return Decision(entry, entry_evidence.read_result(rt, entry).applications if lists else None)
 
             lists = _applications_by_edition(rt, pilot, command, read, shown)
     if include_applications and command is None and (archived := _root_main(rt, pilot)):
@@ -751,7 +753,7 @@ def inspect_saved_entries(rt, *, include_applications, editions=None, public_onl
             "draw_outcome": outcomes.get(spec.edition_id),
         })
     return SavedEntryInspection(
-        public={"edition_lists": rows, "saved_slot": slot},
+        public={"edition_lists": rows, "saved_slot": slot and list(slot)},
         portfolio_fingerprint=fingerprint, command=command, result=last, parsed=parsed, opening_ids=historical,
     )
 
@@ -770,7 +772,7 @@ def is_public(rt, spec, *, opening_ids=None):
 def _applications_by_edition(rt, pilot, last_command, read, shown):
     """The list of each shown Edition; one closed in the v2 result comes from its own decision.
 
-    ``read(command)`` gives one Saved decision, see ``shown_decisions``.
+    ``read(command, lists)`` gives one Saved decision, see ``shown_decisions``.
     """
     wanted = {spec.edition_id for spec in shown}
     last = read(last_command)
@@ -779,6 +781,8 @@ def _applications_by_edition(rt, pilot, last_command, read, shown):
         return lists
     rows = {}
     consumed, dropped = _closed_list_commands(pilot, last.slot[0])
+    if lists.keys() & set().union(*dropped.values()):
+        raise G2IntegrityError("Closed Entry lists differ from the decision that closed them")
     root_lists = {s.edition_id for s in shown if _closed_at_root(s) and s.edition_id not in lists}
     if root_lists:
         for app in _root_main(rt, pilot).applications():
@@ -787,12 +791,11 @@ def _applications_by_edition(rt, pilot, last_command, read, shown):
         rows.update((name, closed_row(name, lists.get(name))) for name in root_lists)
     for week, command in sorted(at for at in {*consumed, *dropped}
                                 if wanted & (consumed.get(at, set()) | dropped.get(at, set()))):
-        decision = last if command == last_command else read(command)
+        read_here = wanted & consumed.get((week, command), set())
+        decision = last if command == last_command else read(command, bool(read_here))
         # Lists dropped here were read from an earlier decision, so check them first.
         _check_closed_lists(decision.closed, dropped.get((week, command), set()), wanted, rows)
-        for name in wanted & consumed.get((week, command), set()) & decision.lists.keys():
-            if name in lists:
-                raise G2IntegrityError("A closed Entry list is still in a later decision")
+        for name in read_here & decision.lists.keys() if read_here else ():
             lists[name], rows[name] = decision.lists[name], decision.row(name)
     return lists
 

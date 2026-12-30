@@ -53,6 +53,7 @@ class PackWriter:
         self.pending = []
 
     def add(self, body, ref):
+        check(len(body) <= self.limit, "single frame exceeds segment capacity")
         if self.file and self.file.tell() + len(body) > self.limit:
             self.publish()
         if self.file is None:
@@ -180,6 +181,34 @@ class Store:
         self.hook("manifest")
         return delta
 
+    def _retry(self, command, parent, request, blobs, row):
+        if row[:2] != (parent, request):
+            raise Conflict("command reuse")
+        # A self-consistent file can still combine two requests into a single
+        # forged receipt. Reconstruct the exact delta independently of this DB.
+        trusted = self.pins
+        prior = set()
+        previous = EMPTY
+        for cmd, root, delta in self.db.execute("SELECT cmd,root,delta FROM commits ORDER BY seq"):
+            if cmd == command:
+                break
+            prior.update(key for key, _ in json.loads(delta))
+            previous = root
+        check(previous == parent, "retry parent")
+        pending = {key: value for key, value in blobs.items() if key not in prior}
+        with tempfile.TemporaryDirectory(prefix="x-retry-") as work:
+            with Store(work, width=self.width, codec=self.codec, segment_mib=self.limit >> 20) as ref:
+                expected = encode(ref._write(pending))
+        check(expected == row[3] and row[2] == receipt(command, parent, request, expected),
+              "retry request differs from stored delta")
+        # Inspect consistency, but do not grant trust to any subsequent commands.
+        self.verify(self.head())
+        for key in blobs:
+            check(self.get(key) == blobs[key], "retry bytes")
+        self.pins = trusted
+        self.db.rollback()
+        return row[2]
+
     def put(self, command, parent, blobs):
         check(type(command) is str and 0 < len(command) <= 256, "command")
         check(blobs and all(sha(value) == key for key, value in blobs.items()), "bad input digest")
@@ -190,22 +219,10 @@ class Store:
             row = self.db.execute("SELECT parent,request,root,delta FROM commits WHERE cmd=?",
                                   (command,)).fetchone()
             if row:
-                if row[:2] != (parent, request):
-                    raise Conflict("command reuse")
-                check(row[2] == receipt(command, parent, request, row[3]), "corrupt retry")
-                # A retry returns a historical receipt, never authority over later data.
-                # Self-consistency is useful for detecting torn writes only. Restore
-                # the caller's independent pins, even for an old idempotent retry.
-                trusted = self.pins
-                self.verify(self.head())
-                for key in blobs:
-                    check(self.get(key) == blobs[key], "retry bytes")
-                self.pins = trusted
-                self.db.rollback()
-                return row[2]
+                return self._retry(command, parent, request, blobs, row)
             if self.head() != parent:
                 raise Conflict("stale parent")
-            self.bind(parent)
+            self.verify(parent)
             delta = self._write(blobs)
             packed = encode(delta)
             check(len(packed) <= MAX_META, "oversize transaction")

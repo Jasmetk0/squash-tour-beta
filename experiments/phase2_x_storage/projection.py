@@ -126,6 +126,7 @@ def build(path: Path, views, store):
     with path.open("xb"):
         pass
     with closing(sqlite3.connect(path)) as db, db:
+        db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 4 << 20)
         db.execute("CREATE TABLE pages(k TEXT PRIMARY KEY, body BLOB NOT NULL) WITHOUT ROWID")
         for view in views:
             scope, rows = _checked_rows(view, store, slots)

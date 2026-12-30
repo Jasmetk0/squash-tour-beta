@@ -8,7 +8,7 @@ import os
 import zipfile
 from contextlib import closing
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Never
 
 from beta_engine.experiment_gen2.l5store import FORMAT_L5, XZ_MAGIC, L5Store
 from beta_engine.experiment_gen2.portable.blobs import iter_source_blobs
@@ -166,6 +166,12 @@ def _serialize_revisions(snapshot: SourceSnapshot) -> bytes:
     return buf.getvalue()
 
 
+def _raise_source_error(exc: PortableArchiveError) -> Never:
+    if exc.code == "hash_mismatch":
+        raise PortableArchiveError("corrupt_source_blob", str(exc)) from exc
+    raise exc
+
+
 def _verify_source_blob_inline(
     digest: str, raw_body: bytes, authenticated_blobs: frozenset[str], cancel_check: CancelCheck | None
 ) -> Literal["zlib", "xz"]:
@@ -174,9 +180,31 @@ def _verify_source_blob_inline(
     try:
         return verify_packed_blob(digest, raw_body, cancel_check=cancel_check)
     except PortableArchiveError as exc:
-        if exc.code != "hash_mismatch":
-            raise
-        raise PortableArchiveError("corrupt_source_blob", str(exc)) from exc
+        _raise_source_error(exc)
+
+
+def _source_body(digest: str, body: bytes | None) -> bytes:
+    if body is None:
+        fail("archive_too_large", f"Source blob {digest[:12]} exceeds the packed size limit")
+    if not isinstance(body, bytes):
+        fail("corrupt_source_blob", f"Source blob {digest[:12]} is not binary")
+    return body
+
+
+def read_verified_source_blob(store: L5Store, digest: str, *, cancel_check: CancelCheck | None) -> bytearray:
+    """Read one dependency with the ZIP writer's limits, cancellation and source diagnostics."""
+    from beta_engine.experiment_gen2.portable.packed_blob import (
+        decode_verified_packed_blob,
+    )
+
+    check_cancelled(cancel_check)
+    (_, body), = iter_source_blobs(store, (digest,), max_bytes=MAX_SINGLE_BLOB_BYTES)
+    try:
+        decoded = decode_verified_packed_blob(digest, _source_body(digest, body), cancel_check=cancel_check)
+    except PortableArchiveError as exc:
+        _raise_source_error(exc)
+    check_cancelled(cancel_check)
+    return decoded
 
 
 def _stream_blobs_into_zip(
@@ -197,8 +225,7 @@ def _stream_blobs_into_zip(
         check_cancelled(cancel_check)
         chunk = blob_digests[start : start + 256]
         for digest, body in iter_source_blobs(store, chunk, max_bytes=MAX_SINGLE_BLOB_BYTES):
-            if body is None:
-                fail("archive_too_large", f"Source blob {digest[:12]} exceeds the packed size limit")
+            body = _source_body(digest, body)
             codec = _verify_source_blob_inline(digest, body, authenticated, cancel_check)
             entry = write_zip_member(zf, f"blobs/{digest}", body, window=window)
             entries.append(entry)

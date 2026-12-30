@@ -544,7 +544,7 @@ def collect_compact_snapshot(
             if not isinstance(native_origin, dict) or "migrated_from" in facts:
                 fail("compact_snapshot_unsupported_schema", "Source branch lacks authenticated native_creation facts")
             _assert_compact_snapshot_compatible(store, head_header, native_origin)
-            require_compact_sporting_root(store, head_header, summary)
+            require_compact_sporting_root(store, head_header, summary, head_root=head_root, cancel_check=cancel_check)
 
             orig_info = extract_branch_info(src.primary_branch, target_branch, chain, role="selected")
             compact_rev_id, compact_root, compact_text, compact_header = _build_compact_header(

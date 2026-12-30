@@ -1,4 +1,4 @@
-"""Verify stored L5 blob contents without retaining their decoded text."""
+"""Stream L5 blob verification and optionally return a fully verified document."""
 
 from __future__ import annotations
 
@@ -54,9 +54,21 @@ def _check_end(chunks: Iterator[bytes | memoryview], unused_data: bytes) -> None
 def verify_packed_blob(
     digest: str, body: bytes, *, cancel_check: CancelCheck | None = None
 ) -> Literal["zlib", "xz"]:
+    return _verify_decoded(digest, _body_chunks(body), is_xz=body.startswith(XZ_MAGIC), cancel_check=cancel_check)
+
+
+def decode_verified_packed_blob(digest: str, body: bytes, *, cancel_check: CancelCheck | None) -> bytearray:
+    """Keep the buffer private until the complete stream, length, UTF-8 and digest have passed."""
+    decoded = bytearray()
+    _verify_decoded(
+        digest, _body_chunks(body), decoded_into=decoded, is_xz=body.startswith(XZ_MAGIC), cancel_check=cancel_check,
+    )
+    return decoded
+
+
+def _body_chunks(body: bytes) -> Iterator[memoryview]:
     view = memoryview(body)
-    chunks = (view[start : start + _BLOCK] for start in range(0, len(body), _BLOCK))
-    return _verify_decoded(digest, chunks, is_xz=body.startswith(XZ_MAGIC), cancel_check=cancel_check)
+    return (view[start : start + _BLOCK] for start in range(0, len(body), _BLOCK))
 
 
 def verify_packed_blob_stream(
@@ -76,6 +88,7 @@ def _verify_decoded(
     digest: str,
     chunks: Iterator[bytes | memoryview],
     *,
+    decoded_into: bytearray | None = None,
     is_xz: bool,
     cancel_check: CancelCheck | None,
 ) -> Literal["zlib", "xz"]:
@@ -89,6 +102,8 @@ def _verify_decoded(
             size += len(decoded)
             if size > MAX_BODY_BYTES:
                 fail("archive_too_large", f"Decoded blob {digest[:12]} exceeds the L5 body limit")
+            if decoded_into is not None:
+                decoded_into.extend(decoded)
             hasher.update(decoded)
             utf8.decode(decoded)
         utf8.decode(b"", final=True)

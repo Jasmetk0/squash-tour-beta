@@ -91,20 +91,38 @@ def test_restore_reopens_indirect_receipt_and_invalidates_review(tmp_path):
     assert sha256(source.read_bytes()).digest() == before
 
 
-def test_damaged_source_receipt_is_not_an_ancestry_refusal(tmp_path):
+@pytest.mark.parametrize("dependency", ["first", "root_tour"])
+@pytest.mark.parametrize("code", ["missing_dependency", "corrupt_source_blob"])
+def test_damaged_source_receipt_is_not_an_ancestry_refusal(tmp_path, dependency, code):
     source = tmp_path / "invalid.sqlite"
     run, base, pointer, steps = build(source, "ordinary")
     audit(source, run, pointer, steps)
+    review = portable.preview_compact_snapshot(source, branch_id=pointer)
     with opened(source, run, base, pointer) as rt:
         tour = rt.store.get_json(rt.header["components"]["calendar_tour_authority"])
-        digest, = tour["seqs"]["tour.receipts"]["window"]
+        first, = tour["seqs"]["tour.receipts"]["window"]
+        digest = first if dependency == "first" else tour["root_tour"]
     with closing(sqlite3.connect(source)) as db, db:
-        changed = db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (zlib.compress(b"{}"), digest))
+        if code == "missing_dependency":
+            changed = db.execute("DELETE FROM l5_blobs WHERE digest=?", (digest,))
+        else:
+            changed = db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (zlib.compress(b"{}"), digest))
         assert changed.rowcount == 1
     before = sha256(source.read_bytes()).digest()
     with pytest.raises(portable.PortableArchiveError, match=digest[:12]) as exc:
         portable.preview_compact_snapshot(source, branch_id=pointer)
-    assert exc.value.code == "invalid_source_lineage"
+    assert exc.value.code == code
+    assert sha256(source.read_bytes()).digest() == before
+    install = tmp_path / "install"
+    install.mkdir()
+    with pytest.raises(portable.PortableArchiveError, match=digest[:12]) as exporting:
+        portable.export_compact_snapshot(
+            source, install / "career.sqg2", branch_id=pointer,
+            expected_branch_heads=review["expected_branch_heads"],
+            expected_archive_digest=review["archive_digest"],
+        )
+    assert exporting.value.code == code
+    assert not list(install.iterdir())
     assert sha256(source.read_bytes()).digest() == before
 
 

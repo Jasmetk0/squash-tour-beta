@@ -1,23 +1,34 @@
 """Check the Saved dependency of the first native sporting command before Compact v1."""
 
+import json
+from types import SimpleNamespace
 from typing import Any
 
+from beta_engine.experiment_gen2.edition_drafts import transparent_sporting_root
 from beta_engine.experiment_gen2.l5store import ClosedSeq, L5Store
+from beta_engine.experiment_gen2.portable.container import read_verified_source_blob
 from beta_engine.experiment_gen2.portable.models import (
     HEX64_RE,
+    CancelCheck,
     PortableArchiveError,
+    check_cancelled,
     fail,
 )
 
 
 def require_compact_sporting_root(
     store: L5Store, head: dict[str, Any], summary: dict[str, Any],
+    *, head_root: str, cancel_check: CancelCheck | None,
 ) -> None:
     """Mirror the live receipt boundary of l5_unchanged_root on the selected sporting timeline."""
     def read(digest: str) -> dict[str, Any]:
         if not isinstance(digest, str) or not HEX64_RE.fullmatch(digest):
             raise ValueError("Invalid Tour blob reference")
-        return store.get_json(digest)
+        body = read_verified_source_blob(store, digest, cancel_check=cancel_check)
+        try:
+            return json.loads(body.decode("utf-8"))
+        except (ValueError, RecursionError) as exc:
+            raise PortableArchiveError("corrupt_source_blob", f"Invalid JSON in source blob {digest[:12]}") from exc
 
     try:
         facts = summary["facts"]
@@ -48,11 +59,22 @@ def require_compact_sporting_root(
                 raise ValueError("First sporting command lacks its Saved head")
             if actual == origin:
                 return
+            # Only a valid administrative prefix can explain a different first Saved head.
+            check_cancelled(cancel_check)
+            position = SimpleNamespace(
+                store=store, header=head, head_root=head_root, head_id=head["revision_id"],
+                run_id=head["run_id"], pointer_id=head["branch_id"],
+            )
+            if not transparent_sporting_root(position, actual_root=origin, first_saved_head=actual):
+                raise ValueError("First sporting command has no verified Saved predecessor")
+    except PortableArchiveError:
+        raise
     except (KeyError, TypeError, ValueError, RecursionError) as exc:
         raise PortableArchiveError("invalid_source_lineage", f"Invalid native sporting ancestry: {exc}") from exc
 
     # An indirect first command needs authenticated administrative revisions. With
     # no command yet, the next one would name the synthetic Compact base itself.
+    check_cancelled(cancel_check)
     fail(
         "compact_snapshot_requires_saved_ancestry",
         "Compact snapshot cannot preserve the Saved ancestry of the first sporting command. "

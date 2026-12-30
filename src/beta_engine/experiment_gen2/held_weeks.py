@@ -28,7 +28,7 @@ from beta_engine.experiment_gen2.l5store import digest_text
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 FLAG = "SQUASH_GEN2_HELD_WEEKS"
-_COMMAND = re.compile(rb'"command_id":"([^"\\]*)"')
+_COMMAND = b'"command_id":"'
 _BRANCH = re.compile(rb'\{"advance":\{"branch_id":"([^"\\]*)"')
 _TARGET = b'"target_week":'
 _WEEK = {"health_fingerprint", "health_history_fingerprint", "lifecycle_fingerprint", "schema_version"}
@@ -92,6 +92,20 @@ def _week(value):
     return RunWeekPosition.model_validate_json(json.dumps(value))
 
 
+def _commands(raw, end):
+    """The command of every accepted match. ``find`` is several times faster here than a pattern."""
+    found, at = [], raw.find(_COMMAND, 0, end)
+    while at >= 0:
+        start = at + len(_COMMAND)
+        stop = raw.find(b'"', start, end)
+        value = raw[start:stop]
+        if stop < 0 or b"\\" in value:
+            return ()  # an escaped name, the decoded slot tells it
+        found.append(value)
+        at = raw.find(_COMMAND, stop, end)
+    return found
+
+
 def _row_of_slot_text(raw):
     """``row_of`` a canonical slot without its matches, or None where only the decoded slot can tell."""
     from beta_engine.domain.tournaments.configured_qmain import CROSS_BINDING_SCHEMA
@@ -110,7 +124,7 @@ def _row_of_slot_text(raw):
         ids = sorted(item["match_id"] for item in rest["scheduled"])
     except (ValueError, KeyError, TypeError, IndexError):
         return None
-    commands = _COMMAND.findall(raw, 0, cut)
+    commands = _commands(raw, cut)
     if rest.get("walkovers") or rest.get("inherited_match_ids") or len(commands) != len(ids):
         return None
     keys = tuple(key for mid, command in zip(ids, commands, strict=True)
@@ -120,8 +134,9 @@ def _row_of_slot_text(raw):
 
 def _row_of_week_text(raw):
     """``row_of`` a canonical week without its players, or None where only the decoded week can tell."""
-    cut, branch = raw.rfind(_TARGET), _BRANCH.match(raw)
-    if cut < 0 or branch is None:
+    branch = _BRANCH.match(raw)
+    cut = -1 if branch is None else raw.rfind(_TARGET)
+    if cut < 0:
         return None
     text = "{" + raw[cut:].decode()
     try:

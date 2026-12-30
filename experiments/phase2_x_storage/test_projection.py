@@ -6,7 +6,8 @@ import sqlite3
 import pytest
 
 from experiments.phase2_x_storage.projection import (
-    PAGE, Reader, Row, Scope, _checked_rows, _publish, build,
+    FORMAT, PAGE, SHARD_BYTES, TREE_FORMAT, Reader, Row, Scope, _checked_rows,
+    _encode, _publish, _read, build,
 )
 
 
@@ -20,6 +21,7 @@ ROWS = [
 
 def _index(path, views):
     with closing(sqlite3.connect(path)) as db, db:
+        db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 4 << 20)
         db.execute("CREATE TABLE pages(k TEXT PRIMARY KEY, body BLOB NOT NULL) WITHOUT ROWID")
         return [_publish(db, scope, rows) for scope, rows in views]
 
@@ -156,3 +158,74 @@ def test_fresh_build_preserves_existing_file_and_reads_real_empty_index(tmp_path
         build(path, [_view([])], None)
     with closing(Reader(path, pins[BASE])) as reader:
         assert reader.page(BASE) == []
+
+
+def _wide(n):
+    return [ROWS[0]._replace(mid=f"{i:064d}", slot=1 + i // 4) for i in range(n)]
+
+
+def test_small_directory_keeps_single_lookup_and_format(tmp_path):
+    path = tmp_path / "small"
+    rows = _wide(40)
+    pin, = _index(path, [(BASE, rows)])
+    with closing(Reader(path, pin)) as reader:
+        version, _, directory = _read(reader.db, pin)
+        assert version == FORMAT and isinstance(directory, dict)
+        queries = []
+        reader.db.set_trace_callback(queries.append)
+        assert reader.page(BASE, group="match", key=rows[-1].mid) == rows[-1:]
+        assert len(queries) == 2  # unsharded directory and one row page
+
+
+def test_25k_distinct_ids_exceed_old_limit_and_query_only_selected_paths(tmp_path):
+    # 25k synthetic rows, two constant players, one edition. A lower bound on
+    # the old directory needs no allocation of that entire JSON object.
+    path = tmp_path / "large"
+    rows = _wide(25_000)
+    match_entry = len(_encode({"match:" + rows[0].mid: ["a" * 64]})) - 2
+    # Four posting lists (all, two players and one edition), omit separators.
+    assert len(rows) * match_entry + 4 * (len(rows) // PAGE) * 64 > 4 << 20
+    pin, = _index(path, [(BASE, rows)])
+    with closing(Reader(path, pin)) as reader:
+        version, _, (depth, _) = _read(reader.db, pin)
+        assert version == TREE_FORMAT and depth >= 3
+        assert reader.db.execute("SELECT max(length(body)) FROM pages").fetchone()[0] <= SHARD_BYTES
+        queries = []
+        reader.db.set_trace_callback(queries.append)
+        offset = len(rows) // 2 + 1
+        assert reader.page(BASE, offset=offset) == rows[offset:offset + PAGE]
+        assert len(queries) <= 1 + 2 * depth + 2  # root, two descents and two row pages
+        for i in (0, 100, offset, len(rows) - 1):
+            assert reader.page(BASE, group="match", key=rows[i].mid) == [rows[i]]
+        assert reader.page(BASE, group="match", key=rows[0].mid + "x") == []
+        assert reader.page(BASE, group="player", key="unknown") == []
+        assert reader.page(BASE, group="edition", key=rows[0].edition, offset=len(rows)) == []
+        assert reader.page(BASE, through=(0, 4, 1)) == rows[:4]
+        with pytest.raises(ValueError, match="unavailable"):
+            reader.details(BASE, None, [rows[0].mid, "missing"])
+        with pytest.raises(ValueError, match="detached"):
+            reader.page(BASE._replace(root="stale"), group="player", key="absent")
+
+
+@pytest.mark.parametrize("damage", ["delete", "truncate", "substitute"])
+def test_missing_or_changed_shard_never_proves_absence(tmp_path, damage):
+    path = tmp_path / "shard"
+    rows = _wide(400)
+    pin, = _index(path, [(BASE, rows)])
+    with closing(sqlite3.connect(path)) as db, db:
+        _, _, (depth, root) = _read(db, pin)
+        assert depth == 2
+        children = _read(db, root)
+        # The last leaf contains the player postings and the predecessor
+        # for a missing key above them.
+        key = children[-1][1]
+        if damage == "delete":
+            db.execute("DELETE FROM pages WHERE k=?", (key,))
+        else:
+            data = b"[]" if damage == "truncate" else _encode(_read(db, children[0][1]))
+            db.execute("UPDATE pages SET body=? WHERE k=?", (data, key))
+    with closing(Reader(path, pin)) as reader:
+        assert reader.page(BASE) == rows[:PAGE]
+        for name in (rows[0].left, "zz-unknown"):
+            with pytest.raises(ValueError, match="corrupt"):
+                reader.page(BASE, group="player", key=name, offset=len(rows) - PAGE)

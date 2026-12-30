@@ -5,17 +5,22 @@ Saved selection. A local pin comes from rebuilding against those scans. Never
 load a pin from the index. This has no Viewer publication or H2H semantics.
 """
 
+from bisect import bisect_right
 from collections import defaultdict
 from contextlib import closing
 from hashlib import sha256
 from itertools import islice
 import json
+from operator import itemgetter
 from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
 PAGE = 8  # Small enough to cross several pages in the 40-match career.
 FORMAT = "x.saved-accepted.v1"
+TREE_FORMAT = "x.saved-accepted.sharded.v1"
+SMALL_ROWS = 128
+SHARD_BYTES = 16 << 10
 
 
 class Scope(NamedTuple):
@@ -105,6 +110,33 @@ def _put(db, value):
     return key
 
 
+def _postings(db, groups):
+    # Split long lists as well as many short ones. A single "all" list could
+    # itself exceed the SQLite read ceiling as the history grows.
+    for key in sorted(groups):
+        rows = groups[key]
+        for i in range(0, len(rows), PAGE):
+            yield [[key, i // PAGE], _put(db, rows[i:i + PAGE])]
+
+
+def _shards(db, entries):
+    """Return each child's inclusive lower bound and digest in key order."""
+    parents, block = [], []
+    size = 2
+    for entry in entries:
+        added = len(_encode(entry)) + 1
+        # Two entries must always fit together so each upper level shrinks.
+        _require(added <= (SHARD_BYTES - 2) // 2, "oversized directory key")
+        if size + added > SHARD_BYTES:
+            parents.append([block[0][0], _put(db, block)])
+            block, size = [], 2
+        block.append(entry)
+        size += added
+    if block:
+        parents.append([block[0][0], _put(db, block)])
+    return parents
+
+
 def _publish(db, scope, rows):
     groups = defaultdict(list)
     for row in rows:
@@ -113,6 +145,13 @@ def _publish(db, scope, rows):
             groups[key].append(row)
     # The directory covers even the absence of an entire player or edition.
     # Position and order are committed by the list of page hashes per key.
+    if len(rows) > SMALL_ROWS:
+        parents = _shards(db, _postings(db, groups))
+        depth = 1
+        while len(parents) > 1:
+            parents = _shards(db, parents)
+            depth += 1
+        return _put(db, [TREE_FORMAT, scope, [depth, parents[0][1]]])
     directory = {
         key: [_put(db, group[i:i + PAGE]) for i in range(0, len(group), PAGE)]
         for key, group in groups.items()
@@ -142,6 +181,41 @@ def _read(db, key):
     return json.loads(row[0])
 
 
+class _ShardedDirectory:
+    """One query's authenticated descent. Cache only nodes visited in this call."""
+
+    def __init__(self, db, depth, root):
+        self.db, self.depth, self.root = db, depth, root
+        self.nodes = {}
+
+    def lookup(self, key, ordinal):
+        target = [key, ordinal]
+        digest = self.root
+        for _ in range(self.depth):
+            if digest not in self.nodes:
+                self.nodes[digest] = _read(self.db, digest)
+            node = self.nodes[digest]
+            i = bisect_right(node, target, key=itemgetter(0)) - 1
+            if i < 0:
+                return None
+            lower, digest = node[i]
+        # The authenticated predecessor proves absence. A missing referenced
+        # child instead raises in _read and cannot manufacture an empty result.
+        return digest if lower == target else None
+
+
+def _keys(directory, key, start, count):
+    if isinstance(directory, dict):
+        return directory.get(key, ())[start:start + count]
+    result = []
+    for ordinal in range(start, start + count):
+        digest = directory.lookup(key, ordinal)
+        if digest is None:
+            break
+        result.append(digest)
+    return result
+
+
 class Reader:
     """Open against an external pin. Supply the intended Saved scope on every read."""
 
@@ -157,10 +231,13 @@ class Reader:
 
     def _directory(self, scope, through):
         version, bound, directory = _read(self.db, self.pin)
-        _require(version == FORMAT and _encode(bound) == _encode(scope), "detached Saved selection")
+        _require(version in (FORMAT, TREE_FORMAT) and _encode(bound) == _encode(scope),
+                 "detached Saved selection")
         if through is not None:
             _require(len(through) == 3 and all(type(n) is int and n >= 0 for n in through)
                      and tuple(through[:2]) <= scope[-2:], "invalid cut")
+        if version == TREE_FORMAT:
+            return _ShardedDirectory(self.db, *directory)
         return directory
 
     def page(self, scope, *, group="all", key=None, through=None, offset=0, limit=PAGE):
@@ -171,11 +248,12 @@ class Reader:
                  group in ("player", "edition", "match") and isinstance(key, str) and key,
                  "invalid filter")
         directory = self._directory(scope, through)
-        keys = directory.get(group if key is None else group + ":" + key, ())
         start, skip = divmod(offset, PAGE)
+        keys = _keys(directory, group if key is None else group + ":" + key, start,
+                     1 if skip + limit <= PAGE else 2)
         result = []
         # An inclusive time cut always selects a prefix, so offsets stay valid.
-        for digest in keys[start:start + 2]:
+        for digest in keys:
             for values in _read(self.db, digest)[skip:]:
                 row = Row(*values)
                 if through is not None and row[:3] > tuple(through):
@@ -194,7 +272,7 @@ class Reader:
         directory = self._directory(scope, through)
         selected = []
         for mid in ids:
-            keys = directory.get("match:" + mid, ())
+            keys = _keys(directory, "match:" + mid, 0, 1)
             _require(len(keys) == 1, "unavailable Saved match")
             values, = _read(self.db, keys[0])
             row = Row(*values)

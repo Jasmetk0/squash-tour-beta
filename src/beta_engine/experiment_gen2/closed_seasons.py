@@ -30,6 +30,7 @@ from beta_engine.experiment_gen2.edition_inspection import (
     _project_tail,
     _Projection,
     _read,
+    _row,
     _scan,
     sporting_scope,
 )
@@ -276,6 +277,26 @@ class ClosedSeasons(EditionInspection):
     def __init__(self):
         super().__init__()
         self.catalog = {}  # edition ID: (authority digest, public row), in closing order
+        self.offered = []  # (authority, projection) of Editions that just left the live Tour
+
+    def offer(self, authority, projection):
+        """The projection that the last overview made from the live objects of one Edition."""
+        self.offered.append((authority, projection))
+
+    def _adopt(self, runtime, catalog):
+        """Rows of offered Editions that this very career has just closed.
+
+        The closed authority names the exact fingerprint of the matches, which
+        the projection was checked against. So an equal digest means an equal
+        row, and the Edition is not decoded from the archive once more.
+        """
+        rows = {}
+        for authority, (evidence, results) in self.offered:
+            eid = authority.edition.edition_id
+            if (authority.result_confirmed and eid in catalog and eid not in self.catalog
+                    and runtime.digest_of(authority) == catalog[eid][0]):
+                rows[eid] = _row(evidence, results)
+        return rows
 
     def _read_catalog(self, runtime, editions, known):
         catalog = dict(known)
@@ -289,6 +310,12 @@ class ClosedSeasons(EditionInspection):
 
     def _synchronize(self, runtime, version):
         """Follow the closed directories. Rows survive only an append by this Admin."""
+        try:
+            self._follow(runtime, version)
+        finally:
+            self.offered = []  # only the overview that no longer showed them may adopt them
+
+    def _follow(self, runtime, version):
         same = self._same_source(runtime, version)
         if (same and runtime.closed["tour.editions"].base == len(self.editions)
                 and runtime.closed["cp.events"].base == len(self.events)):
@@ -297,7 +324,8 @@ class ClosedSeasons(EditionInspection):
         events = _directory(runtime, "cp.events")
         extends = same and self._extends(editions, events)
         catalog = self._read_catalog(runtime, editions, self.catalog if extends else {})
-        self.install(runtime, version, editions, events, self.rows if extends else {})
+        rows = {**self.rows, **self._adopt(runtime, catalog)} if extends else {}
+        self.install(runtime, version, editions, events, rows)
         self.catalog = catalog
 
     def _season(self, season_index):

@@ -304,7 +304,8 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
     branch_path = f"/admin/runs/{run_id}/branches/{branch_id}"
     prefix = branch_path + "/calendar-tour"
 
-    live_evidence = LiveEvidence()
+    live_evidence = LiveEvidence(
+        (lambda *closed: app.state.edition_history.offer(*closed)) if on_demand else None)
 
     def inspection(runtime):
         runtime._check_head()

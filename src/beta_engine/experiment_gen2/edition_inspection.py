@@ -173,6 +173,10 @@ def _identities(runtime, authorities):
     return ids
 
 
+def _row(evidence, results):
+    return json.dumps(evidence, separators=(",", ":"), ensure_ascii=False), results
+
+
 class _Projection:
     """Collect only compact evidence. Leave the slot and match models in their week."""
 
@@ -194,7 +198,7 @@ class _Projection:
         if not authority.result_confirmed or authority.edition.edition_id != eid:
             raise G2IntegrityError("Closed Edition is not confirmed or has a different identity")
         evidence, results = project_edition(authority, event, slots)
-        self.rows[eid] = (json.dumps(evidence, separators=(",", ":"), ensure_ascii=False), results)
+        self.rows[eid] = _row(evidence, results)
 
     def finish(self):
         # The last open Edition may keep already confirmed matches in the active window.

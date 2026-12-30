@@ -70,9 +70,13 @@ class LiveEvidence:
     Edition. It is used only for an equal authority and event, whose frozen
     matches are normally the very same objects, and for the same slots, to
     which later ones may have been added.
+
+    ``released`` is told the last authority and projection of each Edition that
+    an overview no longer shows, normally because its week has closed.
     """
 
-    def __init__(self):
+    def __init__(self, released=None):
+        self._released = released
         self._known = {}
         self._seen = {}
 
@@ -82,11 +86,15 @@ class LiveEvidence:
         if not (known is not None and len(known[2]) <= len(slots) and all(a is b for a, b in zip(known[2], slots))
                 and _unconfirmed(known[0]) == _unconfirmed(authority) and known[1] == event):
             known = authority, event, slots, project_edition(authority, event, slots)
-        self._seen[eid] = known
+        self._seen[eid] = authority, *known[1:]
         return known[3]
 
     def finish(self):
         """End one overview. Editions it did not show are released."""
+        if self._released is not None:
+            for eid in self._known.keys() - self._seen.keys():
+                authority, _, _, projection = self._known[eid]
+                self._released(authority, projection)
         self._known, self._seen = self._seen, {}
 
 

@@ -4,7 +4,7 @@ import {Link} from 'react-router-dom'
 import {newCommandId} from '../../admin/branchSimulation'
 import type {TourAction, TourCommand, TourPreview, TourResult, TourRoundSlot, TourView} from '../../api/calendarTour'
 import {
-  atpSeasonId, importedProfileFor, IMPORTED_NATIVE_PROFILE_ID, isFaxReference, managedBranchPage, type PortableArchivesCapability, type TourProfile,
+  atpSeasonId, isW52Season, importedProfileFor, IMPORTED_NATIVE_PROFILE_ID, isFaxReference, managedBranchPage, type PortableArchivesCapability, type TourProfile,
 } from '../../api/gen2Managed'
 import {inspectManagedDraftPromotionStatus} from '../../api/gen2ManagedDraftPromotion'
 import {isATPTemplateSlot} from '../../api/gen2ATPFinals'
@@ -151,9 +151,10 @@ function TourInspection({view, profile, finished, cs, names}: {
   </>
 }
 
-export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Profile, portable, openingStatus, directory, onBranchesChanged}: {
+export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Profile, chronologicalProfile, portable, openingStatus, directory, onBranchesChanged}: {
   run: string; branch: string; profile: TourProfile; openingStatus?: boolean; directory?: ManagedBranchDirectory
   w52Profile?: TourProfile
+  chronologicalProfile?: TourProfile
   portable?: {primaryBranchId:string; capability:PortableArchivesCapability}
   onBranchesChanged?: (directory: ManagedBranchDirectory) => void
 }): JSX.Element {
@@ -174,14 +175,17 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
   const view = current?.view
   const state = view?.state
   const imported = catalogueProfile.id === IMPORTED_NATIVE_PROFILE_ID
-  const binding = imported || catalogueProfile.id === atpSeasonId ? current?.importedW52 : undefined
+  const provenance = imported || isW52Season(catalogueProfile.id) ? current?.importedW52 : undefined
+  const binding = typeof provenance === 'object' ? provenance.status : provenance
+  const requiredId = typeof provenance === 'object' ? provenance.profileId : atpSeasonId
+  const reviewed = typeof provenance === 'object' ? chronologicalProfile : w52Profile
   const unreviewed = binding === 'unreviewed_generation'
   const fallback = unreviewed ? importedProfileFor(IMPORTED_NATIVE_PROFILE_ID) : undefined
   const template = imported && binding === 'ready' ? current?.templateProfile : undefined
   const profile = template ?? (fallback?.kind === 'tour' ? fallback
-    : binding === 'ready' && !current?.templateProfile && w52Profile?.id === atpSeasonId ? w52Profile : catalogueProfile)
-  const unresolved = binding === 'saved_ancestry_required' || (binding === 'ready' && !template && profile.id !== atpSeasonId)
-  const requireHistory = profile.id === atpSeasonId || Boolean(binding)
+    : binding === 'ready' && !current?.templateProfile && reviewed?.id === requiredId ? reviewed : catalogueProfile)
+  const unresolved = binding === 'saved_ancestry_required' || (binding === 'ready' && !template && profile.id !== requiredId)
+  const requireHistory = isW52Season(profile.id) || Boolean(binding)
   const forkOpen = Boolean(fork)
   const duplicateForkName = Boolean(fork && directory?.branches.some(row => row.display_name === fork.name.trim()))
   const mayReviewFork = Boolean(directory && fork && fork.name.trim() && !duplicateForkName)

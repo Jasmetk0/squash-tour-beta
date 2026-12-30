@@ -1,7 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
 
 import {readW52Review, runWeek} from './gen2W52Review'
-import {atpSeasonId, managedCapability, readImportedW52, readW52Season} from './gen2Managed'
+import {atpSeasonId, chronologicalSeasonId, managedCapability, readImportedW52, readW52Season} from './gen2Managed'
 
 const ids = [
   'synthetic-large-0-1', 'synthetic-padded-0', 'synthetic-large-0-2', 'synthetic-large-0-3', 'synthetic-large-0-4',
@@ -17,6 +17,9 @@ const fixture = {
   auto_entry: true, entry_portfolio: true,
   edition_portfolio: ids.map((edition_id, index) => ({edition_id, label: labels[index]})),
 }
+
+const ordered = {...fixture, id: chronologicalSeasonId,
+  source_fingerprint: '06338953e9ffcf1b40f263d6e1973e108953a22560e4224fcc9edf2e031696d4'}
 
 describe('server-owned synthetic W52 package', () => {
   it('only enables automatic Entry for the exact portfolio', () => {
@@ -46,6 +49,16 @@ describe('W52 controls for imported careers', () => {
     source_fingerprint:fixture.source_fingerprint, status:'ready'}
   const calendar = {schema_version:'run_calendar.v1', weeks_per_year:52, season_start_year_week:1,
     start_year:2030, season_count:3}
+  it('binds renamed careers to their own archive order and rejects crossed pins', () => {
+    const next = {...binding, profile_id: ordered.id, source_fingerprint: ordered.source_fingerprint}
+    expect(readImportedW52(next, calendar, [])).toEqual({status: 'ready', profileId: ordered.id})
+    expect(readImportedW52({...next, status: 'unreviewed_generation'}, calendar, [])).toBe('unreviewed_generation')
+    for (const [profile, other] of [[fixture, ordered], [ordered, fixture]]) {
+      expect(() => readW52Season({...profile, source_fingerprint: other.source_fingerprint})).toThrow()
+      expect(() => readImportedW52({...binding, profile_id: profile.id,
+        source_fingerprint: other.source_fingerprint}, calendar, ids)).toThrow()
+    }
+  })
   it('distinguishes an empty schedule, an absent binding, and a Compact base', () => {
     expect(readImportedW52(binding, calendar, [])).toBe('ready')
     expect(readImportedW52(undefined, calendar, ids)).toBeUndefined()
@@ -157,6 +170,17 @@ describe('optional W52 discovery', () => {
     expect(get).toHaveBeenCalledTimes(1)
   })
 
+  it.each([true, false])('appends the advertised option only from its own endpoint (crossed=%s)', crossed => {
+    const get = vi.fn().mockResolvedValueOnce(Response.json({
+      enabled: true, profiles: [manual, portfolio], w52_chronological_profile: ordered.id,
+    })).mockResolvedValueOnce(Response.json(fixture)).mockResolvedValueOnce(Response.json(crossed ? fixture : ordered))
+    vi.stubGlobal('fetch', get)
+    return managedCapability().then(result => {
+      expect(get.mock.calls[2][0]).toBe('/admin/gen2/profiles/' + ordered.id)
+      expect(result?.profiles.map(p => p.id)).toEqual([manual.id, portfolio.id, fixture.id, ...(crossed ? [] : [ordered.id])])
+    })
+  })
+
   it('appends the pinned synthetic trial after the original options', async () => {
     serve(Response.json(fixture))
     expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1', portfolio.id, atpSeasonId])
@@ -179,6 +203,16 @@ function calendar() {
 }
 
 describe('W52 calendar in the creation review', () => {
+  it('binds renamed careers to their own archive order and rejects crossed pins', () => {
+    const next = {...binding, profile_id: ordered.id, source_fingerprint: ordered.source_fingerprint}
+    expect(readImportedW52(next, calendar, [])).toEqual({status: 'ready', profileId: ordered.id})
+    expect(readImportedW52({...next, status: 'unreviewed_generation'}, calendar, [])).toBe('unreviewed_generation')
+    for (const [profile, other] of [[fixture, ordered], [ordered, fixture]]) {
+      expect(() => readW52Season({...profile, source_fingerprint: other.source_fingerprint})).toThrow()
+      expect(() => readImportedW52({...binding, profile_id: profile.id,
+        source_fingerprint: other.source_fingerprint}, calendar, ids)).toThrow()
+    }
+  })
   it('distinguishes prior-season entry, Q and a Main that ends in W52', () => {
     const rows = readW52Season(calendar()).w52Review!
     expect(runWeek(rows[5].main_open)).toBe('S1 W51')
@@ -215,6 +249,16 @@ function reviewed() {
 }
 
 describe('frozen W52 sporting rules', () => {
+  it('binds renamed careers to their own archive order and rejects crossed pins', () => {
+    const next = {...binding, profile_id: ordered.id, source_fingerprint: ordered.source_fingerprint}
+    expect(readImportedW52(next, calendar, [])).toEqual({status: 'ready', profileId: ordered.id})
+    expect(readImportedW52({...next, status: 'unreviewed_generation'}, calendar, [])).toBe('unreviewed_generation')
+    for (const [profile, other] of [[fixture, ordered], [ordered, fixture]]) {
+      expect(() => readW52Season({...profile, source_fingerprint: other.source_fingerprint})).toThrow()
+      expect(() => readImportedW52({...binding, profile_id: profile.id,
+        source_fingerprint: other.source_fingerprint}, calendar, ids)).toThrow()
+    }
+  })
   it('distinguishes padded fields and the S2 award revision', () => {
     const rows = readW52Season(reviewed()).w52Review!
     expect(rows[1].rules).toMatchObject({main_byes: 2, main_wc: 0})

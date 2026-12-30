@@ -6,7 +6,7 @@ import { Link, useParams } from 'react-router-dom'
 import {
   cancelManagedRunReservation, confirmManagedRun, importedProfileFor, listManagedPending, listManagedRuns, managedBranchPage, managedCapability,
   managedCapabilityKey, managedPage, managedPendingKey, managedRunsKey, previewManagedRun,
-  atpSeasonId, isFaxReference, isManagedPlanKey, managedPlanProfile, managedExistingPortfolioProfile, managedPortfolioProfileId,
+  atpSeasonId, chronologicalSeasonId, isW52Season, isFaxReference, isManagedPlanKey, managedPlanProfile, managedExistingPortfolioProfile, managedPortfolioProfileId,
   type CreateConfirm, type ManagedProfile, type ManagedRun,
 } from '../../api/gen2Managed'
 import {inspectManagedBranches, managedBranchesKey} from '../../api/gen2ManagedFork'
@@ -122,7 +122,8 @@ function CreateCareer({profiles, authoring, created}: {profiles: ManagedProfile[
         {!profile && !editingPlan && profileId && <option value={profileId} disabled>{reviewedProfile?.label
           ?? (cs ? 'Konfigurace není dostupná' : 'Configuration unavailable')}</option>}
         {profiles.map(item => <option value={item.id} key={item.id}>
-          {cs && item.id === atpSeasonId ? 'ATP Earth · W52 · 2 syntetické sezóny' : item.label}
+          {cs && item.id === atpSeasonId ? 'ATP Earth · W52 · 2 syntetické sezóny'
+            : cs && item.id === chronologicalSeasonId ? 'ATP Earth · W52 · 2 syntetické sezóny (chronologicky)' : item.label}
         </option>)}
         {authoring && <option value={plannerId}>{cs ? 'Sestavit ověřený kalendář' : 'Compose a reviewed calendar'}</option>}
       </select>
@@ -161,11 +162,14 @@ function CreateCareer({profiles, authoring, created}: {profiles: ManagedProfile[
           : cs ? 'Izolovaná syntetická konfigurace, nikoliv historický balíček.' : 'Isolated synthetic configuration, not a historical package.'}</p>
         : <p>{cs ? 'Požadavek nelze zopakovat, dokud není tato konfigurace dostupná.'
           : 'This request cannot be retried while its configuration is unavailable.'}</p>}
-      {reviewedProfile?.kind === 'tour' && reviewedProfile.id === atpSeasonId && <section>
+      {reviewedProfile?.kind === 'tour' && isW52Season(reviewedProfile.id) && <section>
         <h3>{cs ? 'Dvě sezóny po 52 týdnech' : 'Two 52-week seasons'}</h3>
         <p>{cs
           ? '592 hráčů, 8 velkých pavouků a 2 menší turnaje. V kvalifikaci posledního velkého turnaje je 192 míst. Třetí sezóna začíná bez dalších naplánovaných turnajů.'
           : '592 players, 8 large draws and 2 smaller events. The final large qualifier has 192 places. Season 3 opens with no further events scheduled.'}</p>
+        {reviewedProfile.id === chronologicalSeasonId && <p>{cs
+          ? 'Dohrané turnaje se archivují v pořadí podle termínu. Tato volba zakládá samostatnou kariéru s vlastním losem.'
+          : 'Completed events are archived in calendar order. This option starts a separate career with its own draws.'}</p>}
         <details>
           <summary>{cs ? 'Termíny kvalifikací a velikosti hlavních pavouků' : 'Qualification weeks and Main draw sizes'}</summary>
           <ol>{reviewedProfile.entryPortfolio?.map((item, index) => {
@@ -322,6 +326,7 @@ export function ManagedGen2CareerPage(): JSX.Element {
     enabled:enabled && !listed && exactKey === managedPortfolioProfileId,
     queryFn:({signal}) => managedExistingPortfolioProfile(signal),retry:false})
   const profile = listed ?? exact.data ?? (exactKey === managedPortfolioProfileId ? existingPortfolio.data : importedProfileFor(exactKey))
+  const chronologicalProfile = capability.data?.profiles.find(item => item.id === chronologicalSeasonId)
   const w52Profile = capability.data?.profiles.find(item => item.id === atpSeasonId)
   const tour = profile?.kind === 'tour' && career?.branch_id
   const manualBranchHistory = profile?.kind === 'manual' && capability.data?.manual_history === true
@@ -383,6 +388,7 @@ export function ManagedGen2CareerPage(): JSX.Element {
     {career?.branch_id && nativeBranchId && mayOpen && profile?.kind === 'tour'
       && <ManagedTourCareer key={JSON.stringify([career.run_id,nativeBranchId,profile.id])}
         run={career.run_id} branch={nativeBranchId} profile={profile}
+        chronologicalProfile={chronologicalProfile?.kind === 'tour' ? chronologicalProfile : undefined}
         w52Profile={w52Profile?.kind === 'tour' ? w52Profile : undefined}
         portable={capability.data?.portable_archives && {
           primaryBranchId:career.branch_id, capability:capability.data.portable_archives,

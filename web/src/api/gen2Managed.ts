@@ -97,30 +97,44 @@ export const managedRunsKey = ['managed-gen2-runs'] as const
 export const managedPendingKey = ['managed-gen2-pending-creation'] as const
 
 export const atpSeasonId = 'synthetic-w52-atp-two-seasons-v1'
+export const chronologicalSeasonId = 'synthetic-w52-atp-two-seasons-chronological-v1'
+const chronologicalSource = '06338953e9ffcf1b40f263d6e1973e108953a22560e4224fcc9edf2e031696d4'
 const atpSource = '6daba78f03543e241799c58c0058cf25df75461c30cabf286620c6213f667b77'
 const atpEditions = [0, 1].flatMap(s => [
   `synthetic-large-${s}-1`, `synthetic-padded-${s}`, ...[2, 3, 4].map(n => `synthetic-large-${s}-${n}`),
 ])
 
-export type ImportedW52 = 'ready' | 'saved_ancestry_required' | 'unreviewed_generation'
+export function isW52Season(id: unknown): boolean {
+  return id === atpSeasonId || id === chronologicalSeasonId
+}
+
+function verifiedSeason(id: unknown, source: unknown): boolean {
+  return (id === atpSeasonId && source === atpSource)
+    || (id === chronologicalSeasonId && source === chronologicalSource)
+}
+
+export type ImportedW52 = {status: 'ready'; profileId: typeof chronologicalSeasonId} | 'ready' | 'saved_ancestry_required' | 'unreviewed_generation'
 
 /** The live Admin has checked the original sporting owner and the Saved root.
  * The archive name, catalogue key and individual Edition IDs are insufficient. */
 export function readImportedW52(value: unknown, calendar: unknown, members?: string[]): ImportedW52 | undefined {
   if (value === undefined) return
-  if (!record(value) || value.schema_version !== 'managed_w52_binding.v1' || value.profile_id !== atpSeasonId
-    || value.source_fingerprint !== atpSource
+  if (!record(value) || value.schema_version !== 'managed_w52_binding.v1'
+    || !verifiedSeason(value.profile_id, value.source_fingerprint)
     || (value.status !== 'ready' && value.status !== 'saved_ancestry_required' && value.status !== 'unreviewed_generation')
     || !record(calendar) || calendar.schema_version !== 'run_calendar.v1' || calendar.weeks_per_year !== 52
     || calendar.season_start_year_week !== 1 || calendar.start_year !== 2030 || calendar.season_count !== 3
     || !members || members.some(id => !atpEditions.includes(id))) {
     throw new Error('Imported W52 provenance differs from the reviewed portfolio')
   }
+  if (value.status === 'ready' && value.profile_id === chronologicalSeasonId) {
+    return {status: 'ready', profileId: chronologicalSeasonId}
+  }
   return value.status
 }
 
 export function readW52Season(value: unknown): TourProfile {
-  if (!record(value) || value.id !== atpSeasonId || value.source_fingerprint !== atpSource) {
+  if (!record(value) || !verifiedSeason(value.id, value.source_fingerprint)) {
     throw new Error('Unrecognized synthetic W52 revision')
   }
   const profile = readManagedProfile(value)
@@ -133,9 +147,10 @@ export function readW52Season(value: unknown): TourProfile {
   return rows ? {...profile, w52Review: rows} : profile
 }
 
-async function optionalW52Season(signal?: AbortSignal): Promise<TourProfile | undefined> {
+async function optionalW52Season(id: string, signal?: AbortSignal): Promise<TourProfile | undefined> {
   try {
-    return readW52Season(await managedRequest(root + '/profiles/' + atpSeasonId, undefined, signal))
+    const profile = readW52Season(await managedRequest(root + '/profiles/' + id, undefined, signal))
+    return profile.id === id ? profile : undefined
   } catch (error) {
     // A missing or unverified optional recipe must not lock users out of
     // unrelated careers. Preserve request cancellation for the caller.
@@ -144,17 +159,18 @@ async function optionalW52Season(signal?: AbortSignal): Promise<TourProfile | un
   }
 }
 
-async function creationProfiles(catalogue: unknown[], signal?: AbortSignal): Promise<ManagedProfile[]> {
+async function creationProfiles(catalogue: unknown[], chronological: unknown, signal?: AbortSignal): Promise<ManagedProfile[]> {
   // W52 is opt-in and must only be read from its pinned endpoint. Quarantine
   // a misplaced catalogue entry without hiding unrelated careers or imports.
-  const ordinary = catalogue.filter(item => !record(item) || item.id !== atpSeasonId)
+  const ordinary = catalogue.filter(item => !record(item) || !isW52Season(item.id))
   if (catalogue.length - ordinary.length > 1) return []
   const profiles = ordinary.map(readManagedProfile)
   if (!profiles.length || ordinary.length !== catalogue.length) return profiles
   // Probe only servers that already expose automatic multi-edition Entry.
   if (!profiles.some(item => item.kind === 'tour' && item.entryPortfolio)) return profiles
-  const season = await optionalW52Season(signal)
-  return season ? [...profiles, season] : profiles
+  const keys = chronological === chronologicalSeasonId ? [atpSeasonId, chronologicalSeasonId] : [atpSeasonId]
+  const seasons = await Promise.all(keys.map(id => optionalW52Season(id, signal)))
+  return [...profiles, ...seasons.filter((season): season is TourProfile => Boolean(season))]
 }
 
 function readManagedProfile(profile: unknown): ManagedProfile {
@@ -254,7 +270,7 @@ export async function managedCapability(signal?: AbortSignal): Promise<ManagedCa
     const value = await managedRequest(root + '/capabilities', undefined, signal)
     signal?.throwIfAborted()
     if (!record(value) || value.enabled !== true || !Array.isArray(value.profiles)) return null
-    const profiles = await creationProfiles(value.profiles, signal)
+    const profiles = await creationProfiles(value.profiles, value.w52_chronological_profile, signal)
     signal?.throwIfAborted()
     if (!profiles.length || new Set(profiles.map(item => item.id)).size !== profiles.length) return null
     const portableArchives = readPortableArchivesCapability(value.portable_archives)

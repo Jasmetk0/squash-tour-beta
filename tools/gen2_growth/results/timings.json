@@ -1,0 +1,477 @@
+{
+ "schema": "gen2.growth.timings.v1",
+ "fast": {
+  "1": {
+   "audit": {
+    "cpu_s": 26.147,
+    "peak_rss_mib": 1137,
+    "wall_s": 12.25
+   },
+   "open": {
+    "cpu_s": 21.602,
+    "peak_rss_mib": 918,
+    "revision": "rev-000634",
+    "root": "6a134b217a170a4e07f8feb4c816c2c5869b4ec2add7d19e97c2a18313c9795c",
+    "wall_s": 23.663,
+    "week": 122
+   },
+   "restore": {
+    "cpu_s": 11.814,
+    "peak_rss_mib": 1162,
+    "root": "a40ad498107d6306f3475d823fd3164406dd5f652353cce0f88043824a567531",
+    "target": "rev-000614",
+    "wall_s": 11.755
+   },
+   "switches": {
+    "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+    "SQUASH_GEN2_ARCHIVE_READERS": "load",
+    "SQUASH_GEN2_COMPACT_HISTORY": "1",
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+    "SQUASH_GEN2_CONTENT_GUARD": "1",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+    "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+    "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+    "SQUASH_GEN2_FINALS_AHEAD": "1",
+    "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+    "SQUASH_GEN2_MATCH_WORKERS": "1",
+    "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+    "SQUASH_GEN2_PROFILE": "fast",
+    "SQUASH_GEN2_SAVED_READER": "1",
+    "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+    "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+    "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+    "SQUASH_GEN2_THREADED_DEFLATE": "1",
+    "SQUASH_GEN2_VERIFIED_HEADS": "process",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+   }
+  },
+  "2": {
+   "audit": {
+    "cpu_s": 48.271,
+    "peak_rss_mib": 1455,
+    "wall_s": 22.971
+   },
+   "open": {
+    "cpu_s": 36.441,
+    "peak_rss_mib": 1222,
+    "revision": "rev-001201",
+    "root": "3d6da9c244f5130eee348d34109d7a8bcd0daa3a68272bbfa85ea51250f6f206",
+    "wall_s": 37.914,
+    "week": 183
+   },
+   "restore": {
+    "cpu_s": 22.138,
+    "peak_rss_mib": 1644,
+    "root": "7fcf749a1f801b7dca2e2df79b8737b6d3a34b4277263b7c53240c5f63d786cf",
+    "target": "rev-001181",
+    "wall_s": 21.878
+   },
+   "switches": {
+    "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+    "SQUASH_GEN2_ARCHIVE_READERS": "load",
+    "SQUASH_GEN2_COMPACT_HISTORY": "1",
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+    "SQUASH_GEN2_CONTENT_GUARD": "1",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+    "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+    "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+    "SQUASH_GEN2_FINALS_AHEAD": "1",
+    "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+    "SQUASH_GEN2_MATCH_WORKERS": "1",
+    "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+    "SQUASH_GEN2_PROFILE": "fast",
+    "SQUASH_GEN2_SAVED_READER": "1",
+    "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+    "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+    "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+    "SQUASH_GEN2_THREADED_DEFLATE": "1",
+    "SQUASH_GEN2_VERIFIED_HEADS": "process",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+   }
+  },
+  "3": {
+   "audit": {
+    "cpu_s": 75.974,
+    "peak_rss_mib": 1500,
+    "wall_s": 36.592
+   },
+   "open": {
+    "cpu_s": 56.772,
+    "peak_rss_mib": 1281,
+    "revision": "rev-001768",
+    "root": "16af2610f9a3a724df42708eae2066d3b5e3d41178b072580b7ccf647c7d363e",
+    "wall_s": 57.107,
+    "week": 244
+   },
+   "restore": {
+    "cpu_s": 24.326,
+    "peak_rss_mib": 1729,
+    "root": "7c5c94e6dbbf2864ad4b22d22dae799559a64644a644146c7743516feb6c7e1d",
+    "target": "rev-001748",
+    "wall_s": 23.878
+   },
+   "switches": {
+    "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+    "SQUASH_GEN2_ARCHIVE_READERS": "load",
+    "SQUASH_GEN2_COMPACT_HISTORY": "1",
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+    "SQUASH_GEN2_CONTENT_GUARD": "1",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+    "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+    "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+    "SQUASH_GEN2_FINALS_AHEAD": "1",
+    "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+    "SQUASH_GEN2_MATCH_WORKERS": "1",
+    "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+    "SQUASH_GEN2_PROFILE": "fast",
+    "SQUASH_GEN2_SAVED_READER": "1",
+    "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+    "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+    "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+    "SQUASH_GEN2_THREADED_DEFLATE": "1",
+    "SQUASH_GEN2_VERIFIED_HEADS": "process",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+   }
+  },
+  "4": {
+   "audit": {
+    "cpu_s": 98.984,
+    "peak_rss_mib": 1559,
+    "wall_s": 47.74
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 26.027,
+      "finals": 4,
+      "wall_s": 25.989
+     }
+    ],
+    "cpu_s": 69.657,
+    "peak_rss_mib": 1345,
+    "revision": "rev-002335",
+    "root": "faf6aafe43f3a6d025df6fa97b532f5d463ccfab3a311d8ea668a5d75be93520",
+    "wall_s": 72.075,
+    "week": 305
+   },
+   "restore": {
+    "cpu_s": 33.678,
+    "peak_rss_mib": 1777,
+    "root": "140c5e10de696949f08d9a9ac7ef0142ab62078fae4b246579c7a01a9ba48d25",
+    "target": "rev-002315",
+    "wall_s": 32.945
+   },
+   "switches": {
+    "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+    "SQUASH_GEN2_ARCHIVE_READERS": "load",
+    "SQUASH_GEN2_COMPACT_HISTORY": "1",
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+    "SQUASH_GEN2_CONTENT_GUARD": "1",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+    "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+    "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+    "SQUASH_GEN2_FINALS_AHEAD": "1",
+    "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+    "SQUASH_GEN2_MATCH_WORKERS": "1",
+    "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+    "SQUASH_GEN2_PROFILE": "fast",
+    "SQUASH_GEN2_SAVED_READER": "1",
+    "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+    "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+    "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+    "SQUASH_GEN2_THREADED_DEFLATE": "1",
+    "SQUASH_GEN2_VERIFIED_HEADS": "process",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+   }
+  },
+  "5": {
+   "audit": {
+    "cpu_s": 124.62,
+    "peak_rss_mib": 1579,
+    "wall_s": 60.405
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 35.618,
+      "finals": 4,
+      "wall_s": 35.952
+     },
+     {
+      "cpu_s": 0.0,
+      "finals": 1,
+      "wall_s": 0.0
+     }
+    ],
+    "cpu_s": 85.919,
+    "peak_rss_mib": 1355,
+    "revision": "rev-002902",
+    "root": "205f0a95a9a5daa85835c5dc151d0602091a5fd7643e1ef3d58ae576846347e4",
+    "wall_s": 88.071,
+    "week": 366
+   },
+   "restore": {
+    "cpu_s": 39.368,
+    "peak_rss_mib": 1840,
+    "root": "0ab6c6ec724ec7e6ac804e4b9afde9c60da762771fb1b3bfae913075900d694e",
+    "target": "rev-002882",
+    "wall_s": 38.49
+   },
+   "switches": {
+    "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+    "SQUASH_GEN2_ARCHIVE_READERS": "load",
+    "SQUASH_GEN2_COMPACT_HISTORY": "1",
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+    "SQUASH_GEN2_CONTENT_GUARD": "1",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+    "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+    "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+    "SQUASH_GEN2_FINALS_AHEAD": "1",
+    "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+    "SQUASH_GEN2_MATCH_WORKERS": "1",
+    "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+    "SQUASH_GEN2_PROFILE": "fast",
+    "SQUASH_GEN2_SAVED_READER": "1",
+    "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+    "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+    "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+    "SQUASH_GEN2_THREADED_DEFLATE": "1",
+    "SQUASH_GEN2_VERIFIED_HEADS": "process",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+   }
+  }
+ },
+ "serial": {
+  "1": {
+   "audit": {
+    "cpu_s": 25.017,
+    "peak_rss_mib": 1418,
+    "wall_s": 11.671
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 0.0,
+      "finals": 1,
+      "wall_s": 0.0
+     }
+    ],
+    "cpu_s": 51.094,
+    "peak_rss_mib": 1404,
+    "revision": "rev-000634",
+    "root": "6a134b217a170a4e07f8feb4c816c2c5869b4ec2add7d19e97c2a18313c9795c",
+    "wall_s": 46.501,
+    "week": 122
+   },
+   "restore": {
+    "cpu_s": 10.595,
+    "peak_rss_mib": 1418,
+    "root": "a40ad498107d6306f3475d823fd3164406dd5f652353cce0f88043824a567531",
+    "target": "rev-000614",
+    "wall_s": 10.535
+   },
+   "switches": {
+    "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+    "SQUASH_GEN2_ARCHIVE_READERS": "0",
+    "SQUASH_GEN2_COMPACT_HISTORY": "1",
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+    "SQUASH_GEN2_CONTENT_GUARD": "1",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+    "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+    "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+    "SQUASH_GEN2_FINALS_AHEAD": "1",
+    "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+    "SQUASH_GEN2_MATCH_WORKERS": "1",
+    "SQUASH_GEN2_MAX_READERS": "1",
+    "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+    "SQUASH_GEN2_PROFILE": "fast",
+    "SQUASH_GEN2_SAVED_READER": "1",
+    "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+    "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+    "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+    "SQUASH_GEN2_THREADED_DEFLATE": "1",
+    "SQUASH_GEN2_VERIFIED_HEADS": "process",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+   }
+  },
+  "2": {
+   "audit": {
+    "cpu_s": 45.296,
+    "peak_rss_mib": 1500,
+    "wall_s": 21.211
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 9.014,
+      "finals": 2,
+      "wall_s": 7.685
+     }
+    ],
+    "cpu_s": 101.222,
+    "peak_rss_mib": 1490,
+    "revision": "rev-001201",
+    "root": "3d6da9c244f5130eee348d34109d7a8bcd0daa3a68272bbfa85ea51250f6f206",
+    "wall_s": 92.143,
+    "week": 183
+   },
+   "restore": {
+    "cpu_s": 17.028,
+    "peak_rss_mib": 1700,
+    "root": "7fcf749a1f801b7dca2e2df79b8737b6d3a34b4277263b7c53240c5f63d786cf",
+    "target": "rev-001181",
+    "wall_s": 16.753
+   },
+   "switches": {
+    "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+    "SQUASH_GEN2_ARCHIVE_READERS": "0",
+    "SQUASH_GEN2_COMPACT_HISTORY": "1",
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+    "SQUASH_GEN2_CONTENT_GUARD": "1",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+    "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+    "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+    "SQUASH_GEN2_FINALS_AHEAD": "1",
+    "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+    "SQUASH_GEN2_MATCH_WORKERS": "1",
+    "SQUASH_GEN2_MAX_READERS": "1",
+    "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+    "SQUASH_GEN2_PROFILE": "fast",
+    "SQUASH_GEN2_SAVED_READER": "1",
+    "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+    "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+    "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+    "SQUASH_GEN2_THREADED_DEFLATE": "1",
+    "SQUASH_GEN2_VERIFIED_HEADS": "process",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+   }
+  },
+  "3": {
+   "audit": {
+    "cpu_s": 71.549,
+    "peak_rss_mib": 1570,
+    "wall_s": 34.414
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 14.311,
+      "finals": 3,
+      "wall_s": 12.412
+     }
+    ],
+    "cpu_s": 157.903,
+    "peak_rss_mib": 1570,
+    "revision": "rev-001768",
+    "root": "16af2610f9a3a724df42708eae2066d3b5e3d41178b072580b7ccf647c7d363e",
+    "wall_s": 144.298,
+    "week": 244
+   },
+   "restore": {
+    "cpu_s": 23.339,
+    "peak_rss_mib": 1708,
+    "root": "7c5c94e6dbbf2864ad4b22d22dae799559a64644a644146c7743516feb6c7e1d",
+    "target": "rev-001748",
+    "wall_s": 22.912
+   },
+   "switches": {
+    "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+    "SQUASH_GEN2_ARCHIVE_READERS": "0",
+    "SQUASH_GEN2_COMPACT_HISTORY": "1",
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+    "SQUASH_GEN2_CONTENT_GUARD": "1",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+    "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+    "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+    "SQUASH_GEN2_FINALS_AHEAD": "1",
+    "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+    "SQUASH_GEN2_MATCH_WORKERS": "1",
+    "SQUASH_GEN2_MAX_READERS": "1",
+    "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+    "SQUASH_GEN2_PROFILE": "fast",
+    "SQUASH_GEN2_SAVED_READER": "1",
+    "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+    "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+    "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+    "SQUASH_GEN2_THREADED_DEFLATE": "1",
+    "SQUASH_GEN2_VERIFIED_HEADS": "process",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+   }
+  },
+  "5": {
+   "audit": {
+    "cpu_s": 125.145,
+    "peak_rss_mib": 1651,
+    "wall_s": 60.728
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 26.856,
+      "finals": 4,
+      "wall_s": 23.439
+     },
+     {
+      "cpu_s": 0.0,
+      "finals": 1,
+      "wall_s": 0.0
+     }
+    ],
+    "cpu_s": 266.345,
+    "peak_rss_mib": 1651,
+    "revision": "rev-002902",
+    "root": "205f0a95a9a5daa85835c5dc151d0602091a5fd7643e1ef3d58ae576846347e4",
+    "wall_s": 243.375,
+    "week": 366
+   },
+   "restore": {
+    "cpu_s": 38.964,
+    "peak_rss_mib": 1791,
+    "root": "0ab6c6ec724ec7e6ac804e4b9afde9c60da762771fb1b3bfae913075900d694e",
+    "target": "rev-002882",
+    "wall_s": 38.151
+   },
+   "switches": {
+    "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+    "SQUASH_GEN2_ARCHIVE_READERS": "0",
+    "SQUASH_GEN2_COMPACT_HISTORY": "1",
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+    "SQUASH_GEN2_CONTENT_GUARD": "1",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+    "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+    "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+    "SQUASH_GEN2_FINALS_AHEAD": "1",
+    "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+    "SQUASH_GEN2_MATCH_WORKERS": "1",
+    "SQUASH_GEN2_MAX_READERS": "1",
+    "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+    "SQUASH_GEN2_PROFILE": "fast",
+    "SQUASH_GEN2_SAVED_READER": "1",
+    "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+    "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+    "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+    "SQUASH_GEN2_THREADED_DEFLATE": "1",
+    "SQUASH_GEN2_VERIFIED_HEADS": "process",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+   }
+  }
+ }
+}

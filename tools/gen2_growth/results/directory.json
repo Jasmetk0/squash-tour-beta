@@ -1,0 +1,100 @@
+{
+ "careers": {
+  "2": {
+   "cp.events": {
+    "bodies_ms": null,
+    "directory_ms": 7.846,
+    "elements": 790
+   },
+   "health.states": {
+    "bodies_ms": null,
+    "directory_ms": 0.757,
+    "elements": 183
+   },
+   "lifecycle.states": {
+    "bodies_ms": null,
+    "directory_ms": 0.771,
+    "elements": 183
+   },
+   "tour.editions": {
+    "bodies_ms": null,
+    "directory_ms": 0.386,
+    "elements": 152
+   },
+   "tour.rankings": {
+    "bodies_ms": null,
+    "directory_ms": 0.256,
+    "elements": 176
+   },
+   "tour.receipts": {
+    "bodies_ms": null,
+    "directory_ms": 1.088,
+    "elements": 1200
+   },
+   "tour.results": {
+    "bodies_ms": 9.722,
+    "directory_ms": 0.611,
+    "elements": 152
+   },
+   "tour.submissions": {
+    "bodies_ms": null,
+    "directory_ms": 0.001,
+    "elements": 0
+   },
+   "tour.transitions": {
+    "bodies_ms": null,
+    "directory_ms": 0.252,
+    "elements": 176
+   }
+  },
+  "5": {
+   "cp.events": {
+    "bodies_ms": null,
+    "directory_ms": 20.232,
+    "elements": 1885
+   },
+   "health.states": {
+    "bodies_ms": null,
+    "directory_ms": 3.742,
+    "elements": 366
+   },
+   "lifecycle.states": {
+    "bodies_ms": null,
+    "directory_ms": 3.467,
+    "elements": 366
+   },
+   "tour.editions": {
+    "bodies_ms": null,
+    "directory_ms": 1.709,
+    "elements": 380
+   },
+   "tour.rankings": {
+    "bodies_ms": null,
+    "directory_ms": 0.607,
+    "elements": 359
+   },
+   "tour.receipts": {
+    "bodies_ms": null,
+    "directory_ms": 4.946,
+    "elements": 2901
+   },
+   "tour.results": {
+    "bodies_ms": 31.742,
+    "directory_ms": 2.852,
+    "elements": 380
+   },
+   "tour.submissions": {
+    "bodies_ms": null,
+    "directory_ms": 0.001,
+    "elements": 0
+   },
+   "tour.transitions": {
+    "bodies_ms": null,
+    "directory_ms": 0.59,
+    "elements": 359
+   }
+  }
+ },
+ "schema": "gen2.growth.directory.v1",
+ "what": "Median time to prove the directories of all closed sequences and the bodies of the closed ranking results once, by seasons played"
+}

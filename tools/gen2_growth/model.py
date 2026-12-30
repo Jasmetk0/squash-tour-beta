@@ -12,10 +12,12 @@ are the check of them (``holdout``).
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 HORIZONS = (10, 25, 50, 100)
 MIB = 1 << 20
+FINALS_BATCH = 4  # ``native_entry_portfolio.verify_finals_reservation_presence``
 
 
 def least_squares(rows, targets):
@@ -73,6 +75,13 @@ def database(commands, inherited):
                                  "high": (first + (n - 1) * max(own + older)) / 1024} for n in HORIZONS}}
 
 
+def proof_growth(directory):
+    """Seconds that one more past season adds to the 61 week transitions of a season."""
+    spent = {int(n): sum(row["directory_ms"] + (row["bodies_ms"] or 0) for row in rows.values()) / 1000
+             for n, rows in directory["careers"].items()}
+    return 61 * line(spent)[1]
+
+
 def playing(commands, inherited, directory):
     """A flat season plus what grows with age.
 
@@ -83,7 +92,7 @@ def playing(commands, inherited, directory):
     base = sum(wall[n] for n in range(2, max(wall) + 1)) / (max(wall) - 1)
     centre = (2 + max(wall)) / 2
     old = {row["season"]: sum(row["wall_s"]) / len(row["wall_s"]) for row in inherited["play"]["seasons"]}
-    slope = {"low": directory["season_s_per_season"], "high": line({n: old[n] for n in range(2, 11)})[1]}
+    slope = {"low": proof_growth(directory), "high": line({n: old[n] for n in range(2, 11)})[1]}
 
     def season(n, kind):
         return base + (n - centre) * slope[kind]
@@ -96,18 +105,26 @@ def playing(commands, inherited, directory):
             "modelled_total_h": {n: band(total(n, "low") / 3600, total(n, "high") / 3600) for n in HORIZONS}}
 
 
-def reading(times, inherited, name, column):
-    """Open, Restore, audit. low: a line. high: a parabola, never below the line."""
+def reading(times, inherited, name, column, rescan=0.0):
+    """Open, Restore, audit: a line, and for open the scans that repeat with every batch.
+
+    The range comes from the lines that remain when any one season is left out.
+    ``rescan`` is the time per past season of the complete scan that each batch
+    of four past Finals makes, counted from the second batch on.
+    """
     points = {int(n): row[name]["wall_s"] for n, row in times.items()}
-    straight = line(points)
-    curved = parabola(points) if len(points) > 3 else (*straight, 0.0)
+    fits = [line({n: value for n, value in points.items() if n != left}) for left in points]
+    middle = line(points)
+
+    def forecast(n):
+        again = rescan * n * (math.ceil(n / FINALS_BATCH) - 1)
+        values = [at(fit, n) + again for fit in fits]
+        return {"low": min(values), "middle": at(middle, n) + again, "high": max(values)}
+
     columns = inherited["open_and_restore"]["columns"]
     old = {row[0]: row[columns.index(column)] for row in inherited["open_and_restore"]["rows"]}
-    return {"measured_s": points, "line": straight, "parabola": curved,
-            "modelled_s": {n: band(at(straight, n), at(curved, n)) for n in HORIZONS},
-            "holdout": {n: {"older_run_s": value, "older_per_season_s": value / n,
-                            **{"modelled_" + key: item for key, item in band(at(straight, n), at(curved, n)).items()}}
-                        for n, value in old.items() if n > max(points)}}
+    return {"measured_s": points, "line": middle, "modelled_s": {n: forecast(n) for n in HORIZONS},
+            "holdout": {n: {"older_run_s": value, "modelled_s": forecast(n)} for n, value in old.items() if n > max(points)}}
 
 
 def small_reads(reads, name):

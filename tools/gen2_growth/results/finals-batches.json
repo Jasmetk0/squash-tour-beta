@@ -1,0 +1,779 @@
+{
+ "counts": {
+  "s4-k2": {
+   "audit": {
+    "bytes": 22891763283,
+    "cpu_s": 95.67,
+    "different": 1674,
+    "kinds": {
+     "bootstrap_policy": {
+      "bytes": 1905044,
+      "different": 1,
+      "different_bytes": 1905044,
+      "reads": 1
+     },
+     "manifest": {
+      "bytes": 634,
+      "different": 1,
+      "different_bytes": 634,
+      "reads": 1
+     },
+     "match slot": {
+      "bytes": 20556049729,
+      "different": 1216,
+      "different_bytes": 20556049729,
+      "reads": 1216
+     },
+     "segment": {
+      "bytes": 2710401,
+      "different": 148,
+      "different_bytes": 2710401,
+      "reads": 148
+     },
+     "segment page": {
+      "bytes": 92889,
+      "different": 2,
+      "different_bytes": 92889,
+      "reads": 2
+     },
+     "sporting week": {
+      "bytes": 2328956612,
+      "different": 305,
+      "different_bytes": 2328956612,
+      "reads": 305
+     },
+     "summary of closed history": {
+      "bytes": 2047974,
+      "different": 1,
+      "different_bytes": 2047974,
+      "reads": 1
+     }
+    },
+    "peak_rss_mib": 1583,
+    "reads": 1674,
+    "rows_proven": 0,
+    "rows_proven_different": 0,
+    "rows_proven_stored_bytes": 0,
+    "statements": 1675,
+    "wall_s": 56.421
+   },
+   "counting": true,
+   "finals_batch": 2,
+   "lineage": {
+    "bytes": 96326,
+    "cpu_s": 0.103,
+    "different": 1,
+    "kinds": {
+     "summary of closed history": {
+      "bytes": 96326,
+      "different": 1,
+      "different_bytes": 96326,
+      "reads": 1
+     }
+    },
+    "peak_rss_mib": 1583,
+    "reads": 1,
+    "rows_proven": 0,
+    "rows_proven_different": 0,
+    "rows_proven_stored_bytes": 0,
+    "statements": 2338,
+    "wall_s": 0.11
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 23.255,
+      "finals": 2,
+      "wall_s": 22.584
+     },
+     {
+      "cpu_s": 3.181,
+      "finals": 2,
+      "wall_s": 3.292
+     }
+    ],
+    "bytes": 8063967707,
+    "cpu_s": 239.621,
+    "different": 5809,
+    "kinds": {
+     "bootstrap_policy": {
+      "bytes": 1905044,
+      "different": 1,
+      "different_bytes": 1905044,
+      "reads": 1
+     },
+     "branch_id, checkpoint_fingerprint": {
+      "bytes": 2541,
+      "different": 1,
+      "different_bytes": 2541,
+      "reads": 1
+     },
+     "branch_id, display_name": {
+      "bytes": 167,
+      "different": 1,
+      "different_bytes": 167,
+      "reads": 1
+     },
+     "canonical_binding": {
+      "bytes": 22666862,
+      "different": 300,
+      "different_bytes": 11333431,
+      "reads": 600
+     },
+     "closed ranking results": {
+      "bytes": 7654395,
+      "different": 304,
+      "different_bytes": 7654395,
+      "reads": 304
+     },
+     "command": {
+      "bytes": 5576,
+      "different": 8,
+      "different_bytes": 5576,
+      "reads": 8
+     },
+     "command receipt": {
+      "bytes": 1601065517,
+      "different": 2335,
+      "different_bytes": 1544254585,
+      "reads": 3056
+     },
+     "display_name": {
+      "bytes": 369,
+      "different": 1,
+      "different_bytes": 369,
+      "reads": 1
+     },
+     "edition authority": {
+      "bytes": 539051,
+      "different": 460,
+      "different_bytes": 539051,
+      "reads": 460
+     },
+     "fingerprint": {
+      "bytes": 5813555,
+      "different": 4,
+      "different_bytes": 5813555,
+      "reads": 4
+     },
+     "health state": {
+      "bytes": 385114,
+      "different": 5,
+      "different_bytes": 385114,
+      "reads": 5
+     },
+     "lifecycle state": {
+      "bytes": 2564347,
+      "different": 5,
+      "different_bytes": 2564347,
+      "reads": 5
+     },
+     "manifest": {
+      "bytes": 470351,
+      "different": 13,
+      "different_bytes": 438698,
+      "reads": 22
+     },
+     "match slot": {
+      "bytes": 5545971355,
+      "different": 272,
+      "different_bytes": 5545971355,
+      "reads": 272
+     },
+     "official ranking": {
+      "bytes": 378843686,
+      "different": 299,
+      "different_bytes": 378843686,
+      "reads": 299
+     },
+     "segment": {
+      "bytes": 8247367,
+      "different": 1414,
+      "different_bytes": 1705821,
+      "reads": 11857
+     },
+     "segment page": {
+      "bytes": 3357589,
+      "different": 18,
+      "different_bytes": 170443,
+      "reads": 360
+     },
+     "sporting week": {
+      "bytes": 465781646,
+      "different": 61,
+      "different_bytes": 465781646,
+      "reads": 61
+     },
+     "summary of closed history": {
+      "bytes": 2144300,
+      "different": 2,
+      "different_bytes": 2144300,
+      "reads": 2
+     },
+     "week transition": {
+      "bytes": 16548875,
+      "different": 305,
+      "different_bytes": 8371453,
+      "reads": 603
+     }
+    },
+    "peak_rss_mib": 1583,
+    "reads": 17922,
+    "revision": "rev-002335",
+    "root": "faf6aafe43f3a6d025df6fa97b532f5d463ccfab3a311d8ea668a5d75be93520",
+    "rows_proven": 5693,
+    "rows_proven_different": 2555,
+    "rows_proven_stored_bytes": 607750518,
+    "statements": 22184,
+    "wall_s": 225.853,
+    "week": 305
+   },
+   "python": "3.12.3",
+   "schema": "gen2.growth.reads.v1",
+   "switches": {
+    "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+    "SQUASH_GEN2_ARCHIVE_READERS": "0",
+    "SQUASH_GEN2_COMPACT_HISTORY": "1",
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+    "SQUASH_GEN2_CONTENT_GUARD": "1",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+    "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+    "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+    "SQUASH_GEN2_FINALS_AHEAD": "1",
+    "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+    "SQUASH_GEN2_MATCH_WORKERS": "1",
+    "SQUASH_GEN2_MAX_READERS": "1",
+    "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+    "SQUASH_GEN2_PROFILE": "fast",
+    "SQUASH_GEN2_SAVED_READER": "1",
+    "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+    "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+    "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+    "SQUASH_GEN2_THREADED_DEFLATE": "1",
+    "SQUASH_GEN2_VERIFIED_HEADS": "process",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+   }
+  },
+  "s5-k2": {
+   "audit": {
+    "bytes": 28659508624,
+    "cpu_s": 124.284,
+    "different": 2061,
+    "kinds": {
+     "bootstrap_policy": {
+      "bytes": 1905044,
+      "different": 1,
+      "different_bytes": 1905044,
+      "reads": 1
+     },
+     "manifest": {
+      "bytes": 634,
+      "different": 1,
+      "different_bytes": 634,
+      "reads": 1
+     },
+     "match slot": {
+      "bytes": 25857321701,
+      "different": 1520,
+      "different_bytes": 25857321701,
+      "reads": 1520
+     },
+     "segment": {
+      "bytes": 3385829,
+      "different": 170,
+      "different_bytes": 3385829,
+      "reads": 170
+     },
+     "segment page": {
+      "bytes": 92889,
+      "different": 2,
+      "different_bytes": 92889,
+      "reads": 2
+     },
+     "sporting week": {
+      "bytes": 2794755888,
+      "different": 366,
+      "different_bytes": 2794755888,
+      "reads": 366
+     },
+     "summary of closed history": {
+      "bytes": 2046639,
+      "different": 1,
+      "different_bytes": 2046639,
+      "reads": 1
+     }
+    },
+    "peak_rss_mib": 1605,
+    "reads": 2061,
+    "rows_proven": 0,
+    "rows_proven_different": 0,
+    "rows_proven_stored_bytes": 0,
+    "statements": 2062,
+    "wall_s": 71.425
+   },
+   "counting": true,
+   "finals_batch": 2,
+   "lineage": {
+    "bytes": 96326,
+    "cpu_s": 0.147,
+    "different": 1,
+    "kinds": {
+     "summary of closed history": {
+      "bytes": 96326,
+      "different": 1,
+      "different_bytes": 96326,
+      "reads": 1
+     }
+    },
+    "peak_rss_mib": 1595,
+    "reads": 1,
+    "rows_proven": 0,
+    "rows_proven_different": 0,
+    "rows_proven_stored_bytes": 0,
+    "statements": 2905,
+    "wall_s": 0.157
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 28.29,
+      "finals": 2,
+      "wall_s": 27.63
+     },
+     {
+      "cpu_s": 6.381,
+      "finals": 2,
+      "wall_s": 6.438
+     },
+     {
+      "cpu_s": 0.0,
+      "finals": 1,
+      "wall_s": 0.0
+     }
+    ],
+    "bytes": 10126971300,
+    "cpu_s": 302.38,
+    "different": 6963,
+    "kinds": {
+     "bootstrap_policy": {
+      "bytes": 1905044,
+      "different": 1,
+      "different_bytes": 1905044,
+      "reads": 1
+     },
+     "branch_id, checkpoint_fingerprint": {
+      "bytes": 2541,
+      "different": 1,
+      "different_bytes": 2541,
+      "reads": 1
+     },
+     "branch_id, display_name": {
+      "bytes": 167,
+      "different": 1,
+      "different_bytes": 167,
+      "reads": 1
+     },
+     "canonical_binding": {
+      "bytes": 28333600,
+      "different": 375,
+      "different_bytes": 14166800,
+      "reads": 750
+     },
+     "closed ranking results": {
+      "bytes": 9568015,
+      "different": 380,
+      "different_bytes": 9568015,
+      "reads": 380
+     },
+     "command": {
+      "bytes": 6970,
+      "different": 10,
+      "different_bytes": 6970,
+      "reads": 10
+     },
+     "command receipt": {
+      "bytes": 1996131726,
+      "different": 2902,
+      "different_bytes": 1924121856,
+      "reads": 3819
+     },
+     "display_name": {
+      "bytes": 369,
+      "different": 1,
+      "different_bytes": 369,
+      "reads": 1
+     },
+     "edition authority": {
+      "bytes": 481094,
+      "different": 385,
+      "different_bytes": 481094,
+      "reads": 385
+     },
+     "fingerprint": {
+      "bytes": 5813555,
+      "different": 4,
+      "different_bytes": 5813555,
+      "reads": 4
+     },
+     "health state": {
+      "bytes": 462137,
+      "different": 6,
+      "different_bytes": 462137,
+      "reads": 6
+     },
+     "lifecycle state": {
+      "bytes": 3087221,
+      "different": 6,
+      "different_bytes": 3087221,
+      "reads": 6
+     },
+     "manifest": {
+      "bytes": 539516,
+      "different": 15,
+      "different_bytes": 507863,
+      "reads": 24
+     },
+     "match slot": {
+      "bytes": 6957336473,
+      "different": 340,
+      "different_bytes": 6957336473,
+      "reads": 340
+     },
+     "official ranking": {
+      "bytes": 484059519,
+      "different": 360,
+      "different_bytes": 484059519,
+      "reads": 360
+     },
+     "segment": {
+      "bytes": 12784322,
+      "different": 1709,
+      "different_bytes": 2486469,
+      "reads": 17525
+     },
+     "segment page": {
+      "bytes": 4467501,
+      "different": 23,
+      "different_bytes": 194796,
+      "reads": 501
+     },
+     "sporting week": {
+      "bytes": 580323547,
+      "different": 76,
+      "different_bytes": 580323547,
+      "reads": 76
+     },
+     "summary of closed history": {
+      "bytes": 2142965,
+      "different": 2,
+      "different_bytes": 2142965,
+      "reads": 2
+     },
+     "week transition": {
+      "bytes": 39525018,
+      "different": 366,
+      "different_bytes": 10023567,
+      "reads": 1443
+     }
+    },
+    "peak_rss_mib": 1595,
+    "reads": 25635,
+    "revision": "rev-002902",
+    "root": "205f0a95a9a5daa85835c5dc151d0602091a5fd7643e1ef3d58ae576846347e4",
+    "rows_proven": 10256,
+    "rows_proven_different": 3201,
+    "rows_proven_stored_bytes": 1109549894,
+    "statements": 33647,
+    "wall_s": 289.629,
+    "week": 366
+   },
+   "python": "3.12.3",
+   "schema": "gen2.growth.reads.v1",
+   "switches": {
+    "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+    "SQUASH_GEN2_ARCHIVE_READERS": "0",
+    "SQUASH_GEN2_COMPACT_HISTORY": "1",
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+    "SQUASH_GEN2_CONTENT_GUARD": "1",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+    "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+    "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+    "SQUASH_GEN2_FINALS_AHEAD": "1",
+    "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+    "SQUASH_GEN2_MATCH_WORKERS": "1",
+    "SQUASH_GEN2_MAX_READERS": "1",
+    "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+    "SQUASH_GEN2_PROFILE": "fast",
+    "SQUASH_GEN2_SAVED_READER": "1",
+    "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+    "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+    "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+    "SQUASH_GEN2_THREADED_DEFLATE": "1",
+    "SQUASH_GEN2_VERIFIED_HEADS": "process",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+   }
+  },
+  "s5-k3": {
+   "audit": {
+    "bytes": 28659508624,
+    "cpu_s": 123.174,
+    "different": 2061,
+    "kinds": {
+     "bootstrap_policy": {
+      "bytes": 1905044,
+      "different": 1,
+      "different_bytes": 1905044,
+      "reads": 1
+     },
+     "manifest": {
+      "bytes": 634,
+      "different": 1,
+      "different_bytes": 634,
+      "reads": 1
+     },
+     "match slot": {
+      "bytes": 25857321701,
+      "different": 1520,
+      "different_bytes": 25857321701,
+      "reads": 1520
+     },
+     "segment": {
+      "bytes": 3385829,
+      "different": 170,
+      "different_bytes": 3385829,
+      "reads": 170
+     },
+     "segment page": {
+      "bytes": 92889,
+      "different": 2,
+      "different_bytes": 92889,
+      "reads": 2
+     },
+     "sporting week": {
+      "bytes": 2794755888,
+      "different": 366,
+      "different_bytes": 2794755888,
+      "reads": 366
+     },
+     "summary of closed history": {
+      "bytes": 2046639,
+      "different": 1,
+      "different_bytes": 2046639,
+      "reads": 1
+     }
+    },
+    "peak_rss_mib": 1620,
+    "reads": 2061,
+    "rows_proven": 0,
+    "rows_proven_different": 0,
+    "rows_proven_stored_bytes": 0,
+    "statements": 2062,
+    "wall_s": 70.672
+   },
+   "counting": true,
+   "finals_batch": 3,
+   "lineage": {
+    "bytes": 96326,
+    "cpu_s": 0.124,
+    "different": 1,
+    "kinds": {
+     "summary of closed history": {
+      "bytes": 96326,
+      "different": 1,
+      "different_bytes": 96326,
+      "reads": 1
+     }
+    },
+    "peak_rss_mib": 1620,
+    "reads": 1,
+    "rows_proven": 0,
+    "rows_proven_different": 0,
+    "rows_proven_stored_bytes": 0,
+    "statements": 2905,
+    "wall_s": 0.129
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 30.728,
+      "finals": 3,
+      "wall_s": 30.147
+     },
+     {
+      "cpu_s": 3.324,
+      "finals": 2,
+      "wall_s": 3.308
+     }
+    ],
+    "bytes": 10104381391,
+    "cpu_s": 300.934,
+    "different": 6963,
+    "kinds": {
+     "bootstrap_policy": {
+      "bytes": 1905044,
+      "different": 1,
+      "different_bytes": 1905044,
+      "reads": 1
+     },
+     "branch_id, checkpoint_fingerprint": {
+      "bytes": 2541,
+      "different": 1,
+      "different_bytes": 2541,
+      "reads": 1
+     },
+     "branch_id, display_name": {
+      "bytes": 167,
+      "different": 1,
+      "different_bytes": 167,
+      "reads": 1
+     },
+     "canonical_binding": {
+      "bytes": 28333600,
+      "different": 375,
+      "different_bytes": 14166800,
+      "reads": 750
+     },
+     "closed ranking results": {
+      "bytes": 9568015,
+      "different": 380,
+      "different_bytes": 9568015,
+      "reads": 380
+     },
+     "command": {
+      "bytes": 6970,
+      "different": 10,
+      "different_bytes": 6970,
+      "reads": 10
+     },
+     "command receipt": {
+      "bytes": 1993631090,
+      "different": 2902,
+      "different_bytes": 1924121856,
+      "reads": 3776
+     },
+     "display_name": {
+      "bytes": 369,
+      "different": 1,
+      "different_bytes": 369,
+      "reads": 1
+     },
+     "edition authority": {
+      "bytes": 481094,
+      "different": 385,
+      "different_bytes": 481094,
+      "reads": 385
+     },
+     "fingerprint": {
+      "bytes": 5813555,
+      "different": 4,
+      "different_bytes": 5813555,
+      "reads": 4
+     },
+     "health state": {
+      "bytes": 462137,
+      "different": 6,
+      "different_bytes": 462137,
+      "reads": 6
+     },
+     "lifecycle state": {
+      "bytes": 3087221,
+      "different": 6,
+      "different_bytes": 3087221,
+      "reads": 6
+     },
+     "manifest": {
+      "bytes": 539516,
+      "different": 15,
+      "different_bytes": 507863,
+      "reads": 24
+     },
+     "match slot": {
+      "bytes": 6957336473,
+      "different": 340,
+      "different_bytes": 6957336473,
+      "reads": 340
+     },
+     "official ranking": {
+      "bytes": 484059519,
+      "different": 360,
+      "different_bytes": 484059519,
+      "reads": 360
+     },
+     "segment": {
+      "bytes": 12391310,
+      "different": 1709,
+      "different_bytes": 2486469,
+      "reads": 16983
+     },
+     "segment page": {
+      "bytes": 4438874,
+      "different": 23,
+      "different_bytes": 194796,
+      "reads": 496
+     },
+     "sporting week": {
+      "bytes": 580323547,
+      "different": 76,
+      "different_bytes": 580323547,
+      "reads": 76
+     },
+     "summary of closed history": {
+      "bytes": 2142965,
+      "different": 2,
+      "different_bytes": 2142965,
+      "reads": 2
+     },
+     "week transition": {
+      "bytes": 19857384,
+      "different": 366,
+      "different_bytes": 10023567,
+      "reads": 725
+     }
+    },
+    "peak_rss_mib": 1620,
+    "reads": 24327,
+    "revision": "rev-002902",
+    "root": "205f0a95a9a5daa85835c5dc151d0602091a5fd7643e1ef3d58ae576846347e4",
+    "rows_proven": 7160,
+    "rows_proven_different": 3183,
+    "rows_proven_stored_bytes": 777993089,
+    "statements": 29243,
+    "wall_s": 288.23,
+    "week": 366
+   },
+   "python": "3.12.3",
+   "schema": "gen2.growth.reads.v1",
+   "switches": {
+    "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+    "SQUASH_GEN2_ARCHIVE_READERS": "0",
+    "SQUASH_GEN2_COMPACT_HISTORY": "1",
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+    "SQUASH_GEN2_CONTENT_GUARD": "1",
+    "SQUASH_GEN2_CPP_CANONICAL": "on",
+    "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+    "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+    "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+    "SQUASH_GEN2_FINALS_AHEAD": "1",
+    "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+    "SQUASH_GEN2_MATCH_WORKERS": "1",
+    "SQUASH_GEN2_MAX_READERS": "1",
+    "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+    "SQUASH_GEN2_PROFILE": "fast",
+    "SQUASH_GEN2_SAVED_READER": "1",
+    "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+    "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+    "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+    "SQUASH_GEN2_THREADED_DEFLATE": "1",
+    "SQUASH_GEN2_VERIFIED_HEADS": "process",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+   }
+  }
+ },
+ "schema": "gen2.growth.finals-batches.v1",
+ "what": "Laboratory: past Finals proven 2 or 3 at a time instead of 4, same careers as reads.json. Exact counts; times here ran three at once and are not used."
+}

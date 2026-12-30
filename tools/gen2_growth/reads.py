@@ -9,6 +9,10 @@ the digest of their stored bytes, and SQL statements. Helper processes are
 refused while counting, because their reads would be missing here. The
 ``--time-only`` run installs nothing and may use helpers. The career is copied
 first when a Restore would write to it.
+
+``--finals-batch K`` is a laboratory variant: past Finals are proven K at a time
+instead of 4, so a short career shows how the number of batches acts. Nothing is
+skipped, the root must stay the same.
 """
 
 import argparse
@@ -81,10 +85,46 @@ def _measured(reads, action):
     return value, {**row, **(reads.result() if reads.log else {})}
 
 
-def run(career, restore, counting):
+def finals_batch(size):
+    """The same function of the engine with another batch size, in this process only."""
+    import inspect
+
+    from beta_engine.experiment_gen2 import native_entry_portfolio as owner
+
+    source = inspect.getsource(owner.verify_finals_reservation_presence)
+    changed = source.replace("range(0, archived, 4)", f"range(0, archived, {size})").replace("start + 4,", f"start + {size},")
+    if source.count("4") != 2 or "4" in changed:
+        raise RuntimeError("The batch loop of the engine has changed")
+    exec(compile(changed, owner.__file__, "exec"), vars(owner))
+
+
+def batch_setups():
+    """Time of the complete scan that each batch of past Finals makes before its own work."""
+    from contextlib import contextmanager
+
+    from beta_engine.experiment_gen2 import native_finals_admission as owner
+
+    original, spent = owner._archive_batch, []
+
+    @contextmanager
+    def timed(rt, pilot, specs):
+        wall, cpu = time.perf_counter(), time.process_time()
+        with original(rt, pilot, specs) as archive:
+            spent.append({"finals": len(specs), "wall_s": round(time.perf_counter() - wall, 3),
+                          "cpu_s": round(time.process_time() - cpu, 3)})
+            yield archive
+
+    owner._archive_batch = timed
+    return spent
+
+
+def run(career, restore, counting, batch=None):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     configure_internal_runtime()
+    if batch:
+        finals_batch(batch)
+    setups = batch_setups()
     from beta_engine.experiment_gen2.l5audit import audit_checkpoint
     from beta_engine.experiment_gen2.l5store import L5Store
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
@@ -102,7 +142,8 @@ def run(career, restore, counting):
             store.db.set_trace_callback(statement)
         runtime, rows["open"] = _measured(reads, lambda: L5Runtime.open(store, run_id, branch_id))
         with closing(runtime) as rt:
-            rows["open"].update(week=rt.state.week.ordinal, revision=rt.head_id, root=rt.head_root)
+            rows["open"].update(week=rt.state.week.ordinal, revision=rt.head_id, root=rt.head_root,
+                                batch_setups=list(setups))
             _, rows["lineage"] = _measured(reads, rt.ancestors)
             _, rows["audit"] = _measured(reads, lambda: audit_checkpoint(store, run_id, rt.head_id, rt.head_root))
             if restore:
@@ -134,6 +175,7 @@ def main():
     parser.add_argument("career", type=Path)
     parser.add_argument("--restore", help="Saved revision, or 'finals' for the one before the last Finals.")
     parser.add_argument("--time-only", action="store_true")
+    parser.add_argument("--finals-batch", type=int, choices=(2, 3), help="Laboratory only.")
     parser.add_argument("--output", type=Path)
     options = parser.parse_args()
     career = options.career.resolve()
@@ -145,8 +187,9 @@ def main():
         copy = Path(folder) / "career.sqlite"
         shutil.copyfile(career, copy)
         shutil.copyfile(career.with_suffix(".meta.json"), copy.with_suffix(".meta.json"))
-        rows = run(copy, restore, not options.time_only)
-    result = {"schema": "gen2.growth.reads.v1", "counting": not options.time_only, "python": sys.version.split()[0],
+        rows = run(copy, restore, not options.time_only, options.finals_batch)
+    result = {"schema": "gen2.growth.reads.v1", "counting": not options.time_only,
+              "finals_batch": options.finals_batch or 4, "python": sys.version.split()[0],
               "switches": {key: value for key, value in sorted(os.environ.items())
                            if key.startswith("SQUASH_GEN2_") and key != "SQUASH_GEN2_PROFILE_SUPPLIED"}, **rows}
     text = json.dumps(result, indent=1, sort_keys=True)

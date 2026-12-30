@@ -515,6 +515,10 @@ def collect_compact_snapshot(
     progress: ProgressCallback | None = None,
     cancel_check: CancelCheck | None = None,
 ) -> SourceSnapshot:
+    from beta_engine.experiment_gen2.portable.compact_ancestry import (
+        require_compact_sporting_root,
+    )
+
     report_progress(progress, "preparing", 0, 1)
     src = _open_verified_source(source_path, has_live_unsaved_draft=has_live_unsaved_draft, cancel_check=cancel_check)
     target_branch = src.primary_branch if branch_id is None else str(branch_id)
@@ -540,6 +544,7 @@ def collect_compact_snapshot(
             if not isinstance(native_origin, dict) or "migrated_from" in facts:
                 fail("compact_snapshot_unsupported_schema", "Source branch lacks authenticated native_creation facts")
             _assert_compact_snapshot_compatible(store, head_header, native_origin)
+            require_compact_sporting_root(store, head_header, summary)
 
             orig_info = extract_branch_info(src.primary_branch, target_branch, chain, role="selected")
             compact_rev_id, compact_root, compact_text, compact_header = _build_compact_header(

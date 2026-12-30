@@ -3,7 +3,7 @@
 ## Active Product Constitution — governed by the canonical Master Vision
 
 **Repository status:** subordinate repository-facing product/technical distillation; the full canonical Master is authoritative.
-**Master authority:** [`SQUASH_ENGINE_MASTER_VISION.md`](SQUASH_ENGINE_MASTER_VISION.md), with its current version declared inside. See `CURRENT_STATE.md` for implemented evidence.
+**Master authority:** before approval/integration of the migration, original v90 in `buuk` plus newer explicit owner decisions; afterwards [`SQUASH_ENGINE_MASTER_VISION.md`](SQUASH_ENGINE_MASTER_VISION.md) governs universal mechanisms, invariants and product requirements and [`FAX_MASTER_VISION.md`](FAX_MASTER_VISION.md) governs FAX world, packages, rules and defaults only. Other packages are not subordinate to FAX. The v90 archive is historical evidence. See `CURRENT_STATE.md` for implemented evidence.
 **Latest selected synchronization:** Master v82, approved Run calendar/range decisions of 15 October 2026 plus preserved earlier pre-alpha frontend decisions; see `docs/PRE_ALPHA_FRONTEND_V1.md`. This is target design, not implementation evidence.
 **Synchronization rule:** this shorter repository distillation may lag details in the Master. It preserves still-valid earlier canon and records selected later decisions; synchronization must be additive unless the Master explicitly supersedes an older rule.
 
@@ -35,7 +35,7 @@ Independent scope axis:
 When sources disagree, use this order:
 
 1. explicit newer user/product decisions,
-2. canonical `SQUASH_ENGINE_MASTER_VISION.md`,
+2. applicable canonical Master under the authority rule above,
 3. this constitution,
 4. subordinate migration guidance such as `docs/ENGINE_UX_SPEC.md`,
 5. `README.md`, `ROADMAP.md`, and `AGENTS.md` as summaries/operating guidance,
@@ -870,6 +870,6 @@ Master §§27.22 and 31.35 add approved pre-alpha target behavior; §35.37 and t
 - Age/long-term development use 1/W of a year per week. More weekly update calls do not grant more annual maturation/training growth by themselves. Individual paths and genuine workload/health differences remain meaningful; exact curves and detailed training/deload scheduling remain calibration/later work.
 - Ranking results default to one Run year (W weeks), with existing explicit overrides. Entry and penalty rules stated in weeks retain the same default number of weeks. Other special policies are not globally rescaled.
 - Calendar imports preview conflicts and dependencies; correct dates or skip affected items, with explicit consent and no silent modulo/clamp/rescale. Compatible independent selections remain importable. Existing Runs do not adopt new Earth defaults.
-- Runtime still contains 61/2000–2049 assumptions. Versioned compatibility, transition/target integration and real acceptance must precede claims of working 52-week simulation. The first pre-alpha release requires 25 complete FAX seasons (§31.28) and two complete W52 ATP seasons after importing compatible packages in Admin (§31.41). The 50-season FAX default configuration remains available for extended validation, and each Run has its own horizon.
+- Runtime still contains 61/2000–2049 assumptions. Versioned compatibility, transition/target integration and real acceptance must precede claims of working 52-week simulation. The current first pre-alpha scope is in Engine Master §§31.28 and 31.41: 25 complete FAX seasons and playable ATP 2000–2026; the two adjacent W52 ATP seasons after importing compatible packages in Admin remain an intermediate acceptance path. The 50-season FAX default configuration remains available for extended validation, and each Run has its own horizon.
 
 The complete Master remains authoritative for details and preserved decisions outside this selected synchronization. Implementation evidence is in CURRENT_STATE and the v82 checkpoint; none of these product targets prove code completion.

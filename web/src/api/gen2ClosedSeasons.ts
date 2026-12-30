@@ -32,7 +32,7 @@ export function readDeferredSeasons(view:TourView): ClosedSeason[] {
 }
 
 /** The server verifies the matches of this one Edition when asked, at the position already shown. */
-export async function readClosedEdition(current:ManagedTour, editionId:string, signal?:AbortSignal): Promise<EditionEvidence> {
+async function fetchClosedEdition(current:ManagedTour, editionId:string, signal:AbortSignal): Promise<EditionEvidence> {
   const {view} = current
   const {value, snapshot} = await managedRequestWithHeaders(managedBranchApi(view.run_id, view.branch_id)
     + '/calendar-tour/closed-history?edition_id=' + encodeURIComponent(editionId), undefined, signal)
@@ -48,4 +48,40 @@ export async function readClosedEdition(current:ManagedTour, editionId:string, s
     throw new Error('Invalid evidence of the closed Edition')
   }
   return row as EditionEvidence
+}
+
+type PendingEdition = {controller:AbortController; result:Promise<EditionEvidence>; readers:number}
+
+// Automatic selection and the explicit history list use the same ManagedTour
+// instance. A reload or Save replaces that instance, even at the same route.
+const pending = new WeakMap<ManagedTour,Map<string,PendingEdition>>()
+
+export async function readClosedEdition(current:ManagedTour, editionId:string, signal?:AbortSignal):Promise<EditionEvidence> {
+  signal?.throwIfAborted()
+  const requests = pending.get(current) ?? new Map<string,PendingEdition>()
+  pending.set(current,requests)
+  let request = requests.get(editionId)
+  if (!request) {
+    const controller = new AbortController()
+    const result = fetchClosedEdition(current,editionId,controller.signal).finally(() => {
+      // A late response after cancellation must not remove a newer request.
+      if (requests.get(editionId)?.controller === controller) requests.delete(editionId)
+    })
+    request = {controller,result,readers:0}
+    requests.set(editionId,request)
+  }
+  const active = request
+  active.readers++
+  if (!signal) return active.result
+  return new Promise<EditionEvidence>((resolve,reject) => {
+    function cancel() {
+      if (--active.readers === 0 && requests.get(editionId) === active) {
+        requests.delete(editionId)
+        active.controller.abort()
+      }
+      reject(signal?.reason)
+    }
+    signal.addEventListener('abort',cancel,{once:true})
+    active.result.then(resolve,reject).finally(() => signal.removeEventListener('abort',cancel))
+  })
 }

@@ -1,0 +1,6 @@
+# In addition to this checkout's pyproject.toml dependencies.
+# Fixture utilities import pytest and HTTP test support.
+pytest==9.0.3
+httpx>=0.27
+# Optional tooling for lint (not used by a measured process)
+ruff==0.15.13

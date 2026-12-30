@@ -248,6 +248,7 @@ def _viewer_probe(opened, store, head, target, *, compact_owner=None):
             return
         with closing(L5Runtime(store, run, sporting_branch, **pointer)) as historical:
             historical.decoded_before = strict_events.kept(owner)
+            historical.borrows_heap = current.borrows_heap  # its close leaves the kept events alone
             load_shown(historical, target, ancestor=True)
             yield historical
 

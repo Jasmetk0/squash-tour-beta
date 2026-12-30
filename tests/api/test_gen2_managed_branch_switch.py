@@ -6,6 +6,7 @@ import weakref
 
 import pytest
 
+from beta_engine.api.gen2_managed_admin import BASE
 from beta_engine.experiment_gen2 import history_lookup, strict_events, verified_heads
 from tests.api.test_gen2_managed_auto_runner import invoke
 from tests.api.test_gen2_managed_fork import SNAPSHOT, _advance
@@ -119,6 +120,15 @@ def test_viewer_pages_decode_the_same_events_once(tmp_path, monkeypatch, mode):
         shown += _views(client, pages[1:])
         assert bool(decoded) is (mode == "off")
         assert (strict_events._kept is not None) is (mode == "process")
+        revision = shown[1]["revision_id"]
+        older = f"{pages[1]}?revision_id={opening}"
+        decoded.clear()
+        before = _views(client, [older])
+        assert before[0]["revision_id"] == opening != revision and bool(decoded) is (mode == "off")
+        assert _views(client, [*pages, older]) == [*shown, *before]
+        call(client, "POST", BASE + "/runs/preview", 422, data={})
+        assert strict_events._kept is None  # a command has its memory
+        _views(client, pages[:1])
         # The Admin takes them over, then lends them to the Viewer for another Branch.
         decoded.clear()
         opened = _views(client, [url])

@@ -236,6 +236,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
     async def isolate(request, next_handler):
         if not allowed(request, host, origin):
             return Response(status_code=403)
+        if request.method == "POST":
+            strict_events.forget()  # a command, for example an import, gets the memory
         response = await next_handler(request)
         response.headers.update({
             "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",

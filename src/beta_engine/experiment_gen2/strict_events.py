@@ -62,8 +62,8 @@ def career_of(opened, run_id):
 def keep(career, rt):
     """Keep the events of ``rt`` after its close, for the next page of the same career or for its Admin.
 
-    Nobody else may hold them. The managed app forgets them as soon as an Admin
-    career is open, so they never add to its memory.
+    Nobody else may hold them. The managed app forgets them with the next command
+    and while an Admin career is open, so they never add to its memory.
     """
     global _kept
     loan = handed_over(rt)
@@ -78,9 +78,11 @@ def lend(career, rt):
 
 
 def kept(career):
-    if _kept is not None and _kept[0] != career:
+    owner, loan = _kept or (career, None)
+    if owner != career:
         forget()  # before another career is loaded
-    return None if _kept is None else _kept[1]
+        return None
+    return loan
 
 
 def forget():

@@ -13,7 +13,16 @@
 namespace sport_math {
 constexpr int bits = 160;
 
-// Low word of a * b, the high one in ``high``.
+// Low word of a * b, the high one in ``high``, from four products of half words.
+inline uint64_t multiply_halves(uint64_t a, uint64_t b, uint64_t& high) {
+    constexpr uint64_t low = 0xffffffffu;
+    const uint64_t p00 = (a & low) * (b & low), p01 = (a & low) * (b >> 32);
+    const uint64_t p10 = (a >> 32) * (b & low), p11 = (a >> 32) * (b >> 32);
+    const uint64_t middle = (p00 >> 32) + (p01 & low) + (p10 & low);
+    high = p11 + (p01 >> 32) + (p10 >> 32) + (middle >> 32);
+    return (middle << 32) | (p00 & low);
+}
+
 inline uint64_t multiply(uint64_t a, uint64_t b, uint64_t& high) {
 #if defined(__SIZEOF_INT128__) && !defined(SPORT_MATH_PORTABLE_WORDS)
     __extension__ typedef unsigned __int128 Pair;
@@ -23,17 +32,25 @@ inline uint64_t multiply(uint64_t a, uint64_t b, uint64_t& high) {
 #elif defined(_MSC_VER) && defined(_M_X64) && !defined(__clang__) && !defined(SPORT_MATH_PORTABLE_WORDS)
     return _umul128(a, b, &high);
 #else
-    constexpr uint64_t low = 0xffffffffu;
-    const uint64_t p00 = (a & low) * (b & low), p01 = (a & low) * (b >> 32);
-    const uint64_t p10 = (a >> 32) * (b & low), p11 = (a >> 32) * (b >> 32);
-    const uint64_t middle = (p00 >> 32) + (p01 & low) + (p10 & low);
-    high = p11 + (p01 >> 32) + (p10 >> 32) + (middle >> 32);
-    return (middle << 32) | (p00 & low);
+    return multiply_halves(a, b, high);
 #endif
 }
 
+// The wide product is the only step that depends on the compiler. The last bits of a wrong
+// one would not show in a rounded result, so it is compared before the module is used.
+inline bool multiplies_exactly() {
+    uint64_t a = 0x9e3779b97f4a7c15u, b = 0xffffffffffffffffu;
+    for (int i = 0; i < 64; ++i) {
+        uint64_t high, expected;
+        if (multiply(a, b, high) != multiply_halves(a, b, expected) || high != expected) return false;
+        b = a ^ (b >> 1);
+        a = a * 0xd1342543de82ef95u + 1;
+    }
+    return true;
+}
+
 // Two's complement of 192 bits, the lowest word first. All admitted inputs keep every
-// value of this file below 2^190, only the products need more (``Product``).
+// value of this file within 2^190, only the products need more (``Product``).
 struct Fixed {
     std::array<uint64_t, 3> word;
 
@@ -372,7 +389,7 @@ static bool component(PyObject* value, double& x, bool& integers) {
 static PyObject* fast_total(PyObject*, PyObject* args) {
     if (!PyTuple_CheckExact(args)) Py_RETURN_NONE;
     const auto count = PyTuple_GET_SIZE(args);
-    if (count > 1024) Py_RETURN_NONE;  // the sum of 1024 admitted terms stays below 2^190
+    if (count > 1024) Py_RETURN_NONE;  // the sum of 1024 admitted terms stays within 2^190
     Fixed total = wide(0);
     bool integers = true;
     for (Py_ssize_t i = 0; i < count; ++i) {
@@ -385,6 +402,7 @@ static PyObject* fast_total(PyObject*, PyObject* args) {
 }
 
 static bool install(PyObject* module) {
+    if (!multiplies_exactly()) return true;  // without the functions Python calculates
     PyObject* kernel = PyImport_ImportModule("beta_engine.core.numerics_v3");
     if (!kernel) return false;
     bool ok = load(kernel);

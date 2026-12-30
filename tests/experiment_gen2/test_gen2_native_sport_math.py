@@ -37,7 +37,7 @@ def test_the_ordinary_build_accelerates_a_v3_career_but_never_its_replay(native,
 
 @pytest.mark.parametrize("seed", range(4))
 def test_random_inputs_of_all_magnitudes(native, seed):
-    random = Random(seed)
+    random, undecided = Random(seed), 0
     for _ in range(1500):
         sign = random.choice((-1, 1))
         for x in (random.uniform(-64, 64), sign * _magnitude(random, -99, 6)):
@@ -50,16 +50,21 @@ def test_random_inputs_of_all_magnitudes(native, seed):
         angle = random.uniform(0, 2 * kernel.pi)
         _same(native.fast_cos(angle), kernel.cos(angle))
         for x in (random.uniform(0.01, 80), _magnitude(random, -52, 6)):
-            root = native.fast_sqrt(x)  # None asks Python where the estimate is not proven
+            root = native.fast_sqrt(x)
+            undecided += root is None
             assert root is None or root.hex() == kernel.sqrt(x).hex()
+    assert undecided < 10  # None asks Python where the estimate is not proven
 
 
 def test_both_sides_of_every_exponential_cell(native):
+    undecided = 0
     for index in range(-2950, 2951):
         center = (index + 0.5) * (kernel._LN2 / kernel._ONE) / 32
         for x in (math.nextafter(center, -math.inf), center, math.nextafter(center, math.inf)):
             result = native.fast_exp(x)
+            undecided += result is None
             assert result is None or result.hex() == kernel.exp.__wrapped__(x).hex()
+    assert undecided < 5901  # at most one of the three inputs of a cell
 
 
 def test_sums_keep_exact_carries_signs_and_integers(native):

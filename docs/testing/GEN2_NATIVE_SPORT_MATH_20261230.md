@@ -19,6 +19,9 @@ dřív byla hranice 4 096. **Replay počítá vždy v Pythonu**, takže nezávis
 
 - Náhodné vstupy všech velikostí, obě strany každé hranice tabulky a krajní součty: ve třech sestaveních
   (GCC, Clang, GCC bez 128bitových čísel) dohromady přes 1,9 milionu výsledků, každý stejný jako v Pythonu na poslední bit.
+  Je to jednorázová laboratorní zkouška, testy v repozitáři jich srovnají asi 75 tisíc.
+- Nezávislé čtení porovnalo dalších 4,7 milionu výsledků s Pythonem a 600 tisíc vnitřních operací přímo v C++, bez rozdílu.
+- Na překladači závisí jen součin dvou slov. Modul ho při prvním použití porovná s obecným výpočtem a při neshodě počítá Python.
 - AddressSanitizer a UndefinedBehaviorSanitizer v GCC bez nálezu, s 128bitovými čísly i bez nich.
 - Odehraný týden dává stejný kořen kariéry jako dřív.
 
@@ -32,8 +35,12 @@ Na dalších jádrech běžely testy.
 | A B | 11,81 s | 10,34 s |
 | B A | 11,35 s | 9,73 s |
 
-To je −12 a −14 % času. Kariér bez `sport-math.v3` se změna netýká. MSVC, Windows a ARM nebyly spuštěné,
-ověří je existující `gen2-hybrid-platform.yml`.
+To je −12 a −14 % času. Kariér bez `sport-math.v3` se změna netýká.
+
+MSVC, Windows a ARM jsem nespouštěl. Zapnutou aritmetiku tam ověří
+`test_every_build_of_the_module_accelerates_sport_math`, protože jeho soubor `gen2-hybrid-platform.yml` spouští
+na všech platformách bez možnosti přeskočení. Podrobný `test_gen2_native_sport_math.py` v tomto workflow zatím není,
+workflow jsem neměnil.
 
 ## Odebrání
 

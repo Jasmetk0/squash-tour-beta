@@ -469,21 +469,24 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 )
             else:
                 child = create_gen2_admin_app(opened.path, ledger_run_id, branch_id)
-            await app.state.lifespan.enter_async_context(child.router.lifespan_context(child))
-            runtime = child.state.gen2 if tour else child.state.manual
-            if runtime.store.file_identity != opened.file_identity:
-                await app.state.lifespan.aclose()
-                raise G2ConflictError("Managed file changed during open")
-            if tour:
-                child.state.managed_run_id = run_id
-                if opened.run.package_key in {profiles.IMPORTED_NATIVE, *profiles.W52_KEYS}:
-                    child.state.imported_w52 = profiles.imported_w52_binding(
-                        runtime, labelled_w52=opened.run.package_key in profiles.W52_KEYS,
-                    )
-            opened_version = (
-                runtime.store.db.execute("PRAGMA data_version").fetchone()[0] if tour else None
-            )
-            app.state.active = (key, child, opened_version)
+            # Until publication the replacement guard cannot see this child.
+            # Own its connection locally through every opening check.
+            async with AsyncExitStack() as pending:
+                await pending.enter_async_context(child.router.lifespan_context(child))
+                runtime = child.state.gen2 if tour else child.state.manual
+                if runtime.store.file_identity != opened.file_identity:
+                    raise G2ConflictError("Managed file changed during open")
+                if tour:
+                    child.state.managed_run_id = run_id
+                    if opened.run.package_key in {profiles.IMPORTED_NATIVE, *profiles.W52_KEYS}:
+                        child.state.imported_w52 = profiles.imported_w52_binding(
+                            runtime, labelled_w52=opened.run.package_key in profiles.W52_KEYS,
+                        )
+                opened_version = (
+                    runtime.store.db.execute("PRAGMA data_version").fetchone()[0] if tour else None
+                )
+                app.state.lifespan.push_async_exit(pending.pop_all())
+                app.state.active = (key, child, opened_version)
         return app.state.active[1]
 
     career = create_managed_career_asgi(

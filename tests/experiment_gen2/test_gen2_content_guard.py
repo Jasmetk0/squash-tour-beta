@@ -141,15 +141,27 @@ def test_every_class_of_a_finished_match_is_covered():
     assert codec.encode(calendar) is None  # only a guard reads dataclasses
 
 
-def test_a_replay_compares_the_canonical_texts(monkeypatch):
+def test_a_replay_uses_the_guard_unless_told_otherwise(monkeypatch):
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
-    monkeypatch.setenv(content_guard.FLAG, "1")
+    monkeypatch.delenv(content_guard.FLAG, raising=False)
     rt = object.__new__(L5Runtime)
-    rt._replay = False
-    assert rt._match_guard() is not None
-    rt._replay = True
+    for replay in (False, True):
+        rt._replay = replay
+        assert (rt._match_guard() is not None) == replay
+    monkeypatch.setenv(content_guard.FLAG, "0")
     assert rt._match_guard() is None
+
+
+def test_a_value_that_its_field_does_not_declare_gets_no_guard():
+    from decimal import Decimal
+
+    from beta_engine.domain.matches.models import MatchResult
+
+    table, _ = class_table(native, MatchResult)
+    match = _matches(1)[0]
+    path = next(path for path, value in _places(match, []) if type(value) is float)
+    assert native.content_bytes(table, _changed(match, path, Decimal("1.5"))) is None
 
 
 def test_switch_and_verification(monkeypatch):

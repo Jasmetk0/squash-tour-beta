@@ -9,29 +9,34 @@ s 1 620 turnaji, obě s limitem 1 200 s. Přehrání při každém přechodu tý
 které jsou ještě v otevřeném okně. Kvůli tomu znovu počítalo otisk každého jejich zápasu, asi 650 KB textu na zápas.
 Balíček W52 řazený podle ID drží dohrané turnaje v okně dlouho, takže práce rostla s druhou mocninou délky sezony.
 
-## Tři úspory
+## Dvě úspory a rychlejší porovnání
 
 Platí jen pro přehrání, bez přepínače. Hrané kariéry se nemění.
 
 1. **Otisk dohraného turnaje se počítá jednou** (`TerminalDigests`). Přehrání ho převezme jen pro stejný obsah.
-   Bez překladače C++ porovnává obsah `strict_text`, který na rozdíl od běžného JSON rozliší `None`, `NaN` a nekonečna.
 2. **Body za turnaj se počítají jednou.** Jsou čistou funkcí téhož obsahu a drží se pod jeho otiskem, každé
    s vlastním otiskem.
-3. **Stejné objekty se neporovnávají každý týden, ale na začátku a na konci.** Dokud turnaj tvoří tytéž objekty
-   zápasů, které přehrání samo spočítalo, porovnají se znovu, až když turnaj opustí okno, když ho paměť vyřadí,
-   před Restore a před koncem přehrání. Změna v paměti skončí chybou, přehrání tedy neohlásí úspěch.
+
+Při každém použití se znovu porovná celý současný obsah každého zápasu. Přehrání k tomu používá `content_guard`:
+modul C++ přečte všechny třídy, pole, hodnoty, pořadí a bity čísel, 0,7 ms na zápas. Hodnota, kterou její pole
+nedeklaruje, takový otisk nedostane a porovná se kanonický text. Bez modulu C++ se vždy porovnává kanonický text.
+To je správné, ale pomalejší, asi 12 ms na zápas.
 
 Kromě toho `internal audit` odkládá sběr paměti na konec kroku (`SQUASH_GEN2_STEP_GC_PAUSE`).
+
+## Zamítnuté: odložené porovnání a zjednodušený text
+
+První verze (CP-034, `de2b508b8`) porovnávala stejné objekty jen na začátku a na konci a bez modulu C++ používala
+rychlejší text, který nerozlišil `Decimal` od stejného čísla `float`. Integrátor doložil, že v obou případech přehrání
+ohlásilo úspěch, i když se hodnota při použití v paměti změnila a pak vrátila. Obojí je odstraněné.
 
 ## Čemu přehrání věří a čemu ne
 
 - Všechny kroky se provádějí znovu, včetně každého zápasu. Každý výsledný stav se porovná s uloženým jako dřív.
 - Převzaté hodnoty spočítalo totéž přehrání. Z uložené kariéry se nic nepřebírá.
-- Jiný objekt se stejným obsahem se porovná hned.
-- Zápas změněný v paměti, použitý a pak vrácený zpět si úspora 3 nevšimne. Dřívější kód ho porovnával při každém
-  použití. V kódu takové místo není a v uložených datech to nastat nemůže.
-- `SQUASH_GEN2_TERMINAL_DIGEST_REUSE=0` úspory 1 až 3 vypne. `verify` každou převzatou hodnotu znovu spočítá
-  a porovná (potřebuje překladač C++ a `SQUASH_GEN2_CPP_CANONICAL`).
+- Totožnost objektu nic nedokazuje. Zápas změněný jen na dobu jediného použití se odmítne hned.
+- `SQUASH_GEN2_TERMINAL_DIGEST_REUSE=0` obě úspory vypne, `SQUASH_GEN2_CONTENT_GUARD=0` vrátí porovnání textů.
+  `verify` u obou každou převzatou hodnotu znovu spočítá a porovná.
 
 ## Měření
 

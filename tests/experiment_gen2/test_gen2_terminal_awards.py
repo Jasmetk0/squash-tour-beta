@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from beta_engine.application import calendar_tour_evidence
 from beta_engine.domain.tournaments import calendar_tour
 from beta_engine.domain.tournaments import inspection_inputs as inputs
 from beta_engine.domain.tournaments.native_canonical_knockout import (
@@ -56,6 +57,7 @@ def results(monkeypatch, event):
         with inputs.inspection_inputs(terminal_digests=memo) if memo is not None else nullcontext():
             return calendar_tour.edition_results(authority, value)
 
+    read.authority = authority
     return read
 
 
@@ -69,6 +71,21 @@ def test_kept_awards_give_the_same_results_as_a_complete_calculation(results, ev
     same = event()
     assert results(same, memo) == results(same, memo) == results(event(), memo) == expected
     assert (len(built), memo.misses, memo.hits) == (1, 1, 2)
+
+
+def test_a_page_after_the_edition_uses_the_awards_of_its_results(results, event, monkeypatch):
+    monkeypatch.setattr(calendar_tour_evidence, "is_cross_week", lambda _: False)
+    results.authority.edition.__dict__.update(edition_id="e", schema_version="calendar_tournament_edition.v4")
+    expected, _ = calendar_tour_evidence.project_edition(results.authority, event(), ())
+    assert len({row["stage"] for row in expected["results"]}) > 3
+    built, original = [], NativeCanonicalTournamentResult.ranking_awards.func
+    monkeypatch.setattr(NativeCanonicalTournamentResult.ranking_awards, "func",
+                        lambda value: built.append(1) or original(value))
+    memo = inputs.TerminalDigests()
+    results(event(), memo)
+    with inputs.inspection_inputs(terminal_digests=memo):
+        assert calendar_tour_evidence.project_edition(results.authority, event(), ())[0] == expected
+    assert len(built) == 1
 
 
 def test_changed_awards_are_calculated_again_even_on_the_same_edition(results, event):

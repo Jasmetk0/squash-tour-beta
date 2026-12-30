@@ -50,6 +50,20 @@ measurement, so differences of some percent mean nothing.
 The fingerprints after the same commands are equal. A Save during the check is not faster
 than today: a player who saves at once waits as long as before.
 
+### After five seasons
+
+The growth career at the start of season 6, `fast`, code `e5d86bfcd`, order off, on, on, off,
+seven steps with equal fingerprints. Each run opens the career twice.
+
+| | Off | `background` |
+|---|---|---|
+| Open | 98.4, 82.9, 78.1, 78.2 s | **3.4, 3.2, 4.5, 3.2 s** |
+| First Save | 0.06 s | waits 103 and 104 s until the past is verified |
+| Main process at its peak | 1.6 GiB | 1.4 GiB, the checking child not included |
+
+The past is not verified faster. The pages, Preview and Execute are usable about 75 seconds
+earlier, and the first Save of the session then takes that long.
+
 ## Limits
 
 - Matches are played in the main process until the child has ended, so slots are slower
@@ -59,7 +73,7 @@ than today: a player who saves at once waits as long as before.
 - In the managed Admin a waiting Save or Fork also holds the requests of the other careers.
   That needs a change in the managed proxy before the switch could be recommended there.
 - The page does not show yet that the check is running. Saving simply takes longer.
-- Windows, a real browser and careers beyond two seasons were not measured.
+- Windows, a real browser and careers beyond five seasons were not measured.
 
 ## Tests
 

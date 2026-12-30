@@ -5,6 +5,7 @@ from beta_engine.domain.rankings.calendar_terminal_result import (
     result_activation_ordinal,
 )
 from beta_engine.domain.tournaments.calendar_tour import edition_results
+from beta_engine.domain.tournaments.inspection_inputs import terminal_awards
 from beta_engine.domain.tournaments.native_cross_week import is_cross_week
 
 
@@ -32,7 +33,8 @@ def _group_tie_decisions(edition_id, slots):
 def project_edition(authority, event, slots):
     """Check the played fingerprint and the original draw before exposing either projection."""
     results = edition_results(authority, event)
-    awards = (event.ranking_awards if event.schema_version == "native_canonical_tournament_result.v2"
+    # edition_results has just compared this fingerprint with the played event.
+    awards = (terminal_awards(event, authority.tournament_fingerprint) if event.schema_version == "native_canonical_tournament_result.v2"
               else event.prepared_awards)
     decisions = _group_tie_decisions(authority.edition.edition_id, slots)
     return {

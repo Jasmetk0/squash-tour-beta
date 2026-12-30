@@ -12,6 +12,7 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 from contextlib import closing
+from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 
@@ -183,45 +184,51 @@ def exercise(source, work):
         damaged = forged({len(chain) - 3})
         with pytest.raises(G2IntegrityError, match=chain[-3][0]):
             replay(damaged, 2)
-    kept_matches(path, run, branch, chain)
+    changed_matches(path, run, branch, chain)
     return single
 
 
-def kept_matches(path, run, branch, chain):
-    """The Replay releases kept matches every week and compares all of them before it answers."""
+def changed_matches(path, run, branch, chain):
+    """A match changed only while the results of its known Edition are read is refused at once."""
+    from beta_engine.domain.tournaments import calendar_tour, inspection_inputs
     from beta_engine.experiment_gen2 import l5audit
     from beta_engine.experiment_gen2.l5store import L5Store
-    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
-    settle = L5Runtime.settle_matches
+    def score(match):
+        return match.result.sets_won, match.result.winner_player_id, lambda value: value + 1
 
-    def replay(last, *, change=None):
-        """The released matches of every call, and the revisions after which matches are still kept."""
-        calls, memos, keeping = [], [], []
+    def kind(match):
+        return match.result.stamina_log.transitions[0].__dict__, "elapsed_seconds", lambda value: Decimal(str(value))
 
-        def settled(rt, *, unused=False):
-            memo = rt._terminal_digest_memo
-            memos[:] = [memo]
-            closed = [] if memo is None else [match for key, (matches, *_) in memo._held.items() for match in matches
-                                              if not unused or key not in memo._used]
-            calls.append((unused, len(closed)))
-            if closed and change == unused:
-                closed[-1].result.__dict__["winner_player_id"] = "changed"
-            settle(rt, unused=unused)
-            assert memo is None or memo.deferred and (unused or not memo._held)
+    def replay(change):
+        original, done, used = calendar_tour.edition_results, [], []
 
-        with closing(L5Store(path, run_id=run)) as store, patch.object(L5Runtime, "settle_matches", settled):
-            l5audit.replay_range(store, run, branch, branch, chain, 0, last, progress=lambda count, _: (
-                keeping.append(count) if memos and memos[0] is not None and memos[0]._held else None))
-        return calls, keeping
+        def results(authority, event):
+            memo = (inspection_inputs._current() or {}).get("terminal_digests")
+            known = memo is not None and authority.tournament_fingerprint in {row[0] for row in memo._entries.values()}
+            if used or not known:
+                return original(authority, event)
+            place, key, new = change(event.matches[0])
+            hits, old = memo.hits, place[key]
+            place[key] = new(old)
+            try:
+                return original(authority, event)
+            finally:
+                place[key] = old
+                used.append(memo.hits - hits)
 
-    calls, keeping = replay(len(chain) - 1)
-    assert calls[-1][0] is False and any(count for unused, count in calls if unused)
-    calls, _ = replay(keeping[0])
-    assert calls[-1][0] is False and calls[-1][1]
-    for last, unused in ((len(chain) - 1, True), (keeping[0], False)):
-        with pytest.raises(ValueError, match="Match changed after its Edition was digested"):
-            replay(last, change=unused)
+        with closing(L5Store(path, run_id=run)) as store, patch.object(calendar_tour, "edition_results", results):
+            try:
+                l5audit.replay_range(store, run, branch, branch, chain, 0, len(chain) - 1,
+                                     progress=lambda count, _: done.append(count))
+            except (ValueError, RuntimeError) as error:
+                return used, len(done), str(error)
+        return used, len(done), None
+
+    for change in (score, kind):
+        used, done, error = replay(change)
+        assert used == [0] and 0 < done < len(chain) - 1, (change.__name__, used, done)
+        assert "differs from its exact terminal source" in error
 
 
 @pytest.mark.smoke

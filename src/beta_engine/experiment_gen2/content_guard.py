@@ -14,8 +14,9 @@ A match with anything but declared fields of ordinary models gets no guard, and
 the caller proves its canonical text as before.
 
 ``SQUASH_GEN2_CONTENT_GUARD=1`` enables it where the compiled extension offers
-it. ``verify`` also builds the canonical text at every use and fails if one
-guard ever stands for two different texts.
+it. A Replay uses it without the switch, ``0`` returns to the texts. ``verify``
+also builds the canonical text at every use and fails if one guard ever stands
+for two different texts.
 """
 
 import hashlib
@@ -50,9 +51,9 @@ class ContentGuard:
         return guard
 
 
-def configured_guard(current=None):
-    """The guard of the current switch, or None."""
-    mode = os.environ.get(FLAG)
+def configured_guard(current=None, *, default=None):
+    """The guard of the current switch, or of ``default`` without one, or None."""
+    mode = os.environ.get(FLAG) or default
     if mode not in {"1", "verify"}:
         return None
     if current is not None and current.verify == (mode == "verify"):

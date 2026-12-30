@@ -6,11 +6,13 @@ from types import SimpleNamespace
 from beta_engine.application.calendar_tour_season_summary import (
     completed_season_indices,
 )
+from beta_engine.domain.canonical_records import dumped_bytes
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourTransition
 from beta_engine.experiment_gen2 import closing_rule
 from beta_engine.experiment_gen2.l2 import TOUR_KEY
 from beta_engine.experiment_gen2.l5store import ClosedSeq, digest_text, u_text
 from beta_engine.experiment_gen2.ledger import GENESIS, G2IntegrityError
+from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.runtime_l5 import (
     FP_DOMAIN,
     L5Runtime,
@@ -58,9 +60,10 @@ def _saved_directory(runtime):
         raise G2IntegrityError("Invalid Saved transition count or accumulator")
     if len(window) != len(runtime.signed.transitions):
         raise G2IntegrityError("Invalid signed transition window")
-    for digest, row in zip(window, runtime.signed.transitions, strict=True):
-        if store.get_blob(digest) != u_text(row.model_dump(mode="json")):
-            raise G2IntegrityError("Saved transition differs from the signed window")
+    with active_writer(configured_writer(store)):
+        for digest, row in zip(window, runtime.signed.transitions, strict=True):
+            if store.get_blob(digest).encode() != dumped_bytes(row):
+                raise G2IntegrityError("Saved transition differs from the signed window")
     return prefix
 
 

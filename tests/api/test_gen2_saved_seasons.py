@@ -12,7 +12,7 @@ from beta_engine.application.calendar_tour_season_summary import (
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourTransition
-from beta_engine.experiment_gen2 import saved_seasons
+from beta_engine.experiment_gen2 import native_encoding, saved_seasons
 from beta_engine.experiment_gen2.edition_inspection import EditionInspection
 from beta_engine.experiment_gen2.l2 import TOUR_KEY
 from beta_engine.experiment_gen2.l5store import (
@@ -162,6 +162,22 @@ def test_foreign_pointer_and_substituted_window_are_rejected(store):
     rt.signed.transitions = (_transition(1),)
     with pytest.raises(G2IntegrityError):
         SavedSeasons().project(rt, (0,))
+
+
+@pytest.mark.parametrize("compiled", [False, True])
+def test_a_signed_transition_changed_in_memory_is_rejected(store, compiled, monkeypatch):
+    monkeypatch.delenv("G2_CPP_CANONICAL", raising=False)
+    if compiled:
+        monkeypatch.setenv("G2_CPP_CANONICAL", "verify")
+        try:
+            native_encoding.configured_writer(store)
+        except RuntimeError:
+            pytest.skip("needs the compiled extension")
+    rt = _head(store, "saved", 3)
+    assert SavedSeasons().project(rt, ()) == (0,)
+    rt.signed.transitions[-1].public_event["kind"] = "changed"
+    with pytest.raises(G2IntegrityError, match="differs from the signed window"):
+        SavedSeasons().project(rt, ())
 
 
 @pytest.mark.parametrize(

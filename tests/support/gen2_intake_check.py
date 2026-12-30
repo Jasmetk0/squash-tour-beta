@@ -7,11 +7,11 @@ Legacy mode verifies only the exact frozen pre-fix omission and its descendants.
 
 import json
 import sys
-from shutil import copyfile
-from tempfile import TemporaryDirectory
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
+from shutil import copyfile
+from tempfile import TemporaryDirectory
 
 from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
@@ -21,13 +21,17 @@ if __name__ == "__main__":
 from beta_engine.core.numerics_v3 import VERSION as MATH
 from beta_engine.core.sport_arithmetic import selected
 from beta_engine.domain.calendar.run_calendar import RunCalendar
-from beta_engine.domain.players.calendar_native_birth_replay import verify_calendar_native_birth_history
+from beta_engine.domain.players.calendar_native_birth_replay import (
+    verify_calendar_native_birth_history,
+)
 from beta_engine.domain.players.sport_rng_v3 import VERSION, world_stream
 from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
-from beta_engine.domain.saved_run_prospect_source import _effective_birth_ordinal, load_saved_run_prospect_source
+from beta_engine.domain.saved_run_prospect_source import (
+    _effective_birth_ordinal,
+    load_saved_run_prospect_source,
+)
 from beta_engine.experiment_gen2 import native_cohorts, native_creation
 from tests.support.gen2_legacy_rng import L5Runtime, L5Store, audit, digest, step
-
 
 # Width, offset, annual input and seed exercise empty, sparse, dense and rollover cases.
 CASES = {1: (1, 10, 802), 2: (2, 10, 802), 4: (3, 10, 802),
@@ -50,8 +54,8 @@ def freeze(directory, width):
         world_package_id="official_fax_world", target_pool_size=24, seed=seed,
         **({"min_age": 40, "max_age": 45} if width <= 4 else {}),
     )
-    inputs = dict(name="control", clock=RunCalendar(width, offset, 2030, 2), generation=generation,
-                  weekly_rng=VERSION, cohort_target=target, numerics=MATH)
+    inputs = {"name": "control", "clock": RunCalendar(width, offset, 2030, 2), "generation": generation,
+              "weekly_rng": VERSION, "cohort_target": target, "numerics": MATH}
     preview = native_creation.create(path, **inputs)
     assert not path.exists()
     created = native_creation.create(path, confirmation=preview["preview_fingerprint"], **inputs)

@@ -64,7 +64,7 @@ def _ordered(demands):
 def read_demands(path: Path | str, clock: RunCalendar) -> tuple[Demand, ...]:
     rows = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=_unique_fields)
     if not isinstance(rows, list):
-        raise ValueError("Tournament demand must be a JSON list")
+        raise TypeError("Tournament demand must be a JSON list")
     events = _ordered(Demand.model_validate(row) for row in rows)
     for event in events:
         clock.ordinal(event.season_index, event.week)

@@ -9,9 +9,8 @@ import pytest
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from tools.population_intake.demand import Demand, analyse, read_demands
 
-
 CLOCK = RunCalendar(61, 37, 2030, 2)
-ROW = dict(season_index=0, week=1, tournament="A", category="sample", places=2)
+ROW = {"season_index": 0, "week": 1, "tournament": "A", "category": "sample", "places": 2}
 
 
 def _read(tmp_path, rows):
@@ -43,7 +42,7 @@ def test_invalid_demand_rejected(tmp_path, change):
 
 
 def test_malformed_input(tmp_path):
-    with pytest.raises(ValueError, match="JSON list"):
+    with pytest.raises(TypeError, match="JSON list"):
         _read(tmp_path, ROW)
     path = tmp_path / "duplicate.json"
     path.write_text('[{"places":2,"places":3}]', encoding="utf-8")

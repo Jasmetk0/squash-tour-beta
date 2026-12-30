@@ -52,13 +52,16 @@ def _check(rt, mode, ordinal, players):
 
 
 def _save(path, mode, clock):
-    from beta_engine.experiment_gen2.native_creation import RunCalendarInitialPoolPreviewRequest, create
+    from beta_engine.experiment_gen2.native_creation import (
+        RunCalendarInitialPoolPreviewRequest,
+        create,
+    )
     from tests.support.gen2_legacy_rng import L5Runtime, L5Store, step
 
     generation = RunCalendarInitialPoolPreviewRequest(
         world_package_id="official_fax_world", target_pool_size=24, seed=3136,
     )
-    inputs = dict(name="control", clock=clock, generation=generation)
+    inputs = {"name": "control", "clock": clock, "generation": generation}
     if mode != "default":
         inputs["weekly_rng"] = mode
     if mode != V3:
@@ -77,11 +80,15 @@ def _save(path, mode, clock):
         step(rt, "transition", "transition")
         rt.save("W2")
         _check(rt, mode, 1, players)
-        return dict(run=run, branch=branch, opening=opening, w2=rt.head_root, players=players)
+        return {"run": run, "branch": branch, "opening": opening, "w2": rt.head_root, "players": players}
 
 
 def _reopen(path, mode, saved):
-    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store, historical_reader
+    from beta_engine.experiment_gen2.runtime_l5 import (
+        L5Runtime,
+        L5Store,
+        historical_reader,
+    )
     from tests.support.gen2_legacy_rng import audit
 
     run, branch = saved["run"], saved["branch"]

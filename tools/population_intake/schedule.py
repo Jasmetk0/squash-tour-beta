@@ -5,7 +5,9 @@ from functools import lru_cache
 
 from beta_engine.application import native_calendar_cohort_service as native
 from beta_engine.application.world_package_run_adapter import WorldPackageRunAdapter
-from beta_engine.domain.countries.population_resolver import resolve_population_for_calendar_year
+from beta_engine.domain.countries.population_resolver import (
+    resolve_population_for_calendar_year,
+)
 from beta_engine.domain.players.sport_rng_v3 import world_stream
 from beta_engine.domain.players.weekly_intake import WeeklyIntakePlanner
 from beta_engine.domain.saved_run_package_component import load_saved_run_package_state

@@ -1,8 +1,8 @@
 """Render one JSON experiment from stdin as a self-contained offline report."""
 
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 
 def render(data):

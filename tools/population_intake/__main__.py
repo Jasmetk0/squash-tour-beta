@@ -5,7 +5,9 @@ import json
 import sys
 from pathlib import Path
 
-from beta_engine.application.run_calendar_initial_pool_preview_service import RunCalendarInitialPoolPreviewRequest
+from beta_engine.application.run_calendar_initial_pool_preview_service import (
+    RunCalendarInitialPoolPreviewRequest,
+)
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 
 from .demand import read_demands
@@ -33,7 +35,7 @@ def main(args=None):
         demands = () if options.demand is None else read_demands(options.demand, clock)
         report = project(clock, generation, target=options.target, skip_opening=options.skip_opening,
                          demands=demands)
-    except (ValueError, OSError, KeyError) as exc:
+    except (ValueError, TypeError, OSError, KeyError) as exc:
         cli.error(str(exc))
     json.dump(report, sys.stdout, sort_keys=True, ensure_ascii=False, allow_nan=False)
     print()

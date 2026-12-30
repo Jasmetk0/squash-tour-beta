@@ -98,7 +98,8 @@ def test_retired_id_cannot_be_recycled():
 
 
 def test_cli_reproducibility_and_no_implicit_calibration(tmp_path, capsys):
-    args = "--world official_fax_world --weeks 4 --offset 3 --start 2030 --seasons 3 --pool 24 --seed 99".split()
+    args = ["--world", "official_fax_world", "--weeks", "4", "--offset", "3",
+            "--start", "2030", "--seasons", "3", "--pool", "24", "--seed", "99"]
     demand = tmp_path / "scenarios.json"
     demand.write_text('[{"season_index":2,"week":4,"category":"X","tournament":"E","places":100}]')
     args += ["--demand", str(demand)]
@@ -118,8 +119,8 @@ def test_cli_reproducibility_and_no_implicit_calibration(tmp_path, capsys):
 
 
 def test_native_limit_stops_before_first_invalid_season(capsys):
-    args = ("--world official_fax_world --weeks 4 --offset 3 --start 2030 --seasons 200 "
-            "--pool 24 --seed 99 --target 200").split()
+    args = ["--world", "official_fax_world", "--weeks", "4", "--offset", "3",
+            "--start", "2030", "--seasons", "200", "--pool", "24", "--seed", "99", "--target", "200"]
     assert main(args) == 2
     result = json.loads(capsys.readouterr().out)
     assert result["status"] == "native_annual_limit_exceeded"

@@ -44,3 +44,29 @@ limit applies only without `DRAW_PLAN_REUSE`.
 - The first page after a week transition still reads the Saved entry lists again
   (0.4-0.6 s, about once a week). Left as it is.
 - Windows, a real browser and careers of several seasons were not measured.
+
+## Past weeks are not read again after each step
+
+The page lists the completed seasons. For that it read and validated the transition record
+of every past week again after each Execute and each Save, so the cost grew with the age of
+the career. `SavedSeasons` now keeps what each single transition said and carries it over
+the successful append of this Admin (`EditionInspection.append_scope`). Only new weeks are
+read. There is no switch.
+
+The transition directory of the Saved head is still proven completely on every read. A
+write of another connection, an unexpected write of this one, a failed step, a Restore or
+another career, Branch or calendar ends the kept rows, and all weeks are validated again.
+
+| Listing completed seasons, `fast` | Old, median | New, median | Equal results |
+|---|---:|---:|---:|
+| End of the second season and four weeks more | 73 ms | 18 ms | 12 of 12 |
+| Second season, W18-W19, 8 actions | 150 ms | 60 ms | 18 of 18 |
+
+Both ways ran on the same state in one process, in alternating order. Other tests ran on
+the same machine, so the absolute times are too high; read only the ratio. The part that
+remains is the proof of the directory.
+
+An independent review showed one real error in the first version: a write of another
+connection during the read was taken as already known. The source is now recorded before
+the read, and a test covers it. Corruption of the file that bypasses SQLite is noticed at
+the next opening, no longer at the next page after an append.

@@ -53,11 +53,13 @@ def check_window(rt, events):
     """Only a closed Edition of a career with the tighter rule may begin before the window."""
     from beta_engine.domain.tournaments.calendar_global_slots import split_editions
 
+    from beta_engine.experiment_gen2 import held_weeks
+
     split = split_editions(events)
     tight = reads_split(rt)
     if tight:
         split |= split_editions(events, rt.state.editions)  # also one with no slot in the window
-    if split and not tight:
+    if (split and not tight) or held_weeks.splits_stored_window(rt, events):
         raise G2IntegrityError("The window begins inside an Edition")
     closed = rt.closed["tour.editions"]
     for eid in split:

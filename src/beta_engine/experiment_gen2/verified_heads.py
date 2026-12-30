@@ -87,7 +87,8 @@ def _scope(run_id, selected):
     # The other switch reads less while loading. A process proof covers what was
     # read, a stored one the whole closed history: neither may stand for the other.
     direct = os.environ.get("SQUASH_GEN2_FINALS_DIRECT_EVENTS") == "1"
-    return f"{run_id}:{'direct' if direct else 'complete'}:{'read' if selected in IN_PROCESS else 'closed'}"
+    held = ":held" if os.environ.get(held_weeks.FLAG) == "1" else ""  # decodes less of the window
+    return f"{run_id}:{'direct' if direct else 'complete'}:{'read' if selected in IN_PROCESS else 'closed'}{held}"
 
 
 def _equal_heads(chain):

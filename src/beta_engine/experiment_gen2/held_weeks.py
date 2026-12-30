@@ -29,6 +29,7 @@ from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 FLAG = "SQUASH_GEN2_HELD_WEEKS"
 _COMMAND = re.compile(rb'"command_id":"([^"\\]*)"')
+_BRANCH = re.compile(rb'\{"advance":\{"branch_id":"([^"\\]*)"')
 _TARGET = b'"target_week":'
 _WEEK = {"health_fingerprint", "health_history_fingerprint", "lifecycle_fingerprint", "schema_version"}
 _AUTHORITIES = b'"authorities":['
@@ -43,15 +44,26 @@ class Row(NamedTuple):
     editions: tuple
     keys: tuple
     played: int
+    # Compared at a load, so that holding a week drops none of these checks.
+    owner: tuple  # what the text says of its Run and Branch
+    begins: int | None  # the first week of a cross-week Edition of a slot
+    rng: str | None  # of a week
 
 
 def wanted(rt):
-    return os.environ.get(FLAG) == "1" and not rt._replay and not closing_rule.is_tight(rt.summary)
+    """Never in a Replay, nor in the throwaway runtime that prepares the first revision of a career."""
+    return (os.environ.get(FLAG) == "1" and not rt._replay and rt.stored_head
+            and not closing_rule.is_tight(rt.summary))
+
+
+def _begins(schedules):
+    return min((week.ordinal for week in schedules), default=None)
 
 
 def row_of(event):
     from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+    from beta_engine.domain.tournaments.native_cross_week import is_cross_week
 
     slot = isinstance(event, GlobalSlot)
     starts = event.advance.target_week.ordinal if isinstance(event, CalendarNativeSportingWeek) else None
@@ -66,37 +78,50 @@ def row_of(event):
         keys.append("cmd:" + event.command_id)
     played = 0 if starts is not None else len(event.accepted if slot else event.matches)
     editions = tuple(a.edition.edition_id for a in event.authorities) if slot else ()
-    return Row(starts, event.week.ordinal if slot else None, editions, tuple(keys), played)
+    if starts is not None:
+        return Row(starts, None, (), tuple(keys), 0, (event.advance.branch_id,), None, event.advance.weekly_rng)
+    begins = _begins(a.canonical_binding.schedule.qualification[0].week
+                     for a in event.authorities if is_cross_week(a)) if slot else None
+    return Row(None, event.week.ordinal if slot else None, editions, tuple(keys), played,
+               (event.run_id, event.branch_id), begins, None)
+
+
+def _week(value):
+    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+
+    return RunWeekPosition.model_validate_json(json.dumps(value))
 
 
 def _row_of_slot_text(raw):
     """``row_of`` a canonical slot without its matches, or None where only the decoded slot can tell."""
-    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+    from beta_engine.domain.tournaments.configured_qmain import CROSS_BINDING_SCHEMA
 
     cut = raw.rfind(_AUTHORITIES)
     if cut < 0 or not raw.startswith(b'{"accepted":['):
         return None
     try:
         rest = json.loads(b"{" + raw[cut:])
-        week = RunWeekPosition.model_validate_json(json.dumps(rest["week"]))
+        week = _week(rest["week"])
+        bindings = [a.get("canonical_binding") or {} for a in rest["authorities"]]
+        begins = _begins(_week(b["schedule"]["qualification"][0]["week"]) for b in bindings
+                         if b.get("schema_version") == CROSS_BINDING_SCHEMA)
+        owner = rest["run_id"], rest["branch_id"]
         editions = tuple(a["edition"]["edition_id"] for a in rest["authorities"])
         ids = sorted(item["match_id"] for item in rest["scheduled"])
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, IndexError):
         return None
     commands = _COMMAND.findall(raw, 0, cut)
     if rest.get("walkovers") or rest.get("inherited_match_ids") or len(commands) != len(ids):
         return None
     keys = tuple(key for mid, command in zip(ids, commands, strict=True)
                  for key in ("cmd:" + command.decode(), "match:" + mid))
-    return Row(None, week.ordinal, editions, keys, len(ids))
+    return Row(None, week.ordinal, editions, keys, len(ids), owner, begins, None)
 
 
 def _row_of_week_text(raw):
     """``row_of`` a canonical week without its players, or None where only the decoded week can tell."""
-    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
-
-    cut = raw.rfind(_TARGET)
-    if cut < 0 or not raw.startswith(b'{"advance":'):
+    cut, branch = raw.rfind(_TARGET), _BRANCH.match(raw)
+    if cut < 0 or branch is None:
         return None
     text = "{" + raw[cut:].decode()
     try:
@@ -104,7 +129,8 @@ def _row_of_week_text(raw):
         event = json.loads("{" + text[end:].removeprefix(","))
         if event.keys() != _WEEK or event["schema_version"] != "calendar_native_sporting_week.v1":
             return None
-        return Row(RunWeekPosition.model_validate_json(json.dumps(advance["target_week"])).ordinal, None, (), (), 0)
+        return Row(_week(advance["target_week"]).ordinal, None, (), (), 0,
+                   (branch[1].decode(),), None, advance.get("weekly_rng"))
     except (ValueError, KeyError, TypeError):
         return None
 
@@ -227,8 +253,9 @@ def first_needed(state, week):
 def load(rt, digests, first_week, decode):
     """Hold the first weeks of a stored window. Returns how many of its events are held.
 
-    Stops at the event that begins ``first_week``. If there is none, or an event
-    whose text does not tell its keys, nothing is held.
+    Stops at the event that begins ``first_week``. If there is none, nothing is
+    held. Neither if a held event has another owner or weekly RNG, or an Edition
+    that began before the window: the ordinary load then finds what it always found.
     """
     rows, states, state = [], [], rt.cp_hash.base
     with_separator = rt.cp_hash.closed
@@ -241,6 +268,24 @@ def load(rt, digests, first_week, decode):
         states.append(state)
     else:
         return 0
-    if rows:
+    if rows and _agrees(rt, rows, row.rng):
         HeldWeeks(rt).hold(rt, rows, list(digests[:len(rows)]), states)
-    return len(rows)
+        return len(rows)
+    return 0
+
+
+def _agrees(rt, rows, rng):
+    """``rng`` is that of the first week in the window, which is compared with the creation of the career."""
+    owner = rt.run_id, rt.branch_id
+    first = rows[0].starts
+    return (all(row.owner == (owner if row.starts is None else owner[1:]) for row in rows)
+            and all(row.rng == rng for row in rows if row.starts is not None)
+            and (first is None or all(row.begins is None or row.begins >= first for row in rows)))
+
+
+def splits_stored_window(rt, events):
+    """Whether rule v1 would refuse the stored window for an Edition of its decoded ``events``."""
+    held = getattr(rt, "held", None)
+    first = held.rows[0].starts if held is not None and held.rows else None
+    return first is not None and any(begins is not None and begins < first
+                                     for begins in (row_of(event).begins for event in events))

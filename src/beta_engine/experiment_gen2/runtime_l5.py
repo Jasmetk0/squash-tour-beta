@@ -663,7 +663,7 @@ class L5Runtime(L2Runtime):
 
         store = self.store
         self.sink = _Sink(store)
-        self.held = None
+        self.held, self.stored_head = None, True
         self._absent_matches = ()
         self._closed_results = None
         self._ranking_results = {}
@@ -2185,11 +2185,19 @@ class L5Runtime(L2Runtime):
 
     _replay = False
     _replaying_draft = False  # only while re-executing the authenticated Working Draft
+    stored_head = False  # whether this runtime was loaded from a Saved revision
     held = None  # weeks of the stored window that are not decoded, see held_weeks.py
     replayed_admission = None  # see native_finals_admission.replayed
     earlier_finals_rule = False  # only while _recover_draft repeats an unsaved admission
     _absent_matches = ()
     _write_ok = True  # open() computes it under the K-20 write gate; migration/replay never pass open()
+
+    def _put_summary(self):
+        closed = {**self.closed, "cp.events": held_weeks.stored_events(self)}
+        return self.sink.put_blob(u_text({
+            **self.summary, "kind": "g2.l5.summary.v1", "closing_policy": closing_rule.policy_of(self.summary),
+            "cp_hash": self.cp_hash.to_json() if self.held is None else self.held.hash_json(self.cp_hash),
+            "closed": {name: seq.to_json() for name, seq in closed.items()}}))
 
     def _save_parts(self):
         """Component manifests, summary and step blobs of the revision Save would write."""
@@ -2208,11 +2216,7 @@ class L5Runtime(L2Runtime):
         for name, text in self.comp_texts.items():
             components[name] = self.sink.put_blob(text)
         index_rows = self.summary.pop("_index", [])
-        closed = {**self.closed, "cp.events": held_weeks.stored_events(self)}
-        summary = {**self.summary, "kind": "g2.l5.summary.v1", "closing_policy": closing_rule.policy_of(self.summary),
-                   "cp_hash": self.cp_hash.to_json() if self.held is None else self.held.hash_json(self.cp_hash),
-                   "closed": {name: seq.to_json() for name, seq in closed.items()}}
-        summary_digest = self.sink.put_blob(u_text(summary))
+        summary_digest = self._put_summary()
         steps = [self.sink.put_blob(u_text(request)) for request, _ in self.pending]
         return components, summary_digest, steps, index_rows
 
@@ -3090,10 +3094,7 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
     for name, text in rt.comp_texts.items():
         components[name] = rt.sink.put_blob(text)
     index_rows = rt.summary.pop("_index", [])
-    summary = {**rt.summary, "kind": "g2.l5.summary.v1", "closing_policy": closing_rule.policy_of(rt.summary),
-               "cp_hash": rt.cp_hash.to_json(),
-               "closed": {name: seq.to_json() for name, seq in rt.closed.items()}}
-    return _StartingFrame(top, components, rt.sink.put_blob(u_text(summary)),
+    return _StartingFrame(top, components, rt._put_summary(),
                           rt.cp_fp, rt.tour_fingerprint, index_rows)
 
 

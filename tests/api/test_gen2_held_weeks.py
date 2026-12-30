@@ -1,5 +1,6 @@
 """A stored career of closing rule v1 whose finished weeks are not decoded into the open window."""
 import json
+import os
 import shutil
 import sqlite3
 from contextlib import closing
@@ -8,7 +9,7 @@ import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.tournaments.calendar_global_slots import split_editions
-from beta_engine.experiment_gen2 import edition_inspection, held_weeks, runtime_l2
+from beta_engine.experiment_gen2 import closing_rule, edition_inspection, held_weeks, runtime_l2
 from beta_engine.experiment_gen2.closed_seasons import closed_edition
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
@@ -139,6 +140,66 @@ def test_a_damaged_held_week_does_not_open(at_split, tmp_path):
                 db.execute("DELETE FROM l5_blobs WHERE digest=?", (digests[position],))
         with pytest.raises((G2IntegrityError, KeyError)):
             _reopen(career, path)
+
+
+def _change(row, **values):
+    return row._replace(**values) if row is not None else None
+
+
+@pytest.mark.parametrize("text, change", [
+    ("_row_of_slot_text", {"owner": ("another-run", "another-branch")}),
+    ("_row_of_week_text", {"owner": ("another-branch",)}),
+    ("_row_of_slot_text", {"begins": 0}),
+])
+def test_a_week_that_an_ordinary_load_would_question_is_not_held(at_split, monkeypatch, text, change):
+    expected = _reopen(at_split, at_split.database)
+    original = getattr(held_weeks, text)
+    monkeypatch.setattr(held_weeks, text, lambda raw: _change(original(raw), **change))
+    assert expected[0] and _reopen(at_split, at_split.database) == ([], expected[1])
+
+
+def test_another_weekly_rng_is_not_held(at_split):
+    with _opened(at_split) as rt:
+        rows, rng = rt.held.rows, rt.cp.events[0].advance.weekly_rng
+        assert held_weeks._agrees(rt, rows, rng)
+        index = next(index for index, row in enumerate(rows) if row.starts is not None)
+        assert not held_weeks._agrees(rt, [*rows[:index], _change(rows[index], rng="other"), *rows[index + 1:]], rng)
+
+
+def test_a_decoded_edition_from_before_the_stored_window_is_refused(at_split):
+    with _opened(at_split) as rt:
+        closing_rule.check_window(rt, rt.cp.events)
+        rt.held.rows[0] = _change(rt.held.rows[0], starts=10)
+        with pytest.raises(G2IntegrityError, match="inside an Edition$"):
+            closing_rule.check_window(rt, rt.cp.events)
+
+
+def _closed_now(career, *, late=False):
+    """What a Save stores when B is closed now, with the rows of the index."""
+    with _opened(career) as rt:
+        if late:
+            os.environ[held_weeks.FLAG] = "1"
+        rt.state = rt.state.model_copy(update={"editions": ()})
+        rt.tour_fingerprint = rt.tour_fingerprint_of(rt.state)
+        rt._close_events(rt.state.week.ordinal, {})
+        assert (rt.held is None) == (os.environ[held_weeks.FLAG] == "0")
+        components, summary, steps, index = rt._save_parts()
+        return components, summary, steps, index, rt.sink.pending.keys()
+
+
+def test_a_closing_stores_the_same_with_and_without_held_weeks(at_split, monkeypatch):
+    held = _closed_now(at_split)
+    monkeypatch.setenv(held_weeks.FLAG, "0")
+    plain = _closed_now(at_split)
+    assert plain[3] and held == plain
+    assert _closed_now(at_split, late=True) == plain
+
+
+def test_a_runtime_that_was_not_loaded_holds_nothing(at_split):
+    with _opened(at_split) as rt:
+        assert held_weeks.wanted(rt)
+        fresh = L5Runtime(rt.store, rt.run_id, rt.branch_id)  # prepares the first revision of a migrated career
+        assert not held_weeks.wanted(fresh)
 
 
 def test_texts_that_do_not_tell_their_keys_are_decoded(at_split, monkeypatch):

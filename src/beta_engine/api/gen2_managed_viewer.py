@@ -18,6 +18,7 @@ from beta_engine.api.gen2_saved_entries import (
 from beta_engine.domain.rankings.calendar_official import (
     CalendarOfficialRankingSnapshot,
 )
+from beta_engine.experiment_gen2 import strict_events
 from beta_engine.experiment_gen2.l2 import TOUR_KEY
 from beta_engine.experiment_gen2.l5store import COMPACT_SNAPSHOT_BASE, L5Store
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
@@ -236,12 +237,19 @@ def _viewer_probe(opened, store, head, target, *, compact_owner=None):
         return
     pointer = {"pointer": branch} if compact_owner is not None else {}
     with closing(L5Runtime(store, run, sporting_branch, **pointer)) as current:
+        # Every page is a new load. The last one, or the open Admin, has decoded nearly the same events.
+        owner = strict_events.career_of(opened, run)
+        current.decoded_before = strict_events.kept(owner)
+        strict_events.forget()  # a load that fails leaves nothing to the next page
         load_shown(current, head)
+        strict_events.keep(owner, current)
         designated(current)
         if target == head:
             yield current
             return
         with closing(L5Runtime(store, run, sporting_branch, **pointer)) as historical:
+            historical.decoded_before = strict_events.kept(owner)
+            historical.borrows_heap = current.borrows_heap  # its close leaves the kept events alone
             load_shown(historical, target, ancestor=True)
             yield historical
 

@@ -1,0 +1,167 @@
+"""Another Branch of the open career takes over the events that both share."""
+
+import asyncio
+import gc
+import weakref
+
+import pytest
+
+from beta_engine.api import gen2_managed_viewer
+from beta_engine.api.gen2_managed_admin import BASE
+from beta_engine.experiment_gen2 import history_lookup, strict_events, verified_heads
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+from tests.api.test_gen2_managed_auto_runner import invoke
+from tests.api.test_gen2_managed_fork import SNAPSHOT, _advance
+from tests.support.gen2_managed import call, create, route
+from tests.support.gen2_portable_support import serve_app_inprocess
+
+
+def _decodes(monkeypatch):
+    decoded, original = [], history_lookup.decode_checkpoint_event
+
+    def decode(text, model):
+        decoded.append(bytes(text))
+        return original(text, model)
+
+    monkeypatch.setattr(history_lookup, "decode_checkpoint_event", decode)
+    return decoded
+
+
+def _refused_in_a_repeat(execute):
+    def refuse(self, *args, **kwargs):
+        if self._replaying_draft:
+            raise ValueError("no longer possible")
+        return execute(self, *args, **kwargs)
+
+    return refuse
+
+
+def _fork(client, url, view):
+    command = {"command_id": "fork", "display_name": "Druhá",
+               "target_revision_id": view.json()["saved_head_revision_id"]}
+    proof = call(client, "POST", url + "/fork/preview", 200, data=command, snapshot=view.headers[SNAPSHOT]).json()
+    return call(client, "POST", url + "/fork/execute", 201, snapshot=view.headers[SNAPSHOT], data={
+        "command": proof["command"], "expected_preview_fingerprint": proof["preview_fingerprint"],
+        "explicit_confirmation": True}).json()
+
+
+def _views(client, urls):
+    return [call(client, "GET", url, 200).json() for url in urls]
+
+
+@pytest.mark.parametrize("mode", ["off", "process"])
+def test_a_switch_between_branches_decodes_no_shared_event_again(tmp_path, monkeypatch, mode):
+    monkeypatch.setenv(verified_heads.FLAG, mode)
+    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
+    decoded = _decodes(monkeypatch)
+    root = tmp_path / "owned"
+    pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
+    with serve_app_inprocess(root) as (app, client, __):
+        parent = create(client, "Dvě větve", "synthetic-w52-w4-v1", "create-switch")
+        url = route(parent, "calendar-tour")
+        _advance(client, url, "parent-w2")
+        view = _advance(client, url, "parent-w3")
+        child = _fork(client, url, view)
+        urls = [url, route(child, "calendar-tour")]
+        _views(client, urls)  # the events of the commands above are decoded once
+        decoded.clear()
+        warm = _views(client, urls)
+        assert bool(decoded) is (mode == "off")
+        _advance(client, urls[1], "child-w4")
+        _advance(client, urls[1], "child-w5", save=False)  # a Working Draft waits in the journal
+        left = weakref.ref(app.state.active[1].state.gen2)
+        moved = _views(client, urls)
+        assert left() is None  # the career that was left is not kept
+        assert moved[0] == warm[0] and moved[1]["state"]["week"]["week"] == 5 and moved[1]["draft_version"] == 1
+        with monkeypatch.context() as patch:
+            patch.setattr(L5Runtime, "execute", _refused_in_a_repeat(L5Runtime.execute))
+            _views(client, urls[:1])
+            call(client, "GET", urls[1], 409)
+            left = app.state.active[1].state.gen2
+            assert left.recovery["reason"] == "replay failed: no longer possible"
+            left = weakref.ref(left)
+            _views(client, urls[:1])
+            assert left() is None  # nor is one whose Working Draft was refused
+    with serve_app_inprocess(root) as (_, client, __):
+        assert _views(client, urls) == moved
+
+
+def test_a_failed_start_keeps_no_events(tmp_path):
+    from beta_engine.api import gen2_admin
+
+    run, branch = "run", "branch"
+    path = tmp_path / "career.sqlite"
+
+    class Loan:
+        pass
+
+    async def start(app):
+        async with app.router.lifespan_context(app):
+            raise AssertionError("must not start")
+
+    with pytest.MonkeyPatch.context() as patch:
+        path.touch()
+        patch.setattr(gen2_admin, "check_store", lambda *_: {})
+        patch.setattr("beta_engine.experiment_gen2.runtime_l5.L5Store", _refuses)
+        app = gen2_admin.create_gen2_admin_app(path, run, branch)
+        app.state.decoded = loan = Loan()
+        left = weakref.ref(loan)
+        del loan
+        with pytest.raises(OSError, match="locked"):
+            asyncio.run(start(app))
+    gc.collect()
+    assert left() is None and app.state.decoded is None
+
+
+def _refuses(*_, **__):
+    raise OSError("locked")
+
+
+@pytest.mark.parametrize("mode", ["off", "process"])
+def test_viewer_pages_decode_the_same_events_once(tmp_path, monkeypatch, mode):
+    pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
+    monkeypatch.setenv(verified_heads.FLAG, mode)
+    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
+    decoded = _decodes(monkeypatch)
+    root = tmp_path / "owned"
+    with serve_app_inprocess(root) as (_, client, __):
+        parent = create(client, "Veřejná", "synthetic-w52-entry-portfolio-v1", "create-viewer")
+        url = route(parent, "calendar-tour")
+        opening = call(client, "GET", url, 200).json()["saved_head_revision_id"]
+        invoke(str(client.base_url).rstrip("/"), parent, opening, budget=1, target=9, flags=("--execute-reviewed",))
+        view = _advance(client, url, "parent-w2")
+        child = _fork(client, url, view)
+    pages = [f"/viewer/gen2/runs/{parent['run_id']}/{kind}" for kind in ("players", "ranking")]
+    with serve_app_inprocess(root) as (app, client, __):
+        strict_events.forget()
+        shown = _views(client, pages[:1])
+        assert decoded
+        decoded.clear()
+        shown += _views(client, pages[1:])
+        assert bool(decoded) is (mode == "off")
+        assert (strict_events._kept is not None) is (mode == "process")
+        revision = shown[1]["revision_id"]
+        older = f"{pages[1]}?revision_id={opening}"
+        decoded.clear()
+        before = _views(client, [older])
+        assert before[0]["revision_id"] == opening != revision and bool(decoded) is (mode == "off")
+        assert _views(client, [*pages, older]) == [*shown, *before]
+        call(client, "POST", BASE + "/runs/preview", 422, data={})
+        assert strict_events._kept is None  # a command has its memory
+        _views(client, pages[:1])
+        with monkeypatch.context() as patch:
+            patch.setattr(gen2_managed_viewer, "load_shown", _refuses)
+            call(client, "GET", pages[0], 409)
+        assert strict_events._kept is None  # nor does a failed load leave them to the next page
+        _views(client, pages[:1])
+        # The Admin takes them over, then lends them to the Viewer for another Branch.
+        decoded.clear()
+        opened = _views(client, [url])
+        assert bool(decoded) is (mode == "off") and strict_events._kept is None
+        _views(client, [route(child, "calendar-tour")])
+        decoded.clear()
+        assert _views(client, pages) == shown
+        assert bool(decoded) is (mode == "off") and strict_events._kept is None
+        assert app.state.active[0][1] == child["branch_id"]
+        assert _views(client, [url]) == opened
+

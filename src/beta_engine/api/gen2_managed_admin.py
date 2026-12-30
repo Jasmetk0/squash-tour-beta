@@ -457,7 +457,12 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                     and current_child.state.gen2.pending):
                 raise _ReviewedFaxDraftPending
         if active is None or active[0] != key:
-            app.state.active = None
+            decoded = None
+            if tour and active is not None and active[0][0] == run_id and hasattr(active[1].state, "gen2"):
+                from beta_engine.experiment_gen2.strict_events import events_of
+
+                decoded = events_of(active[1].state.gen2)  # another Branch of the same career
+            active = app.state.active = None
             await app.state.lifespan.aclose()
             ledger_run_id = opened.sporting_run_id
             if opened.run.package_key == _REVIEWED_FAX:
@@ -466,6 +471,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 )
             else:
                 child = create_gen2_admin_app(opened.path, ledger_run_id, branch_id)
+                child.state.decoded = decoded
+            del decoded
             await app.state.lifespan.enter_async_context(child.router.lifespan_context(child))
             runtime = child.state.gen2 if tour else child.state.manual
             if runtime.store.file_identity != opened.file_identity:

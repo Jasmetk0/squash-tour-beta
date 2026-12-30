@@ -1,0 +1,38 @@
+"""An event this process has strictly decoded once is not decoded again from the same text.
+
+A Restore, a Fork, a page of an older revision and a change to another Branch all
+load a Saved revision whose open window is mostly the one already in memory. In
+the middle of a season decoding it is nearly the complete time of such a load, and
+a second copy of its models is most of the memory.
+
+``events_of`` lends the events of a loaded career to the next load. Only an event
+that was itself built by a strict decode of its stored text counts, never one that a
+command of this session has built. The next load still
+
+* reads and authenticates the stored text of every event,
+* encodes the lent event and takes it only if that gives exactly this text,
+  otherwise it decodes the text as without a loan,
+* validates the window and compares both fingerprints with the revision.
+
+It belongs to the proofs of one process (``verified_heads``): with these off, and
+with ``verify``, every load decodes everything. A Replay never uses it.
+"""
+
+from beta_engine.experiment_gen2 import verified_heads
+
+
+def decoded(rt, events, digests):
+    """Note the events a load of ``rt`` has just built, or taken over from such a load."""
+    rt.strictly_decoded = {digest: id(event) for digest, event in zip(digests, events, strict=True)}
+
+
+def events_of(rt):
+    """``({digest: event}, field sets)`` of the open window for another load, or None."""
+    noted = getattr(rt, "strictly_decoded", None)
+    if (not noted or rt._replay or rt._half_adopted or rt._native_writer is None
+            or verified_heads.mode() not in ("process", "background", "stored")):
+        return None
+    window = rt.windows["cp.events"]
+    events = {digest: event for digest, event in zip(window.digests, window.objs, strict=True)
+              if noted.get(digest) == id(event)}
+    return (events, rt._field_sets) if events else None

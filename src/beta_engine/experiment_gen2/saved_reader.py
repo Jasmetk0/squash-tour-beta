@@ -25,6 +25,7 @@ matches. ``shown`` keeps a few such values under the same binding.
 import os
 from contextlib import contextmanager
 
+from beta_engine.experiment_gen2 import strict_events
 from beta_engine.experiment_gen2.ledger import G2ConflictError
 
 FLAG = "SQUASH_GEN2_SAVED_READER"
@@ -135,6 +136,7 @@ def _open(runtime, sporting, pointer, saved):
     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
     probe.borrows_heap = probe.display_only = True
     probe.shown_facts = {}
+    probe.decoded_before = strict_events.events_of(runtime)
     try:
         probe._load_head(semantic=True, head=saved)
     except BaseException:

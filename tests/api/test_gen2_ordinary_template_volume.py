@@ -1,6 +1,7 @@
 """Verify the native compiler at a full synthetic ATP-sized roster."""
 from collections import Counter
 from time import perf_counter
+from urllib.parse import urlencode
 
 import pytest
 
@@ -17,6 +18,7 @@ from tests.api.test_gen2_ordinary_template_best_n import (
     _assert_best_fifteen_by_edition, _play_segment, _replay_from_root,
 )
 from tests.domain.test_ordinary_edition_template import award_template
+from tests.support.gen2_http import call
 
 
 def _volume_edition(season, week, lane, offset, award):
@@ -119,12 +121,73 @@ def _check_counted_results(ranked, played, evidence_by_edition):
         } == expected_results
 
 
-def _check_entry_window(request, view, played, next_pair):
+def _past_entry_lists(tour, request, view, played):
+    """Reconcile every historical Entry list with its scheduled ID, date and Saved head."""
+    portfolio = view["entry_portfolio"]
+    assert portfolio["past_editions"] == len(played)
+    weeks = {item.source.edition_id: item.source.schedule.main[-1].week for item in request.editions
+             if item.source.edition_id in played}
+    assert weeks.keys() == played
+    expected = sorted(weeks, key=lambda eid: (weeks[eid].ordinal, eid), reverse=True)
+    params = {"expected_revision_id": view["saved_head_revision_id"], "limit": 50}
+    pages = []
+    for offset in range(0, len(expected), 50):
+        page = call("GET", tour.url + "/entry-lists?" + urlencode(params), 200)
+        assert page["schema_version"] == "gen2_entry_lists.v1"
+        for key in ("run_id", "branch_id", "saved_head_revision_id"):
+            assert page[key] == view[key]
+        assert page["season_index"] is None
+        assert page["offset"] == offset and page["total_count"] == len(expected)
+        assert [row["edition_id"] for row in page["editions"]] == expected[offset:offset + 50]
+        for row in page["editions"]:
+            assert set(row) == {"edition_id", "name", "season_index", "week", "main", "qualification", "draw_outcome"}
+            week = weeks[row["edition_id"]]
+            assert row["draw_outcome"] == "drawn"
+            assert (row["season_index"], row["week"]) == (week.season_index, week.week)
+        cursor = page["next_before_edition_id"]
+        if offset + 50 < len(expected):
+            assert cursor == expected[offset + 49]
+            params["before_edition_id"] = cursor
+        else:
+            assert cursor is None
+        pages.append(page)
+    return pages
+
+
+def _assert_entry_conflict(url, query, message):
+    response = call("GET", url + "?" + urlencode(query), 409)
+    assert response == {"detail": {"code": "calendar_tour_conflict", "message": message}}
+
+
+def _check_season_boundary(tour, career, request, view, played):
+    assert (view["run_id"], view["branch_id"]) == (career.run, career.source)
+    assert view["entry_portfolio"]["edition_lists"] == []
+    pages = _past_entry_lists(tour, request, view, played)
+    assert [len(page["editions"]) for page in pages] == [50, 10]
+
+    # A real cursor for page two cannot be used with an older Saved revision.
+    url = tour.url + "/entry-lists"
+    cursor = pages[0]["next_before_edition_id"]
+    stale = {"expected_revision_id": career.root, "before_edition_id": cursor, "limit": 50}
+    _assert_entry_conflict(url, stale, "Entry lists require the current Saved revision")
+
+    # The next scheduled edition is still unannounced at S2 W1.
+    upcoming = request.editions[60].source.edition_id
+    current = {"expected_revision_id": view["saved_head_revision_id"]}
+    _assert_entry_conflict(url, {**current, "before_edition_id": upcoming},
+                           "Entry list cursor is outside these past Editions")
+    _assert_entry_conflict(f"{url}/{upcoming}", current, "This Edition has no published Entry list")
+
+
+def _check_entry_window(tour, request, view, played, next_pair):
     allowed = {e.source.edition_id for e in request.editions
                if e.source.schedule.qualification[0].week.ordinal - 7 <= 9}
     entry_lists = view["entry_portfolio"]["edition_lists"]
-    assert {e["edition_id"] for e in entry_lists} == allowed
-    assert {e["edition_id"] for e in entry_lists if e["draw_outcome"] == "drawn"} == played | next_pair
+    _past_entry_lists(tour, request, view, played)
+    assert played <= allowed and len(entry_lists) == len(allowed - played)
+    assert {e["edition_id"] for e in entry_lists} == allowed - played
+    assert {e["edition_id"] for e in entry_lists if e["draw_outcome"] == "drawn"} == next_pair
+    assert all(e["draw_outcome"] is None for e in entry_lists if e["edition_id"] not in next_pair)
 
 
 @pytest.mark.smoke
@@ -153,7 +216,7 @@ def test_full_volume_native_career_plays_the_first_pair_of_template_editions(tmp
         shared, awarded = _published_pair(evidence_by_edition, played, matches)
         ranked = _ranked_players(view, awarded)
         _check_counted_results(ranked, played, evidence_by_edition)
-        _check_entry_window(request, view, played, next_pair)
+        _check_entry_window(tour, request, view, played, next_pair)
     print(f"W52 full-volume opening played_editions=2 matches=22 shared_participants={shared} "
           "saved_selection=1620", flush=True)
     _replay_from_root(career, final)
@@ -177,6 +240,7 @@ def _verify_full_volume_fork(career, request, midpoint, final, original_view, pl
     assert resumed["matches"] == final["matches"]
     with career.serve(branch=branch) as tour:
         replayed = tour.view()
+        assert (replayed["run_id"], replayed["branch_id"]) == (career.run, branch)
         assert replayed["saved_head_revision_id"] == resumed["saved_head_revision_id"]
         # The W10 Draws were committed on the new lineage. Compare the exact
         # previously committed W9 results and the resulting Official ranking.
@@ -184,6 +248,8 @@ def _verify_full_volume_fork(career, request, midpoint, final, original_view, pl
             eid: original_view["edition_evidence"][eid] for eid in played
         }
         assert replayed["state"]["rankings"][-1] == original_view["state"]["rankings"][-1]
+        next_pair = {e.source.edition_id for e in request.editions[2:4]}
+        _check_entry_window(tour, request, replayed, played, next_pair)
     _replay_from_root(career, resumed, branch=branch)
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
@@ -262,11 +328,13 @@ def test_full_volume_native_calendar_completes_the_first_w52_season(completed_fu
         assert view["edition_evidence"].keys() == first_year_ids
         cut, _ = _assert_best_fifteen_by_edition(view, season_schedule, matches, clock=HORIZON, target=52)
         assert cut > 0
-        assert {e["edition_id"] for e in view["entry_portfolio"]["edition_lists"]} == first_year_ids
-        future = {row["edition"]["edition_id"]: row for row in view["state"]["editions"]
-                  if row["edition"]["edition_id"] not in first_year_ids}
+        _check_season_boundary(tour, career, request, view, first_year_ids)
+        future_rows = [row for row in view["state"]["editions"] if row["edition"]["edition_id"] not in first_year_ids]
+        future = {row["edition"]["edition_id"]: row for row in future_rows}
+        assert len(future) == len(future_rows) == 1_560
         assert future.keys() == {item.source.edition_id for item in request.editions[60:]}
         assert all(row.get("canonical_binding") is None for row in future.values())
+        assert all(row.get("draw") is None for row in future.values())
         last = future[request.editions[-1].source.edition_id]["edition"]
         assert last["week"]["season_index"] == 26 and last["point_table"]["champion"] == 111
     print(f"W52 full-volume season completed_editions=60 matches=660 players_over_Best15={cut} "

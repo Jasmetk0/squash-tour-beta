@@ -2530,7 +2530,8 @@ class L5Runtime(L2Runtime):
 
     def has_history_receipt(self, command_id):
         """Membership among the authenticated closed keys, without decoding the receipt."""
-        return self.closed["tour.receipts"].contains(self.sink, "cmd:" + command_id)
+        likely = {segment for segment, _ in self.store.index_get("cmd", command_id)}
+        return self.closed["tour.receipts"].contains(self.sink, "cmd:" + command_id, likely=likely)
 
     def history_edition(self, edition_id):
         from beta_engine.domain.tournaments.calendar_tour import (

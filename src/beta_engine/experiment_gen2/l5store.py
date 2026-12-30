@@ -991,15 +991,19 @@ class ClosedSeq:
         self.blooms.append((digest, bloom))
         self.tail, self.tail_keys = [], set()
 
-    def contains(self, store, key):
-        """Exact, authenticated membership of ``key`` among the closed keys."""
+    def contains(self, store, key, *, likely=()):
+        """Exact, authenticated membership of ``key`` among the closed keys.
+
+        ``likely`` segments of a page are read first. That changes only the order:
+        no other segment counts, and an absent key still needs the whole page.
+        """
         if key in self.tail_keys:
             return True
         for digest, bloom in self.blooms:
             if key in bloom:
                 store.counters.bloom_positive += 1
                 page = store.get_json(digest)
-                for seg_digest in page["segments"]:
+                for seg_digest in sorted(page["segments"], key=lambda digest: digest not in likely):
                     segment = store.get_json(seg_digest)
                     store.counters.segments_loaded += 1
                     if key in segment.get("keys", ()):

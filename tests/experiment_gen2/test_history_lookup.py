@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 from pydantic import ValidationError
 
-from beta_engine.experiment_gen2 import history_lookup
+from beta_engine.experiment_gen2 import history_lookup, l5store
 from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
 from beta_engine.experiment_gen2.l5store import ClosedSeq, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
@@ -248,3 +248,53 @@ def test_the_separators_of_a_slot_text_follow_from_its_models():
     assert sorted(GlobalSlot.model_fields)[:2] == ["accepted", "authorities"]
     assert min(CalendarContinuationMatch.model_fields) == "audit_reason"
     assert history_lookup._MATCH_START == '{"audit_reason":'
+
+
+@pytest.fixture
+def page(saved, monkeypatch):
+    """A frozen page of five receipts, indexed as Save does it."""
+    rt, seq, _ = saved
+    monkeypatch.setattr(l5store, "PAGE", len(seq.tail) + 5)
+    segments = {}
+    for name in ("one", "two", "three", "four", "five"):
+        digest = rt.sink.put_blob(u_text({"command_id": name, "request": {}, "result": {}}))
+        segments[name] = seq.append(rt.sink, [digest], ["cmd:" + name], start=seq.base)
+        rt.sink.flush()
+        rt.store.index_put([("cmd", name, segments[name], 0)])
+    assert not seq.tail and seq.blooms
+    return rt, seq, segments
+
+
+def _reads(rt, command):
+    before = rt.counters.segments_loaded
+    return rt.has_history_receipt(command), rt.counters.segments_loaded - before
+
+
+def test_an_indexed_command_needs_one_segment_of_its_page(page):
+    rt, _, segments = page
+    for name in segments:
+        assert _reads(rt, name) == (True, 1)
+    rt.store.db.execute("DELETE FROM l5_index")
+    found, reads = _reads(rt, "five")
+    assert found and reads > 1
+
+
+def test_the_index_only_orders_the_reads(page):
+    rt, seq, segments = page
+    foreign = rt.sink.put_blob(u_text({"kind": "g2.l5.segment.v1", "seq": seq.name, "start": 0,
+                                       "elements": ["0" * 64], "keys": ["cmd:absent"]}))
+    rt.sink.flush()
+    rt.store.db.execute("UPDATE l5_index SET segment=? WHERE key='five'", (segments["two"],))
+    rt.store.index_put([("cmd", "absent", foreign, 0)])
+    assert rt.has_history_receipt("five")
+    assert not rt.has_history_receipt("absent")
+    for _, bloom in seq.blooms:
+        bloom.bits[:] = b"\xff" * len(bloom.bits)  # every key looks present
+    assert not rt.has_history_receipt("absent")
+
+
+def test_a_damaged_segment_of_the_command_is_refused(page):
+    rt, _, segments = page
+    rt.store.db.execute("UPDATE l5_blobs SET body=zeroblob(1) WHERE digest=?", (segments["four"],))
+    with pytest.raises(G2IntegrityError):
+        rt.has_history_receipt("four")

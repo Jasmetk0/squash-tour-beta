@@ -40,7 +40,8 @@ class TerminalDigests:
 
     The point awards of a finished Edition are a pure function of the same
     content, and so are the checks made while they are put together. They are
-    kept under its digest, with a digest of each award.
+    kept under its digest and the guards of its matches, with a digest of each
+    award, and only with guards that separate every type and value.
     """
 
     def __init__(self, *, limit=128, verify=False):
@@ -48,7 +49,7 @@ class TerminalDigests:
         self.verify = verify
         self.hits = self.misses = 0
         self._entries = OrderedDict()
-        self._awards = OrderedDict()  # event digest -> (awards, their guards)
+        self._awards = OrderedDict()  # complete content -> (awards, their guards)
 
     def __len__(self):
         return len(self._entries)
@@ -57,16 +58,16 @@ class TerminalDigests:
         self._entries.clear()
         self._awards.clear()
 
-    def awards(self, digest, build):
-        """``build()`` for the event with this digest of its complete current content."""
-        awards, guards = self._awards.get(digest, (None, None))
+    def awards(self, key, build):
+        """``build()`` for the event whose complete current content has this key."""
+        awards, guards = self._awards.get(key, (None, None))
         if awards is None or tuple(map(_canonical_guard, awards)) != guards:
             awards = tuple(build())
             guards = tuple(map(_canonical_guard, awards))
-            self._awards[digest] = (awards, guards)
+            self._awards[key] = (awards, guards)
         elif self.verify and tuple(map(_canonical_guard, build())) != guards:
             raise ValueError("Remembered awards differ from their complete rebuild")
-        self._awards.move_to_end(digest)
+        self._awards.move_to_end(key)
         while len(self._awards) > self.limit:
             self._awards.popitem(last=False)
         return awards
@@ -440,12 +441,23 @@ def tournament_digest(event):
 
 def terminal_awards(event, digest):
     """``event.ranking_awards``, where ``digest`` is the fingerprint the caller has just read from it."""
-    memo = (_current() or {}).get("terminal_digests")
+    cache = _current() or {}
+    memo = cache.get("terminal_digests")
     if memo is None or not _plain_result(event):
         return event.ranking_awards
+    # Like the calculation itself, compare every match again after its digest was
+    # read. Equal texts can still come from values of other types, so awards are
+    # kept only where every match has a guard of its complete content.
+    key = hashlib.sha256(digest.encode())
+    for row in event.matches:
+        text = match_digest(row)
+        guard = cache["matches"][id(row)][1] if text is not None else None
+        if type(guard) is not bytes or guard.hex() == text:
+            return event.ranking_awards
+        key.update(guard)
     # The property keeps its first result on the event. Awards that somebody has
     # changed there must not come back as a new calculation.
-    return memo.awards(digest, lambda: type(event).ranking_awards.func(event))
+    return memo.awards(key.digest(), lambda: type(event).ranking_awards.func(event))
 
 
 def _exact_tournament_digest(event, cache):
@@ -458,6 +470,9 @@ def _exact_tournament_digest(event, cache):
         known = memo.find(key, event.matches, _match_guard)
     if known is None or memo.verify:
         rows = ()
+        # A guard is another reading than the text. Only a match that is the same
+        # before and after it has a digest that belongs to its guard.
+        guards = tuple(map(_match_guard, event.matches)) if "match_guard" in cache else None
 
         def write(digest):
             nonlocal rows
@@ -466,7 +481,10 @@ def _exact_tournament_digest(event, cache):
         result = _stream_event(event, write, data=data)
         if known is not None and known[:2] != (result, rows):
             raise ValueError("Remembered terminal digest differs from its complete encoding")
-        guards = tuple(map(_match_guard, event.matches)) if "match_guard" in cache else rows
+        if guards is None:
+            guards = rows
+        elif tuple(map(_match_guard, event.matches)) != guards:
+            raise ValueError("Match changed during tournament verification")
         if memo is not None:
             memo.remember(key, result, rows, guards)
     else:

@@ -62,7 +62,11 @@ def _saved_directory(runtime):
         raise G2IntegrityError("Invalid signed transition window")
     with active_writer(configured_writer(store)):
         for digest, row in zip(window, runtime.signed.transitions, strict=True):
-            if store.get_blob(digest).encode() != dumped_bytes(row):
+            try:
+                same = store.get_blob(digest).encode() == dumped_bytes(row)
+            except UnicodeEncodeError:  # no stored text has a lone surrogate
+                same = False
+            if not same:
                 raise G2IntegrityError("Saved transition differs from the signed window")
     return prefix
 

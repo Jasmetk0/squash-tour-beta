@@ -1,4 +1,5 @@
 """``edition_results`` of a real finished ranked Edition with kept digests and awards."""
+import hashlib
 from contextlib import nullcontext
 from types import SimpleNamespace
 
@@ -38,6 +39,11 @@ def text(tmp_path_factory):
     ).model_dump_json()
 
 
+def content(record):
+    """A guard of the content that is not its canonical text, like the compiled one."""
+    return hashlib.sha256(b"content" + inputs.dumped_bytes(record)).digest()
+
+
 @pytest.fixture
 def event(text):
     return lambda: NativeCanonicalTournamentResult.model_validate_json(text)
@@ -54,7 +60,7 @@ def results(monkeypatch, event):
     )
 
     def read(value, memo=None):
-        with inputs.inspection_inputs(terminal_digests=memo) if memo is not None else nullcontext():
+        with inputs.inspection_inputs(terminal_digests=memo, match_guard=content) if memo is not None else nullcontext():
             return calendar_tour.edition_results(authority, value)
 
     read.authority = authority
@@ -83,7 +89,7 @@ def test_a_page_after_the_edition_uses_the_awards_of_its_results(results, event,
                         lambda value: built.append(1) or original(value))
     memo = inputs.TerminalDigests()
     results(event(), memo)
-    with inputs.inspection_inputs(terminal_digests=memo):
+    with inputs.inspection_inputs(terminal_digests=memo, match_guard=content):
         assert calendar_tour_evidence.project_edition(results.authority, event(), ())[0] == expected
     assert len(built) == 1
 
@@ -95,6 +101,31 @@ def test_changed_awards_are_calculated_again_even_on_the_same_edition(results, e
     (awards, _), = memo._awards.values()
     awards[0].__dict__["ranking_points_awarded"] = 9999
     assert results(value, memo) == results(event(), memo) == expected
+
+
+@pytest.mark.parametrize("moment", ["digest", "awards"])
+def test_a_score_changed_only_for_a_moment_is_refused(moment, results, event, monkeypatch):
+    memo, value = inputs.TerminalDigests(), event()
+    expected = results(value, memo)
+    assert results(value, memo) == expected and memo.hits == 1
+    sets, winner = value.matches[0].result.sets_won, value.matches[0].result.winner_player_id
+    if moment == "digest":  # already there when the digest is read
+        sets[winner] += 1
+        with pytest.raises(ValueError, match="differs from its exact terminal source"):
+            results(value, memo)
+        sets[winner] -= 1
+    else:
+        def changed(*args):
+            sets[winner] += 1
+            try:
+                return inputs.terminal_awards(*args)
+            finally:
+                sets[winner] -= 1
+
+        with monkeypatch.context() as patch, pytest.raises(ValueError, match="Match changed"):
+            patch.setattr(calendar_tour, "terminal_awards", changed)
+            results(value, memo)
+    assert results(value, memo) == expected
 
 
 def test_a_changed_match_is_refused_with_warm_digests(results, event):

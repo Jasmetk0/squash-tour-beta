@@ -1,4 +1,5 @@
 """Cross-command terminal digests answer only for equal, freshly hashed content."""
+import hashlib
 from decimal import Decimal
 from functools import cached_property
 from types import SimpleNamespace
@@ -276,6 +277,46 @@ def test_a_value_of_another_type_that_looks_equal_never_hits(with_encoder, monke
     assert digest(memo, value) == before
 
 
+def test_awards_are_not_kept_where_only_texts_are_compared(awarded):
+    GUARD["match_guard"] = None
+    memo = inputs.TerminalDigests()
+    for _ in range(2):
+        assert awarded(memo, finished(row(11))) == finished(row(11)).ranking_awards
+    assert memo.hits == 1 and not memo._awards and len(BUILT) == 4
+
+
+def test_a_match_changed_between_its_digest_and_the_kept_awards_is_refused(awarded):
+    memo, value = inputs.TerminalDigests(), finished(row(11), row(9))
+    first = awarded(memo, value)
+    points = value.matches[1].points["Hráč"]
+    with inputs.inspection_inputs(terminal_digests=memo, **GUARD):
+        digest_ = inputs.tournament_digest(value)
+        points.append(4.0)
+        with pytest.raises(ValueError, match="Match changed"):
+            inputs.terminal_awards(value, digest_)
+    points.pop()
+    assert awarded(memo, value) == first
+
+
+@pytest.mark.parametrize("moment", ["before", "after"])
+def test_a_match_changed_between_its_text_and_its_guard_is_not_remembered(moment, awarded, monkeypatch):
+    memo, value, original = inputs.TerminalDigests(), finished(row(11), row(9)), inputs._digest_matches
+
+    def encode(*args):
+        if moment == "before":
+            value.matches[1].points["Hráč"].append(4.0)
+        rows = original(*args)
+        if moment == "after":
+            value.matches[1].points["Hráč"].append(4.0)
+        return rows
+
+    with monkeypatch.context() as patch, pytest.raises(ValueError, match="Match changed"):
+        patch.setattr(inputs, "_digest_matches", encode)
+        awarded(memo, value)
+    assert not len(memo) and not memo._awards
+    assert digest(memo, value)[0] == full(value)
+
+
 def test_awards_are_bounded_also_without_room_for_any(awarded):
     memo = inputs.TerminalDigests(limit=0)
     assert awarded(memo, finished(row(11))) == finished(row(11)).ranking_awards
@@ -342,8 +383,15 @@ class Awarded(Event, frozen=True):
 BUILT = []
 
 
+def content(record):
+    """A guard that is not the canonical text, for a process without the compiled extension."""
+    return hashlib.sha256(b"content" + direct(record)).digest()
+
+
 @pytest.fixture
-def awarded(monkeypatch):
+def awarded(monkeypatch, guard):
+    if guard is None:
+        GUARD["match_guard"] = content
     monkeypatch.setattr(native_canonical_knockout, "NativeCanonicalTournamentResult", Awarded)
     BUILT.clear()
 

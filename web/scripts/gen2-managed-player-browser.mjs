@@ -56,6 +56,13 @@ try {
       && section.innerText.includes('Recorded transitions: S1 · W2 – S1 · W5 (4)')
   })
   await click('Back · Player’s Official ranking history')
+  await click('Ranking milestones')
+  await wait('Recorded ranking milestones and original publication coverage', area => {
+    const section = area?.querySelector('[aria-label="Recorded ranking milestones"]')
+    return section?.innerText.includes('S1 · W1 – S1 · W5')
+      && section.innerText.includes('5 publications') && section.innerText.includes('First recorded rank')
+  })
+  await click('Back · Player’s Official ranking history')
   await click('Confirmed tournament history')
   await wait('Independent confirmed tournament history', (area, points, count) => {
     const rows = area?.querySelectorAll('[aria-label="Player tournament history"] li')
@@ -94,6 +101,7 @@ try {
 
   const history = reads.filter(url => url.pathname.endsWith('/sport-history'))
   assert(history.some(url => url.searchParams.get('q') === player))
+  assert(history.some(url => url.searchParams.get('kind') === 'player-ranking-milestones' && url.searchParams.get('player_id') === player))
   assert(history.some(url => url.searchParams.get('kind') === 'player-results' && url.searchParams.get('player_id') === player))
   assert(history.some(url => url.searchParams.get('kind') === 'player-matches' && url.searchParams.get('player_id') === player))
   assert(history.every(url => url.pathname.endsWith('/saved-revisions/' + revision + '/sport-history')))
@@ -127,7 +135,7 @@ try {
   await click('Load selected match details (1/8)')
   await wait('Rally evidence at earlier Saved revision', area => !!area?.querySelector('article table tbody tr'))
   const earlierReads = reads.slice(cutoff).filter(url =>
-    url.pathname.endsWith('/sport-history') || url.pathname.endsWith('/match-details'))
+    url.pathname.endsWith('/sport-history') || url.pathname.endsWith('/match-details') || url.pathname.endsWith('/ranking'))
   assert(earlierReads.every(url => url.pathname.includes('/saved-revisions/' + qualificationRevision + '/')))
   assert(earlierReads.some(url => url.pathname.endsWith('/sport-history')
     && url.searchParams.get('kind') === 'player-open-matches' && url.searchParams.get('player_id') === player))

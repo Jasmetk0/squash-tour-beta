@@ -1,3 +1,4 @@
+import {rankingMilestoneRow, checkRankingMilestones, type RankingCoverage} from './gen2RankingMilestones'
 import type {TourView} from './calendarTour'
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
 import type {ManagedSavedRow, ManagedSavedSelection} from './gen2ManagedTour'
@@ -6,13 +7,14 @@ type SavedWeek = Pick<ManagedSavedSelection, 'season_index' | 'week'>
 export type SavedSportRevision = ManagedSavedRow & SavedWeek
 
 export type SportKind = 'players' | 'editions' | 'seasons' | 'publications' | 'results' | 'matches'
-  | 'player-rankings' | 'player-publications' | 'player-matches' | 'player-open-matches' | 'player-lifecycle' | 'player-results' | 'entry-editions' | 'entry-applications'
+  | 'player-rankings' | 'player-publications' | 'player-matches' | 'player-open-matches' | 'player-lifecycle' | 'player-ranking-milestones' | 'player-results' | 'entry-editions' | 'entry-applications'
 type LifecyclePosition = {ordinal:number; season_index:number; week:number}
 export type LifecycleCoverage = {as_of:LifecyclePosition; first_transition:LifecyclePosition|null;
   last_transition:LifecyclePosition|null; transition_count:number; opening_professional:boolean|null}
 type EntryPublication = {season_index:number; week:number; slot:number; draw_outcome:null|'drawn'|'insufficient_applications'}
 export type SportPage = {rows: Record<string, unknown>[], offset: number, next: number | null, total: number;
-  entryPublication?: EntryPublication; lifecycleCoverage?: LifecycleCoverage}
+  entryPublication?: EntryPublication; lifecycleCoverage?: LifecycleCoverage; rankingCoverage?: RankingCoverage
+  milestonePages?: ReadonlyMap<number,string>}
 export type RankingPage = SportPage & {week: number, season: number, fingerprint: string}
 
 const int = (value: unknown, min = 0): value is number =>
@@ -101,7 +103,9 @@ function lifecycleCoverage(value:unknown, page:SportPage, selected:SavedWeek, wi
   if (!savedPosition(value.first_transition,width) || !savedPosition(value.last_transition,width)
     || !page.rows.every(r => savedPosition(r,width))) return false
   const first = value.first_transition.ordinal, last = value.last_transition.ordinal
+  if (value.opening_professional && page.rows.some(r => r.event === 'turn_pro')) return false
   return first <= last && last <= value.as_of.ordinal && value.transition_count <= last-first+1
+    && (value.transition_count === 1) === (first === last)
     && page.rows.every(r => Number(r.ordinal) >= first && Number(r.ordinal) <= last)
     && page.rows.every((r,i) => i === 0 || Number(r.ordinal) <= Number(page.rows[i-1].ordinal))
 }
@@ -121,6 +125,7 @@ const checks: Record<SportKind, (row: Record<string, unknown>) => boolean> = {
   'player-publications': r => publicationRow(r) && playerRanking(r),
   'player-results': resultRow,
   'player-lifecycle': lifecycleRow,
+  'player-ranking-milestones': rankingMilestoneRow,
   matches: matchRow,
   'player-matches': matchRow,
   'player-open-matches': r => matchRow(r) && int(r.rally_count,1) && string(r.edition_id) && string(r.edition_name)
@@ -129,7 +134,7 @@ const checks: Record<SportKind, (row: Record<string, unknown>) => boolean> = {
 
 export type SportFilter = {query?: string; playerId?: string}
 export const sportPageSize = (kind: string) => kind === 'player-results' ? 4 : isPlayerHistory(kind) ? 8 : 30
-const hasPlayerItem = (kind: SportKind) => isPlayerHistory(kind) || kind === 'player-results' || kind === 'player-open-matches' || kind === 'player-lifecycle'
+const hasPlayerItem = (kind: SportKind) => isPlayerHistory(kind) || kind === 'player-results' || kind === 'player-open-matches' || kind === 'player-lifecycle' || kind === 'player-ranking-milestones'
 function exactPlayerResults(rows: SportPage['rows'], playerId?: string) {
   return new Set(rows.map(r => r.edition_id)).size === rows.length && rows.every(r => r.player_id === playerId)
 }
@@ -145,7 +150,7 @@ function checkPlayerPage(kind: SportKind, rows: SportPage['rows'], playerId?: st
 }
 
 export async function inspectSavedSport(view: TourView, row: SavedSportRevision, kind: SportKind, offset: number,
-  signal: AbortSignal, item?: string, filter: SportFilter = {}): Promise<SportPage> {
+  signal: AbortSignal, item?: string, filter: SportFilter = {}, previous?: SportPage): Promise<SportPage> {
   const limit = sportPageSize(kind)
   const playerId = hasPlayerItem(kind) ? item : filter.playerId
   const editionId = hasPlayerItem(kind) ? undefined : item
@@ -160,9 +165,27 @@ export async function inspectSavedSport(view: TourView, row: SavedSportRevision,
     || !page.rows.every(r => checks[kind](r) && visibleRow(kind, r, row)) || !checkPlayerPage(kind,page.rows,playerId)) {
     throw new Error('Invalid Saved sport history')
   }
+  const width = view.run_calendar?.weeks_per_year ?? view.state?.week.calendar.weeks_per_year
   if (kind === 'player-lifecycle') {
-    if (!lifecycleCoverage(value.lifecycle_coverage,page,row,view.run_calendar?.weeks_per_year ?? view.state?.week.calendar.weeks_per_year) || page.total > 2) throw new Error('Invalid Saved lifecycle evidence')
+    if (!lifecycleCoverage(value.lifecycle_coverage,page,row,width) || page.total > 2) throw new Error('Invalid Saved lifecycle evidence')
     return {...page,lifecycleCoverage:value.lifecycle_coverage}
+  }
+  if (kind === 'player-ranking-milestones') {
+    const coverage = value.ranking_coverage
+    if (!checkRankingMilestones(coverage,page,playerId,previous)
+      || coverage.as_of.season_index !== row.season_index || coverage.as_of.week !== row.week
+      || !savedPosition(coverage.as_of,width) || !page.rows.every(r => savedPosition(r,width))
+      || (coverage.publication_count > 0 && (!savedPosition(coverage.first_publication,width)
+        || !savedPosition(coverage.last_publication,width)))) {
+      throw new Error('Invalid Saved ranking milestone evidence')
+    }
+    const milestonePages = new Map(previous?.milestonePages)
+    const signature = JSON.stringify(page.rows.map(r => [r.ordinal,r.rank,r.points,r.fingerprint,r.event,r.first_top_rank]))
+    if (milestonePages.has(offset) && milestonePages.get(offset) !== signature) {
+      throw new Error('Changed Saved ranking milestone evidence')
+    }
+    milestonePages.set(offset,signature)
+    return {...page,rankingCoverage:coverage,milestonePages}
   }
   if (kind === 'entry-applications') {
     const publication = value.entry_publication
@@ -211,6 +234,7 @@ export type ContributionPage = SportPage & {
 }
 export async function inspectRankingContributions(view: TourView, row: SavedSportRevision, offset: number,
   signal: AbortSignal, selection: RankingSelection, previous?: ContributionPage): Promise<ContributionPage> {
+  const width = view.run_calendar?.weeks_per_year ?? view.state?.week.calendar.weeks_per_year
   const params = new URLSearchParams({offset:String(offset), player_id:selection.playerId})
   if (selection.ordinal !== undefined) params.set('ordinal',String(selection.ordinal))
   const {value} = await managedRequestWithHeaders(path(view,row,'ranking') + '?' + params, undefined, signal)
@@ -221,7 +245,8 @@ export async function inspectRankingContributions(view: TourView, row: SavedSpor
     || value.ranking_fingerprint !== selection.fingerprint || !int(value.disciplinary_zero_count)
     || !record(value.ranking_week) || value.ranking_week.season_index !== selection.season || value.ranking_week.week !== selection.week
     || !page.rows.every(r => string(r.edition_id) && int(r.qualification_points) && int(r.main_points)
-      && record(r.completed_week) && visibleAt(r.completed_week.season_index, r.completed_week.week,
+      && record(r.completed_week) && (width === undefined || (int(r.completed_week.week,1) && r.completed_week.week <= width))
+      && visibleAt(r.completed_week.season_index, r.completed_week.week,
         {season_index:selection.season, week:selection.week}, false))
     || (previous && (previous.total !== page.total || previous.zeros !== value.disciplinary_zero_count))
     || (offset !== 0 && !previous?.visited.has(offset) && previous?.next !== offset)) {

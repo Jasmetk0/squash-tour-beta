@@ -86,28 +86,29 @@ it('rejects a matching but empty terminal rally page', async () => {
   for (const offset of [51,52]) await expect(details(offset)).rejects.toThrow('Invalid Saved match detail')
 })
 
-it.each(['valid','duplicate','sum','total','zeros','return'])('checks counted tournaments across pages (%s)', async scenario => {
+it.each(['valid','duplicate','sum','total','zeros','return','impossible week'])('checks counted tournaments across pages (%s)', async scenario => {
   const signal = new AbortController().signal
-  const player = {playerId:'first',rank:1,points:31,fingerprint:'c'.repeat(64),season:0,week:5}
+  const player = {playerId:'first',rank:1,points:31,fingerprint:'c'.repeat(64),season:1,week:2}
   const entries = Array.from({length:31},(_,i) => ({edition_id:'cup-'+i, qualification_points:0, main_points:1,
     completed_week:{season_index:0,week:4}}))
   const fetchPage = vi.fn((path:string) => {
     const offset = Number(new URL(path,'http://localhost').searchParams.get('offset'))
     return Response.json({...envelope,schema_version:'gen2_managed_saved_ranking_contributions.v1',
-      ranking_fingerprint:player.fingerprint, ranking_week:{season_index:0,week:5}, player_id:'first',points:31,rank:1,
+      ranking_fingerprint:player.fingerprint, ranking_week:{season_index:1,week:2}, player_id:'first',points:31,rank:1,
       disciplinary_zero_count:offset && scenario === 'zeros' ? 1 : 0,
       offset,total_rows:entries.length,next_offset:offset ? null : 30,rows:entries.slice(offset,offset+30)})
   })
   vi.stubGlobal('fetch',fetchPage)
-  const first = await inspectRankingContributions(view,row,0,signal,player)
+  const first = await inspectRankingContributions(historyView,row,0,signal,player)
   if (scenario === 'duplicate') entries[30].edition_id = entries[0].edition_id
+  if (scenario === 'impossible week') entries[30].completed_week.week = 999
   if (scenario === 'sum') entries[30].main_points = 0
   if (scenario === 'total') entries.push({...entries[30],edition_id:'another',main_points:0})
-  const next = inspectRankingContributions(view,row,30,signal,player,first)
+  const next = inspectRankingContributions(historyView,row,30,signal,player,first)
   if (scenario === 'valid' || scenario === 'return') {
     const last = await next
     if (scenario === 'return') entries.reverse()
-    const previous = inspectRankingContributions(view,row,0,signal,player,last)
+    const previous = inspectRankingContributions(historyView,row,0,signal,player,last)
     if (scenario === 'return') await expect(previous).rejects.toThrow('breakdown')
     else expect((await previous).rows).toEqual(first.rows)
     expect(fetchPage).toHaveBeenCalledTimes(3)
@@ -491,7 +492,7 @@ it.each(['valid','foreign','empty','duplicate','wrong-week','future-week','futur
 const historyView = {...view,run_calendar:{schema_version:'run_calendar.v1',weeks_per_year:52,
   season_start_year_week:1,start_year:2000,season_count:2}}
 
-it.each(['valid','foreign','future','opening','shifted','wrong week','empty future'])('reads only recorded career events (%s)', async scenario => {
+it.each(['valid','foreign','future','opening','shifted','wrong week','empty future','already pro','one transition'])('reads only recorded career events (%s)', async scenario => {
   const pid = 'history-player'
   const opening = scenario === 'opening' || scenario === 'empty future'
   const position = {ordinal:3,season_index:0,week:4}
@@ -505,7 +506,8 @@ it.each(['valid','foreign','future','opening','shifted','wrong week','empty futu
       }]
     const coverage = kind === 'player-lifecycle' ? {lifecycle_coverage:{
       as_of:scenario === 'shifted' || scenario === 'empty future' ? {...position,ordinal:4,week:5} : position, first_transition:opening ? null : {ordinal:1,season_index:0,week:2},
-      last_transition:opening ? null : position, transition_count:opening ? 0 : 3, opening_professional:opening,
+      last_transition:opening ? null : position, transition_count:opening ? 0 : scenario === 'one transition' ? 1 : 3,
+      opening_professional:opening || scenario === 'already pro',
     }} : {}
     return new Response(JSON.stringify({...envelope,schema_version:'gen2_managed_saved_sport_history.v1',
       kind,edition_id:params.get('edition_id'),player_id:params.get('player_id'),offset:0,
@@ -532,6 +534,59 @@ it.each(['valid','foreign','future','opening','shifted','wrong week','empty futu
   }
   await user.click(screen.getByRole('button',{name:'Back · Player’s Official ranking history'}))
   expect(screen.getByRole('button',{name:'Player career events'})).toBeInTheDocument()
+})
+
+
+it.each(['valid','foreign','future','no improvement','empty future','wrong week','shifted','one publication'])('uses exact original ranking milestone publications (%s)', async scenario => {
+  const pid = 'history-player'
+  const first = {ordinal:0,season_index:0,week:1}
+  const last = {ordinal:3,season_index:0,week:4}
+  const fingerprint = 'c'.repeat(64)
+  const rows = scenario === 'empty future' || scenario === 'one publication' ? [] : [
+    {...last,week:scenario === 'wrong week' ? 3 : 4,ordinal:scenario === 'future' ? 8 : 3,player_id:scenario === 'foreign' ? 'stranger' : pid,
+      fingerprint,rank:scenario === 'no improvement' ? 120 : 70, points:50,event:'new_recorded_best',first_top_rank:true},
+    {...first,player_id:pid,fingerprint:'d'.repeat(64),rank:120,points:0,event:'first_recorded_rank',first_top_rank:false},
+  ]
+  const network = vi.fn((path:string) => {
+    const params = new URL(path,'http://127.0.0.1').searchParams
+    const kind = params.get('kind')
+    const response = (data:Record<string,unknown>) => new Response(JSON.stringify({...envelope,offset:0,
+      next_offset:null,...data}),{headers:{'Content-Type':'application/json'}})
+    if (!kind) {
+      expect(params.get('ordinal')).toBe('3')
+      expect(params.get('player_id')).toBe(pid)
+      return response({schema_version:'gen2_managed_saved_ranking_contributions.v1',
+        player_id:pid,rank:70,points:50,ranking_week:{season_index:0,week:4},ranking_fingerprint:fingerprint,
+        disciplinary_zero_count:0,total_rows:1,rows:[{edition_id:'historic-cup',completed_week:{season_index:0,week:3},
+          qualification_points:0,main_points:50}]})
+    }
+    const selected = kind === 'players' ? [{player_id:pid,display_name:'Simulated history'}]
+      : kind === 'player-publications' ? [] : rows
+    return response({schema_version:'gen2_managed_saved_sport_history.v1',kind,edition_id:params.get('edition_id'),
+      player_id:params.get('player_id'),total_rows:selected.length,rows:selected,
+      ...(kind === 'player-ranking-milestones' ? {ranking_coverage:{as_of:scenario === 'shifted' || scenario === 'empty future'
+        ? {...last,ordinal:4,week:5} : last,first_publication:first,
+        last_publication:last,publication_count:scenario === 'one publication' ? 1 : 4,top_rank_threshold:100}} : {})})
+  })
+  vi.stubGlobal('fetch',network)
+  localStorage.setItem('squash-engine-language-v1','en')
+  render(<LanguageProvider><ManagedSavedSport view={historyView} row={{...row,...last}} locked={false}/></LanguageProvider>)
+  const user = userEvent.setup()
+  const click = async (name:string) => user.click(await screen.findByRole('button',{name}))
+  await click('Players in Saved world')
+  await click('Simulated history · history-player')
+  await click('Ranking milestones')
+  if (scenario !== 'valid') {
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved ranking milestone evidence')
+    return
+  }
+  const section = await screen.findByRole('region',{name:'Recorded ranking milestones'})
+  expect(within(section).getByText(/New recorded career best · First recorded Top 100/)).toBeInTheDocument()
+  expect(within(section).getByText(/First recorded rank/)).toBeInTheDocument()
+  await click('Points breakdown S1 · W4')
+  expect(await screen.findByRole('region',{name:'Counted points breakdown'})).toHaveTextContent('historic-cup')
+  await click('Back · Player’s Official ranking history')
+  expect(screen.getByRole('button',{name:'Ranking milestones'})).toBeInTheDocument()
 })
 
 
@@ -594,4 +649,38 @@ it.each(['valid','fingerprint','week','season','total'])('pins the Saved ranking
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   }
   expect(network).toHaveBeenCalledTimes(3)
+})
+
+it.each(['valid','duplicate top','rank','ordinal','threshold','coverage','changed points','changed publication'])('checks the milestone page boundary (%s)', async scenario => {
+  const pid = 'history-player'
+  const at = (ordinal:number) => ({ordinal,season_index:0,week:ordinal+1})
+  const selected = {...row,...at(31)}
+  const rows = Array.from({length:31},(_,i) => ({
+    ...at(31-i),player_id:pid,fingerprint:'e'.repeat(64),points:100-i,rank:70+i,
+    event:i === 30 ? 'first_recorded_rank' : 'new_recorded_best',
+    first_top_rank:i === 30 || (scenario === 'duplicate top' && i === 29),
+  }))
+  vi.stubGlobal('fetch',vi.fn((path:string) => {
+    const offset = Number(new URL(path,'http://localhost').searchParams.get('offset'))
+    return Response.json({...envelope,schema_version:'gen2_managed_saved_sport_history.v1',
+      kind:'player-ranking-milestones',edition_id:null,player_id:pid,total_rows:31,offset,
+      rows:rows.slice(offset,offset+30),next_offset:offset ? null : 30,
+      ranking_coverage:{as_of:at(31),first_publication:at(0),last_publication:at(31),
+        publication_count:offset && scenario === 'coverage' ? 31 : 32,
+        top_rank_threshold:offset && scenario === 'threshold' ? 101 : 100}})
+  }))
+  const signal = new AbortController().signal
+  const first = await inspectSavedSport(historyView,selected,'player-ranking-milestones',0,signal,pid)
+  if (scenario === 'rank') rows[30].rank = 99
+  if (scenario === 'ordinal') Object.assign(rows[30],at(2))
+  const next = inspectSavedSport(historyView,selected,'player-ranking-milestones',30,signal,pid,{},first)
+  if (scenario === 'valid' || scenario.startsWith('changed')) {
+    const last = await next
+    expect(last.rows).toEqual([rows[30]])
+    if (scenario === 'changed points') rows[0].points++
+    if (scenario === 'changed publication') rows[0].fingerprint = 'd'.repeat(64)
+    const back = inspectSavedSport(historyView,selected,'player-ranking-milestones',0,signal,pid,{},last)
+    if (scenario === 'valid') expect((await back).rows).toEqual(first.rows)
+    else await expect(back).rejects.toThrow('Changed Saved ranking milestone evidence')
+  } else await expect(next).rejects.toThrow('Invalid Saved ranking milestone evidence')
 })

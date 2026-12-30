@@ -20,6 +20,9 @@ with ``verify``, every load decodes everything. A Replay never uses it.
 
 from beta_engine.experiment_gen2 import verified_heads
 
+_kept = None  # (career, loan) of the last reader of a public page, at most one
+_handed, _COLLECT_EVERY = 0, 32
+
 
 def decoded(rt, events, digests):
     """Note the events a load of ``rt`` has just built, or taken over from such a load."""
@@ -40,10 +43,46 @@ def events_of(rt):
 
 def handed_over(rt):
     """``events_of`` a career that closes next, for the load that follows."""
+    global _handed
     loan = events_of(rt)
     if loan is not None and rt.head_check is None:  # a failed check refers to the runtime in more ways
         # Its close would return the frozen heap to the collector, and the load
         # would walk every lent model for nothing: they are acyclic. A load that
-        # fails still unfreezes.
-        rt.borrows_heap = True
+        # fails still unfreezes. What little is cyclic, 1 to 2 MiB for each career,
+        # waits for one of the next closes.
+        _handed += 1
+        rt.borrows_heap = _handed % _COLLECT_EVERY != 0
     return loan
+
+
+def career_of(opened, run_id):
+    return str(opened.path), run_id
+
+
+def keep(career, rt):
+    """Keep the events of ``rt`` after its close, for the next page of the same career or for its Admin.
+
+    Nobody else may hold them. The managed app forgets them as soon as an Admin
+    career is open, so they never add to its memory.
+    """
+    global _kept
+    loan = handed_over(rt)
+    _kept = None if loan is None else (career, loan)
+
+
+def lend(career, rt):
+    """``keep`` for a career that stays open."""
+    global _kept
+    loan = events_of(rt)
+    _kept = None if loan is None else (career, loan)
+
+
+def kept(career):
+    if _kept is not None and _kept[0] != career:
+        forget()  # before another career is loaded
+    return None if _kept is None else _kept[1]
+
+
+def forget():
+    global _kept
+    _kept = None

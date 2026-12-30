@@ -324,7 +324,8 @@ def test_a_viewer_page_uses_the_open_career_only_for_its_own_saved_head(monkeypa
     def page(open_career, target=head):
         loaded.clear()
         kept.clear()
-        opened = SimpleNamespace(run=SimpleNamespace(run_id="run", branch_id="main"), career=open_career)
+        opened = SimpleNamespace(run=SimpleNamespace(run_id="run", branch_id="main"), career=open_career,
+                                 path="career.sqlite")
         with viewer._viewer_probe(opened, "reader", head, target) as probe:
             return probe
 

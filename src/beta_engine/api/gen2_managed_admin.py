@@ -58,7 +58,7 @@ from beta_engine.api.gen2_manual_admin import manual_branch_verified, manual_dir
 from beta_engine.domain.run_containers import RUN_DISPLAY_NAME_MAX_LENGTH
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2 import managed_profiles as profiles
-from beta_engine.experiment_gen2 import saved_reader
+from beta_engine.experiment_gen2 import saved_reader, strict_events
 from beta_engine.experiment_gen2.ledger import G2ConflictError
 from beta_engine.experiment_gen2.managed_registry import (
     ManagedConflictError,
@@ -391,10 +391,12 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                     if not profiles.is_imported_key(pkg_key) and not profiles.resolve_profile(pkg_key).entry_portfolio:
                         raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
                     active = app.state.active
-                    if active is not None and active[0] == (run_id, opened.run.branch_id, opened.file_identity):
-                        career = getattr(active[1].state, "gen2", None)
-                        if career is not None and saved_reader.vouch(career, active[2]):
-                            opened = replace(opened, career=career)
+                    career = getattr(active[1].state, "gen2", None) if active and active[0][0] == run_id else None
+                    if (career is not None and active[0][1:] == (opened.run.branch_id, opened.file_identity)
+                            and saved_reader.vouch(career, active[2])):
+                        opened = replace(opened, career=career)
+                    elif career is not None:  # another Branch, it only lends its events
+                        strict_events.lend(strict_events.career_of(opened, opened.sporting_run_id), career)
                     return project_local_run_envelope(
                         presenter(opened, **options), local_run_id=run_id, sporting_run_id=opened.sporting_run_id
                     )
@@ -406,6 +408,9 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 raise HTTPException(404, "Saved Viewer publication is unavailable") from exc
             except (OSError, sqlite3.DatabaseError, KeyError, ValueError, ManagedRegistryError) as exc:
                 raise HTTPException(409, "Verified Viewer publication is unavailable") from exc
+            finally:
+                if app.state.active is not None:
+                    strict_events.forget()
 
     @app.get(BASE + "/runs/{run_id}/branches")
     async def branches(run_id: str):
@@ -459,9 +464,10 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         if active is None or active[0] != key:
             decoded = None
             if tour and active is not None and active[0][0] == run_id and hasattr(active[1].state, "gen2"):
-                from beta_engine.experiment_gen2.strict_events import handed_over
-
-                decoded = handed_over(active[1].state.gen2)  # another Branch of the same career
+                decoded = strict_events.handed_over(active[1].state.gen2)  # another Branch of the same career
+            elif tour:
+                decoded = strict_events.kept(strict_events.career_of(opened, opened.sporting_run_id))  # the Viewer
+            strict_events.forget()
             active = app.state.active = None
             await app.state.lifespan.aclose()
             ledger_run_id = opened.sporting_run_id

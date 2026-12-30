@@ -6,10 +6,31 @@ import weakref
 
 import pytest
 
-from beta_engine.experiment_gen2 import history_lookup, verified_heads
+from beta_engine.experiment_gen2 import history_lookup, strict_events, verified_heads
+from tests.api.test_gen2_managed_auto_runner import invoke
 from tests.api.test_gen2_managed_fork import SNAPSHOT, _advance
 from tests.support.gen2_managed import call, create, route
 from tests.support.gen2_portable_support import serve_app_inprocess
+
+
+def _decodes(monkeypatch):
+    decoded, original = [], history_lookup.decode_checkpoint_event
+
+    def decode(text, model):
+        decoded.append(bytes(text))
+        return original(text, model)
+
+    monkeypatch.setattr(history_lookup, "decode_checkpoint_event", decode)
+    return decoded
+
+
+def _fork(client, url, view):
+    command = {"command_id": "fork", "display_name": "Druhá",
+               "target_revision_id": view.json()["saved_head_revision_id"]}
+    proof = call(client, "POST", url + "/fork/preview", 200, data=command, snapshot=view.headers[SNAPSHOT]).json()
+    return call(client, "POST", url + "/fork/execute", 201, snapshot=view.headers[SNAPSHOT], data={
+        "command": proof["command"], "expected_preview_fingerprint": proof["preview_fingerprint"],
+        "explicit_confirmation": True}).json()
 
 
 def _views(client, urls):
@@ -20,13 +41,7 @@ def _views(client, urls):
 def test_a_switch_between_branches_decodes_no_shared_event_again(tmp_path, monkeypatch, mode):
     monkeypatch.setenv(verified_heads.FLAG, mode)
     monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
-    decoded, original = [], history_lookup.decode_checkpoint_event
-
-    def decode(text, model):
-        decoded.append(bytes(text))
-        return original(text, model)
-
-    monkeypatch.setattr(history_lookup, "decode_checkpoint_event", decode)
+    decoded = _decodes(monkeypatch)
     root = tmp_path / "owned"
     pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
     with serve_app_inprocess(root) as (app, client, __):
@@ -34,12 +49,7 @@ def test_a_switch_between_branches_decodes_no_shared_event_again(tmp_path, monke
         url = route(parent, "calendar-tour")
         _advance(client, url, "parent-w2")
         view = _advance(client, url, "parent-w3")
-        command = {"command_id": "fork", "display_name": "Druhá",
-                   "target_revision_id": view.json()["saved_head_revision_id"]}
-        proof = call(client, "POST", url + "/fork/preview", 200, data=command, snapshot=view.headers[SNAPSHOT]).json()
-        child = call(client, "POST", url + "/fork/execute", 201, snapshot=view.headers[SNAPSHOT], data={
-            "command": proof["command"], "expected_preview_fingerprint": proof["preview_fingerprint"],
-            "explicit_confirmation": True}).json()
+        child = _fork(client, url, view)
         urls = [url, route(child, "calendar-tour")]
         _views(client, urls)  # the events of the commands above are decoded once
         decoded.clear()
@@ -84,3 +94,39 @@ def test_a_failed_start_keeps_no_events(tmp_path):
 
 def _refuses(*_, **__):
     raise OSError("locked")
+
+
+@pytest.mark.parametrize("mode", ["off", "process"])
+def test_viewer_pages_decode_the_same_events_once(tmp_path, monkeypatch, mode):
+    pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
+    monkeypatch.setenv(verified_heads.FLAG, mode)
+    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
+    decoded = _decodes(monkeypatch)
+    root = tmp_path / "owned"
+    with serve_app_inprocess(root) as (_, client, __):
+        parent = create(client, "Veřejná", "synthetic-w52-entry-portfolio-v1", "create-viewer")
+        url = route(parent, "calendar-tour")
+        opening = call(client, "GET", url, 200).json()["saved_head_revision_id"]
+        invoke(str(client.base_url).rstrip("/"), parent, opening, budget=1, target=9, flags=("--execute-reviewed",))
+        view = _advance(client, url, "parent-w2")
+        child = _fork(client, url, view)
+    pages = [f"/viewer/gen2/runs/{parent['run_id']}/{kind}" for kind in ("players", "ranking")]
+    with serve_app_inprocess(root) as (app, client, __):
+        strict_events.forget()
+        shown = _views(client, pages[:1])
+        assert decoded
+        decoded.clear()
+        shown += _views(client, pages[1:])
+        assert bool(decoded) is (mode == "off")
+        assert (strict_events._kept is not None) is (mode == "process")
+        # The Admin takes them over, then lends them to the Viewer for another Branch.
+        decoded.clear()
+        opened = _views(client, [url])
+        assert bool(decoded) is (mode == "off") and strict_events._kept is None
+        _views(client, [route(child, "calendar-tour")])
+        decoded.clear()
+        assert _views(client, pages) == shown
+        assert bool(decoded) is (mode == "off") and strict_events._kept is None
+        assert app.state.active[0][1] == child["branch_id"]
+        assert _views(client, [url]) == opened
+

@@ -156,3 +156,17 @@ def test_nothing_is_lent_without_its_conditions(career, decodes, monkeypatch, ch
         else:
             monkeypatch.setattr(rt, "_native_writer", None)
         assert strict_events.events_of(rt) is None
+
+
+def test_what_is_cyclic_is_collected_now_and_then(career, decodes, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(strict_events, "_handed", 0)
+    with closing(L5Store(career.path, run_id=career.run)) as store, _opened(career, store) as rt:
+        borrowed = []
+        for _ in range(2 * strict_events._COLLECT_EVERY):
+            assert strict_events.handed_over(rt)
+            borrowed.append(rt.borrows_heap)
+        assert borrowed.count(False) == 2 and not borrowed[-1]
+        monkeypatch.setattr(rt, "head_check", object())  # it may keep the career in more ways
+        rt.borrows_heap = False
+        assert strict_events.handed_over(rt) and not rt.borrows_heap
+        monkeypatch.undo()

@@ -103,34 +103,44 @@ def verify_engine(home):
         <= {*PARTS, "base.zip", "pin.json", "global", "local"},
         "foreign root",
     )
-    found = set()
+    from concurrent.futures import ThreadPoolExecutor
+    import stat
+
+    def scan(folder):
+        for entry in os.scandir(folder):
+            flags = getattr(entry.stat(follow_symlinks=False), "st_file_attributes", 0)
+            require(not flags & stat.FILE_ATTRIBUTE_REPARSE_POINT, "linked source")
+            if entry.is_dir(follow_symlinks=False):
+                yield from scan(entry.path)
+            else:
+                yield Path(entry.path)
+
+    def verify(path):
+        key = path.relative_to(home).as_posix()
+        require(key in expected, "extra engine file")
+        data = path.read_bytes()
+        if expected[key]:
+
+            def oid(raw):
+                return hashlib.sha1(
+                    b"blob %d\0" % len(raw) + raw, usedforsecurity=False
+                ).hexdigest()
+
+            require(
+                expected[key] == oid(data)
+                or expected[key] == oid(data.replace(b"\r\n", b"\n")),
+                "changed Git file",
+            )
+        require(hashlib.sha256(data).hexdigest() == files[key], "pin drift")
+        return key
+
+    paths = []
     for part in PARTS:
         root = home / part
-        for path in [root] if root.is_file() else root.rglob("*"):
-            require(
-                not path.is_symlink()
-                and not getattr(path, "is_junction", lambda: False)(),
-                "linked source",
-            )
-            if path.is_dir():
-                continue
-            key = path.relative_to(home).as_posix()
-            require(key in expected, "extra engine file")
-            data = path.read_bytes()
-            if expected[key]:
-
-                def oid(raw):
-                    return hashlib.sha1(
-                        b"blob %d\0" % len(raw) + raw, usedforsecurity=False
-                    ).hexdigest()
-
-                require(
-                    expected[key] in {oid(data), oid(data.replace(b"\r\n", b"\n"))},
-                    "changed Git file",
-                )
-            require(hashlib.sha256(data).hexdigest() == files[key], "pin drift")
-            found.add(key)
-    require(found == expected.keys(), "missing source")
+        require(not root.is_symlink() and not root.is_junction(), "linked root")
+        paths.extend([root] if root.is_file() else scan(root))
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        require(set(pool.map(verify, paths)) == expected.keys(), "missing source")
     return pin
 
 

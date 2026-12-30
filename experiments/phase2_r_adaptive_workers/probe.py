@@ -1,6 +1,7 @@
 """Counters for the isolated child. Do not retain matches or change order."""
 
 from collections import Counter
+import os
 from contextlib import ExitStack
 from time import perf_counter, perf_counter_ns
 from unittest.mock import patch
@@ -39,15 +40,22 @@ class Probe(ExitStack):
         def timed(obj, *args, **kwargs):
             start = perf_counter()
             stamp = perf_counter_ns()
-            result = original(obj, *args, **kwargs)
+            if self.profile and key == "launch_ms":
+                # Windows venv launcher and actual worker can have different PIDs.
+                obj.r_index = self.spawned
+                with patch.dict(os.environ, R_WORKER_INDEX=str(obj.r_index)):
+                    result = original(obj, *args, **kwargs)
+            else:
+                result = original(obj, *args, **kwargs)
             self.times[key] += ms(start)
             self.times[key[:-3] + "_n"] += 1
             if key == "launch_ms":
                 self.spawned += 1
                 obj.r_launch = start
-                self.launched[obj.process.pid] = stamp
+                if self.profile:
+                    self.launched[obj.r_index] = stamp
             if key == "send_ms":
-                self.requests.setdefault(obj.process.pid, []).append(stamp)
+                self.requests.setdefault(obj.r_index, []).append(stamp)
             if key == "decode_ms":
                 self.accepted += 1
             if key == "receive_ms" and result is None and not self.times["start_ms"]:

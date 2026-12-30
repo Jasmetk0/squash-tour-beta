@@ -19,7 +19,8 @@ def serve(connection):
         module = native_module()
         require(configured_match_rng() is module.match_rng, "worker RNG fallback")
         record["native"] = sha(Path(module.__file__))
-    with (home / f"worker-{os.getpid()}.jsonl").open(
+    index = int(os.environ["R_WORKER_INDEX"])
+    with (home / f"worker-{index}.jsonl").open(
         "x", encoding="utf-8", buffering=1
     ) as log:
         send = connection.send_bytes

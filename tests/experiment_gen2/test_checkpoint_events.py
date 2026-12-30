@@ -271,3 +271,40 @@ def test_limit_precedes_bad_trailer_only_when_exceeded(store, pack, input_bytes,
     key = _insert(store, b"x" * (66 + excess), pack, corrupt=lambda b: b[:-1] + bytes([b[-1] ^ 1]))
     result, counters, trace, _ = _compare(store, lambda: [key])
     assert result[0] is G2IntegrityError and not trace and not counters["blobs_read"]
+
+
+@pytest.mark.parametrize("pack", [zlib.compress, lzma.compress])
+@pytest.mark.parametrize("input_bytes", [1, 13, 128 * 1024])
+@pytest.mark.parametrize("block", [11, 64, 256 * 1024])
+@pytest.mark.parametrize("size", [63, 64, 65])
+def test_limit_and_corrupt_checksum_before_end(store, pack, input_bytes, block, size, monkeypatch):
+    def damage(body):
+        if pack is zlib.compress:
+            return body[:-1] + bytes([body[-1] ^ 1]) + b"extra"
+        # Last byte of the Index CRC32 immediately before the XZ footer.
+        return body[:-13] + bytes([body[-13] ^ 1]) + body[-12:]
+
+    monkeypatch.setattr(events, "_INPUT_BYTES", input_bytes)
+    monkeypatch.setattr(l5_blocks, "BLOCK_BYTES", block)
+    monkeypatch.setattr(l5store, "MAX_BODY_BYTES", 64)
+    key = _insert(store, b"x" * size, pack, corrupt=damage)
+    result, counters, trace, _ = _compare(store, lambda: [key])
+    assert result[0] is G2IntegrityError and not trace and not counters["blobs_read"]
+
+
+@pytest.mark.parametrize("pack", [zlib.compress, lzma.compress])
+@pytest.mark.parametrize("excess", [0, 1])
+def test_corrupt_checksum_after_multiple_input_slices(store, pack, excess, monkeypatch):
+    step = l5_blocks.CHECKPOINT_INPUT_BYTES
+    data = hashlib.shake_256(b"checkpoint").hexdigest(step + 1)
+
+    def damage(body):
+        assert len(body) > step
+        return body[:-1] + bytes([body[-1] ^ 1])
+
+    monkeypatch.setattr(events, "_INPUT_BYTES", step)
+    monkeypatch.setattr(l5_blocks, "BLOCK_BYTES", 256 * 1024)
+    monkeypatch.setattr(l5store, "MAX_BODY_BYTES", len(data) - excess)
+    key = _insert(store, data.encode(), pack, corrupt=damage)
+    result, counters, trace, _ = _compare(store, lambda: [key])
+    assert result[0] is G2IntegrityError and not trace and not counters["blobs_read"]

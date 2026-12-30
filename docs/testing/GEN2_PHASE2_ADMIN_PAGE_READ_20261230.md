@@ -138,3 +138,35 @@ own decision nor the closing one mentions it. It is refused again and has a test
 without the check. The package fingerprint is still computed for every overview (about
 65 ms with ten planned seasons), because the code asks for no cache
 across Saved heads.
+
+## The schedule of the next slot, once for three questions
+
+The page after an Execute, the page after its Save and the next Preview asked for the
+matches of the next slot, and the pages twice for the played qualification of each open
+Edition, each time from the same frozen objects. In 22 actions of S2 every later question
+was about the very same state and checkpoint. `schedule_reuse.py` gives the last answer
+again for these objects only. It belongs to `DRAW_PLAN_REUSE` (in the profile `fast`), is
+never used in a Replay, and its mode `verify` computes every answer again and compares: no
+difference in 22 actions of a real career.
+
+`SavedSeasons` also keeps its complete proven result over an Execute, because an unsaved
+step leaves the Saved head alone. After a Save, a failed step or a write of anybody else
+the directory is proven again as before.
+
+Season 2 from W18, 47 actions, first Entry format, `fast`, Linux with 4 cores, order old,
+new, new, old, equal stored roots after all 47 actions:
+
+| | Old | New |
+|---|---:|---:|
+| All | 45.2 / 44.0 s | 42.3 / 37.1 s |
+| Pages after a save | 6.6 / 6.6 s | 4.6 / 4.1 s |
+| Pages after an execute | 7.2 / 7.2 s | 5.8 / 5.3 s |
+| Previews | 10.3 / 10.4 s | 9.9 / 8.8 s |
+| Executes and saves | 21.1 / 19.8 s | 22.0 / 18.9 s |
+| Peak of the main process | 2,416 / 2,423 MiB | 2,426 / 2,415 MiB |
+
+The first new run was slower in the executes, which this change does not touch, so only the
+pages are a safe claim. An independent review found no wrong answer, but a closed window
+that could stay in memory for weeks when no later week asked again. The kept answers now go
+with the state they are about, at the end of every step. That fix came after the
+measurement; it only drops values.

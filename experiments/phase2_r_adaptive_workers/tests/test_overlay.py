@@ -10,8 +10,12 @@ class Store:
     pass
 
 
+class Runtime(SimpleNamespace):
+    pass
+
+
 def runtime():
-    return SimpleNamespace(
+    return Runtime(
         store=Store(), _replay=False, world=SimpleNamespace(), _field_sets=None
     )
 
@@ -114,7 +118,7 @@ def test_suppresses_retry_after_failure(controller, monkeypatch):
 
     def refused(*args):
         attempts.append(1)
-        raise OSError("no process")
+        raise TypeError("no process")
 
     monkeypatch.setattr(overlay, "CheckedPool", refused)
     for _ in range(10):
@@ -145,3 +149,39 @@ def test_unknown_model_and_cap(controller, monkeypatch):
     assert controller.diagnostics[-1]["reason"] == "budget"
     with pytest.raises(ValueError):
         overlay.Controller(policy.Config("A", queue=3), None, None)
+
+
+@pytest.mark.parametrize("event", ["drop", "idle", "loss"])
+def test_cached_preview_rechecked_at_execute(controller, event):
+    rt = runtime()
+    assert controller.select(rt, slot(32))
+    pool = mw._WORKERS
+    if event == "drop":
+        controller.limit = 0
+    elif event == "idle":
+        controller.last -= 2
+    else:
+        pool.children.pop().stop()
+    with mw.active_match_workers(rt) as active:
+        assert not active and mw._WORKERS is None
+    assert controller.diagnostics[-1]["execute_refusal"] in {
+        "loss",
+        "expired",
+        "budget",
+    }
+
+
+def test_greeting_between_turns_is_observed(controller, monkeypatch):
+    rt = runtime()
+    assert controller.select(rt, slot(32))
+    pool = mw._WORKERS
+    for ch in pool.children:
+        ch.ready = False
+
+    def greet():
+        for ch in pool.children:
+            ch.ready = True
+
+    monkeypatch.setattr(pool, "_greet", greet)
+    assert controller.select(rt, slot(2))
+    assert controller.diagnostics[-1]["ready"] == 4

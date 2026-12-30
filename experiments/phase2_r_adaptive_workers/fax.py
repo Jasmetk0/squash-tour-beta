@@ -75,7 +75,9 @@ def run(plan, path, probe):
                 r["match_id"] for r in inspection["matches"] if not r["completed"]
             ]
             probe.begin()
-            mids, state = execute(rt, "next-slot", f"r-slot-{i}", None, None, probe)
+            mids, state = execute(
+                rt, "next-slot", f"r-slot-{i}", None, None, probe, cached=True
+            )
             require(
                 set(mids) == set(expected) and len(mids) == len(expected),
                 "slot coverage",

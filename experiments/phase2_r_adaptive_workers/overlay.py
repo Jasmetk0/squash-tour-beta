@@ -79,6 +79,10 @@ class Controller:
         with mw._LOCK:
             workers = mw._WORKERS
             children = workers.children if workers else []
+            if workers and any(not ch.ready for ch in children):
+                width = len(children)
+                workers._greet()
+                self.failed |= len(children) != width
             cap = min(self.limit, policy.engine_cap())
             x = policy.Inputs(
                 len(slot.remaining),
@@ -109,7 +113,9 @@ class Controller:
                 try:
                     mw._OWNER = weakref.ref(rt.store)
                     mw._WORKERS = CheckedPool(decision.keep, guard.settings())
-                except (OSError, RuntimeError, MemoryError, ValueError) as error:
+                except (
+                    Exception
+                ) as error:  # construction only, never result verification
                     self.failed = True
                     event.update(
                         reason="launch_failed", error=type(error).__name__, use=False
@@ -124,7 +130,12 @@ class Controller:
                     children.pop().stop()
                 workers._begun = None
             if decision.use:
-                self.selection = weakref.ref(rt.store), guard.settings()
+                self.selection = (
+                    weakref.ref(rt.store),
+                    guard.settings(),
+                    decision.keep,
+                    weakref.ref(rt),
+                )
                 self.last = perf_counter()
                 return True
             return False
@@ -143,25 +154,33 @@ class Controller:
     @contextmanager
     def active(self, rt):
         chosen = self.selection
-        if not rt._replay:
+        if not rt._replay and chosen and chosen[3]() is rt:
             self.selection = None
         if (
             rt._replay
             or chosen is None
+            or chosen[3]() is not rt
             or chosen[0]() is not rt.store
             or chosen[1] != guard.settings()
             or not mw._mode()
         ):
             yield False
             return
+        tick = perf_counter()
         with mw._LOCK:
             pool = mw._WORKERS
-            if pool is None or not pool.children:
-                self.failed = True
+            width = len(pool.children) if pool else 0
+            self.failed |= width != chosen[2]
+            # Cached Preview can be old. Before Execute, discard speculation
+            # on loss or budget pressure, never an active result.
+            allowed = min(self.limit, policy.engine_cap())
+            expired = self.last is None or ms(self.last) >= self.config.idle_ms
+            if self.failed or width > allowed or expired:
+                reason = "loss" if self.failed else "expired" if expired else "budget"
+                self.diagnostics[-1]["execute_refusal"] = reason
                 self.close()
                 width = 0
-            else:
-                width = len(pool.children)
+        self.probe.scheduler_ms += ms(tick)
         if not width:
             yield False
             return

@@ -19,6 +19,10 @@ SIZES = {
 }
 
 
+class Runtime(SimpleNamespace):
+    pass
+
+
 class Owner:
     pass
 
@@ -39,7 +43,7 @@ def run(plan, probe):
     offset = (seed - 802) * 128
     snapshots = build_cases(max(sizes) + offset)[offset:]
     owner = Owner()
-    rt = SimpleNamespace(
+    rt = Runtime(
         store=owner,
         _replay=False,
         world=SimpleNamespace(weekly_rng=None),
@@ -87,7 +91,7 @@ def run(plan, probe):
                 results = [None] * size
                 order = []
                 with mw.active_match_workers(rt) as active:
-                    if active:
+                    if active and size >= 2:
                         played = pool.play(slot, items, prepare, verify=plan["verify"])
                         for index, _, result in played:
                             require(results[index] is None, "duplicate")

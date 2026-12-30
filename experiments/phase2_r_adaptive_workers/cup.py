@@ -66,13 +66,13 @@ def details(rt, ids):
     )
 
 
-def execute(rt, action, name, data, edition, probe, *, repeat=False):
+def execute(rt, action, name, data, edition, probe, *, repeat=False, cached=False):
     from tests.support.gen2_legacy_rng import command
 
     tick = perf_counter()
     before = identity(rt)
     cmd = command(rt, action, name, data=data, edition_id=edition)
-    preview = rt.preview(cmd)[0]
+    preview = rt.preview_payload(cmd) if cached else rt.preview(cmd)[0]
     require(before == identity(rt) and not rt.pending, "mutating preview")
     request = dict(
         command=cmd.model_dump(mode="json"),

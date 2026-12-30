@@ -1,0 +1,129 @@
+name: "Phase II / FAX 5 seasons / I1 fast (one-off)"
+on:
+  push:
+    branches: ['lab/phase2-fax-five-20261230']
+    paths: ['.github/workflows/phase2-fax-five-20261230.yml']
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: phase2-fax-five-20261230
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      ENGINE_SHA: '836e2281ea38ac667b2d9be35febacff4c8d0d9d'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '836e2281ea38ac667b2d9be35febacff4c8d0d9d'
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Record exact source and host, install locked dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = "$ENGINE_SHA"
+          mkdir -p "$RUNNER_TEMP/fax5/metrics"
+          (git rev-parse HEAD; python --version; python -c 'import sqlite3; print("SQLite",sqlite3.sqlite_version)'; lscpu; free -m; df -h "$RUNNER_TEMP") | tee "$RUNNER_TEMP/fax5/host.txt"
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+      - name: Play a single continuous FAX career S0 through S5 with fast profile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          unset GITHUB_EVENT_NAME
+          python -u - <<'PY'
+          import json, os, subprocess, sys, time
+          from pathlib import Path
+          base = Path(os.environ["RUNNER_TEMP"]) / "fax5"
+          out = base / "metrics"
+          repo = os.environ["GITHUB_REPOSITORY"]
+          url = f'https://github.com/{repo}/actions/runs/{os.environ["GITHUB_RUN_ID"]}'
+          summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          def comment(body):
+              try:
+                  subprocess.run(["gh", "issue", "comment", "2493", "--repo", repo,
+                                  "--body", body + f"\n\n[Actions log]({url})"],
+                                 check=True, timeout=20)
+              except (OSError, subprocess.SubprocessError) as exc:
+                  print(f"::warning::Issue report unavailable: {type(exc).__name__}", flush=True)
+          def append(body):
+              with summary.open("a", encoding="utf-8") as f:
+                  f.write(body + "\n\n")
+          header = f"## Izolovaný FAX benchmark – `{os.environ['ENGINE_SHA']}` / fast\n\nS0 = příprava, S1–S5 = souvislá kariéra.\n\n| Sezóna | Čas s | CPU hlavního procesu s | Špička RSS stromu MiB | DB MiB | WAL peak MiB | Příkazy |\n|---|---:|---:|---:|---:|---:|---:|"
+          append(header.rstrip("\n"))
+          comment("**Benchmark zahájen.** 1 040 hráčů, seed 2030001, nativní fast, 5 souvislých FAX sezón. Sledujte průběžné logy.")
+          # The harness otherwise forces COMBINATION, so select the stock fast
+          # profile before it launches its normal protected child. No engine
+          # code changes; the original process-tree memory guard stays intact.
+          shim = 'from tools import measure_gen2_long_career as m; m.switches=lambda options: {"SQUASH_GEN2_PROFILE":"fast"}; m.main()'
+          env = {k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN")}
+          start = time.monotonic()
+          proc = subprocess.Popen([sys.executable, "-u", "-c", shim, "play",
+                                   str(base/"career.sqlite"), "--seasons", "5", "--planned", "25",
+                                   "--output", str(out)], env=env)
+          rows = {}
+          def scan():
+              for i in range(6):
+                  if i in rows:
+                      continue
+                  try:
+                      row = json.loads((out/f"season-{i:02d}.json").read_text())
+                  except (OSError, ValueError):
+                      continue
+                  if row.get("complete") is not True or row.get("sha") != os.environ["ENGINE_SHA"]:
+                      continue
+                  rows[i] = row
+                  wall = row["wall_s"]
+                  label = "S0 příprava" if i == 0 else f"S{i}"
+                  line = f"| {label} | {wall:.1f} | {row['cpu_s']:.1f} | {row['tree_peak_mib']} | {row['db_bytes']/2**20:.1f} | {row['wal_peak_bytes']/2**20:.1f} | {row['commands']} |"
+                  preview = sum(p.get("preview_s",0) for p in row["phases"].values())
+                  execute = sum(p.get("execute_s",0) for p in row["phases"].values())
+                  save = sum(p.get("save_s",0) for p in row["phases"].values())
+                  print(line, flush=True)
+                  with summary.open("a", encoding="utf-8") as f:
+                      f.write(line+"\n")
+                  comment(f"**{label} dokončena** – {wall/60:.2f} min ({wall:.1f} s), hlavní CPU {row['cpu_s']:.1f} s, RSS stromu {row['tree_peak_mib']} MiB, SQLite {row['db_bytes']/2**20:.1f} MiB, WAL peak {row['wal_peak_bytes']/2**20:.1f} MiB, {row['commands']} příkazů. Preview {preview:.1f} s / Execute {execute:.1f} s / Save {save:.1f} s.")
+          while proc.poll() is None:
+              scan()
+              time.sleep(10)
+          scan()
+          elapsed = time.monotonic()-start
+          try:
+              final = json.loads((out/"report-366.json").read_text())
+              totals = final["sporting_counts"]
+              completed = proc.returncode == 0 and set(rows) == set(range(6)) and totals.get("ordinary_editions_confirmed") == 375 and totals.get("finals_editions_confirmed") == 5
+          except (OSError, ValueError, KeyError):
+              totals, completed = {}, False
+          result = "PASS – 5 úplných sezón, 380 potvrzených turnajů" if completed else "NEÚPLNÉ / FAIL – nepotvrzovat všech 5 sezón"
+          details = f"\n**{result}**\n\nČas celého procesu (včetně přípravy a režie měření): {elapsed:.1f} s.\n\nDokončené sportovní sezóny: {sorted(i for i in rows if i>0)}.\n\nSportovní souhrn: {json.dumps(totals, ensure_ascii=False, sort_keys=True)}.\n\nNení kompletní Replay ani fyzická Windows akceptace."
+          append(details)
+          comment(details)
+          if not completed:
+              sys.exit(1)
+          PY
+      - name: Publish job outcome
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          gh issue comment 2493 --repo "$GITHUB_REPOSITORY" --body "Stav benchmark jobu: **$JOB_STATUS**. [Actions a výsledné agregáty](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)." || echo "::warning::Could not post final job status"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: phase2-fax-five-aggregates
+          path: |
+            ${{ runner.temp }}/fax5/metrics/season-*.json
+            ${{ runner.temp }}/fax5/metrics/report-*.json
+            ${{ runner.temp }}/fax5/metrics/process-*.json
+            ${{ runner.temp }}/fax5/metrics/running.json
+            ${{ runner.temp }}/fax5/host.txt
+          if-no-files-found: warn
+          retention-days: 30

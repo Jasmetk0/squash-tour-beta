@@ -211,7 +211,7 @@ def measure(name, task):
             assert identity(source) == original
     assert identity(archive) == before
     assert not list(target.parent.glob("*gen2-*"))
-    print(json.dumps(result))
+    report(result)
 
 
 def proof(path, preview):
@@ -237,7 +237,15 @@ def proof(path, preview):
     return h.hexdigest()
 
 
-def sample(pid, counters):
+def report(result):
+    # This process and its reaped helpers. Never sum child counters twice.
+    io = dict(line.split(":") for line in Path("/proc/self/io").read_text().splitlines())
+    result.update({k: int(io[k]) for k in ("read_bytes", "write_bytes", "rchar", "wchar")})
+    result["worker_peak_kib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    print(json.dumps(result))
+
+
+def sample(pid):
     # Some Linux kernels lack /proc/.../task/.../children. Give the
     # measured process its own session and follow its descendants by SID.
     rss = pss = count = 0
@@ -252,13 +260,10 @@ def sample(pid, counters):
             memory = dict(line.split(":", 1) for line in rollup[1:])
             rss += int(memory["Rss"].split()[0])
             pss += int(memory["Pss"].split()[0])
-            io = dict(line.split(":") for line in (base / "io").read_text().splitlines())
-            counters[base.name] = (int(io["read_bytes"]), int(io["write_bytes"]),
-                                   int(io["rchar"]), int(io["wchar"]))
-        except (ProcessLookupError, FileNotFoundError):
+        except (ProcessLookupError, FileNotFoundError, PermissionError):
+            # A process can exit between stat and smaps_rollup.
             continue
-    totals = [sum(row[i] for row in counters.values()) for i in range(4)]
-    return rss, pss, *totals, count
+    return rss, pss, count
 
 
 def first_open(name, keep):
@@ -302,7 +307,7 @@ def first_open(name, keep):
         L5Runtime.close = close
     assert receipt["run_id"] == run and bool(events) == keep
     gc.collect()
-    held = sample(str(os.getpid()), {})[1]
+    held = sample(str(os.getpid()))[1]
     count = len(events[0]) if events else 0
     start, cpu = CLOCK(), ns()
     with closing(L5Store(target, run_id=run)) as store:
@@ -325,22 +330,21 @@ def run(arm, name, task):
         command = [sys.executable, str(Path(__file__).resolve()), task, str(ROOT), name]
         with subprocess.Popen(command, stdout=subprocess.PIPE, text=True, cwd=arm, start_new_session=True,
                               env={**os.environ, "TMPDIR": temp}) as child:
-            counters = {}
-            peak = [0] * 8
+            peak = [0] * 4
             while child.poll() is None:
-                values = sample(str(child.pid), counters)
+                values = sample(str(child.pid))
                 try:
                     disk = sum(p.stat().st_size for p in Path(temp).rglob("*") if p.is_file())
                 except FileNotFoundError:
                     disk = 0
                 peak = list(map(max, peak, (*values, disk)))
-                time.sleep(0.025)
+                time.sleep(0.075)
             output, _ = child.communicate()
             if child.returncode:
                 raise RuntimeError((arm, name, task, child.returncode))
-        assert peak[0] >= peak[1] > 0 and peak[4] > 0, peak
+        assert peak[0] >= peak[1] > 0, peak
         result = json.loads(output)
-        result.update(zip(("rss_kib", "pss_kib", "read_bytes", "write_bytes", "rchar", "wchar", "processes", "disk_bytes"), peak, strict=True))
+        result.update(zip(("rss_kib", "pss_kib", "processes", "disk_bytes"), peak, strict=True))
         result.update(sha_commit=head, task=task, name=name, profile=os.environ.get("SQUASH_GEN2_PROFILE"))
         print(json.dumps(result), flush=True)
         return result
@@ -362,7 +366,7 @@ if __name__ == "__main__":
         rows = [run(sys.argv[4], sys.argv[3], op) for op in ("cold", "lend", "lend", "cold")]
         assert all(row["audits"] == rows[0]["audits"] for row in rows)
     elif action in ("cold", "lend"):
-        print(json.dumps(first_open(sys.argv[3], action == "lend")))
+        report(first_open(sys.argv[3], action == "lend"))
     elif action == "compare":
         compare(sys.argv[5:], sys.argv[3], sys.argv[4])
     elif action in ("verify", "import", "audit", "export"):

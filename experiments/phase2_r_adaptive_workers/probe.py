@@ -14,6 +14,7 @@ class Probe(ExitStack):
         from beta_engine.experiment_gen2 import match_workers as mw
 
         self.mw = mw
+        self.profile = profile
         self.spawned = self.accepted = 0
         self.slots = []
         self.totals = Counter()
@@ -52,6 +53,8 @@ class Probe(ExitStack):
 
     def begin(self):
         self.times = Counter()
+        if self.profile:
+            self.times["cap"] = self.mw._count()
         self.before = self.accepted
 
     def finish(self, size, elapsed):
@@ -68,6 +71,9 @@ class Probe(ExitStack):
         self.last["ipc_ms"] = round(
             sum(self.times[k] for k in ("send_ms", "receive_ms", "decode_ms")), 4
         )
+        self.last["parent_matches"] = size - self.last["accepted"]
+        if self.last["accepted"] > size:
+            raise ValueError("Too many accepted results")
         if size:
             self.slots.append(self.last)
 

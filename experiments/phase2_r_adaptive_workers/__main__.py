@@ -82,6 +82,14 @@ def main():
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--verify", action="store_true")
     args = parser.parse_args()
+    require(
+        all(
+            mode in {"serial", "stock", "cap1", "cap2", "cap3", "cap4"}
+            for mode in args.modes
+        ),
+        "unknown mode",
+    )
+    require(all(case.isalnum() for case in args.cases), "invalid case")
     head = checkout()
     home, out = args.home, args.out.resolve()
     require(

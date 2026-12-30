@@ -52,10 +52,26 @@ def run(plan, output):
     else:
         require(configured_match_rng() is None, "foreign generator")
     before = ib._available()
+    from . import batches, child_trace
+
     with Probe(plan["profile"]) as probe:
-        row = cup.run(output.parent / "leg.db", plan["case"], plan["seed"], probe)
+        if plan["profile"]:
+            from unittest.mock import patch
+
+            os.environ["R_TRACE"] = str(output.parent)
+            probe.enter_context(patch.object(mw, "_serve", child_trace.serve))
+        if plan["case"] in batches.SIZES:
+            row = batches.run(plan, probe)
+        else:
+            require(plan["case"] in {"cup", "recovery", "cup8"}, "unknown workload")
+            row = cup.run(output.parent / "leg.db", plan["case"], plan["seed"], probe)
         require(not mw._WORKERS, "store left pool open")
         row.update(probe.report())
+    if plan["profile"]:
+        row["worker"] = child_trace.summary(output.parent, module_hash)
+        require(
+            row["worker"]["completed_pack"] >= row["accepted"], "missing child trace"
+        )
     if module_hash is None:
         require(
             "beta_engine.experiment_gen2._g2_canonical" not in sys.modules,

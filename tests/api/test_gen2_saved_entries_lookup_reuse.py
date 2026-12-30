@@ -136,7 +136,7 @@ def test_a_kept_position_proves_the_listed_publications_once_and_any_other_posit
 
     del stored[a]
     assert ShownEditions(probe)[:] == expected
-    probe.shown_facts = {}  # a write or another revision ends what the reader keeps
+    probe.shown_facts = {}  # another revision, or in the Admin any write, ends what the reader keeps
     for _ in range(2):  # and a refusal is never kept
         with pytest.raises(G2IntegrityError, match="no exact Saved history"):
             ShownEditions(probe)[:]

@@ -10,6 +10,7 @@ of it, and nothing here is persisted.
 
 import json
 import os
+import weakref
 from contextlib import closing, contextmanager, nullcontext
 
 from beta_engine.application.calendar_tour_evidence import (
@@ -257,6 +258,7 @@ def closed_edition(runtime, edition_id):
     write. A reader of an older revision has no such cache.
     """
     history = getattr(runtime, "closed_history", None)
+    history = history() if history is not None else None
     if history is not None:
         text = history.evidence(runtime, edition_id)
         if text is not None:
@@ -307,11 +309,17 @@ class ClosedSeasons(EditionInspection):
 
     def _refresh(self, runtime, version):
         self._synchronize(runtime, version)
-        runtime.closed_history = self
+        runtime.closed_history = weakref.ref(self)  # the Admin owns it and frees it before a Restore
 
     def evidence(self, runtime, edition_id):
-        """Verified evidence text of one closed Edition, or ``None`` outside the history."""
+        """Verified evidence text of one closed Edition, or ``None`` when this cache cannot answer.
+
+        After any write but an append of this Admin only the next overview
+        reads the catalogue again. Until then a page depends on its own Edition alone.
+        """
         with self._unchanged(runtime) as version:
+            if not self._same_source(runtime, version):
+                return None
             self._synchronize(runtime, version)
             if edition_id not in self.catalog:
                 return None

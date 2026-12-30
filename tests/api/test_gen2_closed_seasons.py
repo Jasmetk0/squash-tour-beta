@@ -1,5 +1,6 @@
 """Closed Editions on demand: the same evidence as a full inspection, read only when opened."""
 
+import gc
 import json
 import sqlite3
 from contextlib import closing
@@ -319,12 +320,22 @@ def test_a_saved_history_page_shares_the_evidence_of_the_open_career_under_its_r
         assert read() == 3
         assert [read(older), read(older)] == [4, 5]  # an older revision reads its own archive
 
+        def refresh():
+            reader._refresh(career, db.execute("PRAGMA data_version").fetchone()[0])
+
         with db:  # any other write of this process
             db.execute("INSERT INTO probe VALUES (2)")
-        assert [read(), read()] == [6, 6]
+        assert [read(), read()] == [6, 7]  # until the next overview each page reads its own Edition
+        refresh()
+        assert [read(), read()] == [8, 8]
         with other:  # a write of another one
             other.execute("INSERT INTO probe VALUES (3)")
-        assert [read(), read()] == [7, 7]
+        assert [read(), read()] == [9, 10]
+        refresh()
+        assert [read(), read()] == [11, 11]
+        del reader, refresh  # a Restore replaces the cache of the Admin
+        gc.collect()
+        assert [read(), read()] == [12, 13]
         assert set(reads) == {"older", "career"}
 
 

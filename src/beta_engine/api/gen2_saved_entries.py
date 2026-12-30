@@ -119,9 +119,13 @@ class ShownEditions:
     kept reader of this exact Saved position does it once for the same page.
     """
 
-    def __init__(self, probe):
+    def __init__(self, probe, *, reuse=True):
         self.probe = probe
-        self.editions = saved_reader.shown(probe, "listed-entry-editions", self._listed)
+        self.reuse = reuse
+        self.editions = self._shown("listed-entry-editions", self._listed)
+
+    def _shown(self, key, build):
+        return saved_reader.shown(self.probe, key, build) if self.reuse else build()
 
     def _listed(self):
         probe = self.probe
@@ -144,7 +148,7 @@ class ShownEditions:
         if not shown:
             return []
         key = "entry-editions", tuple(spec.edition_id for spec in shown)
-        return [dict(row) for row in saved_reader.shown(self.probe, key, lambda: self._read(shown))]
+        return [dict(row) for row in self._shown(key, lambda: self._read(shown))]
 
     def _read(self, shown):
         rows = published_entries(self.probe, editions=shown)[0]

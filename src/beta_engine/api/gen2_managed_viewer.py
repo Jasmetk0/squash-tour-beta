@@ -161,7 +161,9 @@ def viewer_publication(probe, edition_id):
 
 def _entry_page(probe, edition_id, offset, limit):
     if edition_id is None and enabled():
-        rows, publication = ShownEditions(probe), None
+        # Only the open Admin tracks external writes between requests. A fresh
+        # inspection connection must authenticate its own page of decisions.
+        rows, publication = ShownEditions(probe, reuse=probe.store.writable), None
     else:
         rows, publication = viewer_publication(probe, edition_id)
     if edition_id is not None:

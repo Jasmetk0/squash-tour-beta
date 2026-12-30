@@ -23,16 +23,26 @@ THREAD_SUSPEND_RESUME = 0x2
 
 class _Accounting(ct.Structure):
     _fields_ = [
-        ("user", ct.c_int64), ("kernel", ct.c_int64), ("period", ct.c_int64 * 2),
-        ("faults", wt.DWORD), ("total", wt.DWORD), ("active", wt.DWORD),
-        ("terminated", wt.DWORD), ("io", ct.c_uint64 * 6),
+        ("user", ct.c_int64),
+        ("kernel", ct.c_int64),
+        ("period", ct.c_int64 * 2),
+        ("faults", wt.DWORD),
+        ("total", wt.DWORD),
+        ("active", wt.DWORD),
+        ("terminated", wt.DWORD),
+        ("io", ct.c_uint64 * 6),
     ]
 
 
 class _ThreadEntry(ct.Structure):
     _fields_ = [
-        ("size", wt.DWORD), ("usage", wt.DWORD), ("tid", wt.DWORD),
-        ("pid", wt.DWORD), ("base", wt.LONG), ("delta", wt.LONG), ("flags", wt.DWORD),
+        ("size", wt.DWORD),
+        ("usage", wt.DWORD),
+        ("tid", wt.DWORD),
+        ("pid", wt.DWORD),
+        ("base", wt.LONG),
+        ("delta", wt.LONG),
+        ("flags", wt.DWORD),
     ]
 
 
@@ -95,8 +105,11 @@ class Job(ProcessTree):
             # Same unreachable limit as tools.desktop.process_tree to enable commit peak.
             limits.basic.flags |= LIMIT_JOB_MEMORY
             limits.job_memory = 2**40
-        self._checked(self._api.SetInformationJobObject(
-            self._job, EXTENDED_LIMITS, ct.byref(limits), ct.sizeof(limits)))
+        self._checked(
+            self._api.SetInformationJobObject(
+                self._job, EXTENDED_LIMITS, ct.byref(limits), ct.sizeof(limits)
+            )
+        )
         self._checked(self._api.AssignProcessToJobObject(self._job, int(proc._handle)))
         _resume(self._api, proc.pid)
 

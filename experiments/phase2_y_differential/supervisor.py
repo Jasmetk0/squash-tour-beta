@@ -4,6 +4,7 @@ The directory budget is sampled logical size, not an OS quota. RSS is the larges
 observed *concurrent* sum, counting shared pages per process. Resource accounting
 on POSIX assumes serial legs whose workers remain in the original process group.
 """
+
 from __future__ import annotations
 
 import math
@@ -97,7 +98,10 @@ def _bytes(directory):
         for entry in entries:
             try:
                 info = entry.stat(follow_symlinks=False)
-                if getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                if (
+                    getattr(info, "st_file_attributes", 0)
+                    & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                ):
                     continue
                 if stat.S_ISDIR(info.st_mode):
                     total += _bytes(entry.path)
@@ -125,7 +129,9 @@ def _monitor(proc, tree, directory, budget, deadline, cancelled, metrics):
         start, cpu = clock(), time.thread_time()
         rss, count = tree.sample()
         metrics["sample_count"] += 1
-        metrics["tree_peak_rss_bytes"] = max(metrics["tree_peak_rss_bytes"] or 0, rss) or None
+        metrics["tree_peak_rss_bytes"] = (
+            max(metrics["tree_peak_rss_bytes"] or 0, rss) or None
+        )
         metrics["processes_peak"] = max(metrics["processes_peak"] or 0, count) or None
         metrics["disk_peak_bytes"] = max(metrics["disk_peak_bytes"], _bytes(directory))
         metrics["sample_cpu_s"] += time.thread_time() - cpu
@@ -141,15 +147,22 @@ def _monitor(proc, tree, directory, budget, deadline, cancelled, metrics):
 
 def _leg(argv, directory, env, budget, deadline, cancelled, metrics, tail, tree):
     proc = subprocess.Popen(
-        argv, cwd=directory, env=env, stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **tree.options,
+        argv,
+        cwd=directory,
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        **tree.options,
     )
     reader = threading.Thread(target=_drain, args=(proc.stdout, tail), daemon=True)
     try:
         reader.start()
         tree.attach(proc)
         try:
-            reason = _monitor(proc, tree, directory, budget, deadline, cancelled, metrics)
+            reason = _monitor(
+                proc, tree, directory, budget, deadline, cancelled, metrics
+            )
         finally:
             killed = tree.stop()
     finally:
@@ -174,18 +187,32 @@ def _leg(argv, directory, env, budget, deadline, cancelled, metrics, tail, tree)
 
 
 def run_process(
-    argv: list[str], *, cwd: Path, env: dict[str, str], timeout: float, disk_limit: int,
+    argv: list[str],
+    *,
+    cwd: Path,
+    env: dict[str, str],
+    timeout: float,
+    disk_limit: int,
 ) -> dict:
     """Run one leg. Only reason=exit AND exit_code=0 can permit artifact checks."""
     start = clock()
     tail = bytearray()
     reason, code = "error", None
     metrics = {
-        "backend": _Tree.backend, "interval_s": INTERVAL,
-        "sample_count": 0, "sample_wall_s": 0.0, "sample_cpu_s": 0.0,
-        "tree_cpu_s": None, "tree_peak_rss_bytes": None, "tree_peak_commit_bytes": None,
-        "processes_peak": None, "processes_total": None, "disk_peak_bytes": 0,
-        "read_bytes": None, "write_bytes": None, "io_basis": "unavailable",
+        "backend": _Tree.backend,
+        "interval_s": INTERVAL,
+        "sample_count": 0,
+        "sample_wall_s": 0.0,
+        "sample_cpu_s": 0.0,
+        "tree_cpu_s": None,
+        "tree_peak_rss_bytes": None,
+        "tree_peak_commit_bytes": None,
+        "processes_peak": None,
+        "processes_total": None,
+        "disk_peak_bytes": 0,
+        "read_bytes": None,
+        "write_bytes": None,
+        "io_basis": "unavailable",
     }
     try:
         if not argv or not math.isfinite(timeout) or timeout <= 0 or disk_limit < 0:
@@ -196,7 +223,15 @@ def run_process(
         else:
             with _cancellation() as cancelled, closing(_Tree()) as tree:
                 reason, code = _leg(
-                    argv, cwd, env, disk_limit, start + timeout, cancelled, metrics, tail, tree,
+                    argv,
+                    cwd,
+                    env,
+                    disk_limit,
+                    start + timeout,
+                    cancelled,
+                    metrics,
+                    tail,
+                    tree,
                 )
     except KeyboardInterrupt:
         reason = "cancel"
@@ -205,6 +240,8 @@ def run_process(
         tail.extend(f"\n{type(error).__name__}: {error}".encode("utf-8", "replace"))
     metrics["wall_s"] = clock() - start
     return {
-        "exit_code": code, "reason": reason, "metrics": metrics,
+        "exit_code": code,
+        "reason": reason,
+        "metrics": metrics,
         "excerpt": tail[-TAIL:].decode("utf-8", "replace"),
     }

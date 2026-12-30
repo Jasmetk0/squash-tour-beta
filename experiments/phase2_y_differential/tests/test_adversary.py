@@ -59,27 +59,32 @@ def test_same_score_and_summary_hide_one_rally_on_reopen(tmp_path):
         }
 
     first = _difference(tmp_path, slot("RETURN_OUT"), slot("RETURN_DOWN"), "cause")
-    assert all(part in first["path"] for part in ("cup:sf2", "rally_log", "events", "1"))
+    assert all(
+        part in first["path"] for part in ("cup:sf2", "rally_log", "events", "1")
+    )
     assert first["expected"] == "RETURN_OUT"
     assert first["actual"] == "RETURN_DOWN"
 
 
-@pytest.mark.parametrize(("field", "original", "changed"), [
-    ("winner_player_id", "P1", "P2"),
-    ("rally_log", [{"i": 1}, {"i": 2}], [{"i": 1}]),
-    ("matches", ["sf1", "sf2"], ["sf2", "sf1"]),
-    ("rng_draw", 2**60, 2**60 + 1),
-    ("rng_draw", 0.5, nextafter(0.5, 1.0)),
-    ("revisions", ["root", "saved-1"], ["saved-1"]),
-    ("ranking", [{"points": 30}], [{"points": 29}]),
-    ("events", [{"week": 2}], [{"week": 3}]),
-    ("event_hash", "0123", "0124"),
-    ("elapsed", 1, 2),  # telemetry-like names inside sport are still evidence
-    ("player_id", "P\u00e9", "Pe\u0301"),
-    ("seed", 1, True),
-    ("points", 1, 1.0),
-    ("delta", 0.0, -0.0),
-])
+@pytest.mark.parametrize(
+    ("field", "original", "changed"),
+    [
+        ("winner_player_id", "P1", "P2"),
+        ("rally_log", [{"i": 1}, {"i": 2}], [{"i": 1}]),
+        ("matches", ["sf1", "sf2"], ["sf2", "sf1"]),
+        ("rng_draw", 2**60, 2**60 + 1),
+        ("rng_draw", 0.5, nextafter(0.5, 1.0)),
+        ("revisions", ["root", "saved-1"], ["saved-1"]),
+        ("ranking", [{"points": 30}], [{"points": 29}]),
+        ("events", [{"week": 2}], [{"week": 3}]),
+        ("event_hash", "0123", "0124"),
+        ("elapsed", 1, 2),  # telemetry-like names inside sport are still evidence
+        ("player_id", "P\u00e9", "Pe\u0301"),
+        ("seed", 1, True),
+        ("points", 1, 1.0),
+        ("delta", 0.0, -0.0),
+    ],
+)
 def test_no_fuzzy_identity_or_sporting_projection(tmp_path, field, original, changed):
     first = _difference(tmp_path, {field: original}, {field: changed}, field)
     if not isinstance(original, list):
@@ -100,22 +105,29 @@ def test_identical_visible_state_cannot_authorize_another_input(tmp_path, both):
     assert compare(a, b, CASE, PLAN)["status"] == "UNSUPPORTED"
 
 
-@pytest.mark.parametrize("wrong", [
-    PLAN[:-1], PLAN + ["audit"], [PLAN[1], PLAN[0], *PLAN[2:]],
-])
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        PLAN[:-1],
+        PLAN + ["audit"],
+        [PLAN[1], PLAN[0], *PLAN[2:]],
+    ],
+)
 def test_matching_complete_files_must_also_match_plan(tmp_path, wrong):
     a = _write(tmp_path / "a", {}, plan=wrong)
     b = _write(tmp_path / "b", {}, plan=wrong)
     assert compare(a, b, CASE, PLAN)["status"] not in {"PASS", "FAIL"}
 
 
-@pytest.mark.parametrize("fault", ["empty", "prefix", "trailing", "changed", "bad_utf8"])
+@pytest.mark.parametrize(
+    "fault", ["empty", "prefix", "trailing", "changed", "bad_utf8"]
+)
 def test_identically_damaged_files_are_not_agreement(tmp_path, fault):
     a = _write(tmp_path / "a", {"winner": "player-one"})
     raw = a.read_bytes()
     damaged = {
         "empty": b"",
-        "prefix": raw[:len(raw) // 2],
+        "prefix": raw[: len(raw) // 2],
         "trailing": raw + b"{}\n",
         "changed": raw.replace(b"player-one", b"player-two"),
         "bad_utf8": b"\xff" + raw,
@@ -138,17 +150,20 @@ def test_incomplete_tail_invalidates_an_earlier_sporting_difference(tmp_path):
     assert compare(a, b, CASE, PLAN)["status"] not in {"PASS", "FAIL"}
 
 
-@pytest.mark.parametrize("body", [
-    b'{"seed":1,"seed":2}',
-    b'{"seed":NaN}',
-    b'{"player":"\xff"}',
-    b'{},{}',
-    b'{"score":11}{"score":5}',
-])
+@pytest.mark.parametrize(
+    "body",
+    [
+        b'{"seed":1,"seed":2}',
+        b'{"seed":NaN}',
+        b'{"player":"\xff"}',
+        b"{},{}",
+        b'{"score":11}{"score":5}',
+    ],
+)
 def test_seal_cannot_substitute_for_valid_records(tmp_path, body):
     # Model two runs of a faulty emitter. Both have a correct transport SHA,
     # neither contains one well-formed observation with unambiguous fields.
-    raw = b'[0,"save",' + body + b']\n'
+    raw = b'[0,"save",' + body + b"]\n"
     footer = ["Y1", CASE, 1, hashlib.sha256(raw).hexdigest()]
     framed = raw + json.dumps(footer, separators=(",", ":")).encode() + b"\n"
     a, b = tmp_path / "a", tmp_path / "b"

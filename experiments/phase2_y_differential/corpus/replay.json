@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "seed": 803,
+  "weeks": 61,
+  "players": 12,
+  "rng": "sport-rng.v3",
+  "operations": [
+    "create",
+    "schedule",
+    "week2",
+    "fork",
+    "reopen",
+    "week3",
+    "submit",
+    "approve",
+    "draw",
+    "semis",
+    "final",
+    "restore-draw",
+    "reopen",
+    "semis",
+    "final",
+    "confirm",
+    "publish",
+    "restart",
+    "audit"
+  ]
+}

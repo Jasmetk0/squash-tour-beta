@@ -3,6 +3,7 @@
 Never infer equality of a prefix from a later equal state. A terminal seal is a
 transport check, not an engine oracle or an authentication mechanism.
 """
+
 import hashlib
 import json
 import math
@@ -13,7 +14,9 @@ MISSING = object()
 
 
 def encode(obj):
-    return json.dumps(obj, ensure_ascii=False, allow_nan=False, separators=(",", ":"), sort_keys=True).encode()
+    return json.dumps(
+        obj, ensure_ascii=False, allow_nan=False, separators=(",", ":"), sort_keys=True
+    ).encode()
 
 
 def digest(obj):
@@ -61,7 +64,10 @@ class Trace:
     def __exit__(self, exc, *_):
         with self.file:
             if exc is None:
-                self.file.write(encode(["Y1", self.case_hash, self.count, self.sha.hexdigest()]) + b"\n")
+                self.file.write(
+                    encode(["Y1", self.case_hash, self.count, self.sha.hexdigest()])
+                    + b"\n"
+                )
 
 
 def _read(file, operations):
@@ -77,9 +83,14 @@ def _read(file, operations):
         sha.update(raw)
         yield raw
     footer = decode(file.readline(1024))
-    if (not isinstance(footer, list) or len(footer) != 4 or
-            footer[0] != "Y1" or type(footer[2]) is not int or
-            footer[2:] != [len(operations), sha.hexdigest()] or file.read(1)):
+    if (
+        not isinstance(footer, list)
+        or len(footer) != 4
+        or footer[0] != "Y1"
+        or type(footer[2]) is not int
+        or footer[2:] != [len(operations), sha.hexdigest()]
+        or file.read(1)
+    ):
         raise ValueError("invalid or trailing seal")
     yield footer[1]
 
@@ -99,11 +110,17 @@ def _difference(a, b, path=""):
             for i, (left, right) in enumerate(zip_longest(a, b, fillvalue=missing)):
                 loc = f"{path}/{i}"
                 if left is missing or right is missing:
-                    return loc, MISSING if left is missing else left, MISSING if right is missing else right
+                    return (
+                        loc,
+                        MISSING if left is missing else left,
+                        MISSING if right is missing else right,
+                    )
                 if delta := _difference(left, right, loc):
                     return delta
             return None
-        if a == b and (type(a) is not float or math.copysign(1, a) == math.copysign(1, b)):
+        if a == b and (
+            type(a) is not float or math.copysign(1, a) == math.copysign(1, b)
+        ):
             return None
     return path, a, b
 
@@ -114,8 +131,11 @@ def _excerpt(obj):
     raw = encode(obj)
     if len(raw) <= 1024:
         return obj
-    return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
-            "prefix": raw[:256].decode(errors="replace")}
+    return {
+        "bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "prefix": raw[:256].decode(errors="replace"),
+    }
 
 
 def compare(a, b, case_hash, operations, *, eager=False):
@@ -138,18 +158,35 @@ def compare(a, b, case_hash, operations, *, eager=False):
                 if raw_a != raw_b:
                     different += 1
                     if first is None:
-                        path, expected, actual = _difference(left_frame[2], right_frame[2])
-                        first = dict(index=i, operation=op, path=path,
-                                     missing="expected" if expected is MISSING else
-                                     "actual" if actual is MISSING else None,
-                                     expected=_excerpt(expected), actual=_excerpt(actual))
+                        path, expected, actual = _difference(
+                            left_frame[2], right_frame[2]
+                        )
+                        first = dict(
+                            index=i,
+                            operation=op,
+                            path=path,
+                            missing="expected"
+                            if expected is MISSING
+                            else "actual"
+                            if actual is MISSING
+                            else None,
+                            expected=_excerpt(expected),
+                            actual=_excerpt(actual),
+                        )
                 compared += 1
             cases = list(map(next, streams))
         if cases != [case_hash, case_hash]:
             return dict(status="UNSUPPORTED", first=None, reason="different inputs")
     except (ValueError, StopIteration, RecursionError, TypeError) as error:
-        return dict(status="INCONCLUSIVE", first=None, reason=str(error), compared=compared)
+        return dict(
+            status="INCONCLUSIVE", first=None, reason=str(error), compared=compared
+        )
     except OSError as error:
         return dict(status="INFRA ERROR", first=None, reason=type(error).__name__)
-    return dict(status="FAIL" if first else "PASS", first=first, compared=compared,
-                differing_frames=different, compared_bytes=volume)
+    return dict(
+        status="FAIL" if first else "PASS",
+        first=first,
+        compared=compared,
+        differing_frames=different,
+        compared_bytes=volume,
+    )

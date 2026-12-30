@@ -15,20 +15,26 @@ from experiments.phase2_y_differential import supervisor
 
 def _run(folder, command, timeout=5.0, budget=8192):
     return supervisor.run_process(
-        [sys.executable, "-B", "-c", command], cwd=folder, env=os.environ.copy(),
-        timeout=timeout, disk_limit=budget,
+        [sys.executable, "-B", "-c", command],
+        cwd=folder,
+        env=os.environ.copy(),
+        timeout=timeout,
+        disk_limit=budget,
     )
 
 
 def test_drain_large_combined_output_and_account_for_entire_leg(tmp_path):
-    result = _run(tmp_path, """
+    result = _run(
+        tmp_path,
+        """
 import sys, time
 sys.stdout.buffer.write(b'x' * 500000)
 sys.stdout.flush()
 sys.stderr.buffer.write(b'\\xffend')
 open('written', 'wb').write(b'X' * 144)
 time.sleep(.25)
-""")
+""",
+    )
     json.dumps(result, allow_nan=False)
     assert (result["reason"], result["exit_code"]) == ("exit", 0), result
     assert len(result["excerpt"]) <= supervisor.TAIL
@@ -63,7 +69,11 @@ def test_nonzero_and_launch_error_are_distinct(tmp_path):
     result = _run(tmp_path, "import os; os._exit(7)")
     assert (result["reason"], result["exit_code"]) == ("exit", 7)
     missing = supervisor.run_process(
-        [str(tmp_path / "missing.exe")], cwd=tmp_path, env={}, timeout=1, disk_limit=1,
+        [str(tmp_path / "missing.exe")],
+        cwd=tmp_path,
+        env={},
+        timeout=1,
+        disk_limit=1,
     )
     assert missing["reason"] == "error"
     assert missing["exit_code"] is None
@@ -104,7 +114,10 @@ def _alive(pid):
         os.kill(pid, 0)
         if sys.platform == "linux":
             # A reparented zombie awaiting init is no longer executing.
-            return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "Z"
+            return (
+                Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+                != "Z"
+            )
         return True
     except (ProcessLookupError, FileNotFoundError):
         return False
@@ -124,13 +137,17 @@ def test_whole_tree_stopped_even_on_parent_exit(tmp_path, monkeypatch, mode):
         monkeypatch.setattr(supervisor._Tree, "sample", interrupt_after_ready)
     child = "import os,time; open('ready','w').write(str(os.getpid())); time.sleep(20)"
     before = signal.getsignal(signal.SIGINT)
-    result = _run(tmp_path, f"""
+    result = _run(
+        tmp_path,
+        f"""
 import os, subprocess, sys, time
 subprocess.Popen([sys.executable, '-B', '-c', {child!r}])
 while not os.path.isfile('ready'):
     time.sleep(.01)
 time.sleep({0.2 if mode == "error" else 20})
-""", timeout=1.5 if mode == "timeout" else 5.0)
+""",
+        timeout=1.5 if mode == "timeout" else 5.0,
+    )
     assert signal.getsignal(signal.SIGINT) == before
     assert result["reason"] == mode, result
     pid = int(ready.read_text())

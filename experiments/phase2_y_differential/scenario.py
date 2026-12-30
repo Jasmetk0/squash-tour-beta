@@ -1,8 +1,20 @@
 """Y1 Native Cup grammar. Valid proper prefixes are useful witnesses too."""
+
 import random
 
-CHAIN = ("create", "schedule", "week2", "week3", "submit", "approve", "draw",
-         "semis", "final", "confirm", "publish")
+CHAIN = (
+    "create",
+    "schedule",
+    "week2",
+    "week3",
+    "submit",
+    "approve",
+    "draw",
+    "semis",
+    "final",
+    "confirm",
+    "publish",
+)
 READS = ("read", "reopen", "reject-save", "reject-restore", "audit", "restart")
 FIELDS = {"version", "seed", "weeks", "players", "rng", "operations"}
 RNG = ("logical-week.v2", "sport-rng.v3")
@@ -55,5 +67,11 @@ def generate(seed, size):
             ops.extend(["restore-draw", "reopen", "semis", "final"])
     if size == "replay":
         ops.extend(["restart", "audit"])
-    return dict(version=1, seed=gen.choice([802, 803]), weeks=gen.choice([52, 61]),
-                players=gen.choice([8, 12, 16, 24]), rng=gen.choice(RNG), operations=ops)
+    return dict(
+        version=1,
+        seed=gen.choice([802, 803]),
+        weeks=gen.choice([52, 61]),
+        players=gen.choice([8, 12, 16, 24]),
+        rng=gen.choice(RNG),
+        operations=ops,
+    )

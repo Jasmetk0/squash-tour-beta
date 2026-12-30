@@ -32,6 +32,7 @@ from beta_engine.experiment_gen2.edition_inspection import (
     _read,
     _row,
     _scan,
+    sporting_scope,
 )
 from beta_engine.experiment_gen2.history_lookup import read_all, without_other_matches
 from beta_engine.experiment_gen2.l5store import u_text
@@ -131,8 +132,10 @@ def _selected_rows(runtime, ids, events):
         owners = _owners(keys, ids)
         if not owners:
             continue
-        if start and _event(runtime, values[0]) is not None:
-            return {}  # Not a week boundary, so the segment cannot be read alone.
+        if start:
+            with sporting_scope(runtime):
+                if _event(runtime, values[0]) is not None:
+                    return {}  # Not a week boundary, so the segment cannot be read alone.
         parts.append((start, values))
         whole = whole and len(_editions(keys)) == len(owners)
         promised += [key[len(_MATCH):] for key in keys if _owners((key,), ids)]

@@ -67,6 +67,24 @@ class StaminaBarProfile(BaseModel):
     recovery_per_second: float = Field(ge=0)
 
 
+def _aligned(bars: tuple[StaminaBarProfile | StaminaBarState, ...]) -> bool:
+    return (bars[0].dimension, bars[1].dimension, bars[2].dimension) == _DIMENSIONS
+
+
+def _first(bars: tuple, dimension: StaminaDimension):
+    for bar in bars:
+        if bar.dimension == dimension:
+            return bar
+    raise StopIteration  # as next() on the exhausted search did
+
+
+def _in_order(bars: tuple) -> tuple:
+    if len(bars) == 3 and _aligned(bars):
+        return bars
+    explosive, rally, match = _DIMENSIONS
+    return _first(bars, explosive), _first(bars, rally), _first(bars, match)
+
+
 class PlayerStaminaProfile(BaseModel):
     player_id: str = Field(min_length=1)
     initial_readiness_factor: float = Field(gt=0, le=1.2)
@@ -79,6 +97,11 @@ class PlayerStaminaProfile(BaseModel):
         if len(self.bars) != len(_DIMENSIONS):
             raise ValueError("stamina profile contains duplicate dimensions")
         return self
+
+    def bars_in_order(self) -> tuple[StaminaBarProfile, ...]:
+        """The bars as explosive, rally, match, whatever order they are kept in."""
+
+        return _in_order(self.bars)
 
     def bar(self, dimension: StaminaDimension) -> StaminaBarProfile:
         for bar in self.bars:
@@ -280,6 +303,11 @@ class PlayerStaminaState(BaseModel):
             raise ValueError("stamina state requires every physical dimension once")
         return self
 
+    def bars_in_order(self) -> tuple[StaminaBarState, ...]:
+        """The bars as explosive, rally, match, whatever order they are kept in."""
+
+        return _in_order(self.bars)
+
     def current(self, dimension: StaminaDimension) -> float:
         for bar in self.bars:
             if bar.dimension == dimension:
@@ -301,6 +329,13 @@ class PlayerStaminaDelta(BaseModel):
 
     def for_dimension(self, dimension: StaminaDimension) -> float:
         return getattr(self, _DELTA_FIELDS[dimension])
+
+    def changes_for(self, bars: tuple[StaminaBarState, ...]) -> tuple[float, ...]:
+        """This change in the order of the given bars."""
+
+        if len(bars) == 3 and _aligned(bars):
+            return (self.explosive, self.rally, self.match)
+        return tuple(self.for_dimension(bar.dimension) for bar in bars)
 
 
 _DELTA_FIELDS: dict[StaminaDimension, str] = {
@@ -392,10 +427,6 @@ class StaminaTransition(BaseModel):
             raise ValueError("stamina transition hash mismatch")
         return self
 
-    @staticmethod
-    def _bars_aligned(bars: tuple[StaminaBarState, ...]) -> bool:
-        return (bars[0].dimension, bars[1].dimension, bars[2].dimension) == _DIMENSIONS
-
     @classmethod
     def _validate_player_step(
         cls,
@@ -405,7 +436,7 @@ class StaminaTransition(BaseModel):
     ) -> None:
         b_bars = before.bars
         a_bars = after.bars
-        if cls._bars_aligned(b_bars) and cls._bars_aligned(a_bars):
+        if _aligned(b_bars) and _aligned(a_bars):
             for idx, d_val in enumerate((delta.explosive, delta.rally, delta.match)):
                 expected = _round(_clamp(b_bars[idx].current + d_val, 0, b_bars[idx].capacity))
                 if a_bars[idx].current != expected:
@@ -545,7 +576,7 @@ class MatchStaminaLog(BaseModel):
                 elapsed_seconds=source.elapsed_seconds,
                 workload_units=workload,
                 player_workloads=tuple(
-                    PlayerStaminaWorkload(player_id=player_id, workload_units=units)
+                    {"player_id": player_id, "workload_units": units}
                     for player_id, units in (player_workloads or {}).items()
                 ),
                 states_before=current,
@@ -651,50 +682,55 @@ class MatchStaminaLog(BaseModel):
         workload_units: float,
         match_stamina_limits_recovery: bool,
     ) -> PlayerStaminaDelta:
-        is_rally = cause == StaminaTransitionCause.RALLY_WORKLOAD
+        explosive, rally, match = profile.bars_in_order()
+        if cause == StaminaTransitionCause.RALLY_WORKLOAD:
+            return PlayerStaminaDelta(
+                player_id=profile.player_id,
+                explosive=_round(-workload_units * explosive.workload_cost_factor),
+                rally=_round(-workload_units * rally.workload_cost_factor),
+                match=_round(-workload_units * match.workload_cost_factor),
+            )
+        filled = [bar.current for bar in state.bars_in_order()]
         recovery_efficiency = 1.0
-        if not is_rally and match_stamina_limits_recovery:
-            match_bar = profile.bar(StaminaDimension.MATCH)
-            match_fill = state.current(StaminaDimension.MATCH) / match_bar.capacity
+        if match_stamina_limits_recovery:
+            match_fill = filled[2] / match.capacity
             recovery_efficiency = 0.45 + 0.55 * (_power(match_fill, 0.7))
-        results: list[float] = []
-        for dimension in _DIMENSIONS:
-            bar = profile.bar(dimension)
-            if is_rally:
-                value = -workload_units * bar.workload_cost_factor
-            else:
-                missing = bar.capacity - state.current(dimension)
-                value = min(
-                    missing,
+        recovered = [
+            _round(
+                min(
+                    bar.capacity - current,
                     elapsed_seconds * bar.recovery_per_second * recovery_efficiency,
                 )
-            results.append(_round(value))
+            )
+            for bar, current in zip((explosive, rally, match), filled, strict=True)
+        ]
         return PlayerStaminaDelta(
             player_id=profile.player_id,
-            explosive=results[0],
-            rally=results[1],
-            match=results[2],
+            explosive=recovered[0],
+            rally=recovered[1],
+            match=recovered[2],
         )
 
     @staticmethod
     def _apply_delta(
         state: PlayerStaminaState, delta: PlayerStaminaDelta
     ) -> PlayerStaminaState:
+        # The state validates its bars with the same validators as the bar class.
         return PlayerStaminaState(
             player_id=state.player_id,
             bars=tuple(
-                StaminaBarState(
-                    dimension=bar.dimension,
-                    capacity=bar.capacity,
-                    current=_round(
-                        _clamp(
-                            bar.current + delta.for_dimension(bar.dimension),
-                            0,
-                            bar.capacity,
-                        )
-                    ),
-                )
-                for bar in state.bars
+                [
+                    {
+                        "dimension": bar.dimension,
+                        "capacity": bar.capacity,
+                        "current": _round(
+                            _clamp(bar.current + change, 0, bar.capacity)
+                        ),
+                    }
+                    for bar, change in zip(
+                        state.bars, delta.changes_for(state.bars), strict=True
+                    )
+                ]
             ),
         )
 
@@ -855,24 +891,20 @@ class MatchStaminaLog(BaseModel):
             for state, impact in zip(
                 transition.states_before, context.player_impacts, strict=True
             ):
-                fills = {
-                    bar.dimension: round(bar.current / bar.capacity, 8)
-                    for bar in state.bars
-                }
+                explosive, rally_fill, match = [
+                    round(bar.current / bar.capacity, 8)
+                    for bar in state.bars_in_order()
+                ]
                 if impact.player_id != state.player_id or (
                     impact.explosive_fill_ratio,
                     impact.rally_fill_ratio,
                     impact.match_fill_ratio,
-                ) != (
-                    fills[StaminaDimension.EXPLOSIVE],
-                    fills[StaminaDimension.RALLY],
-                    fills[StaminaDimension.MATCH],
-                ):
+                ) != (explosive, rally_fill, match):
                     raise ValueError("rally stamina impact does not match live state")
                 nonlinear_deficit = round(
-                    _power(1 - fills[StaminaDimension.EXPLOSIVE], 2.2) * 0.45
-                    + _power(1 - fills[StaminaDimension.RALLY], 2.2) * 0.35
-                    + _power(1 - fills[StaminaDimension.MATCH], 2.2) * 0.20,
+                    _power(1 - explosive, 2.2) * 0.45
+                    + _power(1 - rally_fill, 2.2) * 0.35
+                    + _power(1 - match, 2.2) * 0.20,
                     8,
                 )
                 expected_penalty = round(
@@ -898,6 +930,7 @@ class MatchStaminaLog(BaseModel):
                 )
             if effort_context.base_workload_units != self.rally_workload(rally):
                 raise ValueError("rally effort uses the wrong base workload")
+            # Building the records also validates the live workloads again.
             expected_workloads = tuple(
                 PlayerStaminaWorkload(
                     player_id=effort.player_id,
@@ -924,10 +957,24 @@ class MatchStaminaLog(BaseModel):
 
 def _exact_scalar(value: object) -> tuple[str, object]:
     # Type-exact identity of a numeric input: 0.0/-0.0 and 1/1.0 compare equal
-    # but produce different stamina bytes, so they must never share a memo entry.
+    # but produce different stamina bytes, so they must never share a result.
     if type(value) is float:
         return ("float", value.hex())
     return (type(value).__name__, value)
+
+
+def _same_number(known: object, given: object) -> bool:
+    return known is given or _exact_scalar(known) == _exact_scalar(given)
+
+
+def _same_workloads(
+    known: dict[str, float] | None, given: dict[str, float] | None
+) -> bool:
+    if known is None or given is None:
+        return known is given
+    return known.keys() == given.keys() and all(
+        _same_number(units, given[player_id]) for player_id, units in known.items()
+    )
 
 
 def _states_json(states: tuple[PlayerStaminaState, PlayerStaminaState]) -> tuple[bytes, ...]:
@@ -966,29 +1013,6 @@ class StaminaAdvanceMemo:
         """Check the mutable input's contents once before rebuilding the log."""
         return effective is self.effective and effective.model_dump_json() == self._effective_json
 
-    @staticmethod
-    def _key(
-        states: tuple[PlayerStaminaState, PlayerStaminaState],
-        cause: StaminaTransitionCause,
-        elapsed_seconds: float,
-        workload_units: float,
-        player_workload_units: dict[str, float] | None,
-    ) -> tuple[object, ...]:
-        return (
-            id(states),
-            cause,
-            _exact_scalar(elapsed_seconds),
-            _exact_scalar(workload_units),
-            None
-            if player_workload_units is None
-            else tuple(
-                sorted(
-                    (player_id, _exact_scalar(units))
-                    for player_id, units in player_workload_units.items()
-                )
-            ),
-        )
-
     def advance(
         self,
         *,
@@ -1009,11 +1033,9 @@ class StaminaAdvanceMemo:
             workload_units=workload_units,
             player_workload_units=player_workload_units,
         )
-        key = self._key(
-            states, cause, elapsed_seconds, workload_units, player_workload_units
-        )
         # The input states object is retained, so its id cannot be reused.
-        self._steps[key] = (states, deltas, after)
+        given = (cause, elapsed_seconds, workload_units, player_workload_units)
+        self._steps[id(states)] = (states, given, deltas, after)
         return deltas, after
 
     def chain_start(
@@ -1045,9 +1067,15 @@ class StaminaAdvanceMemo:
     ):
         if effective is not self.effective:
             return None
-        entry = self._steps.get(
-            self._key(states, cause, elapsed_seconds, workload_units, player_workload_units)
-        )
+        entry = self._steps.get(id(states))
         if entry is None or entry[0] is not states:
             return None
-        return entry[1], entry[2]
+        known_cause, elapsed, workload, workloads = entry[1]
+        if (
+            known_cause != cause
+            or not _same_number(elapsed, elapsed_seconds)
+            or not _same_number(workload, workload_units)
+            or not _same_workloads(workloads, player_workload_units)
+        ):
+            return None
+        return entry[2], entry[3]

@@ -25,6 +25,7 @@ def _fine_reader(runtime, reader):
     source = workers._Source(
         store.path, runtime.run_id, runtime.branch_id, store.file_identity,
         history._identities(runtime, reader.editions), runtime.native_qmain,
+        stream=history.sporting_stream(runtime),
     )
     return lambda: workers.run_segments(source, parts, 3)
 

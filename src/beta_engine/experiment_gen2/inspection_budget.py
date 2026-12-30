@@ -136,11 +136,19 @@ def end_process(child, *, patience=5):
 def end_readers(pool):
     """Kill every process of a pool that only reads, so that its shutdown never waits for a stuck one.
 
-    The pool collects the ended processes itself.
+    The pool collects the ended processes itself. One may end in the middle of
+    an answer. The thread of the pool that reads it sees that only once nobody
+    can write the rest, so this process must not hold the other end either.
+    Call it only right before the shutdown of the pool. A process forked while
+    the pool lives would hold that end as well, so never fork beside readers.
     """
+    writer = getattr(getattr(pool, "_result_queue", None), "_writer", None)
     for child in tuple((getattr(pool, "_processes", None) or {}).values()):
         with suppress(OSError):  # it has already ended
             child.kill()
+    if writer is not None:
+        with suppress(OSError):  # closed before
+            writer.close()
 
 
 def end_with_parent():

@@ -158,3 +158,28 @@ def test_read_all_of_a_draft_authenticates_its_pending_texts(archive):
     rt.sink.pending[draft] = '{"draft":2}'
     with pytest.raises(G2IntegrityError):
         list(history_lookup.read_all(rt.sink, (*digests, draft)))
+
+
+@pytest.mark.parametrize("replay", [False, True])
+def test_no_automatic_collection_walks_the_career_while_an_event_is_decoded(archive, replay):
+    """Only the decoding of one event is covered: between two events the collector may run."""
+    import gc
+
+    rt, append = archive
+    append([(f"m{n}", "branch") for n in range(3)])
+    rt._replay, decoding = replay, []
+
+    def model(doc):
+        inner = select_model(doc)
+
+        def decode(text):
+            decoding.append(gc.isenabled())
+            return inner.model_validate_json(text)
+        return SimpleNamespace(model_validate_json=decode)
+
+    assert gc.isenabled()
+    assert history_lookup.closed_match(rt, "m2", model).match_id == "m2"
+    assert decoding == [False] * 3 and gc.isenabled()
+    with pytest.raises(KeyError):
+        history_lookup.closed_match(rt, "missing", model)
+    assert gc.isenabled()

@@ -308,7 +308,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
 
     def inspection(runtime):
         runtime._check_head()
-        with runtime._step_scope(), runtime._patches({}):
+        with runtime.inspection_scope():
             view = CalendarTourService(None)._inspection_from_context(
                 runtime.mirror.session, run_id, runtime.branch_id, runtime._ctx(), runtime.state,
                 runtime.signed, {id(runtime.cp): (runtime.cp, runtime.cp_fp)},

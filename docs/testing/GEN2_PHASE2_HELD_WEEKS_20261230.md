@@ -46,9 +46,10 @@ the same code, so no difference in slot time is claimed.
 
 ## Same content
 
-* From S2 W05 to W12 and from S2 W18 to W23, 141 further Saved revisions
-  played with the switch: every revision root and every row of the stored index equals the reference
-  career played without it.
+* From S2 W18 to the end of the season with Finals and the change of the year, and
+  separately from S2 W05 to W12, a career was played with the switch. All 630
+  revision roots, all 11,220 rows of the stored index and the whole set of 4,651
+  stored texts equal the reference career played without it.
 * `tests/api/test_gen2_held_weeks.py`: equal Save parts and index rows with and
   without the switch, Restore, Fork, a full Replay audit, damaged and missing
   texts, texts that need decoding.

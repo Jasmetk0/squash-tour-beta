@@ -44,6 +44,9 @@ Each native selection identifies its actual compiler under `builds`.
 python -B -m $lab medium --a-engine zig --b fast --b-engine zig --pairs 2 --name y2_zig
 python -B -m $lab medium --a fast --b fast --b-engine zig --pairs 2 --name y2_native_fast
 python -B -m $lab medium --b-engine zig --pairs 2 --name y2_native_off
+python -B -m $lab medium --a fast --a-disable MATCH_WORKERS --b fast --b-disable MATCH_WORKERS --b-engine zig --pairs 2 --name y2_serial_fast
+python -B -m $lab medium --a fast --b fast --without-pool --a-engine zig --b-engine zig --b-disable CPP_CANONICAL --pairs 2 --name y2_writer
+python -B -m $lab medium --a fast --b fast --without-pool --a-engine zig --b-engine zig --b-disable NATIVE_MATCH_RNG --pairs 2 --name y2_rng
 python -B -m $lab medium --a fast --b fast --a-engine zig --b-engine zig --b-disable MATCH_WORKERS --pairs 2 --name y2_pool_zig
 ```
 
@@ -73,5 +76,6 @@ python -B -m $lab medium --a fast --b fast --a-engine zig --b-engine zig --b-dis
   record. `phases.py`, `overlap.py`, `worker.py`, `runner.py` and `phase_report.py`
   capture operation clocks outside the sporting stream. The original comparator and
   independent oracles still run. The profile only permits explicit deactivation of a
-  single allowlisted switch that fast actually enables. Cold restart and audit helpers
+  single allowlisted switch per side that fast actually enables. The common control
+  `--without-pool` holds MATCH_WORKERS off on both fast sides. Cold restart and audit helpers
   select Python/off. Y2 performance series are strictly the short W52 Cup and its prefix.

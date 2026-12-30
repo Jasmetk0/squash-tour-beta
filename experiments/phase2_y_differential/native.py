@@ -266,15 +266,19 @@ def verify_profile(build):
     from beta_engine.experiment_gen2.performance_profile import values
 
     expected = values(build["profile"])
+    if build.get("without_pool"):
+        if expected.get("SQUASH_GEN2_MATCH_WORKERS") != "1":
+            raise NativeUnavailable("fast does not support worker control")
+        expected["SQUASH_GEN2_MATCH_WORKERS"] = "0"
     if disabled := build["disable"]:
         key = "SQUASH_GEN2_" + disabled
-        if expected.get(key) != "1":
+        if expected.get(key) != ("on" if disabled == "CPP_CANONICAL" else "1"):
             raise NativeUnavailable("switch not enabled by fast in this ref")
         expected[key] = "0"
     if (
         os.environ.get("SQUASH_GEN2_PROFILE") != build["profile"]
         or os.environ.get("G2_CPP_CANONICAL")
-        != expected.get("SQUASH_GEN2_CPP_CANONICAL")
+        != ("on" if expected.get("SQUASH_GEN2_CPP_CANONICAL") == "on" else None)
         or any(os.environ.get(k) != expected.get(k) for k in values("fast"))
     ):
         raise NativeUnavailable("selected profile not effective")

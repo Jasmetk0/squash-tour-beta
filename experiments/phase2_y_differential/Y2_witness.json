@@ -1,0 +1,260 @@
+{
+  "schema": "Y.2.evidence.1",
+  "final_clocks": [
+    "wall_ms",
+    "cpu_ms"
+  ],
+  "case_sha256": "5b3e3ab5f98f1b2201f09af5e7b1612dc6285dbb9f67a3a4e35661a97702b556",
+  "case": {
+    "operations": [
+      "create",
+      "schedule",
+      "week2",
+      "week3",
+      "submit",
+      "approve",
+      "draw",
+      "semis",
+      "final"
+    ],
+    "players": 8,
+    "rng": "logical-week.v2",
+    "seed": 802,
+    "version": 1,
+    "weeks": 52
+  },
+  "trace_sha256": "a714370118b9e1f9cbdd887caa664e74c67800f019df64269f32d28a783d09a6",
+  "trace_bytes": 2596419,
+  "series": [
+    {
+      "command": [
+        "python",
+        "-B",
+        "-m",
+        "experiments.phase2_y_differential",
+        "experiments/phase2_y_differential/corpus/y2_final.json",
+        "--a",
+        "fast",
+        "--b",
+        "fast",
+        "--b-disable",
+        "MATCH_WORKERS",
+        "--pairs",
+        "2",
+        "--name",
+        "y2_witness"
+      ],
+      "experiment": "dd961f483f7c6cc197cb50c17dc7fb7cafd23f3414514d161c31e8e353ba2ceb",
+      "report_sha256": "dc56e48697bf530ba80fa621e89b7924d566e72cf956f43ffa10a8be2baafb81",
+      "report_bytes": 93550,
+      "environment": {
+        "lab_commit": "89cac7d24e03c0bc47f3a8df9526c8a3f5449fd1",
+        "lab_code": "9516b2c52c466159de36e7a637ed392ab78de3722aecfcd9a0e4f65f3796712a",
+        "dependencies": {
+          "pydantic": "2.12.5",
+          "pydantic-core": "2.41.5",
+          "sqlalchemy": "2.0.48",
+          "fastapi": "0.135.3",
+          "pytest": "9.0.3",
+          "httpx": "0.28.1"
+        },
+        "logical_cpus": 12,
+        "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+        "sqlite": "3.49.1",
+        "platform": "Windows-10-10.0.19045-SP0",
+        "compiler": "MSC v.1943 64 bit (AMD64)",
+        "abi": ".cp312-win_amd64.pyd"
+      },
+      "builds": {
+        "A": {
+          "sha": "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+          "tree": "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+          "engine": "python",
+          "profile": "fast",
+          "disable": null,
+          "selection": "a1392546f2b8203af052250ba01e20544e5b76fb53e9e3b33c5b1d5e9a73744a",
+          "effective_sha256": "e3958555634eff27ba015996e83172df6c1d71fc6bddc8938d53606e835d5e27"
+        },
+        "B": {
+          "sha": "ecdf78ffa25f32352c27218dd91f1fd3f3369db0",
+          "tree": "2f94ccb81a1fca6d59711bd30b7270bb9db559e8",
+          "engine": "python",
+          "profile": "fast",
+          "disable": "MATCH_WORKERS",
+          "selection": "1ea1854f5520fe8f94a23e08c678aaf1b3bea82597f5ff4e86eedb1742a1942e",
+          "effective_sha256": "37bdca66b91b9c3cdc892039e6dbba11c946160367a7618050ba74894e27d44c"
+        }
+      },
+      "pairs": [
+        {
+          "order": "AB",
+          "seal": "91fa824be64e1284796ffb0b9b2c2cf56f977f81a0062955d4715dbd98ebfa16",
+          "A": {
+            "wall_ms": 8832.8713,
+            "tree_cpu_ms": 11218.75,
+            "host_busy_ms": 20906.25,
+            "final": [
+              {
+                "index": 8,
+                "writer_calls": 0,
+                "free_before_mib": 2224,
+                "worker_matches": 0,
+                "worker_children": 4,
+                "workers_ready": 0,
+                "workers_cpu_ms": 1750.0,
+                "total_ms": [
+                  449.4685,
+                  437.5
+                ],
+                "capture_ms": [
+                  107.8969,
+                  109.375
+                ],
+                "preview_ms": [
+                  7.0715,
+                  0.0
+                ],
+                "execute_ms": [
+                  423.8381,
+                  421.875
+                ],
+                "save_ms": [
+                  18.4385,
+                  15.625
+                ]
+              }
+            ],
+            "tree_peak_rss_bytes": 477564928,
+            "tree_peak_commit_bytes": 428711936,
+            "processes_total": 6,
+            "processes_peak": 6
+          },
+          "B": {
+            "wall_ms": 6343.7233,
+            "tree_cpu_ms": 6078.125,
+            "host_busy_ms": 15906.25,
+            "final": [
+              {
+                "index": 8,
+                "writer_calls": 0,
+                "free_before_mib": 2503,
+                "worker_matches": 0,
+                "worker_children": 0,
+                "workers_ready": 0,
+                "workers_cpu_ms": 0.0,
+                "total_ms": [
+                  290.1305,
+                  296.875
+                ],
+                "capture_ms": [
+                  85.8151,
+                  78.125
+                ],
+                "preview_ms": [
+                  5.7786,
+                  0.0
+                ],
+                "execute_ms": [
+                  270.0711,
+                  281.25
+                ],
+                "save_ms": [
+                  14.1664,
+                  15.625
+                ]
+              }
+            ],
+            "tree_peak_rss_bytes": 243281920,
+            "tree_peak_commit_bytes": 232644608,
+            "processes_total": 2,
+            "processes_peak": 2
+          }
+        },
+        {
+          "order": "BA",
+          "seal": "5598e6fe3df0fb36dd10d12aeed180818e004ea02ca5825a0e11627a80294ba6",
+          "B": {
+            "wall_ms": 6553.98,
+            "tree_cpu_ms": 6312.5,
+            "host_busy_ms": 19312.5,
+            "final": [
+              {
+                "index": 8,
+                "writer_calls": 0,
+                "free_before_mib": 2542,
+                "worker_matches": 0,
+                "worker_children": 0,
+                "workers_ready": 0,
+                "workers_cpu_ms": 0.0,
+                "total_ms": [
+                  351.7509,
+                  359.375
+                ],
+                "capture_ms": [
+                  84.6267,
+                  78.125
+                ],
+                "preview_ms": [
+                  6.8469,
+                  15.625
+                ],
+                "execute_ms": [
+                  328.6536,
+                  328.125
+                ],
+                "save_ms": [
+                  16.1347,
+                  15.625
+                ]
+              }
+            ],
+            "tree_peak_rss_bytes": 243433472,
+            "tree_peak_commit_bytes": 232439808,
+            "processes_total": 2,
+            "processes_peak": 2
+          },
+          "A": {
+            "wall_ms": 7297.6379,
+            "tree_cpu_ms": 13156.25,
+            "host_busy_ms": 30546.875,
+            "final": [
+              {
+                "index": 8,
+                "writer_calls": 0,
+                "free_before_mib": 2538,
+                "worker_matches": 0,
+                "worker_children": 4,
+                "workers_ready": 0,
+                "workers_cpu_ms": 2312.5,
+                "total_ms": [
+                  578.2898,
+                  562.5
+                ],
+                "capture_ms": [
+                  168.988,
+                  171.875
+                ],
+                "preview_ms": [
+                  13.071,
+                  15.625
+                ],
+                "execute_ms": [
+                  544.8091,
+                  531.25
+                ],
+                "save_ms": [
+                  20.2626,
+                  15.625
+                ]
+              }
+            ],
+            "tree_peak_rss_bytes": 473956352,
+            "tree_peak_commit_bytes": 427823104,
+            "processes_total": 6,
+            "processes_peak": 6
+          }
+        }
+      ]
+    }
+  ]
+}

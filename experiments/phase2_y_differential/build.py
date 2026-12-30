@@ -29,7 +29,14 @@ SOURCES = (
     "config/points",
 )
 PROFILES = ("off", "fast")
-DISABLE = ("MATCH_WORKERS", "STEP_GC_PAUSE", "DRAW_PLAN_REUSE", "FINALS_AHEAD")
+DISABLE = (
+    "MATCH_WORKERS",
+    "STEP_GC_PAUSE",
+    "DRAW_PLAN_REUSE",
+    "FINALS_AHEAD",
+    "CPP_CANONICAL",
+    "NATIVE_MATCH_RNG",
+)
 
 
 def git(*args):
@@ -40,7 +47,13 @@ def git(*args):
     )
 
 
-def build(sha, profile, *, disable=None, engine="python"):
+def build(sha, profile, *, disable=None, engine="python", without_pool=False):
+    if without_pool and (profile != "fast" or disable == "MATCH_WORKERS"):
+        raise ValueError(
+            "the common no-worker control requires fast on both sides and no duplicate override"
+        )
+    if disable in ("CPP_CANONICAL", "NATIVE_MATCH_RNG") and engine == "python":
+        raise ValueError("native component controls need a native build")
     if engine not in ("python", "msvc", "zig"):
         raise ValueError("unrecognized backend")
     if disable is not None and (profile != "fast" or disable not in DISABLE):
@@ -55,6 +68,7 @@ def build(sha, profile, *, disable=None, engine="python"):
         profile=profile,
         native=engine != "python",
         engine=engine,
+        without_pool=without_pool,
         disable=disable,
         slot_workers=1,
         python_hash_seed=0,

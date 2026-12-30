@@ -105,7 +105,16 @@ def verify_telemetry(build, run, case):
             or sample["phases"].keys() != required
         ):
             raise ValueError("incomplete phase timing")
-        enabled = build["native"] and build["profile"] == "fast"
+        if (build.get("without_pool") or build["disable"] == "MATCH_WORKERS") and (
+            effective.get("SQUASH_GEN2_MATCH_WORKERS") != "0"
+            or sample.get("worker_children") != 0
+        ):
+            raise ValueError("unexpected worker activity")
+        enabled = (
+            build["native"]
+            and build["profile"] == "fast"
+            and build["disable"] != "CPP_CANONICAL"
+        )
         if not enabled and sample["writer_calls"]:
             raise ValueError("unexpected writer calls")
         if (
@@ -123,6 +132,8 @@ def execute(folder, root, case, build, fault, limits):
     env = child_env(root, folder, build["profile"])
     env["SQUASH_GEN2_NATIVE"] = "1" if build["native"] else "0"
     env["Y_SELECTION"] = json.dumps(build)
+    if build.get("without_pool"):
+        env["SQUASH_GEN2_MATCH_WORKERS"] = "0"
     if setting := build.get("disable"):
         env["SQUASH_GEN2_" + setting] = "0"
     env["Y_TRACE_LIMIT"] = str(limits["disk_limit"])

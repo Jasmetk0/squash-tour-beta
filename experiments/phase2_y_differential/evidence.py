@@ -159,6 +159,11 @@ def _build(build, args, side, abi):
         and build["profile"] == profile
         and profile in PROFILES
         and build["disable"] == disable
+        and build.get("without_pool", False) is args.without_pool
+        and (
+            not args.without_pool or (profile == "fast" and disable != "MATCH_WORKERS")
+        )
+        and (native or disable not in ("CPP_CANONICAL", "NATIVE_MATCH_RNG"))
         and (disable is None or profile == "fast")
         and _count(build["slot_workers"]) == 1
         and _count(build["python_hash_seed"]) == 0,
@@ -170,6 +175,7 @@ def _build(build, args, side, abi):
         engine=engine,
         profile=profile,
         disable=disable,
+        without_pool=args.without_pool,
         selection=digest(build),
     )
     if native:
@@ -189,10 +195,16 @@ def _activation(raw, selection):
         _require(switches == {}, "unexpected profile")
     else:
         _require(
-            switches["SQUASH_GEN2_CPP_CANONICAL"] == "on"
-            and all(
+            all(
                 switches["SQUASH_GEN2_" + k]
-                == ("0" if selection["disable"] == k else "1")
+                == (
+                    "0"
+                    if selection["disable"] == k
+                    or (k == "MATCH_WORKERS" and selection["without_pool"])
+                    else "on"
+                    if k == "CPP_CANONICAL"
+                    else "1"
+                )
                 for k in DISABLE
             ),
             "effective profile mismatch",

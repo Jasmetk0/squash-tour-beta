@@ -52,6 +52,11 @@ def parse(argv):
             f"--{side}-engine", choices=("python", "msvc", "zig"), default="python"
         )
         parser.add_argument(f"--{side}-disable", choices=DISABLE)
+    parser.add_argument(
+        "--without-pool",
+        action="store_true",
+        help="hold MATCH_WORKERS=0 constant on both fast profiles",
+    )
     parser.add_argument("--a-ref", default=BASE)
     parser.add_argument("--b-ref", default=BASE)
     parser.add_argument("--a", default="off")
@@ -197,6 +202,8 @@ def shrink_case(lab, case, args, folder, context):
             "--disk-mib",
             str(args.disk_mib),
         ]
+        if args.without_pool:
+            result["reproduce"].append("--without-pool")
         for side in ("a", "b"):
             result["reproduce"].extend(
                 [f"--{side}-engine", getattr(args, side + "_engine")]
@@ -221,8 +228,20 @@ def run(args, case, argv):
         schema="Y.2",
         environment=environment(),
         fault=args.fault,
-        A=build(args.a_ref, args.a, disable=args.a_disable, engine=args.a_engine),
-        B=build(args.b_ref, args.b, disable=args.b_disable, engine=args.b_engine),
+        A=build(
+            args.a_ref,
+            args.a,
+            disable=args.a_disable,
+            engine=args.a_engine,
+            without_pool=args.without_pool,
+        ),
+        B=build(
+            args.b_ref,
+            args.b,
+            disable=args.b_disable,
+            engine=args.b_engine,
+            without_pool=args.without_pool,
+        ),
         limits=dict(timeout=args.timeout, disk_limit=args.disk_mib << 20),
     )
     # Resolve the actual binary before choosing any result or shrink cache.

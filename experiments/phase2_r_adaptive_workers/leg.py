@@ -60,6 +60,15 @@ def run(plan, output):
 
             os.environ["R_TRACE"] = str(output.parent)
             probe.enter_context(patch.object(mw, "_serve", child_trace.serve))
+        controller = None
+        if mode in {"A", "B"}:
+            from .overlay import Controller
+            from .policy import Config, Costs
+
+            cfg = Config(variant=mode, queue=plan["queue"])
+            costs = Costs(**plan["costs"]) if plan.get("costs") else None
+            controller = probe.enter_context(Controller(cfg, costs, probe).installed())
+            probe.controller = controller
         if plan["case"] in batches.SIZES:
             row = batches.run(plan, probe)
         elif plan["case"] in {"fax1", "fax3"}:
@@ -72,6 +81,8 @@ def run(plan, output):
             row = cup.run(output.parent / "leg.db", plan["case"], plan["seed"], probe)
         require(not mw._WORKERS, "store left pool open")
         row.update(probe.report())
+        if controller:
+            row["decisions"] = controller.diagnostics
     if plan["profile"]:
         row["worker"] = child_trace.summary(output.parent, module_hash, probe)
         require(

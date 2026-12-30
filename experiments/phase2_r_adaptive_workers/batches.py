@@ -73,10 +73,14 @@ def run(plan, probe):
                 def prepare(slot, item):
                     return item.source.context, {}, item.source.snapshot_hash
 
+                controller = getattr(probe, "controller", None)
+                if controller and case == "stress":
+                    controller.limit = [2, 2, 1, 0, 2][n % 5]
+                selected = controller is None or controller.select(rt, slot)
                 pool = mw._WORKERS
-                if pool and pool.children and size >= 2:
+                if selected and pool and pool.children and size >= 2:
                     pool.begin(slot, items, prepare)
-                if case == "pause" and n == 1 and pool and pool.children:
+                if selected and case == "pause" and n == 1 and pool and pool.children:
                     # An equivalent but distinct preview cannot claim the first one's results.
                     slot = SimpleNamespace(remaining=items)
                     pool.begin(slot, items, prepare)

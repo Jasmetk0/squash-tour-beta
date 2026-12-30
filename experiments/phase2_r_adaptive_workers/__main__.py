@@ -156,10 +156,12 @@ def main():
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--fax", type=Path)
+    parser.add_argument("--model", type=Path)
+    parser.add_argument("--queue", type=int, choices=[1, 2], default=2)
     args = parser.parse_args()
     require(
         all(
-            mode in {"serial", "stock", "cap1", "cap2", "cap3", "cap4"}
+            mode in {"serial", "stock", "cap1", "cap2", "cap3", "cap4", "A", "B"}
             for mode in args.modes
         ),
         "unknown mode",
@@ -172,6 +174,15 @@ def main():
         "external fresh output",
     )
     pin = verify_engine(home)
+    costs = None
+    if args.model:
+        model = json.loads(args.model.read_text())
+        require(
+            model["backend"] == pin["backend"]
+            and model["schema"] in {"r2.replay.v1", "r2.fit.v1"},
+            "foreign fit",
+        )
+        costs = model["costs"]
     out.mkdir(parents=True, exist_ok=False)
     with (out / "rows.jsonl").open("x", encoding="utf-8") as log:
         for case in args.cases:
@@ -191,6 +202,8 @@ def main():
                             mode=mode,
                             profile=args.profile,
                             verify=args.verify,
+                            queue=args.queue,
+                            costs=costs,
                         )
                         work = out / f"{case}-{seed}-{block}-{order}"
                         work.mkdir()

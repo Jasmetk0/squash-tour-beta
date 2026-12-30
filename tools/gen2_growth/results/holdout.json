@@ -1,5 +1,721 @@
 {
- "reads": {},
+ "reads": {
+  "10": {
+   "audit": {
+    "bytes": 57442777684,
+    "cpu_s": 217.757,
+    "different": 3996,
+    "kinds": {
+     "bootstrap_policy": {
+      "bytes": 1905044,
+      "different": 1,
+      "different_bytes": 1905044,
+      "reads": 1
+     },
+     "manifest": {
+      "bytes": 634,
+      "different": 1,
+      "different_bytes": 634,
+      "reads": 1
+     },
+     "match slot": {
+      "bytes": 52315607147,
+      "different": 3040,
+      "different_bytes": 52315607147,
+      "reads": 3040
+     },
+     "segment": {
+      "bytes": 6762821,
+      "different": 279,
+      "different_bytes": 6762821,
+      "reads": 279
+     },
+     "segment page": {
+      "bytes": 269907,
+      "different": 4,
+      "different_bytes": 269907,
+      "reads": 4
+     },
+     "sporting week": {
+      "bytes": 5116181135,
+      "different": 670,
+      "different_bytes": 5116181135,
+      "reads": 670
+     },
+     "summary of closed history": {
+      "bytes": 2050996,
+      "different": 1,
+      "different_bytes": 2050996,
+      "reads": 1
+     }
+    },
+    "peak_rss_mib": 1700,
+    "reads": 3996,
+    "rows_proven": 0,
+    "rows_proven_different": 0,
+    "rows_proven_stored_bytes": 0,
+    "statements": 3997,
+    "wall_s": 109.472
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 48.512,
+      "finals": 4,
+      "wall_s": 49.442
+     },
+     {
+      "cpu_s": 9.805,
+      "finals": 4,
+      "wall_s": 10.079
+     },
+     {
+      "cpu_s": 6.244,
+      "finals": 2,
+      "wall_s": 6.552
+     }
+    ],
+    "bytes": 20281493999,
+    "cpu_s": 527.151,
+    "different": 12630,
+    "kinds": {
+     "bootstrap_policy": {
+      "bytes": 1905044,
+      "different": 1,
+      "different_bytes": 1905044,
+      "reads": 1
+     },
+     "branch_id, checkpoint_fingerprint": {
+      "bytes": 2541,
+      "different": 1,
+      "different_bytes": 2541,
+      "reads": 1
+     },
+     "branch_id, display_name": {
+      "bytes": 167,
+      "different": 1,
+      "different_bytes": 167,
+      "reads": 1
+     },
+     "canonical_binding": {
+      "bytes": 56669526,
+      "different": 750,
+      "different_bytes": 28334763,
+      "reads": 1500
+     },
+     "closed ranking results": {
+      "bytes": 19146762,
+      "different": 760,
+      "different_bytes": 19146762,
+      "reads": 760
+     },
+     "command": {
+      "bytes": 13940,
+      "different": 20,
+      "different_bytes": 13940,
+      "reads": 20
+     },
+     "command receipt": {
+      "bytes": 3922414871,
+      "different": 5731,
+      "different_bytes": 3779826089,
+      "reads": 7541
+     },
+     "display_name": {
+      "bytes": 369,
+      "different": 1,
+      "different_bytes": 369,
+      "reads": 1
+     },
+     "edition authority": {
+      "bytes": 191227,
+      "different": 10,
+      "different_bytes": 191227,
+      "reads": 10
+     },
+     "fingerprint": {
+      "bytes": 5813555,
+      "different": 4,
+      "different_bytes": 5813555,
+      "reads": 4
+     },
+     "health state": {
+      "bytes": 847255,
+      "different": 11,
+      "different_bytes": 847255,
+      "reads": 11
+     },
+     "lifecycle state": {
+      "bytes": 5714288,
+      "different": 11,
+      "different_bytes": 5714288,
+      "reads": 11
+     },
+     "manifest": {
+      "bytes": 731782,
+      "different": 25,
+      "different_bytes": 700129,
+      "reads": 34
+     },
+     "match slot": {
+      "bytes": 13988162323,
+      "different": 680,
+      "different_bytes": 13988162323,
+      "reads": 680
+     },
+     "official ranking": {
+      "bytes": 1014485047,
+      "different": 667,
+      "different_bytes": 1014485047,
+      "reads": 667
+     },
+     "segment": {
+      "bytes": 37103945,
+      "different": 3086,
+      "different_bytes": 3468769,
+      "reads": 54821
+     },
+     "segment page": {
+      "bytes": 18182321,
+      "different": 48,
+      "different_bytes": 484018,
+      "reads": 1459
+     },
+     "sporting week": {
+      "bytes": 1153048238,
+      "different": 151,
+      "different_bytes": 1153048238,
+      "reads": 151
+     },
+     "summary of closed history": {
+      "bytes": 2147322,
+      "different": 2,
+      "different_bytes": 2147322,
+      "reads": 2
+     },
+     "week transition": {
+      "bytes": 54913476,
+      "different": 670,
+      "different_bytes": 18322854,
+      "reads": 2008
+     }
+    },
+    "peak_rss_mib": 1700,
+    "reads": 69683,
+    "revision": "rev-005731",
+    "root": "91b397a730dafb87a99ea1d9da4ece08b6cac0c055c1a39ee9f16a4538f06522",
+    "rows_proven": 20323,
+    "rows_proven_different": 6387,
+    "rows_proven_stored_bytes": 2250843513,
+    "statements": 80012,
+    "wall_s": 499.385,
+    "week": 670
+   },
+   "restore": {
+    "bytes": 1113247148,
+    "cpu_s": 72.728,
+    "different": 7931,
+    "kinds": {
+     "audit_label": {
+      "bytes": 76632,
+      "different": 1,
+      "different_bytes": 76632,
+      "reads": 1
+     },
+     "bootstrap_policy": {
+      "bytes": 3810088,
+      "different": 1,
+      "different_bytes": 1905044,
+      "reads": 2
+     },
+     "branch_id, checkpoint_fingerprint": {
+      "bytes": 5082,
+      "different": 1,
+      "different_bytes": 2541,
+      "reads": 2
+     },
+     "branch_id, display_name": {
+      "bytes": 334,
+      "different": 1,
+      "different_bytes": 167,
+      "reads": 2
+     },
+     "branch_id, initialization_stage": {
+      "bytes": 447708,
+      "different": 1,
+      "different_bytes": 447708,
+      "reads": 1
+     },
+     "canonical_binding": {
+      "bytes": 53834949,
+      "different": 750,
+      "different_bytes": 28334763,
+      "reads": 1425
+     },
+     "closed ranking results": {
+      "bytes": 19143704,
+      "different": 759,
+      "different_bytes": 19143704,
+      "reads": 759
+     },
+     "command": {
+      "bytes": 12546,
+      "different": 18,
+      "different_bytes": 12546,
+      "reads": 18
+     },
+     "command receipt": {
+      "bytes": 128738197,
+      "different": 1157,
+      "different_bytes": 80861673,
+      "reads": 1928
+     },
+     "display_name": {
+      "bytes": 738,
+      "different": 1,
+      "different_bytes": 369,
+      "reads": 2
+     },
+     "edition authority": {
+      "bytes": 177024,
+      "different": 10,
+      "different_bytes": 174563,
+      "reads": 11
+     },
+     "fingerprint": {
+      "bytes": 11627110,
+      "different": 4,
+      "different_bytes": 5813555,
+      "reads": 8
+     },
+     "health state": {
+      "bytes": 51990484,
+      "different": 664,
+      "different_bytes": 51143229,
+      "reads": 675
+     },
+     "lifecycle state": {
+      "bytes": 347864728,
+      "different": 664,
+      "different_bytes": 342150598,
+      "reads": 675
+     },
+     "manifest": {
+      "bytes": 729625,
+      "different": 23,
+      "different_bytes": 684896,
+      "reads": 36
+     },
+     "match slot": {
+      "bytes": 108046032,
+      "different": 36,
+      "different_bytes": 108046032,
+      "reads": 36
+     },
+     "official ranking": {
+      "bytes": 242368111,
+      "different": 79,
+      "different_bytes": 135133075,
+      "reads": 141
+     },
+     "segment": {
+      "bytes": 37816100,
+      "different": 3048,
+      "different_bytes": 3451891,
+      "reads": 56684
+     },
+     "segment page": {
+      "bytes": 17553338,
+      "different": 46,
+      "different_bytes": 474905,
+      "reads": 1484
+     },
+     "sporting week": {
+      "bytes": 15272698,
+      "different": 1,
+      "different_bytes": 7636349,
+      "reads": 2
+     },
+     "summary of closed history": {
+      "bytes": 4454158,
+      "different": 2,
+      "different_bytes": 2178916,
+      "reads": 5
+     },
+     "week transition": {
+      "bytes": 69277762,
+      "different": 664,
+      "different_bytes": 18157668,
+      "reads": 2534
+     }
+    },
+    "peak_rss_mib": 1883,
+    "reads": 66431,
+    "root": "442e567dafca82b8cd34fa453187e009774399ea0ea0cfc7352f1aaa7183a776",
+    "rows_proven": 27024,
+    "rows_proven_different": 7023,
+    "rows_proven_stored_bytes": 4421923455,
+    "statements": 104616,
+    "target": "rev-005717",
+    "wall_s": 71.046
+   }
+  },
+  "8": {
+   "audit": {
+    "bytes": 45928522832,
+    "cpu_s": 178.02,
+    "different": 3223,
+    "kinds": {
+     "bootstrap_policy": {
+      "bytes": 1905044,
+      "different": 1,
+      "different_bytes": 1905044,
+      "reads": 1
+     },
+     "manifest": {
+      "bytes": 634,
+      "different": 1,
+      "different_bytes": 634,
+      "reads": 1
+     },
+     "match slot": {
+      "bytes": 41726790146,
+      "different": 2432,
+      "different_bytes": 41726790146,
+      "reads": 2432
+     },
+     "segment": {
+      "bytes": 5412113,
+      "different": 236,
+      "different_bytes": 5412113,
+      "reads": 236
+     },
+     "segment page": {
+      "bytes": 181398,
+      "different": 3,
+      "different_bytes": 181398,
+      "reads": 3
+     },
+     "sporting week": {
+      "bytes": 4192186650,
+      "different": 549,
+      "different_bytes": 4192186650,
+      "reads": 549
+     },
+     "summary of closed history": {
+      "bytes": 2046847,
+      "different": 1,
+      "different_bytes": 2046847,
+      "reads": 1
+     }
+    },
+    "peak_rss_mib": 1720,
+    "reads": 3223,
+    "rows_proven": 0,
+    "rows_proven_different": 0,
+    "rows_proven_stored_bytes": 0,
+    "statements": 3224,
+    "wall_s": 90.937
+   },
+   "open": {
+    "batch_setups": [
+     {
+      "cpu_s": 41.049,
+      "finals": 4,
+      "wall_s": 42.137
+     },
+     {
+      "cpu_s": 7.292,
+      "finals": 4,
+      "wall_s": 7.489
+     }
+    ],
+    "bytes": 16222776990,
+    "cpu_s": 419.281,
+    "different": 10372,
+    "kinds": {
+     "bootstrap_policy": {
+      "bytes": 1905044,
+      "different": 1,
+      "different_bytes": 1905044,
+      "reads": 1
+     },
+     "branch_id, checkpoint_fingerprint": {
+      "bytes": 2541,
+      "different": 1,
+      "different_bytes": 2541,
+      "reads": 1
+     },
+     "branch_id, display_name": {
+      "bytes": 167,
+      "different": 1,
+      "different_bytes": 167,
+      "reads": 1
+     },
+     "canonical_binding": {
+      "bytes": 45333696,
+      "different": 600,
+      "different_bytes": 22666848,
+      "reads": 1200
+     },
+     "closed ranking results": {
+      "bytes": 15308878,
+      "different": 608,
+      "different_bytes": 15308878,
+      "reads": 608
+     },
+     "command": {
+      "bytes": 11152,
+      "different": 16,
+      "different_bytes": 11152,
+      "reads": 16
+     },
+     "command receipt": {
+      "bytes": 3167675320,
+      "different": 4603,
+      "different_bytes": 3055245652,
+      "reads": 6022
+     },
+     "display_name": {
+      "bytes": 369,
+      "different": 1,
+      "different_bytes": 369,
+      "reads": 1
+     },
+     "edition authority": {
+      "bytes": 307218,
+      "different": 160,
+      "different_bytes": 307218,
+      "reads": 160
+     },
+     "fingerprint": {
+      "bytes": 5813555,
+      "different": 4,
+      "different_bytes": 5813555,
+      "reads": 4
+     },
+     "health state": {
+      "bytes": 693206,
+      "different": 9,
+      "different_bytes": 693206,
+      "reads": 9
+     },
+     "lifecycle state": {
+      "bytes": 4661359,
+      "different": 9,
+      "different_bytes": 4661359,
+      "reads": 9
+     },
+     "manifest": {
+      "bytes": 685907,
+      "different": 21,
+      "different_bytes": 654254,
+      "reads": 30
+     },
+     "match slot": {
+      "bytes": 11187549031,
+      "different": 544,
+      "different_bytes": 11187549031,
+      "reads": 544
+     },
+     "official ranking": {
+      "bytes": 800174968,
+      "different": 543,
+      "different_bytes": 800174968,
+      "reads": 543
+     },
+     "segment": {
+      "bytes": 25748949,
+      "different": 2542,
+      "different_bytes": 3367751,
+      "reads": 36917
+     },
+     "segment page": {
+      "bytes": 10993782,
+      "different": 37,
+      "different_bytes": 346999,
+      "reads": 1010
+     },
+     "sporting week": {
+      "bytes": 923957092,
+      "different": 121,
+      "different_bytes": 923957092,
+      "reads": 121
+     },
+     "summary of closed history": {
+      "bytes": 2143173,
+      "different": 2,
+      "different_bytes": 2143173,
+      "reads": 2
+     },
+     "week transition": {
+      "bytes": 29811583,
+      "different": 549,
+      "different_bytes": 15003528,
+      "reads": 1091
+     }
+    },
+    "peak_rss_mib": 1720,
+    "reads": 48290,
+    "revision": "rev-004603",
+    "root": "1615eda2bb28fa16437ad7bcd474e4807f3d49b65bdaaa9711bede63701f42dd",
+    "rows_proven": 11271,
+    "rows_proven_different": 5049,
+    "rows_proven_stored_bytes": 1247375961,
+    "statements": 53400,
+    "wall_s": 396.77,
+    "week": 549
+   },
+   "restore": {
+    "bytes": 909150530,
+    "cpu_s": 53.814,
+    "different": 6606,
+    "kinds": {
+     "audit_label": {
+      "bytes": 76632,
+      "different": 1,
+      "different_bytes": 76632,
+      "reads": 1
+     },
+     "bootstrap_policy": {
+      "bytes": 3810088,
+      "different": 1,
+      "different_bytes": 1905044,
+      "reads": 2
+     },
+     "branch_id, checkpoint_fingerprint": {
+      "bytes": 5082,
+      "different": 1,
+      "different_bytes": 2541,
+      "reads": 2
+     },
+     "branch_id, display_name": {
+      "bytes": 334,
+      "different": 1,
+      "different_bytes": 167,
+      "reads": 2
+     },
+     "branch_id, initialization_stage": {
+      "bytes": 447708,
+      "different": 1,
+      "different_bytes": 447708,
+      "reads": 1
+     },
+     "canonical_binding": {
+      "bytes": 42500348,
+      "different": 600,
+      "different_bytes": 22666848,
+      "reads": 1125
+     },
+     "closed ranking results": {
+      "bytes": 15305838,
+      "different": 607,
+      "different_bytes": 15305838,
+      "reads": 607
+     },
+     "command": {
+      "bytes": 9758,
+      "different": 14,
+      "different_bytes": 9758,
+      "reads": 14
+     },
+     "command receipt": {
+      "bytes": 103423492,
+      "different": 917,
+      "different_bytes": 64501904,
+      "reads": 1539
+     },
+     "display_name": {
+      "bytes": 738,
+      "different": 1,
+      "different_bytes": 369,
+      "reads": 2
+     },
+     "edition authority": {
+      "bytes": 447250,
+      "different": 160,
+      "different_bytes": 290550,
+      "reads": 313
+     },
+     "fingerprint": {
+      "bytes": 11627110,
+      "different": 4,
+      "different_bytes": 5813555,
+      "reads": 8
+     },
+     "health state": {
+      "bytes": 42439593,
+      "different": 542,
+      "different_bytes": 41746386,
+      "reads": 551
+     },
+     "lifecycle state": {
+      "bytes": 282741191,
+      "different": 542,
+      "different_bytes": 278080049,
+      "reads": 551
+     },
+     "manifest": {
+      "bytes": 672765,
+      "different": 19,
+      "different_bytes": 617853,
+      "reads": 32
+     },
+     "match slot": {
+      "bytes": 83284883,
+      "different": 28,
+      "different_bytes": 83284883,
+      "reads": 28
+     },
+     "official ranking": {
+      "bytes": 234855049,
+      "different": 75,
+      "different_bytes": 127920981,
+      "reads": 137
+     },
+     "segment": {
+      "bytes": 27519074,
+      "different": 2510,
+      "different_bytes": 3351257,
+      "reads": 38915
+     },
+     "segment page": {
+      "bytes": 10665017,
+      "different": 37,
+      "different_bytes": 346999,
+      "reads": 1044
+     },
+     "sporting week": {
+      "bytes": 15272660,
+      "different": 1,
+      "different_bytes": 7636330,
+      "reads": 2
+     },
+     "summary of closed history": {
+      "bytes": 4429810,
+      "different": 2,
+      "different_bytes": 2166742,
+      "reads": 5
+     },
+     "week transition": {
+      "bytes": 29616110,
+      "different": 542,
+      "different_bytes": 14808055,
+      "reads": 1084
+     }
+    },
+    "peak_rss_mib": 1854,
+    "reads": 45965,
+    "root": "ea9e8624f8ab66a6b18b80714bc33991ca0b4303e5a90cab5f6802d296b12a3b",
+    "rows_proven": 16713,
+    "rows_proven_different": 5609,
+    "rows_proven_stored_bytes": 2954595596,
+    "statements": 73349,
+    "target": "rev-004583",
+    "wall_s": 54.655
+   }
+  }
+ },
  "schema": "gen2.growth.holdout.v1",
  "times": {
   "10": {

@@ -18,6 +18,7 @@ from pathlib import Path
 HORIZONS = (10, 25, 50, 100)
 MIB = 1 << 20
 SPREAD = 0.2  # the same open of season 5 took 71 to 88 s within one hour on one machine
+PLANNED = 10  # seasons in the calendar of the measured career
 FINALS_BATCH = 4  # ``native_entry_portfolio.verify_finals_reservation_presence``
 
 
@@ -67,17 +68,30 @@ def rounded(value, digits=3):
     return round(value, digits) if isinstance(value, float) else value
 
 
-def database(commands, inherited):
-    """Constant growth: the smallest and the largest season seen, own or older."""
+def database(commands, inherited, census):
+    """Constant growth, plus the plan of the seasons still to come.
+
+    Each manifest lists the rest of the planned calendar, so a career planned
+    for more seasons stores more in every one of them. The own career had
+    ``PLANNED`` seasons. low: the smallest season seen, own or older, without
+    that part. high: the largest season seen, or the middle where that is more.
+    """
     size = {int(season): row["db_bytes"] / MIB for season, row in commands["seasons"].items()}
     own = [size[n] - size[n - 1] for n in range(2, max(size) + 1)]
     old = [row["db_mib"] for row in inherited["play"]["seasons"]]
     older = [after - before for before, after in zip(old, old[1:])]
-    first = size[1]
-    return {"measured_mib": size, "season_mib": {"own": own, "older": older},
-            "modelled_gib": {n: {"low": (first + (n - 1) * min(own + older)) / 1024,
-                                 "middle": (first + (n - 1) * sum(own) / len(own)) / 1024,
-                                 "high": (first + (n - 1) * max(own + older)) / 1024} for n in HORIZONS}}
+    plan = {int(n): row["kinds"]["manifest"][2] / MIB for n, row in census["seasons"].items() if n != "0"}
+    fall = -line(plan)[1]
+    seen, first = sum(own) / len(own), size[1]
+
+    def forecast(n):
+        manifests = sum(at(line(plan), PLANNED) + fall * (n - k) for k in range(2, n + 1))
+        middle = first + (n - 1) * (seen - sum(plan[k] for k in plan if k > 1) / (len(plan) - 1)) + manifests
+        return {"low": (first + (n - 1) * min(own + older)) / 1024, "middle": middle / 1024,
+                "high": max(middle, first + (n - 1) * max(own + older)) / 1024}
+
+    return {"measured_mib": size, "season_mib": {"own": own, "older": older}, "manifest_mib": plan,
+            "manifest_mib_per_planned_season": fall, "modelled_gib": {n: forecast(n) for n in HORIZONS}}
 
 
 def proof_growth(directory):
@@ -174,13 +188,13 @@ def small_reads(reads, name):
 
 def build(folder):
     source = {name: json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
-              for name in ("commands", "inherited", "reads", "timings", "directory", "rescan")}
+              for name in ("commands", "census", "inherited", "reads", "timings", "directory", "rescan")}
     times, old = source["timings"], source["inherited"]
     again = scan_again(source["rescan"]["rows"])
     return rounded({
         "schema": "gen2.growth.model.v1", "horizons": HORIZONS,
         "meaning": "Ranges between named assumptions, not confidence intervals. Nothing beyond season 5 was measured here.",
-        "database": database(source["commands"], old),
+        "database": database(source["commands"], old, source["census"]),
         "play": playing(source["commands"], old, source["directory"]),
         "memory": memory(source["commands"], old), "replay": replay(old),
         "scan_again_s_per_past_season": again,

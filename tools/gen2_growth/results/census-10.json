@@ -1,0 +1,1118 @@
+{
+ "blobs": 36483,
+ "columns": [
+  "texts",
+  "text bytes",
+  "stored bytes"
+ ],
+ "database_bytes": 7692263424,
+ "largest_text": {
+  "audit_label": 76632,
+  "bootstrap_policy": 1905044,
+  "branch_id, checkpoint_fingerprint": 2541,
+  "branch_id, display_name": 167,
+  "branch_id, initialization_stage": 447708,
+  "canonical_binding": 122212,
+  "closed ranking results": 106143,
+  "command": 702,
+  "command receipt": 7641170,
+  "display_name": 369,
+  "edition authority": 19127,
+  "fingerprint": 4298854,
+  "health state": 77024,
+  "lifecycle state": 526308,
+  "manifest": 57994,
+  "match slot": 82710626,
+  "official ranking": 1778084,
+  "segment": 169686,
+  "segment page": 88509,
+  "sporting week": 7639790,
+  "summary of closed history": 2157252,
+  "week transition": 36873
+ },
+ "schema": "gen2.growth.census.v1",
+ "seasons": {
+  "0": {
+   "actions": {
+    "creation": 1,
+    "resolve-live-entry/decide": 5,
+    "resolve-live-entry/schedule": 1,
+    "season-transition": 1,
+    "transition": 60
+   },
+   "header_bytes": 223113,
+   "kinds": {
+    "audit_label": [
+     1,
+     76632,
+     3575
+    ],
+    "bootstrap_policy": [
+     1,
+     1905044,
+     300069
+    ],
+    "branch_id, checkpoint_fingerprint": [
+     1,
+     2541,
+     984
+    ],
+    "branch_id, display_name": [
+     1,
+     167,
+     128
+    ],
+    "branch_id, initialization_stage": [
+     1,
+     447708,
+     91400
+    ],
+    "command": [
+     67,
+     37993,
+     23364
+    ],
+    "command receipt": [
+     67,
+     71641845,
+     10098037
+    ],
+    "display_name": [
+     1,
+     369,
+     229
+    ],
+    "edition authority": [
+     760,
+     770898,
+     360173
+    ],
+    "fingerprint": [
+     4,
+     5813555,
+     274930
+    ],
+    "health state": [
+     61,
+     4698394,
+     236456
+    ],
+    "lifecycle state": [
+     61,
+     30030256,
+     5666609
+    ],
+    "manifest": [
+     254,
+     994743,
+     557858
+    ],
+    "official ranking": [
+     62,
+     5691341,
+     391417
+    ],
+    "segment": [
+     350,
+     54349,
+     46822
+    ],
+    "sporting week": [
+     61,
+     465843477,
+     73220136
+    ],
+    "summary of closed history": [
+     62,
+     6749558,
+     2611265
+    ],
+    "week transition": [
+     61,
+     1692540,
+     335688
+    ]
+   },
+   "matches": 0,
+   "rallies": 0,
+   "revisions": 68,
+   "slot_rosters": [
+    0,
+    0
+   ]
+  },
+  "1": {
+   "actions": {
+    "confirm-result": 76,
+    "next-slot": 304,
+    "resolve-live-entry/decide": 49,
+    "resolve-live-entry/draw": 75,
+    "resolve-live-entry/finals-admission": 1,
+    "resolve-live-entry/finals-draw": 1,
+    "season-transition": 1,
+    "transition": 60
+   },
+   "header_bytes": 1068764,
+   "kinds": {
+    "canonical_binding": [
+     225,
+     8495592,
+     1055526
+    ],
+    "closed ranking results": [
+     76,
+     1913560,
+     277767
+    ],
+    "command": [
+     567,
+     334195,
+     206898
+    ],
+    "command receipt": [
+     567,
+     334291025,
+     51800544
+    ],
+    "edition authority": [
+     4,
+     76375,
+     11099
+    ],
+    "health state": [
+     61,
+     4698394,
+     236424
+    ],
+    "lifecycle state": [
+     61,
+     30562871,
+     5766717
+    ],
+    "manifest": [
+     1054,
+     32939550,
+     18985860
+    ],
+    "match slot": [
+     304,
+     4975956270,
+     545050747
+    ],
+    "official ranking": [
+     61,
+     67604727,
+     9134570
+    ],
+    "segment": [
+     295,
+     779768,
+     312403
+    ],
+    "segment page": [
+     4,
+     21272,
+     13283
+    ],
+    "sporting week": [
+     61,
+     465753826,
+     73851220
+    ],
+    "summary of closed history": [
+     61,
+     72877549,
+     11743818
+    ],
+    "week transition": [
+     61,
+     1678599,
+     326139
+    ]
+   },
+   "matches": 5258,
+   "rallies": 291707,
+   "revisions": 567,
+   "slot_rosters": [
+    578331197,
+    91939661
+   ]
+  },
+  "10": {
+   "actions": {
+    "confirm-result": 76,
+    "next-slot": 304,
+    "resolve-live-entry/decide": 44,
+    "resolve-live-entry/draw": 75,
+    "resolve-live-entry/finals-admission": 1,
+    "resolve-live-entry/finals-draw": 1,
+    "transition": 60
+   },
+   "header_bytes": 1058046,
+   "kinds": {
+    "canonical_binding": [
+     225,
+     8499231,
+     1055559
+    ],
+    "closed ranking results": [
+     76,
+     1924275,
+     277885
+    ],
+    "command": [
+     561,
+     330817,
+     204853
+    ],
+    "command receipt": [
+     561,
+     350609537,
+     53948004
+    ],
+    "edition authority": [
+     4,
+     76371,
+     11046
+    ],
+    "health state": [
+     60,
+     4621432,
+     232548
+    ],
+    "lifecycle state": [
+     60,
+     31540713,
+     5898064
+    ],
+    "manifest": [
+     1045,
+     6932673,
+     3883211
+    ],
+    "match slot": [
+     304,
+     5302531044,
+     575812960
+    ],
+    "official ranking": [
+     60,
+     103960188,
+     14283205
+    ],
+    "segment": [
+     301,
+     781032,
+     313210
+    ],
+    "segment page": [
+     5,
+     24193,
+     14273
+    ],
+    "sporting week": [
+     60,
+     458179433,
+     72639052
+    ],
+    "summary of closed history": [
+     60,
+     125121592,
+     18891678
+    ],
+    "week transition": [
+     60,
+     1648253,
+     301951
+    ]
+   },
+   "matches": 5258,
+   "rallies": 313932,
+   "revisions": 561,
+   "slot_rosters": [
+    578413062,
+    91914113
+   ]
+  },
+  "2": {
+   "actions": {
+    "confirm-result": 76,
+    "next-slot": 304,
+    "resolve-live-entry/decide": 49,
+    "resolve-live-entry/draw": 75,
+    "resolve-live-entry/finals-admission": 1,
+    "resolve-live-entry/finals-draw": 1,
+    "season-transition": 1,
+    "transition": 60
+   },
+   "header_bytes": 1068998,
+   "kinds": {
+    "canonical_binding": [
+     225,
+     8495538,
+     1055397
+    ],
+    "closed ranking results": [
+     76,
+     1913605,
+     277839
+    ],
+    "command": [
+     567,
+     334612,
+     207190
+    ],
+    "command receipt": [
+     567,
+     377243009,
+     58013590
+    ],
+    "edition authority": [
+     4,
+     76347,
+     11048
+    ],
+    "health state": [
+     61,
+     4698394,
+     236425
+    ],
+    "lifecycle state": [
+     61,
+     30976063,
+     5847172
+    ],
+    "manifest": [
+     1054,
+     30055550,
+     17351141
+    ],
+    "match slot": [
+     304,
+     5154214178,
+     561934200
+    ],
+    "official ranking": [
+     61,
+     106431990,
+     14684773
+    ],
+    "segment": [
+     295,
+     780374,
+     312493
+    ],
+    "segment page": [
+     5,
+     24329,
+     14620
+    ],
+    "sporting week": [
+     61,
+     465778272,
+     73844475
+    ],
+    "summary of closed history": [
+     61,
+     126652296,
+     19109111
+    ],
+    "week transition": [
+     61,
+     1689269,
+     328966
+    ]
+   },
+   "matches": 5258,
+   "rallies": 303809,
+   "revisions": 567,
+   "slot_rosters": [
+    578365157,
+    91913076
+   ]
+  },
+  "3": {
+   "actions": {
+    "confirm-result": 76,
+    "next-slot": 304,
+    "resolve-live-entry/decide": 49,
+    "resolve-live-entry/draw": 75,
+    "resolve-live-entry/finals-admission": 1,
+    "resolve-live-entry/finals-draw": 1,
+    "season-transition": 1,
+    "transition": 60
+   },
+   "header_bytes": 1069362,
+   "kinds": {
+    "canonical_binding": [
+     225,
+     8495562,
+     1055325
+    ],
+    "closed ranking results": [
+     76,
+     1913615,
+     277986
+    ],
+    "command": [
+     567,
+     334804,
+     207274
+    ],
+    "command receipt": [
+     567,
+     380192968,
+     58467054
+    ],
+    "edition authority": [
+     4,
+     76343,
+     11050
+    ],
+    "health state": [
+     61,
+     4698394,
+     236405
+    ],
+    "lifecycle state": [
+     61,
+     31334583,
+     5911237
+    ],
+    "manifest": [
+     1054,
+     27169533,
+     15723461
+    ],
+    "match slot": [
+     304,
+     5187200584,
+     564997267
+    ],
+    "official ranking": [
+     61,
+     105541910,
+     14555346
+    ],
+    "segment": [
+     295,
+     780636,
+     312644
+    ],
+    "segment page": [
+     5,
+     24345,
+     14634
+    ],
+    "sporting week": [
+     61,
+     465787314,
+     73886535
+    ],
+    "summary of closed history": [
+     61,
+     126819548,
+     19199485
+    ],
+    "week transition": [
+     61,
+     1659225,
+     314429
+    ]
+   },
+   "matches": 5258,
+   "rallies": 306230,
+   "revisions": 567,
+   "slot_rosters": [
+    578376836,
+    91962870
+   ]
+  },
+  "4": {
+   "actions": {
+    "confirm-result": 76,
+    "next-slot": 304,
+    "resolve-live-entry/decide": 49,
+    "resolve-live-entry/draw": 75,
+    "resolve-live-entry/finals-admission": 1,
+    "resolve-live-entry/finals-draw": 1,
+    "season-transition": 1,
+    "transition": 60
+   },
+   "header_bytes": 1069362,
+   "kinds": {
+    "canonical_binding": [
+     225,
+     8495601,
+     1055428
+    ],
+    "closed ranking results": [
+     76,
+     1913615,
+     277808
+    ],
+    "command": [
+     567,
+     334804,
+     207282
+    ],
+    "command receipt": [
+     567,
+     380885738,
+     58583136
+    ],
+    "edition authority": [
+     4,
+     76343,
+     11044
+    ],
+    "health state": [
+     61,
+     4698394,
+     236420
+    ],
+    "lifecycle state": [
+     61,
+     31513459,
+     5941611
+    ],
+    "manifest": [
+     1054,
+     24282856,
+     14061877
+    ],
+    "match slot": [
+     304,
+     5238678697,
+     569855970
+    ],
+    "official ranking": [
+     61,
+     105685001,
+     14570864
+    ],
+    "segment": [
+     295,
+     780648,
+     312583
+    ],
+    "segment page": [
+     4,
+     100497,
+     73689
+    ],
+    "sporting week": [
+     61,
+     465793723,
+     73885886
+    ],
+    "summary of closed history": [
+     61,
+     126615529,
+     19080473
+    ],
+    "week transition": [
+     61,
+     1651820,
+     308903
+    ]
+   },
+   "matches": 5258,
+   "rallies": 309678,
+   "revisions": 567,
+   "slot_rosters": [
+    578385334,
+    91960738
+   ]
+  },
+  "5": {
+   "actions": {
+    "confirm-result": 76,
+    "next-slot": 304,
+    "resolve-live-entry/decide": 49,
+    "resolve-live-entry/draw": 75,
+    "resolve-live-entry/finals-admission": 1,
+    "resolve-live-entry/finals-draw": 1,
+    "season-transition": 1,
+    "transition": 60
+   },
+   "header_bytes": 1069362,
+   "kinds": {
+    "canonical_binding": [
+     225,
+     8495607,
+     1055565
+    ],
+    "closed ranking results": [
+     76,
+     1913620,
+     277791
+    ],
+    "command": [
+     567,
+     334804,
+     207272
+    ],
+    "command receipt": [
+     567,
+     379867271,
+     58419737
+    ],
+    "edition authority": [
+     4,
+     76371,
+     11037
+    ],
+    "health state": [
+     61,
+     4698394,
+     236443
+    ],
+    "lifecycle state": [
+     61,
+     31673583,
+     5963891
+    ],
+    "manifest": [
+     1054,
+     21395692,
+     12351063
+    ],
+    "match slot": [
+     304,
+     5301271972,
+     575862787
+    ],
+    "official ranking": [
+     61,
+     105182173,
+     14474380
+    ],
+    "segment": [
+     295,
+     780648,
+     312701
+    ],
+    "segment page": [
+     5,
+     24353,
+     14621
+    ],
+    "sporting week": [
+     61,
+     465799276,
+     73877545
+    ],
+    "summary of closed history": [
+     61,
+     126719873,
+     19137306
+    ],
+    "week transition": [
+     61,
+     1652114,
+     307038
+    ]
+   },
+   "matches": 5258,
+   "rallies": 313909,
+   "revisions": 567,
+   "slot_rosters": [
+    578392785,
+    91953289
+   ]
+  },
+  "6": {
+   "actions": {
+    "confirm-result": 76,
+    "next-slot": 304,
+    "resolve-live-entry/decide": 49,
+    "resolve-live-entry/draw": 75,
+    "resolve-live-entry/finals-admission": 1,
+    "resolve-live-entry/finals-draw": 1,
+    "season-transition": 1,
+    "transition": 60
+   },
+   "header_bytes": 1069362,
+   "kinds": {
+    "canonical_binding": [
+     225,
+     8495559,
+     1055776
+    ],
+    "closed ranking results": [
+     76,
+     1913623,
+     277903
+    ],
+    "command": [
+     567,
+     334804,
+     207328
+    ],
+    "command receipt": [
+     567,
+     378505075,
+     58188715
+    ],
+    "edition authority": [
+     4,
+     76343,
+     11029
+    ],
+    "health state": [
+     61,
+     4698394,
+     236419
+    ],
+    "lifecycle state": [
+     61,
+     31805452,
+     5977949
+    ],
+    "manifest": [
+     1054,
+     18508528,
+     10677022
+    ],
+    "match slot": [
+     304,
+     5294714557,
+     575104087
+    ],
+    "official ranking": [
+     61,
+     105482885,
+     14510358
+    ],
+    "segment": [
+     295,
+     780648,
+     312703
+    ],
+    "segment page": [
+     6,
+     112838,
+     80962
+    ],
+    "sporting week": [
+     61,
+     465805830,
+     73856533
+    ],
+    "summary of closed history": [
+     61,
+     126891211,
+     19238902
+    ],
+    "week transition": [
+     61,
+     1652292,
+     303609
+    ]
+   },
+   "matches": 5258,
+   "rallies": 313288,
+   "revisions": 567,
+   "slot_rosters": [
+    578401074,
+    91924829
+   ]
+  },
+  "7": {
+   "actions": {
+    "confirm-result": 76,
+    "next-slot": 304,
+    "resolve-live-entry/decide": 49,
+    "resolve-live-entry/draw": 75,
+    "resolve-live-entry/finals-admission": 1,
+    "resolve-live-entry/finals-draw": 1,
+    "season-transition": 1,
+    "transition": 60
+   },
+   "header_bytes": 1069362,
+   "kinds": {
+    "canonical_binding": [
+     225,
+     8495541,
+     1055945
+    ],
+    "closed ranking results": [
+     76,
+     1913615,
+     277989
+    ],
+    "command": [
+     567,
+     334804,
+     207259
+    ],
+    "command receipt": [
+     567,
+     377356354,
+     58033429
+    ],
+    "edition authority": [
+     4,
+     76375,
+     11078
+    ],
+    "health state": [
+     61,
+     4698394,
+     236449
+    ],
+    "lifecycle state": [
+     61,
+     31885411,
+     5984562
+    ],
+    "manifest": [
+     1054,
+     15621364,
+     8964759
+    ],
+    "match slot": [
+     304,
+     5293470438,
+     575095807
+    ],
+    "official ranking": [
+     61,
+     105423180,
+     14512089
+    ],
+    "segment": [
+     295,
+     780648,
+     312665
+    ],
+    "segment page": [
+     3,
+     15104,
+     9169
+    ],
+    "sporting week": [
+     61,
+     465810269,
+     73878916
+    ],
+    "summary of closed history": [
+     61,
+     126737861,
+     19154926
+    ],
+    "week transition": [
+     61,
+     1657697,
+     303752
+    ]
+   },
+   "matches": 5258,
+   "rallies": 313402,
+   "revisions": 567,
+   "slot_rosters": [
+    578406710,
+    91952892
+   ]
+  },
+  "8": {
+   "actions": {
+    "confirm-result": 76,
+    "next-slot": 304,
+    "resolve-live-entry/decide": 49,
+    "resolve-live-entry/draw": 75,
+    "resolve-live-entry/finals-admission": 1,
+    "resolve-live-entry/finals-draw": 1,
+    "season-transition": 1,
+    "transition": 60
+   },
+   "header_bytes": 1069362,
+   "kinds": {
+    "canonical_binding": [
+     225,
+     8495544,
+     1055915
+    ],
+    "closed ranking results": [
+     76,
+     1913625,
+     277995
+    ],
+    "command": [
+     567,
+     334804,
+     207292
+    ],
+    "command receipt": [
+     567,
+     375262367,
+     57709556
+    ],
+    "edition authority": [
+     4,
+     76375,
+     11072
+    ],
+    "health state": [
+     61,
+     4698394,
+     236453
+    ],
+    "lifecycle state": [
+     61,
+     31970184,
+     5988848
+    ],
+    "manifest": [
+     1054,
+     12734200,
+     7269287
+    ],
+    "match slot": [
+     304,
+     5281283450,
+     573945342
+    ],
+    "official ranking": [
+     61,
+     105184357,
+     14485920
+    ],
+    "segment": [
+     295,
+     780648,
+     312778
+    ],
+    "segment page": [
+     5,
+     24261,
+     14546
+    ],
+    "sporting week": [
+     61,
+     465814663,
+     73881431
+    ],
+    "summary of closed history": [
+     61,
+     126812410,
+     19197355
+    ],
+    "week transition": [
+     61,
+     1669972,
+     306910
+    ]
+   },
+   "matches": 5258,
+   "rallies": 312422,
+   "revisions": 567,
+   "slot_rosters": [
+    578412086,
+    91957603
+   ]
+  },
+  "9": {
+   "actions": {
+    "confirm-result": 76,
+    "next-slot": 304,
+    "resolve-live-entry/decide": 49,
+    "resolve-live-entry/draw": 75,
+    "resolve-live-entry/finals-admission": 1,
+    "resolve-live-entry/finals-draw": 1,
+    "season-transition": 1,
+    "transition": 60
+   },
+   "header_bytes": 1069362,
+   "kinds": {
+    "canonical_binding": [
+     225,
+     8495514,
+     1056459
+    ],
+    "closed ranking results": [
+     76,
+     1913609,
+     278041
+    ],
+    "command": [
+     567,
+     334804,
+     207277
+    ],
+    "command receipt": [
+     567,
+     373970900,
+     57535123
+    ],
+    "edition authority": [
+     4,
+     76375,
+     11051
+    ],
+    "health state": [
+     61,
+     4698395,
+     236475
+    ],
+    "lifecycle state": [
+     61,
+     32015239,
+     5993287
+    ],
+    "manifest": [
+     1054,
+     9847037,
+     5580210
+    ],
+    "match slot": [
+     304,
+     5286285957,
+     574389821
+    ],
+    "official ranking": [
+     61,
+     105284311,
+     14510306
+    ],
+    "segment": [
+     295,
+     780648,
+     312711
+    ],
+    "segment page": [
+     6,
+     112826,
+     80974
+    ],
+    "sporting week": [
+     61,
+     465815052,
+     73864844
+    ],
+    "summary of closed history": [
+     61,
+     126966617,
+     19285326
+    ],
+    "week transition": [
+     61,
+     1671073,
+     306347
+    ]
+   },
+   "matches": 5258,
+   "rallies": 312697,
+   "revisions": 567,
+   "slot_rosters": [
+    578413147,
+    91937619
+   ]
+  }
+ },
+ "slot_rosters": [
+  "text bytes",
+  "bytes when compressed alone"
+ ]
+}

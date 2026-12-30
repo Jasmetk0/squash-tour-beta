@@ -50,7 +50,8 @@ class TerminalDigests:
     when the Edition is no longer published, is dropped here, or the Replay
     ends. A match changed in memory meanwhile then raises in ``settle`` or
     ``release_unused``, so the owner must call both and must not report
-    success before. Every other object is compared at once, as always.
+    success before. Every other object is compared at once, as always. A match
+    that was changed, used and changed back before is not noticed.
     """
 
     def __init__(self, *, limit=128, verify=False, deferred=False):
@@ -85,9 +86,10 @@ class TerminalDigests:
         self._used.clear()
 
     def _release(self, key):
-        matches, guards, guard = self._held.pop(key, ((), (), None))
+        matches, guards, guard = self._held.get(key, ((), (), None))
         if any(guard(row) != expected for row, expected in zip(matches, guards)):
             raise ValueError("Match changed after its Edition was digested")
+        self._held.pop(key, None)
 
     def _hold(self, key, matches, guards, guard):
         if self.deferred:
@@ -97,8 +99,8 @@ class TerminalDigests:
 
     def _holds(self, key, matches, guard):
         held = self._held.get(key)
-        return (held is not None and held[2] is guard and len(held[0]) == len(matches)
-                and all(a is b for a, b in zip(held[0], matches)))
+        return (held is not None and held[2] is guard
+                and all(a is b for a, b in zip(held[0], matches, strict=True)))
 
     def awards(self, digest, build):
         """``build()`` for the event with this digest of its complete current content."""
@@ -510,6 +512,8 @@ def _exact_tournament_digest(event, cache, *, guard=None):
     ordinary = guard is None
     guard = _match_guard if ordinary else guard
     memo = cache.get("terminal_digests")
+    if memo is not None and memo.deferred and "match_guard" in cache:
+        raise ValueError("A guard of this scope cannot compare the matches after it")
     data = event.model_dump(mode="json", exclude={"matches"})
     known = None
     if memo is not None:

@@ -419,16 +419,27 @@ def test_a_replay_keeps_its_own_digests_unless_told_otherwise(monkeypatch):
 
 
 
-def counted_guards(monkeypatch):
-    calls, original = [], inputs._text_guard
-    monkeypatch.setattr(inputs, "_text_guard", lambda r: calls.append(id(r)) or original(r))
-    # The guard itself is part of what is kept, so read the replaced one everywhere.
-    monkeypatch.setattr(inputs, "model_writer", lambda: None)
-    return calls
+@pytest.fixture
+def own_guard():
+    """A Replay sets no guard of its own scope; a deferred memo refuses one."""
+    kept, GUARD["match_guard"] = GUARD["match_guard"], None
+    yield
+    GUARD["match_guard"] = kept
 
 
-def test_a_deferred_memo_compares_the_same_matches_once_more_at_the_end(monkeypatch):
-    calls = counted_guards(monkeypatch)
+@pytest.fixture
+def calls(monkeypatch):
+    seen, original = [], inputs._text_guard
+    monkeypatch.setattr(inputs, "_text_guard", lambda r: seen.append(id(r)) or original(r))
+    monkeypatch.setattr(inputs, "model_writer", lambda: None)  # the process without the compiled encoder
+    return seen
+
+
+def held(memo):
+    return [match for matches, *_ in memo._held.values() for match in matches]
+
+
+def test_a_deferred_memo_compares_the_same_matches_once_more_at_the_end(calls):
     memo = inputs.TerminalDigests(deferred=True)
     value = event(row(11), row(9))
     with inputs.inspection_inputs(terminal_digests=memo):
@@ -450,7 +461,7 @@ def test_a_deferred_memo_compares_the_same_matches_once_more_at_the_end(monkeypa
 
 
 @pytest.mark.parametrize("end", ["settle", "release_unused", "clear"])
-def test_a_match_changed_while_it_is_held_never_ends_well(end):
+def test_a_match_changed_while_it_is_held_never_ends_well(end, own_guard):
     memo = inputs.TerminalDigests(deferred=True)
     value = event(row(11), row(9))
     digest(memo, value)
@@ -458,9 +469,20 @@ def test_a_match_changed_while_it_is_held_never_ends_well(end):
     value.matches[1].points["Hráč"].append(1.0)
     with pytest.raises(ValueError, match="Match changed after its Edition"):
         getattr(memo, end)()
+    with pytest.raises(ValueError, match="Match changed after its Edition"):
+        memo.settle()  # still not well for a caller that went on
 
 
-def test_a_held_edition_is_checked_before_it_is_evicted():
+@pytest.mark.parametrize("end", ["settle", "release_unused", "clear"])
+def test_unchanged_held_matches_end_well(end, own_guard):
+    memo = inputs.TerminalDigests(deferred=True)
+    digest(memo, event(row(11), row(9)))
+    memo.release_unused()
+    getattr(memo, end)()
+    assert not held(memo)
+
+
+def test_a_held_edition_is_checked_before_it_is_evicted(own_guard):
     memo = inputs.TerminalDigests(limit=1, deferred=True)
     value = event(row(11))
     digest(memo, value)
@@ -469,16 +491,46 @@ def test_a_held_edition_is_checked_before_it_is_evicted():
         digest(memo, event(row(9), owner="next"))
 
 
-def test_other_objects_are_compared_at_once_even_when_deferred():
+def test_other_objects_are_compared_at_once_even_when_deferred(own_guard):
     memo = inputs.TerminalDigests(deferred=True)
     value = event(row(11), row(9))
     before = digest(memo, value)
-    changed = value.model_copy(deep=True)
-    changed.matches[0].points["Hráč"].append(1.0)
-    after = digest(memo, changed)
-    assert after == (full(changed), [full(r) for r in changed.matches]) and after != before
-    one_new = event(value.matches[0], row(9))
-    assert digest(memo, one_new) == before
+    for index in range(2):
+        changed = event(value.matches[0], row(9)) if index else event(row(11), value.matches[1])
+        assert digest(memo, changed) == before
+        changed.matches[index].points["Hráč"].append(1.0)
+        other = event(*(m.model_copy(deep=True) for m in changed.matches))
+        changed.matches[index].points["Hráč"].pop()
+        assert digest(memo, other) == (full(other), [full(r) for r in other.matches]) != before
     memo.settle()
+
+
+def test_equal_objects_replace_the_held_ones_only_after_both_were_compared(calls):
+    memo = inputs.TerminalDigests(deferred=True)
+    value = event(row(11))
+    copy = value.model_copy(deep=True)
+    for current in (value, copy):
+        with inputs.inspection_inputs(terminal_digests=memo):
+            inputs.tournament_digest(current)
+    # Digested, the copy compared at once, the first one released.
+    assert calls == [id(value.matches[0]), id(copy.matches[0]), id(value.matches[0])]
+    assert held(memo)[0] is copy.matches[0]
+    copy.matches[0].points["Hráč"].append(1.0)
+    with inputs.inspection_inputs(terminal_digests=memo), pytest.raises(ValueError, match="after its Edition"):
+        inputs.tournament_digest(value)
+
+
+def test_a_different_guard_never_takes_over_held_matches():
+    memo, matches = inputs.TerminalDigests(deferred=True), (row(11),)
+    first, second = (lambda r: b"1"), (lambda r: b"2")
+    memo.remember(b"key", "digest", (b"row",), (b"1",), matches, first)
+    assert memo.find(b"key", matches, first) and memo.find(b"key", matches, second) is None
+
+
+def test_a_deferred_memo_refuses_what_it_cannot_settle():
     with pytest.raises(ValueError, match="at once"):
         inputs.TerminalDigests(verify=True, deferred=True)
+    memo = inputs.TerminalDigests(deferred=True)
+    with inputs.inspection_inputs(terminal_digests=memo, match_guard=lambda r: b"1"), \
+            pytest.raises(ValueError, match="guard of this scope"):
+        inputs.tournament_digest(event(row(11)))

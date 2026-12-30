@@ -183,7 +183,45 @@ def exercise(source, work):
         damaged = forged({len(chain) - 3})
         with pytest.raises(G2IntegrityError, match=chain[-3][0]):
             replay(damaged, 2)
+    kept_matches(path, run, branch, chain)
     return single
+
+
+def kept_matches(path, run, branch, chain):
+    """The Replay releases kept matches every week and compares all of them before it answers."""
+    from beta_engine.experiment_gen2 import l5audit
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    settle = L5Runtime.settle_matches
+
+    def replay(last, *, change=None):
+        """The released matches of every call, and the revisions after which matches are still kept."""
+        calls, memos, keeping = [], [], []
+
+        def settled(rt, *, unused=False):
+            memo = rt._terminal_digest_memo
+            memos[:] = [memo]
+            closed = [] if memo is None else [match for key, (matches, *_) in memo._held.items() for match in matches
+                                              if not unused or key not in memo._used]
+            calls.append((unused, len(closed)))
+            if closed and change == unused:
+                closed[-1].result.__dict__["winner_player_id"] = "changed"
+            settle(rt, unused=unused)
+            assert memo is None or memo.deferred and (unused or not memo._held)
+
+        with closing(L5Store(path, run_id=run)) as store, patch.object(L5Runtime, "settle_matches", settled):
+            l5audit.replay_range(store, run, branch, branch, chain, 0, last, progress=lambda count, _: (
+                keeping.append(count) if memos and memos[0] is not None and memos[0]._held else None))
+        return calls, keeping
+
+    calls, keeping = replay(len(chain) - 1)
+    assert calls[-1][0] is False and any(count for unused, count in calls if unused)
+    calls, _ = replay(keeping[0])
+    assert calls[-1][0] is False and calls[-1][1]
+    for last, unused in ((len(chain) - 1, True), (keeping[0], False)):
+        with pytest.raises(ValueError, match="Match changed after its Edition was digested"):
+            replay(last, change=unused)
 
 
 @pytest.mark.smoke

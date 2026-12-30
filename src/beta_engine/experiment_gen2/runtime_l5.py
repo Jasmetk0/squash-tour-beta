@@ -540,6 +540,7 @@ class L5Runtime(L2Runtime):
         if mode == "verify" and getattr(self._native_writer, "model", None) is None:
             raise RuntimeError("Requested verification requires the compiled model encoder")
         if memo is None or memo.verify != (mode == "verify"):
+            self.settle_matches()
             memo = self._terminal_digest_memo = TerminalDigests(
                 verify=mode == "verify", deferred=mode == "1" and self._replay and self._settles_matches)
         return memo
@@ -548,7 +549,8 @@ class L5Runtime(L2Runtime):
         """Compare the matches a Replay has taken over between weeks once more; see TerminalDigests."""
         memo = self._terminal_digest_memo
         if memo is not None:
-            memo.release_unused() if unused else memo.settle()
+            with active_writer(self._native_writer):
+                memo.release_unused() if unused else memo.settle()
 
     def _draw_plans(self):
         """Opt-in Draw plans, reused only for equal current inputs. A Replay builds its own."""

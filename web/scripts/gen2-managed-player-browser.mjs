@@ -49,6 +49,13 @@ try {
     rows[0].click()
     return true
   },player)
+  await click('Player career events')
+  await wait('Saved career event coverage', area => {
+    const section = area?.querySelector('[aria-label="Recorded career events"]')
+    return section?.innerText.includes('Selected Saved position: S1 · W5')
+      && section.innerText.includes('Recorded transitions: S1 · W2 – S1 · W5 (4)')
+  })
+  await click('Back · Player’s Official ranking history')
   await click('Confirmed tournament history')
   await wait('Independent confirmed tournament history', (area, points, count) => {
     const rows = area?.querySelectorAll('[aria-label="Player tournament history"] li')

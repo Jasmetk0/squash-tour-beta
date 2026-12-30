@@ -6,10 +6,13 @@ type SavedWeek = Pick<ManagedSavedSelection, 'season_index' | 'week'>
 export type SavedSportRevision = ManagedSavedRow & SavedWeek
 
 export type SportKind = 'players' | 'editions' | 'seasons' | 'publications' | 'results' | 'matches'
-  | 'player-rankings' | 'player-publications' | 'player-matches' | 'player-open-matches' | 'player-results' | 'entry-editions' | 'entry-applications'
+  | 'player-rankings' | 'player-publications' | 'player-matches' | 'player-open-matches' | 'player-lifecycle' | 'player-results' | 'entry-editions' | 'entry-applications'
+type LifecyclePosition = {ordinal:number; season_index:number; week:number}
+export type LifecycleCoverage = {as_of:LifecyclePosition; first_transition:LifecyclePosition|null;
+  last_transition:LifecyclePosition|null; transition_count:number; opening_professional:boolean|null}
 type EntryPublication = {season_index:number; week:number; slot:number; draw_outcome:null|'drawn'|'insufficient_applications'}
 export type SportPage = {rows: Record<string, unknown>[], offset: number, next: number | null, total: number;
-  entryPublication?: EntryPublication}
+  entryPublication?: EntryPublication; lifecycleCoverage?: LifecycleCoverage}
 export type RankingPage = SportPage & {week: number, season: number, fingerprint: string}
 
 const int = (value: unknown, min = 0): value is number =>
@@ -78,6 +81,31 @@ const resultRow = (r: Record<string,unknown>) => resultIdentity(r)
   && typeof r.ranked === 'boolean' && (r.stage === null || string(r.stage))
   && int(r.wins) && int(r.losses) && awardPoints(r)
 
+const lifecyclePosition = (r:unknown): r is LifecyclePosition & Record<string,unknown> => record(r)
+  && int(r.ordinal) && int(r.season_index) && int(r.week,1)
+const lifecycleRow = (r:Record<string,unknown>) => lifecyclePosition(r)
+  && string(r.player_id) && string(r.command_id) && (r.source === 'pre-tour' || r.source === 'tour')
+  && (r.event === 'turn_pro' || r.event === 'retirement')
+  && (digest(r.source_fingerprint) || (r.source === 'pre-tour' && r.event === 'retirement' && r.source_fingerprint === null))
+
+export function savedPosition(r:unknown, width:number|undefined) {
+  return lifecyclePosition(r) && int(width,1) && r.week <= width && r.ordinal === r.season_index * width + r.week - 1
+}
+
+function lifecycleCoverage(value:unknown, page:SportPage, selected:SavedWeek, width:number|undefined): value is LifecycleCoverage {
+  if (!record(value) || !lifecyclePosition(value.as_of) || !savedPosition(value.as_of,width)
+    || value.as_of.season_index !== selected.season_index || value.as_of.week !== selected.week || !int(value.transition_count)
+    || !(value.opening_professional === null || typeof value.opening_professional === 'boolean')) return false
+  if (value.transition_count === 0) return value.first_transition === null && value.last_transition === null && page.total === 0
+  if (!lifecyclePosition(value.first_transition) || !lifecyclePosition(value.last_transition)) return false
+  if (!savedPosition(value.first_transition,width) || !savedPosition(value.last_transition,width)
+    || !page.rows.every(r => savedPosition(r,width))) return false
+  const first = value.first_transition.ordinal, last = value.last_transition.ordinal
+  return first <= last && last <= value.as_of.ordinal && value.transition_count <= last-first+1
+    && page.rows.every(r => Number(r.ordinal) >= first && Number(r.ordinal) <= last)
+    && page.rows.every((r,i) => i === 0 || Number(r.ordinal) <= Number(page.rows[i-1].ordinal))
+}
+
 const checks: Record<SportKind, (row: Record<string, unknown>) => boolean> = {
   players: r => string(r.player_id) && name(r.display_name),
   seasons: r => int(r.season_index),
@@ -92,6 +120,7 @@ const checks: Record<SportKind, (row: Record<string, unknown>) => boolean> = {
   'player-rankings': playerRanking,
   'player-publications': r => publicationRow(r) && playerRanking(r),
   'player-results': resultRow,
+  'player-lifecycle': lifecycleRow,
   matches: matchRow,
   'player-matches': matchRow,
   'player-open-matches': r => matchRow(r) && int(r.rally_count,1) && string(r.edition_id) && string(r.edition_name)
@@ -100,7 +129,7 @@ const checks: Record<SportKind, (row: Record<string, unknown>) => boolean> = {
 
 export type SportFilter = {query?: string; playerId?: string}
 export const sportPageSize = (kind: string) => kind === 'player-results' ? 4 : isPlayerHistory(kind) ? 8 : 30
-const hasPlayerItem = (kind: SportKind) => isPlayerHistory(kind) || kind === 'player-results' || kind === 'player-open-matches'
+const hasPlayerItem = (kind: SportKind) => isPlayerHistory(kind) || kind === 'player-results' || kind === 'player-open-matches' || kind === 'player-lifecycle'
 function exactPlayerResults(rows: SportPage['rows'], playerId?: string) {
   return new Set(rows.map(r => r.edition_id)).size === rows.length && rows.every(r => r.player_id === playerId)
 }
@@ -109,6 +138,8 @@ function checkPlayerPage(kind: SportKind, rows: SportPage['rows'], playerId?: st
   if (kind === 'players') return new Set(rows.map(r => r.player_id)).size === rows.length
   if (kind === 'player-matches' || kind === 'player-open-matches') return new Set(rows.map(r => r.match_id)).size === rows.length
     && rows.every(r => r.player_a_id === playerId || r.player_b_id === playerId)
+  if (kind === 'player-lifecycle') return new Set(rows.map(r => r.event)).size === rows.length
+    && rows.every(r => r.player_id === playerId)
   if (kind === 'player-publications') return rows.every((r,i) => i === 0 || Number(r.ordinal) < Number(rows[i-1].ordinal))
   return kind !== 'player-results' || exactPlayerResults(rows,playerId)
 }
@@ -128,6 +159,10 @@ export async function inspectSavedSport(view: TourView, row: SavedSportRevision,
     || value.edition_id !== (editionId ?? null) || value.player_id !== (playerId ?? null) || value.q !== filter.query
     || !page.rows.every(r => checks[kind](r) && visibleRow(kind, r, row)) || !checkPlayerPage(kind,page.rows,playerId)) {
     throw new Error('Invalid Saved sport history')
+  }
+  if (kind === 'player-lifecycle') {
+    if (!lifecycleCoverage(value.lifecycle_coverage,page,row,view.run_calendar?.weeks_per_year ?? view.state?.week.calendar.weeks_per_year) || page.total > 2) throw new Error('Invalid Saved lifecycle evidence')
+    return {...page,lifecycleCoverage:value.lifecycle_coverage}
   }
   if (kind === 'entry-applications') {
     const publication = value.entry_publication

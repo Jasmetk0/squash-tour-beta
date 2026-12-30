@@ -488,6 +488,53 @@ it.each(['valid','foreign','empty','duplicate','wrong-week','future-week','futur
 })
 
 
+const historyView = {...view,run_calendar:{schema_version:'run_calendar.v1',weeks_per_year:52,
+  season_start_year_week:1,start_year:2000,season_count:2}}
+
+it.each(['valid','foreign','future','opening','shifted','wrong week','empty future'])('reads only recorded career events (%s)', async scenario => {
+  const pid = 'history-player'
+  const opening = scenario === 'opening' || scenario === 'empty future'
+  const position = {ordinal:3,season_index:0,week:4}
+  vi.stubGlobal('fetch', (path:string) => {
+    const params = new URL(path,'http://127.0.0.1').searchParams
+    const kind = params.get('kind')
+    const rows = kind === 'players' ? [{player_id:pid,display_name:'Simulated history'}]
+      : kind === 'player-publications' || opening ? [] : [{
+        ...position, week:scenario === 'wrong week' ? 3 : 4, ordinal:scenario === 'future' ? 8 : 3, player_id:scenario === 'foreign' ? 'stranger' : pid,
+        event:'turn_pro',source:'tour',command_id:'transition-4',source_fingerprint:'c'.repeat(64),
+      }]
+    const coverage = kind === 'player-lifecycle' ? {lifecycle_coverage:{
+      as_of:scenario === 'shifted' || scenario === 'empty future' ? {...position,ordinal:4,week:5} : position, first_transition:opening ? null : {ordinal:1,season_index:0,week:2},
+      last_transition:opening ? null : position, transition_count:opening ? 0 : 3, opening_professional:opening,
+    }} : {}
+    return new Response(JSON.stringify({...envelope,schema_version:'gen2_managed_saved_sport_history.v1',
+      kind,edition_id:params.get('edition_id'),player_id:params.get('player_id'),offset:0,
+      next_offset:null,total_rows:rows.length,rows,...coverage}),{headers:{'Content-Type':'application/json'}})
+  })
+  localStorage.setItem('squash-engine-language-v1','en')
+  render(<LanguageProvider><ManagedSavedSport view={historyView} row={{...row,...position}} locked={false}/></LanguageProvider>)
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button',{name:'Players in Saved world'}))
+  await user.click(await screen.findByRole('button',{name:'Simulated history · history-player'}))
+  await user.click(await screen.findByRole('button',{name:'Player career events'}))
+  if (scenario !== 'valid' && scenario !== 'opening') {
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.queryByRole('region',{name:'Recorded career events'})).not.toBeInTheDocument()
+    return
+  }
+  const section = await screen.findByRole('region',{name:'Recorded career events'})
+  expect(within(section).getByText(/Pre-Run history/)).toBeInTheDocument()
+  if (opening) {
+    expect(within(section).getByText(/Already professional at Run opening/)).toBeInTheDocument()
+    expect(within(section).queryByRole('listitem')).not.toBeInTheDocument()
+  } else {
+    expect(within(section).getByRole('listitem')).toHaveTextContent('S1 · W4 · Turn Pro')
+  }
+  await user.click(screen.getByRole('button',{name:'Back · Player’s Official ranking history'}))
+  expect(screen.getByRole('button',{name:'Player career events'})).toBeInTheDocument()
+})
+
+
 it.each(['list','empty','slot','outcome','missing'])('rejects inconsistent Saved Entry publication (%s)', async scenario => {
   const publication = {season_index:1,week:2,slot:1,draw_outcome:null}
   const network = vi.fn((path:string, init?:RequestInit) => {

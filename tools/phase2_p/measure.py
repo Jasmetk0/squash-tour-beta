@@ -1,4 +1,31 @@
-"""Linux Portable #2483. Run this script from each pinned checkout with PYTHONPATH=src:."""
+"""Portable #2483 measurements on Linux. Laboratory only.
+
+Use CPython 3.11 with the fast-ci-linux.lock.txt dependencies. In each
+checkout build the canonical module with python -I tools/build_gen2_canonical.py
+and check it with --check. Run serially. Use absolute paths to the checkouts
+B, P, Z, C, CP from results.json and this folder (script). From C run
+
+    export PYTHONPATH=src:. PYTHONHASHSEED=0 SQUASH_COMPILED_CANONICAL=off
+    export SQUASH_GEN2_PROFILE=fast
+    data=$(mktemp -d)/inputs
+    python "$script/measure.py" prepare "$data"
+    python -m tools.bench_fax_v03_full_season --target-ordinal 65 --db "$data/fax.sqlite" \\
+        --json-out "$data/fax.json"
+    python "$script/measure.py" medium "$data"
+    python "$script/measure.py" active "$data"
+    python "$script/measure.py" compare "$data" active verify "$C" "$CP" "$CP" "$C"
+    python "$script/measure.py" compare "$data" active import "$C" "$CP" "$CP" "$C"
+    python "$script/measure.py" compare "$data" active audit "$B" "$P" "$P" "$B"
+    python "$script/measure.py" compare "$data" active export "$B" "$Z" "$Z" "$B"
+    python "$script/measure.py" retain "$data" active "$CP"
+    (cd "$CP" && python "$script/stage_trial.py" "$data/full.zip")
+    python "$script/measure.py" confirm "$data" active "$CP"
+
+For small transfers replace active/import with custom/import, compact/import
+or single/verify. Repeat in reversed order. Never regenerate between arms.
+Archive digests identify individual fixtures. A fresh career can have a
+different identity. Use normal Python with assertions enabled for every run.
+"""
 import hashlib
 import json
 import os
@@ -9,6 +36,9 @@ import time
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+if not __debug__:
+    raise RuntimeError("The measurement requires Python assertions")
 
 ROOT = Path(sys.argv[2]).resolve()
 CLOCK = time.perf_counter
@@ -164,6 +194,14 @@ def measure(name, task):
     ):
         watch(owner, function)
     target = Path(os.environ["TMPDIR"]) / "installed.sqlite"
+    confirmation = task in ("double", "sealed")
+    if confirmation:
+        import stage_trial
+
+        # Confirmation rehashes the original without reopening the ZIP.
+        watch(stage_trial, "digest_archive_stream")
+
+    extra = {}
     if task in ("export", "audit"):
         source = ROOT / SOURCES[name]
         original = identity(source)
@@ -183,10 +221,27 @@ def measure(name, task):
                 staging.audit_checkpoint(store, run, *head)
     elif task == "verify":
         assert standalone.validate_archive_file(archive) == preview
+    elif task == "sealed":
+        with stage_trial.preview(archive) as (confirm, fd, digest, manifest):
+            assert digest == before[-1]
+            assert standalone.preview_dict(manifest, archive_digest=digest, archive_size_bytes=before[2]) == preview
+            # Not mapped. The memfd is additional shmem, absent from process PSS.
+            extra["sealed_bytes"] = os.fstat(fd.fileno()).st_size
+            extra["preview_s"] = CLOCK() - start
+            confirm(target, digest)
+        assert fd.closed and target.stat().st_size == extra["sealed_bytes"]
     else:
+        if task == "double":
+            assert standalone.validate_archive_file(archive) == preview
+            extra.update(preview_s=CLOCK() - start, sealed_bytes=0)
         receipt = standalone.import_standalone_archive(archive, target, expected_archive_digest=before[-1])
         assert receipt["archive_digest"] == before[-1]
     wall, cpu = CLOCK() - start, (ns() - cpu) / 1e9
+    if confirmation:
+        extra.update(confirm_s=wall - extra["preview_s"], passes=2 if task == "double" else 1)
+        assert list(target.parent.iterdir()) == [target]
+        assert audits == audits[:len(preview["branches"])] * extra["passes"]
+        audits = audits[:len(preview["branches"])]
     if task in ("export", "audit"):
         assert identity(source) == original
     if task == "export":
@@ -198,7 +253,8 @@ def measure(name, task):
         "wall": wall, "cpu": cpu, "phases": phases.copy(), "borrowed": reused.copy(), "audits": audits,
         "sha": before[-1], "size": before[2], "branches": len(preview["branches"]),
     }
-    if task == "import":
+    result.update(extra)
+    if task == "import" or confirmation:
         check = _probe(target, preview["run_id"], preview["primary_branch_id"])
         assert [check["head"], check["head_root"]] == preview["expected_branch_heads"][preview["primary_branch_id"]]
         result["open_s"] = check["cold_open_ms"] / 1000
@@ -362,6 +418,10 @@ if __name__ == "__main__":
         prepare()
     elif action in ("medium", "active"):
         medium(action == "active")
+    elif action == "confirm":
+        rows = [run(sys.argv[4], sys.argv[3], op) for op in ("double", "sealed", "sealed", "double")]
+        for key in ("sha", "proof", "audits"):
+            assert all(row[key] == rows[0][key] for row in rows)
     elif action == "retain":
         rows = [run(sys.argv[4], sys.argv[3], op) for op in ("cold", "lend", "lend", "cold")]
         assert all(row["audits"] == rows[0]["audits"] for row in rows)
@@ -369,5 +429,5 @@ if __name__ == "__main__":
         report(first_open(sys.argv[3], action == "lend"))
     elif action == "compare":
         compare(sys.argv[5:], sys.argv[3], sys.argv[4])
-    elif action in ("verify", "import", "audit", "export"):
+    elif action in ("verify", "import", "audit", "export", "double", "sealed"):
         measure(sys.argv[3], action)

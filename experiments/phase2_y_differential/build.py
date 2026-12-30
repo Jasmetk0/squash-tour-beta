@@ -28,6 +28,7 @@ SOURCES = (
     "config/points",
 )
 PROFILES = ("off", "fast")
+DISABLE = ("MATCH_WORKERS", "STEP_GC_PAUSE", "DRAW_PLAN_REUSE", "FINALS_AHEAD")
 
 
 def git(*args):
@@ -38,7 +39,9 @@ def git(*args):
     )
 
 
-def build(sha, profile):
+def build(sha, profile, *, disable=None):
+    if disable is not None and (profile != "fast" or disable not in DISABLE):
+        raise ValueError("only one allowlisted fast setting can be disabled")
     if not re.fullmatch("[0-9a-f]{40}", sha) or profile not in PROFILES:
         raise ValueError("use a full local commit SHA and off or fast")
     if git("rev-parse", "--verify", sha + "^{commit}") != sha:
@@ -48,6 +51,7 @@ def build(sha, profile):
         tree=git("rev-parse", sha + "^{tree}"),
         profile=profile,
         native=False,
+        disable=disable,
         slot_workers=1,
         python_hash_seed=0,
     )

@@ -1,5 +1,6 @@
 """One leg only. No engine modules imported before the internal profile is set."""
 
+import gc
 import json
 import os
 import subprocess
@@ -12,6 +13,7 @@ from pathlib import Path
 from .compare import Trace, TraceLimit, digest, encode
 from .oracle import check_match, check_ranking, check_round, require
 from .scenario import valid
+from .phases import measure, timed_step
 
 
 class Unsupported(Exception):
@@ -181,9 +183,10 @@ class Cup:
         return result
 
     def apply(self, op, index, fault):
-        from tests.support.gen2_legacy_rng import CUP, step
+        from tests.support.gen2_legacy_rng import CUP
         from .scenario import READS
 
+        self.phases = {}
         self.request = None
         if op == "create":
             return self._open()
@@ -232,10 +235,11 @@ class Cup:
         # Retain exactly what is handed to the shared command builder. A
         # different input can produce the same scores and accepted logs.
         self.request = {"action": action, "name": name, **options}
-        reply = step(rt, action, name, **options)
+        reply = timed_step(rt, action, name, self.phases, **options)
         require(rt.head_id == before[0] and rt.pending, "execute published before Save")
         rid = f"y-save-{index}"
-        rt.save(rid)
+        with measure(self.phases, "save"):
+            rt.save(rid)
         require(
             rt.head_id == rid
             and rt.header["parent_revision_id"] == before[0]
@@ -328,6 +332,7 @@ def record(folder, case, fault, timing):
                 os._exit(73)
             if fault == "timeout" and index == 0:
                 time.sleep(120)
+            collections = [gen["collections"] for gen in gc.get_stats()]
             start, cpu = time.perf_counter(), time.process_time()
             reply = cup.apply(op, index, fault)
             if fault == "reread" and op == "week2":
@@ -335,7 +340,11 @@ def record(folder, case, fault, timing):
                 for _ in range(6):
                     cup.reopen()
             elapsed, used = time.perf_counter() - start, time.process_time() - cpu
-            start_capture = time.perf_counter()
+            gc_delta = [
+                gen["collections"] - old
+                for gen, old in zip(gc.get_stats(), collections, strict=True)
+            ]
+            start_capture, capture_cpu = time.perf_counter(), time.process_time()
             payload = cup.capture(op, reply)
             alter(payload, fault, op)
             pos = trace.file.tell()
@@ -346,6 +355,19 @@ def record(folder, case, fault, timing):
                 wall_s=elapsed,
                 cpu_s=used,
                 capture_s=time.perf_counter() - start_capture,
+                capture_cpu_s=time.process_time() - capture_cpu,
+                phases=cup.phases,
+                gc_collections=gc_delta,
+                worker_matches=getattr(
+                    getattr(
+                        sys.modules.get("beta_engine.experiment_gen2.match_workers"),
+                        "_WORKERS",
+                        None,
+                    ),
+                    "played",
+                    0,
+                ),
+                writer_calls=cup.store.serial_encoding_stats.get("calls", 0),
                 db_bytes=cup.path.stat().st_size,
                 observation_bytes=trace.file.tell() - pos,
                 head=cup.rt.head_root,

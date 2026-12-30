@@ -12,6 +12,7 @@ from pathlib import Path
 from .build import WORK, child_env, snapshot
 from .compare import compare, decode, digest, encode, sealed
 from .supervisor import run_process
+from .scenario import CHAIN
 
 MODULE = "experiments.phase2_y_differential"
 FAULTS = (
@@ -54,6 +55,8 @@ def execute(folder, root, case, build, fault, limits):
     (folder / "case.json").write_bytes(encode(case))
     argv = [sys.executable, "-B", "-P", "-S", "-m", MODULE + ".worker", fault]
     env = child_env(root, folder, build["profile"])
+    if setting := build.get("disable"):
+        env["SQUASH_GEN2_" + setting] = "0"
     env["Y_TRACE_LIMIT"] = str(limits["disk_limit"])
     run = run_process(argv, cwd=folder, env=env, **limits)
     if (
@@ -90,6 +93,16 @@ def execute(folder, root, case, build, fault, limits):
                     )
                 ):
                     raise ValueError("bad timing sample")
+                required = (
+                    {"command", "preview", "payload", "execute", "save"}
+                    if op in CHAIN[1:]
+                    else set()
+                )
+                if (
+                    not isinstance(sample.get("phases"), dict)
+                    or sample["phases"].keys() != required
+                ):
+                    raise ValueError("incomplete phase timing")
                 samples.append(sample)
             complete = not file.read(1) and sealed(
                 trace, digest(case), case["operations"]

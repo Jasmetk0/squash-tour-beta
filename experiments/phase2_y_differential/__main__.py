@@ -8,9 +8,10 @@ import sys
 import time
 from pathlib import Path
 
-from .build import BASE, LAB, WORK, build, environment
+from .build import BASE, DISABLE, LAB, WORK, build, environment
 from .compare import digest, unique
 from .performance import summarize
+from .phase_report import summarize_phases
 from .runner import FAULTS, MODULE, Lab, load, save
 from .scenario import generate, valid
 from .shrink import minimize
@@ -45,6 +46,8 @@ def parse(argv):
         "--generate", type=int, help="generator seed for quick, medium or replay"
     )
     parser.add_argument("--print-case", action="store_true")
+    for side in ("a", "b"):
+        parser.add_argument(f"--{side}-disable", choices=DISABLE)
     parser.add_argument("--a-ref", default=BASE)
     parser.add_argument("--b-ref", default=BASE)
     parser.add_argument("--a", default="off")
@@ -143,6 +146,7 @@ def series(lab, case, args, folder, key):
             output.update(status="INCONCLUSIVE", reason="repetition drift")
         else:
             output["performance"] = summarize(pairs)
+            output["phase_costs"] = summarize_phases(pairs)
     return output
 
 
@@ -185,6 +189,9 @@ def shrink_case(lab, case, args, folder, context):
             "--disk-mib",
             str(args.disk_mib),
         ]
+        for side in ("a", "b"):
+            if setting := getattr(args, side + "_disable"):
+                result["reproduce"].extend([f"--{side}-disable", setting])
     return dict(status=result["status"], shrink=result, reason=result["stop_reason"])
 
 
@@ -200,11 +207,11 @@ def run(args, case, argv):
     if TRIGGERS.get(args.fault, "create") not in case["operations"]:
         raise ValueError("fault target not exercised by this case")
     ctx = dict(
-        schema="Y.1",
+        schema="Y.2",
         environment=environment(),
         fault=args.fault,
-        A=build(args.a_ref, args.a),
-        B=build(args.b_ref, args.b),
+        A=build(args.a_ref, args.a, disable=args.a_disable),
+        B=build(args.b_ref, args.b, disable=args.b_disable),
         limits=dict(timeout=args.timeout, disk_limit=args.disk_mib << 20),
     )
     key = digest([ctx, case, args.diff_bench, args.shrink is not None])

@@ -162,8 +162,9 @@ async function optionalW52Season(id: string, signal?: AbortSignal): Promise<Tour
 async function creationProfiles(catalogue: unknown[], chronological: unknown, signal?: AbortSignal): Promise<ManagedProfile[]> {
   // W52 is opt-in and must only be read from its pinned endpoint. Quarantine
   // a misplaced catalogue entry without hiding unrelated careers or imports.
+  const misplaced = catalogue.flatMap(item => record(item) && isW52Season(item.id) ? [item.id] : [])
+  if (new Set(misplaced).size !== misplaced.length) return []
   const ordinary = catalogue.filter(item => !record(item) || !isW52Season(item.id))
-  if (catalogue.length - ordinary.length > 1) return []
   const profiles = ordinary.map(readManagedProfile)
   if (!profiles.length || ordinary.length !== catalogue.length) return profiles
   // Probe only servers that already expose automatic multi-edition Entry.

@@ -143,7 +143,20 @@ describe('optional W52 discovery', () => {
     },
   )
 
-  it.each([[manual, manual], [manual, fixture, fixture]].map(profiles => ({profiles})))(
+  it('isolates both distinct misplaced W52 keys without disabling existing careers or imports', async () => {
+    const portable_archives = {full_run: true, custom_branches: false, compact_snapshot: true}
+    const get = vi.fn().mockResolvedValueOnce(Response.json({
+      enabled: true, profiles: [manual, fixture, ordered, portfolio], portable_archives,
+      w52_chronological_profile: ordered.id,
+    }))
+    vi.stubGlobal('fetch', get)
+    const capability = await managedCapability()
+    expect(capability?.profiles.map(p => p.id)).toEqual([manual.id, portfolio.id])
+    expect(capability?.portable_archives).toEqual(portable_archives)
+    expect(get).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([[manual, manual], [manual, fixture, fixture], [manual, ordered, ordered]].map(profiles => ({profiles})))(
     'still rejects duplicate catalogue identities', async ({profiles}) => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(Response.json({enabled: true, profiles})))
       expect(await managedCapability()).toBeNull()

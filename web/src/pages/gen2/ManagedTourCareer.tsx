@@ -183,7 +183,7 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
   const fallback = unreviewed ? importedProfileFor(IMPORTED_NATIVE_PROFILE_ID) : undefined
   const template = imported && binding === 'ready' ? current?.templateProfile : undefined
   const profile = template ?? (fallback?.kind === 'tour' ? fallback
-    : binding === 'ready' && !current?.templateProfile && reviewed?.id === requiredId ? reviewed : catalogueProfile)
+    : imported && binding === 'ready' && !current?.templateProfile && reviewed?.id === requiredId ? reviewed : catalogueProfile)
   const unresolved = binding === 'saved_ancestry_required' || (binding === 'ready' && !template && profile.id !== requiredId)
   const requireHistory = isW52Season(profile.id) || Boolean(binding)
   const forkOpen = Boolean(fork)

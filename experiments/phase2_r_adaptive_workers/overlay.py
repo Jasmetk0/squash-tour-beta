@@ -113,9 +113,8 @@ class Controller:
                 try:
                     mw._OWNER = weakref.ref(rt.store)
                     mw._WORKERS = CheckedPool(decision.keep, guard.settings())
-                except (
-                    Exception
-                ) as error:  # construction only, never result verification
+                # Only launch failures can be converted to serial admission.
+                except Exception as error:
                     self.failed = True
                     event.update(
                         reason="launch_failed", error=type(error).__name__, use=False

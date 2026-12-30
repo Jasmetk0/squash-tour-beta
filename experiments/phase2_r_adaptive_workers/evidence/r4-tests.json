@@ -1,0 +1,466 @@
+{
+  "units": {
+    "totals": {
+      "tests": "89",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "8.412"
+    },
+    "cases": [
+      {
+        "name": "test_child_accounting_and_output",
+        "status": "PASS"
+      },
+      {
+        "name": "test_interpreter_and_peaks",
+        "status": "PASS"
+      },
+      {
+        "name": "test_missing_interpreter_and_invalid_limits",
+        "status": "PASS"
+      },
+      {
+        "name": "test_observer_control_and_nonzero_exit",
+        "status": "PASS"
+      },
+      {
+        "name": "test_orphan_cleanup",
+        "status": "PASS"
+      },
+      {
+        "name": "test_timeout_cleanup",
+        "status": "PASS"
+      },
+      {
+        "name": "test_keep_failure_positions",
+        "status": "PASS"
+      },
+      {
+        "name": "test_never_pair_across_boundaries",
+        "status": "PASS"
+      },
+      {
+        "name": "test_no_compute_attribution_without_probe",
+        "status": "PASS"
+      },
+      {
+        "name": "test_paired_abba",
+        "status": "PASS"
+      },
+      {
+        "name": "test_quantile_and_missing_control",
+        "status": "PASS"
+      },
+      {
+        "name": "test_sporting_and_numeric_refusals",
+        "status": "PASS"
+      },
+      {
+        "name": "test_bad_envelope_never_reaches_decoder[None]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_bad_envelope_never_reaches_decoder[]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_bad_envelope_never_reaches_decoder[reply2]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_bad_envelope_never_reaches_decoder[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_bad_envelope_never_reaches_decoder[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxgdata]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_bad_envelope_never_reaches_decoder[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxpx]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_bad_envelope_never_reaches_decoder[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx?\\x80\\x05N.]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_bad_envelope_never_reaches_decoder[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxp\\x80\\x05N]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_checksum_valid_wrong_identity_or_missing_log_is_rejected[rally_log]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_checksum_valid_wrong_identity_or_missing_log_is_rejected[timeline_log]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_checksum_valid_wrong_identity_or_missing_log_is_rejected[stamina_log]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_checksum_valid_wrong_identity_or_missing_log_is_rejected[player_a_id]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_checksum_valid_wrong_identity_or_missing_log_is_rejected[match_id]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_checksum_valid_wrong_identity_or_missing_log_is_rejected[best_of]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_rehashed_truncated_rallies_and_wrong_anchor_rejected",
+        "status": "PASS"
+      },
+      {
+        "name": "test_recompute_bypasses_and_restores_played_fingerprint_cache",
+        "status": "PASS"
+      },
+      {
+        "name": "test_verify_replays_even_when_every_identity_and_digest_matches",
+        "status": "PASS"
+      },
+      {
+        "name": "test_timeout_exact_boundary_is_unchanged",
+        "status": "PASS"
+      },
+      {
+        "name": "test_unserializable_task_aborts_without_local_retry",
+        "status": "PASS"
+      },
+      {
+        "name": "test_inaccessible_preview_inputs_are_required_again_on_execute",
+        "status": "PASS"
+      },
+      {
+        "name": "test_changed_switch_excludes_then_replaces_pool_and_store_owns_release[G2_CPP_CANONICAL]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_changed_switch_excludes_then_replaces_pool_and_store_owns_release[SQUASH_GEN2_CPP_CANONICAL]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_changed_switch_excludes_then_replaces_pool_and_store_owns_release[SQUASH_GEN2_NATIVE]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_changed_switch_excludes_then_replaces_pool_and_store_owns_release[SQUASH_GEN2_NATIVE_MATCH_RNG]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_stock_budget_rejects_unknown_zero_and_one_helpers[None-4-0]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_stock_budget_rejects_unknown_zero_and_one_helpers[6656-4-0]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_stock_budget_rejects_unknown_zero_and_one_helpers[6464-4-0]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_stock_budget_rejects_unknown_zero_and_one_helpers[6272-4-2]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_stock_budget_rejects_unknown_zero_and_one_helpers[1024-1-0]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_stock_budget_rejects_unknown_zero_and_one_helpers[1024-2-2]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_other_helpers_and_slot_workers_exclude_start_and_spawn_error_stays_serial",
+        "status": "PASS"
+      },
+      {
+        "name": "test_late_spawn_and_drain",
+        "status": "PASS"
+      },
+      {
+        "name": "test_owner_switch_replay_and_settings",
+        "status": "PASS"
+      },
+      {
+        "name": "test_suppresses_retry_after_failure",
+        "status": "PASS"
+      },
+      {
+        "name": "test_lost_child_and_idle_close",
+        "status": "PASS"
+      },
+      {
+        "name": "test_unknown_model_and_cap",
+        "status": "PASS"
+      },
+      {
+        "name": "test_cached_preview_rechecked_at_execute[drop]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_cached_preview_rechecked_at_execute[idle]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_cached_preview_rechecked_at_execute[loss]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_greeting_between_turns_is_observed",
+        "status": "PASS"
+      },
+      {
+        "name": "test_a_and_b_are_distinct",
+        "status": "PASS"
+      },
+      {
+        "name": "test_budget_delegates_to_engine",
+        "status": "PASS"
+      },
+      {
+        "name": "test_generated_cap_and_queue_invariants",
+        "status": "PASS"
+      },
+      {
+        "name": "test_inactive_or_unknown_never_starts",
+        "status": "PASS"
+      },
+      {
+        "name": "test_lifecycle_and_drain",
+        "status": "PASS"
+      },
+      {
+        "name": "test_cold_parent_progress_and_warm_preview",
+        "status": "PASS"
+      },
+      {
+        "name": "test_generated_sequence_across_cuts_and_abandoned_turns",
+        "status": "PASS"
+      },
+      {
+        "name": "test_idle_sweep_and_cooldown",
+        "status": "PASS"
+      },
+      {
+        "name": "test_no_future_result_or_cancel_information_in_decision",
+        "status": "PASS"
+      },
+      {
+        "name": "test_reject_incomplete_or_overlapping_serial_phase",
+        "status": "PASS"
+      },
+      {
+        "name": "test_fit_and_holdout_disjoint",
+        "status": "PASS"
+      },
+      {
+        "name": "test_l5_zero_match_commands_keep_preparation_time",
+        "status": "PASS"
+      },
+      {
+        "name": "test_refuse_mixed_signatures_and_binary",
+        "status": "PASS"
+      },
+      {
+        "name": "test_reject_wrong_backend_failed_incomplete_and_empty_holdout",
+        "status": "PASS"
+      },
+      {
+        "name": "test_verify_rejects_modified_archives[extra]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_verify_rejects_modified_archives[source]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_verify_rejects_modified_archives[pin]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_verify_rejects_modified_archives[wrong]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_verify_rejects_modified_archives[missing]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_checkout_requires_clean_lab[foreign base]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_checkout_requires_clean_lab[foreign overlay]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_checkout_requires_clean_lab[dirty checkout]",
+        "status": "PASS"
+      }
+    ]
+  },
+  "proc2": {
+    "totals": {
+      "tests": "15",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "15",
+      "time": "2.675"
+    },
+    "cases": [
+      {
+        "name": "test_late_greeting_never_blocks_parent_then_worker_really_answers",
+        "status": "SKIP"
+      },
+      {
+        "name": "test_bad_greeting_cannot_accept_work",
+        "status": "SKIP"
+      },
+      {
+        "name": "test_transport_failure_replays_locally_in_order[dead]",
+        "status": "SKIP"
+      },
+      {
+        "name": "test_transport_failure_replays_locally_in_order[closed]",
+        "status": "SKIP"
+      },
+      {
+        "name": "test_transport_failure_replays_locally_in_order[damaged]",
+        "status": "SKIP"
+      },
+      {
+        "name": "test_loss_after_receipt_or_reply_past_deadline[held-task]",
+        "status": "SKIP"
+      },
+      {
+        "name": "test_loss_after_receipt_or_reply_past_deadline[held-answer]",
+        "status": "SKIP"
+      },
+      {
+        "name": "test_well_transported_invalid_answer_aborts_the_batch[bad-fingerprint-True-another match]",
+        "status": "SKIP"
+      },
+      {
+        "name": "test_well_transported_invalid_answer_aborts_the_batch[bad-fingerprint-False-fingerprint differs]",
+        "status": "SKIP"
+      },
+      {
+        "name": "test_well_transported_invalid_answer_aborts_the_batch[bad-tag-False-encoding]",
+        "status": "SKIP"
+      },
+      {
+        "name": "test_well_transported_invalid_answer_aborts_the_batch[wrong-type-False-something else]",
+        "status": "SKIP"
+      },
+      {
+        "name": "test_well_transported_invalid_answer_aborts_the_batch[duplicate-False-task or logs]",
+        "status": "SKIP"
+      },
+      {
+        "name": "test_controlled_out_of_order_then_close_during_execution",
+        "status": "SKIP"
+      },
+      {
+        "name": "test_abandoned_preview_and_repeated_execute_do_not_reuse_stale_replies",
+        "status": "SKIP"
+      },
+      {
+        "name": "test_partial_pool_spawn_failure_reaps_started_child",
+        "status": "SKIP"
+      }
+    ]
+  },
+  "proc3": {
+    "totals": {
+      "tests": "15",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "1",
+      "time": "34.031"
+    },
+    "cases": [
+      {
+        "name": "test_late_greeting_never_blocks_parent_then_worker_really_answers",
+        "status": "PASS"
+      },
+      {
+        "name": "test_bad_greeting_cannot_accept_work",
+        "status": "PASS"
+      },
+      {
+        "name": "test_transport_failure_replays_locally_in_order[dead]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_transport_failure_replays_locally_in_order[closed]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_transport_failure_replays_locally_in_order[damaged]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_loss_after_receipt_or_reply_past_deadline[held-task]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_loss_after_receipt_or_reply_past_deadline[held-answer]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_well_transported_invalid_answer_aborts_the_batch[bad-fingerprint-True-another match]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_well_transported_invalid_answer_aborts_the_batch[bad-fingerprint-False-fingerprint differs]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_well_transported_invalid_answer_aborts_the_batch[bad-tag-False-encoding]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_well_transported_invalid_answer_aborts_the_batch[wrong-type-False-something else]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_well_transported_invalid_answer_aborts_the_batch[duplicate-False-task or logs]",
+        "status": "PASS"
+      },
+      {
+        "name": "test_controlled_out_of_order_then_close_during_execution",
+        "status": "PASS"
+      },
+      {
+        "name": "test_abandoned_preview_and_repeated_execute_do_not_reuse_stale_replies",
+        "status": "PASS"
+      },
+      {
+        "name": "test_partial_pool_spawn_failure_reaps_started_child",
+        "status": "SKIP"
+      }
+    ]
+  },
+  "proc4": {
+    "totals": {
+      "tests": "1",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "2.749"
+    },
+    "cases": [
+      {
+        "name": "test_partial_pool_spawn_failure_reaps_started_child",
+        "status": "PASS"
+      }
+    ]
+  }
+}

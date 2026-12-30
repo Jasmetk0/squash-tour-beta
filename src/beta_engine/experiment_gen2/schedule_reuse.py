@@ -5,7 +5,8 @@ same questions about the same objects: which matches are next, and is the
 qualification of each open Edition played. State, checkpoint and slots are
 frozen; every step and every Restore brings new ones. The answer is given again
 for these very objects only, as the kept digests of the runtime are, and only
-the last answers are held. Belongs to the switch ``DRAW_PLAN_REUSE``; its mode
+the last answers are held, no longer than the runtime itself holds what they are
+about. Belongs to the switch ``DRAW_PLAN_REUSE``; its mode
 ``verify`` computes every answer again and compares.
 """
 
@@ -17,6 +18,13 @@ class ScheduleReuse:
         self.verify = verify
         self.schedule = None  # (state, checkpoint, answer)
         self.history, self.qualified = None, {}  # id of an authority: (authority, week, answer)
+
+    def prune(self, state, checkpoint):
+        """Let go of everything that is not about these current objects, a closed window above all."""
+        if self.schedule is not None and not (self.schedule[0] is state and self.schedule[1] is checkpoint):
+            self.schedule = None
+        if self.history is not getattr(checkpoint, "events", None):
+            self.history, self.qualified = None, {}
 
     def _answer(self, known, compute, *args, **kwargs):
         if self.verify and compute(*args, **kwargs) != known:

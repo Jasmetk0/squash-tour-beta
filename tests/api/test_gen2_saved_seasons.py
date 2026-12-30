@@ -212,10 +212,9 @@ def test_an_execute_that_leaves_the_head_alone_reads_nothing_again(store):
         _appended(reader, rt, lambda: rt, write=draft)
         assert reader.project(rt, ()) == (0, 1)
     assert store.counters.blobs_read == reads
-    draft()  # nobody vouches for a write outside an append
-    _appended(reader, rt, lambda: rt, write=draft)
-    with store.db:
+    with store.db:  # nobody vouches for a write before the append, although the head is the same
         store.db.execute("UPDATE l5_blobs SET body=zeroblob(4) WHERE digest=?", (digest,))
+    _appended(reader, rt, lambda: rt, write=draft)
     with pytest.raises(G2IntegrityError):
         reader.project(rt, ())
 

@@ -23,10 +23,19 @@ from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 builds, build, current = [], Binding._build_plan, L5Runtime.inspection_scope
 Binding._build_plan = lambda self, draw: builds.append(1) or build(self, draw)
 
+import beta_engine.domain.tournaments.calendar_global_slots as slots
+import beta_engine.application.calendar_global_slot_service as slot_service
+asked, schedule, kept_schedule = [], slots.next_schedule, L5Runtime._kept_schedule
+slots.next_schedule = slot_service.next_schedule = lambda *args: asked.append(1) or schedule(*args)
+
 @contextlib.contextmanager
 def reference(runtime):
-    with runtime._step_scope(), runtime._patches({}):
-        yield
+    L5Runtime._kept_schedule = lambda self: None
+    try:
+        with runtime._step_scope(), runtime._patches({}):
+            yield
+    finally:
+        L5Runtime._kept_schedule = kept_schedule
 
 path, run, branch, confirmed, reads = sys.argv[1:]
 app = create_gen2_admin_app(path, run, branch)
@@ -41,11 +50,15 @@ async def main():
     async with app.router.lifespan_context(app):
         out, runtime = {}, app.state.gen2
         if reads == "all":
-            (old, a), (new, b), (again, c), (last, d) = [
-                await page(scope) for scope in (reference, current, current, reference)]
+            pages, schedules = [], []
+            for scope in (reference, current, current, reference):
+                before = len(asked)
+                pages.append(await page(scope))
+                schedules.append(len(asked) - before)
+            (old, a), (new, b), (again, c), (last, d) = pages
             assert old == new == again == last
             view = json.loads(old)
-            out = {"old": a, "new": b, "again": c, "last": d, "due": len((view["next_slot"] or {}).get("matches", ())),
+            out = {"old": a, "new": b, "again": c, "last": d, "schedules": schedules, "due": len((view["next_slot"] or {}).get("matches", ())),
                    "blockers": view["transition_blockers"]}
         if confirmed != "-":
             command = CalendarTourCommand(
@@ -55,6 +68,9 @@ async def main():
             preview = runtime.preview_payload(command)
             result = runtime.execute({"command": command.model_dump(mode="json"), "explicit_confirmation": True,
                                       "expected_preview_fingerprint": preview["preview_fingerprint"]})
+            # Nothing is held about the state that this command has replaced.
+            held = runtime._schedule_reuse
+            assert held is None or held.schedule is None and held.history in (None, runtime.cp.events)
             out["command"] = [preview, result, runtime.cp_fp, runtime.tour_fingerprint]
         print(json.dumps(out, default=lambda value: value.model_dump(mode="json")))
 
@@ -89,6 +105,8 @@ def test_a_page_builds_each_open_draw_once_and_stays_equal(tmp_path):
     # The opt-in memo of the commands also serves the next page.
     kept = _read(career, tmp_path, SQUASH_GEN2_DRAW_PLAN_REUSE="1")
     assert kept["new"] <= plain["new"] and kept["again"] == 0 and kept["last"] == plain["old"]
+    # So does the schedule of the next slot. The page after the first one asks for nothing.
+    assert plain["schedules"] == [1, 1, 1, 1] and kept["schedules"] == [1, 1, 0, 1]
     # The verifying mode builds again, compares, and agrees.
     assert _read(career, tmp_path, SQUASH_GEN2_DRAW_PLAN_REUSE="verify")["again"] > 0
 

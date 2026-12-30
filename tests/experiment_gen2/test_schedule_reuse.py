@@ -1,5 +1,7 @@
 """The schedule of the next slot is answered again for the very same frozen objects only."""
 
+from types import SimpleNamespace
+
 import pytest
 
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
@@ -47,6 +49,24 @@ def test_a_qualification_is_asked_again_for_another_history_authority_or_week():
 
 
 _KEPT = _Same()
+
+
+def test_nothing_is_held_that_the_runtime_has_let_go():
+    reuse, state = ScheduleReuse(), _Same()
+    window, later = SimpleNamespace(events=(_Same(),)), SimpleNamespace(events=())
+
+    def ask():
+        reuse.next_schedule(lambda *_: "answer", state, window)
+        reuse.qualification_complete(lambda *_, **__: True, state, window.events, current=1)
+
+    ask()
+    reuse.prune(state, window)
+    assert reuse.schedule and reuse.qualified
+    reuse.prune(state, later)  # the week was closed and nobody asks about the new one
+    assert (reuse.schedule, reuse.history, reuse.qualified) == (None, None, {})
+    ask()
+    reuse.prune(_Same(), window)
+    assert reuse.schedule is None and reuse.qualified
 
 
 def test_a_refusal_is_not_kept():

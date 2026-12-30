@@ -1108,8 +1108,9 @@ class L5Runtime(L2Runtime):
 
         A page asks for the next slot and for both kinds of transition blockers,
         and each of them needs the plans, sources and terminal digests again.
-        Every use still digests its complete current input. What outlives the
-        read are the opt-in memos of the commands, under their own switches.
+        Every use of a plan still digests its complete current input. What outlives
+        the read are the opt-in memos of the commands, under their own switches, and
+        the last slot schedule for the very same objects, see schedule_reuse.py.
         """
         self.settle_head_check()
         with (inspection_inputs(draws=128, match_guard_budget=64 * 1024 * 1024,
@@ -1952,6 +1953,8 @@ class L5Runtime(L2Runtime):
         computed encodings, never sporting evidence or authenticated state."""
         import sys
 
+        if self._schedule_reuse is not None:
+            self._schedule_reuse.prune(getattr(self, "state", None), self.cp)
         super()._prune_scope()
         if self._persist is None:
             return

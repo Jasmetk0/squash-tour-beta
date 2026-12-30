@@ -164,3 +164,41 @@ def test_viewer_pages_decode_the_same_events_once(tmp_path, monkeypatch, mode):
         assert bool(decoded) is (mode == "off") and strict_events._kept is None
         assert app.state.active[0][1] == child["branch_id"]
         assert _views(client, [url]) == opened
+
+
+def test_viewer_releases_events_on_historical_failure_and_shutdown(tmp_path, monkeypatch):
+    pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
+    monkeypatch.setenv(verified_heads.FLAG, "process")
+    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
+    root = tmp_path / "owned"
+    with serve_app_inprocess(root) as (_, client, __):
+        parent = create(client, "Historie", "synthetic-w52-entry-portfolio-v1", "create-history")
+        url = route(parent, "calendar-tour")
+        opening = call(client, "GET", url, 200).json()["saved_head_revision_id"]
+        invoke(client.base_url, parent, opening, budget=1, target=9, flags=("--execute-reviewed",))
+        _advance(client, url, "parent-w2")
+
+    page = f"/viewer/gen2/runs/{parent['run_id']}/ranking"
+    older = f"{page}?revision_id={opening}"
+    load = gen2_managed_viewer.load_shown
+    attempts = []
+
+    def fail_ancestor(runtime, saved, *, ancestor=False):
+        attempts.append(ancestor)
+        if ancestor:
+            raise OSError("historical read failed")
+        return load(runtime, saved)
+
+    with serve_app_inprocess(root) as (app, client, _):
+        assert app.state.active is None
+        shown = _views(client, [page, older])
+        assert shown[1]["revision_id"] == opening != shown[0]["revision_id"]
+        assert strict_events._kept is not None
+        with monkeypatch.context() as patch:
+            patch.setattr(gen2_managed_viewer, "load_shown", fail_ancestor)
+            call(client, "GET", older, 409)
+        assert attempts == [False, True]
+        released = strict_events._kept is None
+        assert _views(client, [page, older]) == shown
+        assert app.state.active is None and strict_events._kept is not None
+    assert (released, strict_events._kept is None) == (True, True)

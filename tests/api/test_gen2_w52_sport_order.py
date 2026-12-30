@@ -11,6 +11,29 @@ from time import perf_counter
 import pytest
 
 
+def _sport_result(result):
+    # The validated chain starts at a different Saved owner and revision.
+    # Retain links by their exact target indexes, including cross-log links.
+    data = result.model_dump(mode="json")
+    rally, timeline, stamina = data["rally_log"], data["timeline_log"], data["stamina_log"]
+    labels = {rally["input_snapshot_hash"]: "input"}
+    for kind, log in (("rally", rally), ("timeline", timeline)):
+        log["input_snapshot_hash"] = labels[log["input_snapshot_hash"]]
+        for i, event in enumerate(log["events"]):
+            event["previous_event_hash"] = labels[event["previous_event_hash"]]
+            if "rally_event_hash" in event:
+                event["rally_event_hash"] = labels[event["rally_event_hash"]]
+            labels[event["event_hash"]] = event["event_hash"] = f"{kind}-{i}"
+        labels[log["match_log_hash"]] = log["match_log_hash"] = kind
+    stamina["timeline_log_hash"] = labels[stamina["timeline_log_hash"]]
+    for i, step in enumerate(stamina["transitions"]):
+        for key in ("previous_transition_hash", "source_timeline_event_hash"):
+            step[key] = labels[step[key]]
+        labels[step["transition_hash"]] = step["transition_hash"] = f"transition-{i}"
+    stamina["match_log_hash"] = "stamina"
+    return data
+
+
 def _read_sport(path, run, branch):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
@@ -26,14 +49,15 @@ def _read_sport(path, run, branch):
         assert rt.world.weekly_rng == "sport-rng.v3"
         archived = (history_lookup.decode_event(history_lookup.read(rt.sink, key), _event_model)
                     for key in rt.closed["cp.events"].element_digests(rt.sink))
-        matches = []
+        matches, raw = [], []
         for event in chain(archived, rt.cp.events):
             for match in getattr(event, "accepted", ()):
                 result = match.result
                 assert result.rally_log and result.timeline_log and result.stamina_log
-                # No stripping of hashes or identities from the actual result.
-                matches.append((match.match_id, match.seed, digest(result.model_dump(mode="json")),
-                                digest(result.rally_log.model_dump(mode="json")), len(result.rally_log.events)))
+                raw.append(digest(result.model_dump(mode="json")))
+                sport = _sport_result(result)
+                matches.append((match.match_id, match.seed, digest(sport),
+                                digest(sport["rally_log"]), len(result.rally_log.events)))
         rankings = []
         for ordinal in range(rt.state.week.ordinal + 1):
             snapshot = rt.ranking_at(ordinal)
@@ -41,7 +65,7 @@ def _read_sport(path, run, branch):
             rankings.append(digest(rows))
         players = [player.model_dump(mode="json") for player in rt.lifecycle[max(rt.lifecycle)].players]
         return {
-            "head": rt.head_id, "root": rt.head_root, "active_events": len(rt.windows["cp.events"].objs),
+            "raw_result_digest": digest(raw), "head": rt.head_id, "root": rt.head_root, "active_events": len(rt.windows["cp.events"].objs),
             "closed_events": rt.windows["cp.events"].base, "closed_results": rt.closed["tour.results"].base,
             "sport": {"matches": matches, "rankings": rankings, "players": digest(players)},
         }

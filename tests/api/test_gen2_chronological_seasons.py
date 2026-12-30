@@ -12,8 +12,38 @@ from tests.support.gen2_http import invoke
 from tests.support.gen2_managed import call, create, route, serve_managed
 from tests.support.gen2_portable_support import managed_fork_http
 from tests.support.managed_w52_acceptance import (
-    CHECKS, _check_reopened, _completed, _leg, _tour, stable_saved_position,
+    CHECKS, _check_reopened, _completed, _record_position, _tour, stable_saved_position,
 )
+from tools.gen2_managed_auto_runner import ManagedTour, Policy, position, run as advance
+
+
+class _ObservedTour(ManagedTour):
+    """Use the production runner's ordinary HTTP limits and inspect Saved draws."""
+
+    def __init__(self, base, career, evidence):
+        super().__init__(base, career["run_id"], career["branch_id"])
+        self.evidence = evidence
+
+    def request(self, operation="", payload=None, *, snapshot=None):
+        value, token = super().request(operation, payload, snapshot=snapshot)
+        if not operation and value["saved"]:
+            _record_position(self.evidence, value)
+        return value, token
+
+
+def _leg(base, career, current, target, evidence):
+    start = position(current)[0]
+    policy = Policy(current["saved_head_revision_id"], target, 1000, 231,
+                    execute_reviewed=True, confirm_results=True,
+                    expected_position=stable_saved_position(current), expected_receipt_ordinal=start)
+    report = advance(_ObservedTour(base, career, evidence), policy)
+    assert report["reason"] == "target_reached" and report["ordinal"] == target, (
+        report["reason"], report["ordinal"], report.get("detail_code"),
+    )
+    actions = Counter(step["action"] for step in report["steps"])
+    assert actions["season-transition"] == target // 52 - start // 52
+    assert actions["transition"] + actions["season-transition"] == target - start
+    return report
 
 
 def _fork_and_restore(root, run, checkpoints):
@@ -49,8 +79,7 @@ def _audit(database, run, original, final, steps):
 
 @pytest.mark.long_season
 def test_chronological_eight_large_fields_managed_http_restart_replay_fork_restore(tmp_path):
-    root, receipts = tmp_path / "managed", tmp_path / "receipts"
-    receipts.mkdir(mode=0o700)
+    root = tmp_path / "managed"
     evidence, checkpoints, actions = {}, {}, Counter()
     report = previous = None
     for target in (*CHECKS["atp-full"], None):
@@ -69,7 +98,7 @@ def test_chronological_eight_large_fields_managed_http_restart_replay_fork_resto
             if target is None:
                 break
             started = perf_counter()
-            report = _leg(base, run, current, target, evidence, receipts)
+            report = _leg(base, run, current, target, evidence)
             actions.update(step["action"] for step in report["steps"])
             assert stable_saved_position(_tour(client, run)) == report["saved_position"]
             print(f"W52 chronological ordinal={target} elapsed={perf_counter()-started:.3f}s", flush=True)

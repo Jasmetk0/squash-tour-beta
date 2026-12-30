@@ -67,7 +67,7 @@ from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.domain.tournaments.inspection_inputs import DrawPlans, TerminalDigests, inspection_inputs
 from beta_engine.experiment_gen2 import (
-    archive_facts, closed_ranking, finals_ahead, history_lookup, k27, match_workers, strict_events, verified_heads,
+    archive_facts, closed_ranking, closing_rule, finals_ahead, history_lookup, k27, match_workers, strict_events, verified_heads,
 )
 from beta_engine.experiment_gen2.compact_history import (
     CompactHistory, configured_history, live_slot_results, share_result_names,
@@ -131,7 +131,7 @@ def _ORIGINAL_CP_FINGERPRINT(cp):
 LIFE_WINDOW = int(os.environ.get("G2_L5_LIFE", "0"))  # 0: keep every lifecycle/Health week (production needs week 0)
 WRITE_GATE = os.environ.get("G2_L5_WRITE_GATE") == "1"  # K-20: Save only on an audited base (K-26 anchor)
 _SESSION_VERIFIED: set = set()  # (path, run, pointer, revision, root) written by this process past the gate
-CLOSING_POLICY = "g2.l5.closing.v1"
+CLOSING_POLICY = closing_rule.V1
 SEQ_NAMES = tuple(f"tour.{f}" for f in TOUR_SEQS) + ("cp.events", "lifecycle.states", "health.states")
 # Closed-only derived sequences (no live window): every Submission of a closed
 # Edition, in Edition order. Production birth replay, Turn Pro and the ranking
@@ -667,10 +667,10 @@ class L5Runtime(L2Runtime):
         self.shown_applications = None
         self._digests = {}
         comps = header["components"]
-        policy = k27.POLICY if "k27" in summary else CLOSING_POLICY
-        if summary.get("kind") != "g2.l5.summary.v1" or summary.get("closing_policy") != policy:
+        if (summary.get("kind") != "g2.l5.summary.v1"
+                or summary.get("closing_policy") != closing_rule.policy_of(summary)):
             raise G2IntegrityError("Closed-history summary has a foreign identity")
-        if policy == k27.POLICY and not self.k27_enabled:
+        if "k27" in summary and not self.k27_enabled:
             raise G2Unsupported("This K-27 revision requires G2_K27=1")
         self.summary = summary
         self.cp_hash = CheckpointHash.from_json(summary["cp_hash"], self._event_text)
@@ -736,6 +736,7 @@ class L5Runtime(L2Runtime):
         self._draft_life, self._draft_health = [], []
         self.cp = self.saved = cp
         self.state = self.signed = state
+        closing_rule.check_window(self, cp.events)
         if "k27" in summary:
             k27.check_head(self)
         elif self.k27_enabled and any(self.closed[k].base for k in (k27.LIFE, k27.HEALTH)):
@@ -2063,7 +2064,7 @@ class L5Runtime(L2Runtime):
                 for a in event.authorities:
                     ew = edition_first_week.get(a.edition.edition_id, pulled)
                     pulled = min(pulled, ew)
-            if pulled == first_week:
+            if pulled == first_week or closing_rule.is_tight(self.summary):
                 break
             first_week = pulled
 
@@ -2226,8 +2227,7 @@ class L5Runtime(L2Runtime):
         for name, text in self.comp_texts.items():
             components[name] = self.sink.put_blob(text)
         index_rows = self.summary.pop("_index", [])
-        policy = k27.POLICY if "k27" in self.summary else CLOSING_POLICY
-        summary = {**self.summary, "kind": "g2.l5.summary.v1", "closing_policy": policy,
+        summary = {**self.summary, "kind": "g2.l5.summary.v1", "closing_policy": closing_rule.policy_of(self.summary),
                    "cp_hash": self.cp_hash.to_json(),
                    "closed": {name: seq.to_json() for name, seq in self.closed.items()}}
         summary_digest = self.sink.put_blob(u_text(summary))
@@ -3064,7 +3064,7 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
     pointer and transaction untouched. The caller owns header and publication.
     """
     state, cp = src.state, src.cp.model_copy(update={"events": tuple(src.cp.events)})
-    rt.summary = {"ranking_results": [], "facts": facts}
+    rt.summary = {"ranking_results": [], "facts": facts, **closing_rule.chosen()}
     rt.closed = {name: ClosedSeq(name) for name in SEQ_NAMES + CLOSED_ONLY}
     rt._closed_subs = None
     life = tuple(src.lifecycle[k] for k in sorted(src.lifecycle))
@@ -3108,7 +3108,7 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
     for name, text in rt.comp_texts.items():
         components[name] = rt.sink.put_blob(text)
     index_rows = rt.summary.pop("_index", [])
-    summary = {**rt.summary, "kind": "g2.l5.summary.v1", "closing_policy": CLOSING_POLICY,
+    summary = {**rt.summary, "kind": "g2.l5.summary.v1", "closing_policy": closing_rule.policy_of(rt.summary),
                "cp_hash": rt.cp_hash.to_json(),
                "closed": {name: seq.to_json() for name, seq in rt.closed.items()}}
     return _StartingFrame(top, components, rt.sink.put_blob(u_text(summary)),

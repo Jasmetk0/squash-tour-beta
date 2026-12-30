@@ -1044,8 +1044,16 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
         return (
             self.competition_root.tournaments
             + tuple(e for e in self.events if isinstance(e, CalendarFollowupKnockout))
-            + completed_tournaments(self.events)
+            + self._window_tournaments()
         )
+
+    def _window_tournaments(self):
+        split = split_editions(self.events)
+        if not split:
+            return completed_tournaments(self.events)
+        # Closed Editions whose first slots are archived, see experiment_gen2.closing_rule.
+        whole = {a.edition.edition_id for e in self.events if isinstance(e, GlobalSlot) for a in e.authorities} - split
+        return completed_tournaments(self.events, edition_ids=whole)
 
     def tournaments_for(self, edition_ids):
         selected = frozenset(edition_ids)
@@ -1203,6 +1211,19 @@ def _canonical_slot_result(authority, relevant, owner):
         "canonical_slot_result", (authority, *relevant),
         lambda: completed_canonical_result(authority, relevant, owner=owner),
         key=(owner,),
+    )
+
+
+def split_editions(events):
+    """Cross-week Editions whose schedule begins before the week these events begin with."""
+    from beta_engine.domain.tournaments.native_cross_week import is_cross_week
+
+    if not events or not isinstance(events[0], CalendarNativeSportingWeek):
+        return frozenset()
+    start = events[0].advance.target_week.ordinal
+    return frozenset(
+        a.edition.edition_id for e in events if isinstance(e, GlobalSlot) for a in e.authorities
+        if is_cross_week(a) and a.canonical_binding.schedule.qualification[0].week.ordinal < start
     )
 
 

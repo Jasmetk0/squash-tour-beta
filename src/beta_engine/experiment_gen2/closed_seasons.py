@@ -33,6 +33,7 @@ from beta_engine.experiment_gen2.edition_inspection import (
     _read,
     _row,
     _scan,
+    archived_only,
     sporting_scope,
 )
 from beta_engine.experiment_gen2.history_lookup import read_all, without_other_matches
@@ -171,6 +172,7 @@ def _window_rows(runtime, ids):
     projection = _Projection(runtime, ids)
     with global_replay_projection_scope():
         projection.add(runtime.cp.tournaments, runtime.cp.events)
+    projection.join_split()
     return projection.rows
 
 
@@ -178,7 +180,7 @@ def _project(runtime, ids, events):
     """Strict evidence of exactly these closed Editions, in their given order."""
     if not ids:
         return {}
-    rows = _selected_rows(runtime, ids, events)
+    rows = _selected_rows(runtime, archived_only(runtime, ids), events)
     missing = _absent(ids, rows)
     if missing:
         # A closed Edition can keep its matches in the active window, as long

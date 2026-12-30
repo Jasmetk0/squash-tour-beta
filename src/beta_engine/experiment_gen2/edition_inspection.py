@@ -31,6 +31,7 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
     GlobalSlot,
     completed_tournaments,
     global_replay_projection_scope,
+    split_editions,
 )
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
 from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs
@@ -200,14 +201,40 @@ class _Projection:
         evidence, results = project_edition(authority, event, slots)
         self.rows[eid] = _row(evidence, results)
 
+    def join_split(self):
+        """Closed Editions with their first slots in the archive and their last ones in the window."""
+        ids = {eid for eid in split_editions(self.runtime.cp.events) if eid in self.ids and eid not in self.rows}
+        if not ids:
+            return
+        from beta_engine.experiment_gen2.inspection_workers import _keyed_segments
+
+        events = _directory(self.runtime, "cp.events")
+        for eid in sorted(ids):
+            mark = f"match:{eid}:"
+            with sporting_scope(self.runtime), _closed_week(), active_writer(
+                    configured_writer(self.runtime.sink.store)):
+                archived = (_event(self.runtime, digest) for _, values, keys in _keyed_segments(self.runtime, events)
+                            if any(key.startswith(mark) for key in keys) for digest in values)
+                slots = [e for e in (*archived, *self.runtime.cp.events) if isinstance(e, GlobalSlot)
+                         and any(a.edition.edition_id == eid for a in e.authorities)]
+                self.add(completed_tournaments(slots, edition_ids=(eid,)), slots)
+
     def finish(self):
         # The last open Edition may keep already confirmed matches in the active window.
         if len(self.rows) != len(self.ids):
             with global_replay_projection_scope():
                 self.add(self.runtime.cp.tournaments, self.runtime.cp.events)
+        if len(self.rows) != len(self.ids):
+            self.join_split()
         if self.rows.keys() != self.ids.keys():
             raise G2IntegrityError("Closed Edition has no authenticated terminal evidence")
         return {eid: self.rows[eid] for eid in self.ids}
+
+
+def archived_only(runtime, ids):
+    """Without the Editions which are not complete in the archive."""
+    split = split_editions(runtime.cp.events)
+    return {eid: digest for eid, digest in ids.items() if eid not in split} if split else ids
 
 
 def sporting_stream(runtime):
@@ -314,12 +341,13 @@ def _project_tail(runtime, authorities, events):
     from beta_engine.experiment_gen2.inspection_workers import parallel_rows
 
     ids = _identities(runtime, authorities)
-    projection = _Projection(runtime, ids)
-    rows = parallel_rows(runtime, ids, events)
+    projection = _Projection(runtime, archived_only(runtime, ids))  # the others join in finish()
+    rows = parallel_rows(runtime, projection.ids, events)
     if rows is None:
         _scan(projection, events)
     else:
         projection.rows = rows
+    projection.ids = ids
     return projection.finish()
 
 

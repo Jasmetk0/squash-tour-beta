@@ -243,7 +243,7 @@ def replay_range(store, run_id, sporting, pointer, chain, first, last, *, progre
     base, or another call ends exactly there. Only Restore targets on the
     authenticated prefix preceding a resumed anchor may appear in prior.
     """
-    from beta_engine.experiment_gen2 import k27, native_finals_admission
+    from beta_engine.experiment_gen2 import closing_rule, k27, native_finals_admission
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
     rt = L5Runtime(store, run_id, sporting, pointer=pointer)
@@ -272,7 +272,7 @@ def replay_range(store, run_id, sporting, pointer, chain, first, last, *, progre
             # A run can opt in after prior L5 weeks. Select only the requested
             # policy. replay_check still re-derives and compares every byte.
             policy = store.get_json(header["summary"])["closing_policy"]
-            rt._activate_k27 = policy == k27.POLICY
+            rt._activate_k27 = policy in closing_rule.K27_POLICIES
             if "k27" in rt.summary and not rt._activate_k27:
                 raise G2IntegrityError("K-27 downgrade without Restore")
         for digest in header["steps"]:

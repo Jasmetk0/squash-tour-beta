@@ -7,12 +7,11 @@ from beta_engine.application.calendar_tour_season_summary import (
     completed_season_indices,
 )
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourTransition
-from beta_engine.experiment_gen2 import k27
+from beta_engine.experiment_gen2 import closing_rule
 from beta_engine.experiment_gen2.l2 import TOUR_KEY
 from beta_engine.experiment_gen2.l5store import ClosedSeq, digest_text, u_text
 from beta_engine.experiment_gen2.ledger import GENESIS, G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import (
-    CLOSING_POLICY,
     FP_DOMAIN,
     L5Runtime,
     acc_fold,
@@ -30,8 +29,7 @@ def _saved_directory(runtime):
     ):
         raise G2IntegrityError("Foreign Saved season history")
     summary = store.get_json(header["summary"])
-    policy = k27.POLICY if "k27" in summary else CLOSING_POLICY
-    if summary["kind"] != "g2.l5.summary.v1" or summary["closing_policy"] != policy:
+    if summary["kind"] != "g2.l5.summary.v1" or summary["closing_policy"] != closing_rule.policy_of(summary):
         raise G2IntegrityError("Foreign Saved summary")
     tour = store.get_json(header["components"][TOUR_KEY])
     frame = tour["frame"]

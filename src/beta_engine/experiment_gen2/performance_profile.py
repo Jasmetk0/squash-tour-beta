@@ -84,6 +84,7 @@ SWITCHES = {PREFIX + name: switch for name, switch in {
     "VERIFIED_HEADS_KEY": _SETTING,
     "CLOSING_FACTS": Switch(("0", "1")),  # measured in issue 2480, not decided yet
     "WINDOW_READERS": Switch(("0", "1")),  # likewise
+    "CLOSING": Switch(("v1", "v2")),  # read only when a career is created, see closing_rule.py
     "INSPECTION_FINE_PARTS": Switch(("0", "1")),
     "REPLAY_READ_REUSE": Switch(_CHECKED),
     "READ_V2": Switch(("0", "1")),

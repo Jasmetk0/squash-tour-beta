@@ -14,6 +14,7 @@ import multiprocessing
 import os
 import logging
 
+from beta_engine.experiment_gen2 import closing_rule
 from beta_engine.experiment_gen2.finals_ahead import give_way
 from beta_engine.experiment_gen2.inspection_budget import (
     STALL_SECONDS,
@@ -123,7 +124,7 @@ def _keyed_segments(runtime, events):
         offset += len(values)
     if offset != len(events):
         raise G2IntegrityError("Inspection segments do not cover the closed prefix")
-    return parts
+    return closing_rule.chains(parts)  # each can be read without its neighbours
 
 
 def _segments(runtime, events):

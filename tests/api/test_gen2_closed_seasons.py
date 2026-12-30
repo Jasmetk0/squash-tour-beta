@@ -455,7 +455,7 @@ def _runtime(segments, texts):
     closed = SimpleNamespace(
         base=len(events), segments=lambda _: list(rows), _check_segment=lambda _: None)
     sink = SimpleNamespace(get_json=rows.__getitem__, get_blob=texts.__getitem__, pending={})
-    return SimpleNamespace(closed={"cp.events": closed}, sink=sink), events
+    return SimpleNamespace(closed={"cp.events": closed}, sink=sink, cp=SimpleNamespace(events=())), events
 
 
 @pytest.mark.pr_critical

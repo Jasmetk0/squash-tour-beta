@@ -122,6 +122,14 @@ class _MemberWindowHashStream(io.RawIOBase):
             fail("storage_unavailable", "Incomplete portable archive write")
         self._hasher.update(part)
 
+    def _abort_window(self) -> None:
+        # ZipFile.close writes the directory even when a member exceeds the
+        # budget. Give it a fresh window so it cannot copy a rejected body.
+        self._write_failed = True
+        self._base_offset = self._pos
+        self._buf = bytearray()
+        self._tail = b""
+
     def commit_window(self) -> None:
         self._check_access()
         if self._write_failed:
@@ -131,6 +139,7 @@ class _MemberWindowHashStream(io.RawIOBase):
             return
         # Include the central directory committed by finalize(), not just payloads.
         if self._base_offset + size > DEFAULT_MAX_ARCHIVE_BYTES:
+            self._abort_window()
             fail("archive_too_large", "Archive exceeds supported size budget")
         if self._sink is None:
             self._hasher.update(self._buf)
@@ -149,12 +158,7 @@ class _MemberWindowHashStream(io.RawIOBase):
                 if self._tail:
                     self._write_and_hash(self._tail)
             except BaseException:
-                # ZipFile.close still writes the directory while unwinding.
-                # Let it use a fresh window at the same logical position without
-                # copying the failed payload or hiding the original exception.
-                self._base_offset = self._pos
-                self._buf = bytearray()
-                self._tail = b""
+                self._abort_window()
                 raise
             finally:
                 self._in_sink = False
@@ -347,6 +351,7 @@ def stream_archive_with_digest(
                     progress=progress,
                     cancel_check=cancel_check,
                 )
+                check_cancelled(cancel_check)
                 manifest = _build_manifest(snapshot, entries, blob_entries)
                 write_zip_member(
                     zf,
@@ -358,7 +363,9 @@ def stream_archive_with_digest(
         finally:
             if store.db.in_transaction:
                 store.db.execute("ROLLBACK")
+    check_cancelled(cancel_check)
     size, archive_digest = window.finalize()
+    check_cancelled(cancel_check)
     return manifest, size, archive_digest
 
 

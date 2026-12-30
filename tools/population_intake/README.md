@@ -30,6 +30,22 @@ exceed the reviewed annual maximum, stdout contains only completed seasons,
 unmodelled season. Exit 2 flags that incomplete result. Invalid inputs also exit
 2 with a diagnostic. Check status and the return code before comparing horizons.
 
+## Offline chart
+
+Open the generated HTML in a browser to explore one experiment in Czech.
+Change the selected season with the slider or arrow keys. The metric selector
+switches between active population, arrivals and retirements. The report
+includes the original data and runs entirely locally without a service.
+
+```bash
+python -m tools.population_intake.report < /tmp/study.json > /tmp/study.html
+```
+
+A World must supply a native player identity configuration. The original
+`real_world` package lacks it. Use a configured World such as
+`official_fax_world`, `atp_earth` or `fifa_earth`. These exercises test
+demographic portability, independent of any event or competition rules.
+
 ## Reading the results
 
 * `initial` is the generated pre-intake pool. The preview uses the native pool

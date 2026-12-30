@@ -132,3 +132,20 @@ def test_unknown_region_is_not_a_shortage():
         project(RunCalendar(4, 3, 2030, 2), _request(), demands=[
             Demand(season_index=0, week=1, tournament="Cup", category="Example", places=1, region="typo")
         ])
+
+
+def test_offline_report_keeps_data_inert_and_preserves_large_seed():
+    from tools.population_intake.report import render
+
+    hostile = "</script><script>unexpected()</script>"
+    seed = 2**63 - 1
+    data = {"schema": "population_intake.study.v1", "generation": {"seed": seed}, "label": hostile}
+    html = render(data)
+    assert hostile not in html
+    assert "default-src 'none'" in html
+    payload = json.loads(html.split('id="study">')[1].split("</script>")[0])
+    assert payload["label"] == hostile
+    assert payload["generation"]["seed"] == str(seed)
+    assert data["generation"]["seed"] == seed
+    with pytest.raises(ValueError):
+        render({"schema": "other"})

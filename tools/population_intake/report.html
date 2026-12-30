@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Vývoj populace · Squash Engine</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px;max-width:1070px;background:#f4f4ee;color:#192f31;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.row,.grid,.numbers{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #c2ccbf;padding:0 0 16px}
+strong,h1,h2,p{margin:0}
+h1{font-size:clamp(1.6rem,4vw,2.4rem);letter-spacing:-.04em;margin-top:18px}
+h2{font-size:1.04rem;margin-bottom:8px}
+small,.note,#facts{color:#485e5c;font-size:.88rem}
+article{background:white;border:1px solid #d5dad1;border-radius:12px;padding:20px;margin-top:16px}
+.grid{align-items:stretch}
+.grid article{flex:1 1 320px;min-width:0}
+.numbers{margin:18px 0}
+.numbers div{flex:1 1 130px;border-left:3px solid #217c68;padding-left:14px}
+b{display:block;font-size:1.7rem}
+select{font:inherit;background:white;color:inherit;padding:5px;border:1px solid #84968d;border-radius:5px}
+input{width:100%;accent-color:#196655;margin:10px 0}
+svg{display:block;width:100%;height:205px;overflow:visible}
+.bar{display:grid;grid-template-columns:65px 1fr 72px;gap:12px;align-items:center;font-size:.86rem}
+.bar span:last-child{text-align:right}
+.track{background:#f2f4ef;border-radius:2px;overflow:hidden}
+.fill{background:#288676;height:10px}
+#warning{background:#ffebc4;color:#703713;border-radius:8px;padding:12px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{text-align:right;border-top:1px solid #d5dad1;padding:8px 4px;overflow-wrap:anywhere}
+th{overflow-wrap:normal}td:first-child,th:first-child{text-align:left}
+#events{overflow:auto}
+
+
+footer{padding:18px 0}
+@media(max-width:500px){body{padding:12px}article{padding:14px}.numbers div{flex-basis:100px}}
+</style>
+<header><strong>Squash Engine</strong><small>Demografický experiment · bez zápasů</small></header>
+<h1>Vývoj populace</h1>
+<p id="facts"></p>
+<p id="warning" hidden></p>
+<main hidden>
+<article>
+<div class="row"><strong id="year" aria-live="polite"></strong>
+<select id="series" aria-label="Ukazatel v grafu">
+<option value="active">Aktivní na konci sezony</option>
+<option value="admitted">Příchody za sezonu</option>
+<option value="retired">Ukončené kariéry za sezonu</option>
+</select></div>
+<div class="numbers">
+<div><small>Aktivní</small><b id="active"></b></div><div><small>Příchody</small><b id="admitted"></b></div>
+<div><small>Odchody</small><b id="retired"></b></div><div><small>Čistá změna</small><b id="net"></b></div>
+</div>
+<small id="high"></small>
+<svg viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Vývoj vybraného ukazatele v sezonách">
+<path d="M0 0H1000M0 100H1000M0 200H1000" stroke="#d7ddda" fill="none"/>
+<path id="area" fill="#e1f4ec"/>
+<polyline id="line" stroke="#166f5f" stroke-width="3" vector-effect="non-scaling-stroke" fill="none"/>
+<line id="mark" y1="0" y2="200" stroke="#bd5816" stroke-width="2" vector-effect="non-scaling-stroke"/>
+</svg>
+<small>0</small>
+<input type="range" min="1" value="1" id="season" aria-label="Sezona">
+<div class="row"><small>1. sezona</small><small id="last"></small></div>
+<p class="note" id="detail"></p>
+</article>
+<div class="grid">
+<article><h2>Věk na konci sezony</h2><div id="ages"></div></article>
+<article><h2>Regiony na konci sezony</h2><div id="regions"></div></article>
+</div>
+<article><h2>Kapacita souběžných turnajů</h2>
+<p class="note">Každá skupina se posuzuje samostatně. Řádek „Společně“ započte hráče v daném týdnu nejvýše jednou. Nulový schodek nezaručuje naplnění turnajů.</p>
+<div id="events"></div></article>
+</main>
+<footer class="note">Aktivní populace zahrnuje i hráče před Turn Pro. Výpočet nezohledňuje budoucí sportovní výsledky, zdravotní stav ani rozhodování o přihláškách. Neslouží jako akceptační simulace.</footer>
+<script type="application/json" id="study">{{study}}</script>
+<script>
+"use strict"
+const el = id => document.getElementById(id)
+const num = n => n.toLocaleString("cs-CZ")
+const report = JSON.parse(el("study").textContent)
+const {clock, generation, seasons} = report
+const setText = (id, value) => { el(id).textContent = value }
+function append(parent, tag, value, style = "") {
+  const node = document.createElement(tag)
+  node.className = style
+  node.textContent = value
+  parent.append(node)
+  return node
+}
+function bars(id, values) {
+  const root = el(id)
+  root.replaceChildren()
+  const max = Math.max(1, ...Object.values(values))
+  if (!Object.keys(values).length) append(root, "p", "Žádní aktivní hráči.")
+  for (const [label, count] of Object.entries(values)) {
+    const row = append(root, "div", "", "bar")
+    append(row, "span", label)
+    const track = append(row, "div", "", "track")
+    append(track, "div", "", "fill").style.width = 100 * count / max + "%"
+    append(row, "span", num(count))
+  }
+}
+function capacity(rows) {
+  const root = el("events")
+  root.replaceChildren()
+  if (!rows.length) return append(root, "p", "Pro tuto sezonu nebyly zadány turnaje.")
+  const table = append(root, "table", "")
+  const header = table.insertRow()
+  for (const label of ["Týden a rozsah", "Míst", "Lze obsadit", "Chybí"]) append(header, "th", label)
+  function add(label, group) {
+    const tr = table.insertRow()
+    for (const value of [label, num(group.places), num(group.fillable), num(group.shortfall)]) append(tr, "td", value)
+  }
+  for (const item of rows) {
+    for (const event of item.events) add("W" + item.week + " · " + event.tournament, event)
+    for (const group of item.categories) add("W" + item.week + " · Kategorie " + group.category, group)
+    add("W" + item.week + " · Společně", item.joint)
+  }
+}
+function draw() {
+  const i = Number(el("season").value) - 1
+  const s = seasons[i]
+  setText("year", (i + 1) + ". sezona · začátek v roce " + s.start_year)
+  for (const key of ["active", "admitted", "retired"]) setText(key, num(s[key]))
+  setText("net", num(s.active - s.before))
+  const series = seasons.map(row => row[el("series").value])
+  const max = Math.max(1, ...series)
+  setText("high", num(max))
+  const x = j => seasons.length === 1 ? 500 : 1000 * j / (seasons.length - 1)
+  const points = series.map((value, j) => x(j) + "," + (200 - 200 * value / max))
+  if (seasons.length === 1) points.splice(0, 1, "0," + (200 - 200 * series[0] / max), "1000," + (200 - 200 * series[0] / max))
+  el("area").setAttribute("d", "M0 200 L" + points.join(" ") + " L1000 200Z")
+  el("line").setAttribute("points", points.join(" "))
+  for (const key of ["x1", "x2"]) el("mark").setAttribute(key, x(i))
+  setText("detail", "Plán " + num(s.planned) + " · vynecháno při otevření " + num(s.omitted_opening)
+    + " · příchody s odhadem populace země " + num(s.estimated_population_admissions))
+  bars("ages", s.by_age)
+  bars("regions", s.by_region)
+  capacity(s.capacity)
+}
+setText("facts", [generation.world_package_id, "W" + clock.weeks_per_year + "/O" + clock.season_start_year_week,
+  "počátek " + num(report.initial.active), report.target === null ? "bez zdroje" : "roční vstup " + num(report.target),
+  "seed " + generation.seed, report.skip_opening ? "historické vynechání W1" : report.weekly_rng].join(" · "))
+if (report.status !== "complete") {
+  el("warning").hidden = false
+  setText("warning", "Neúplný běh. Roční limit byl překročen v " + (report.first_unmodelled_season_index + 1)
+    + ". sezoně. Dokončeno " + seasons.length + " z " + clock.season_count + " sezon.")
+}
+if (seasons.length) {
+  document.querySelector("main").hidden = false
+  el("season").max = seasons.length
+  el("season").addEventListener("input", draw)
+  el("series").addEventListener("change", draw)
+  setText("last", seasons.length + ". sezona")
+  draw()
+}
+</script>
+</html>

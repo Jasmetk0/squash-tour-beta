@@ -38,6 +38,7 @@ def _case(monkeypatch, *, commitment=False):
     monkeypatch.setattr(portfolio, "_announced", lambda *_: True)
     runtime = SimpleNamespace(
         native_qmain=pilot, signed=SimpleNamespace(week=week, receipts=()), history_receipt=lookup,
+        history_receipt_row=lambda command: ("row", lookup(command)),
         iter_history_receipts=lambda ids: (SimpleNamespace(command_id=i, result=row.result)
                                            for i in ids if (row := lookup(i)) is not None))
     return runtime, specs, actual_fingerprint, stored, calls, hashes

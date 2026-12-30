@@ -104,6 +104,46 @@ def test_finished_editions_move_from_the_view_to_pages_without_losing_a_row(tmp_
         assert _read(child, restored)["total_count"] == 0
 
 
+@pytest.mark.parametrize("entry_result", (None, "entry_portfolio_result.v2"))
+def test_kept_saved_entries_equal_a_reading_of_every_page(tmp_path, monkeypatch, entry_result):
+    """The Saved parts of each page, with the switch that keeps them and without it."""
+    seen = {}
+    for name, flag in (("read", "0"), ("kept", "1")):
+        monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", flag)
+        (tmp_path / name).mkdir()
+        career = entry_career(tmp_path / name, entry_result=entry_result)
+        pages = seen[name] = []
+
+        def look(tour):
+            view = tour.view()
+            pages.append((view["saved"], view["state"]["week"], view["entry_portfolio"],
+                          view.get("entry_commitment_attention")))
+            return view
+
+        def step(tour, *args, **kwargs):
+            tour.step(*args, **kwargs)
+            look(tour)  # an unsaved step: still the Saved lists
+            tour.save()
+            return look(tour)
+
+        with career.serve() as tour:
+            for week in range(1, 9):
+                while entry := look(tour).get("pending_auto_entry"):
+                    step(tour, "resolve-live-entry", entry["command_id"], data=entry["data"])
+                last = step(tour, "transition", f"open-w{week + 1}")
+        with career.serve() as tour:  # the same page after a restart, then an older revision
+            look(tour)
+            tour.step("next-slot", "slot-1")
+            look(tour)
+            tour.save()
+            look(tour)
+            tour.restore(last["saved_head_revision_id"])
+            look(tour)
+    assert len(seen["read"]) > 40 and seen["kept"] == seen["read"]
+    lists = [page[2]["edition_lists"] for page in seen["read"]]
+    assert sum(a != b for a, b in zip(lists, lists[1:])) > 5
+
+
 def test_managed_origin_serves_entry_lists_with_its_position(tmp_path):
     with serve_managed(tmp_path / "owned") as (client, _, _):
         career = create(client, "Entry list pages", "synthetic-w52-entry-portfolio-v1", "entry-list-pages")

@@ -3,7 +3,7 @@
 from bisect import bisect_left
 from dataclasses import dataclass
 from functools import partial
-from typing import Literal
+from typing import Literal, NamedTuple
 
 from pydantic import Field, StrictInt, model_validator
 
@@ -661,35 +661,50 @@ def _draw_outcomes(rt, pilot, specs, fingerprint):
             for command, entry in _saved_entries(rt, pilot, commands, fingerprint)}
 
 
-def _shown_decision(rt, pilot, command, fingerprint):
-    """``(entry, parsed result)`` of the last Saved decision, decoded once while it stays the last.
+class _ShownApplication(NamedTuple):
+    """What the overview shows of one application."""
+
+    player_id: str
+    origin: str
+    status: str
+
+
+def _shown_applications(rt, pilot, command, fingerprint):
+    """``(saved slot, Edition ID -> applications)`` of the last Saved decision in the v1 format.
 
     Every Draw and week transition is followed by an overview that shows the
-    same decision again. Its row is found and authenticated each time; only the
-    same row digest spares the decode. The v1 result is not kept, it repeats
-    every application of the season.
+    same decision again. In v1 it repeats every application of the season (17 MB
+    of text and about 150 MiB of objects at the end of a FAX season). Only what
+    the overview shows is kept, for the exact row it came from: an archived row
+    is authenticated again each time, a row of the Saved window is the loaded
+    object itself.
     """
     from beta_engine.experiment_gen2 import closed_seasons
 
     signed = next((row for row in rt.signed.receipts if row.command_id == command), None)
-    known = getattr(rt, "shown_decision", None)
-    digest = rt.digest_of(signed) if known is not None and signed is not None else None
+    known = getattr(rt, "shown_applications", None)
     if known is not None and known[:2] == (command, fingerprint) and (
-            known[2] == digest if signed is not None else history_lookup.reread_receipt(rt, command, known[2])):
+            rt.digest_of(signed) == known[2] if signed is not None
+            else history_lookup.reread_receipt(rt, command, known[2])):
         return known[3:]
+    digest = None
     if signed is None:
         digest, signed = rt.history_receipt_row(command)
     entry = _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint)
-    parsed = entry_evidence.read_result(rt, entry)
-    if closed_seasons.enabled() and entry_evidence.result_format(rt) is not None:
-        rt.shown_decision = command, fingerprint, digest or rt.digest_of(signed), entry, parsed
-    return entry, parsed
+    lists = {}
+    for app in entry_evidence.read_result(rt, entry).applications:
+        lists.setdefault(app.edition_id, []).append(_ShownApplication(app.player_id, app.origin, app.status))
+    slot = [entry["week"], entry["ordinal"]]
+    if closed_seasons.enabled():
+        rt.shown_applications = command, fingerprint, digest or rt.digest_of(signed), slot, lists
+    return slot, lists
 
 
-def inspect_saved_entries(rt, *, include_applications, editions=None):
+def inspect_saved_entries(rt, *, include_applications, editions=None, public_only=False):
     """Verify the Draw of every shown Edition even when only publication labels are requested.
 
     ``editions`` limits the result to a subset of the owned Editions.
+    ``public_only`` may leave out the decision itself (``result`` and ``parsed``).
     """
     pilot = rt.native_qmain
     if not isinstance(pilot, EntryPortfolio):
@@ -705,11 +720,18 @@ def inspect_saved_entries(rt, *, include_applications, editions=None):
     fingerprint = pilot.fingerprint
     historical = verify_opening_notices(rt, pilot, fingerprint)
     command = _previous_command(pilot, (week.ordinal, pending))
-    last, parsed = _shown_decision(rt, pilot, command, fingerprint) if command is not None else (None, None)
     shown = pilot.editions if editions is None else editions
-    lists = (_applications_by_edition(rt, pilot, command, last, parsed, fingerprint, shown)
-             if include_applications and parsed else {})
-    if include_applications and last is None and (archived := _root_main(rt, pilot)):
+    last = parsed = slot = None
+    lists = {}
+    if command is not None and public_only and include_applications and entry_evidence.result_format(rt) is None:
+        slot, lists = _shown_applications(rt, pilot, command, fingerprint)
+    elif command is not None:
+        last = _entry(rt, pilot, command, portfolio_fingerprint=fingerprint)
+        parsed = entry_evidence.read_result(rt, last)
+        slot = [last["week"], last["ordinal"]]
+        if include_applications:
+            lists = _applications_by_edition(rt, pilot, command, last, parsed, fingerprint, shown)
+    if include_applications and command is None and (archived := _root_main(rt, pilot)):
         wanted = {spec.edition_id for spec in shown}
         for app in archived.applications():
             if app.edition_id in wanted:
@@ -726,7 +748,7 @@ def inspect_saved_entries(rt, *, include_applications, editions=None):
             "draw_outcome": outcomes.get(spec.edition_id),
         })
     return SavedEntryInspection(
-        public={"edition_lists": rows, "saved_slot": [last["week"], last["ordinal"]] if last else None},
+        public={"edition_lists": rows, "saved_slot": slot},
         portfolio_fingerprint=fingerprint, command=command, result=last, parsed=parsed, opening_ids=historical,
     )
 
@@ -874,7 +896,7 @@ def public_inspection(rt):
     if not isinstance(pilot, EntryPortfolio):
         return None
     past = {spec.edition_id for spec in past_editions(pilot, rt.signed.week.ordinal)}
-    result = inspect_saved_entries(rt, include_applications=True, editions=tuple(
+    result = inspect_saved_entries(rt, include_applications=True, public_only=True, editions=tuple(
         spec for spec in pilot.editions if spec.edition_id not in past))
     public = {**result.public, **({"past_editions": len(past)} if past else {})}
     rows = []

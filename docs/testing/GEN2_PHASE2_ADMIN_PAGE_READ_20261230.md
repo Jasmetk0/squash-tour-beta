@@ -41,8 +41,8 @@ limit applies only without `DRAW_PLAN_REUSE`.
   Edition and the limit, all included.
 - With `TERMINAL_DIGEST_REUSE=verify` or `CONTENT_GUARD=verify` and no compiled module the
   page now reports the same configuration error as the commands.
-- The first page after a week transition still reads the Saved entry lists again
-  (0.4-0.6 s, about once a week). Left as it is.
+- The first page after a week transition still read the Saved entry lists again
+  (0.4-0.6 s, about once a week). Solved later, see the last section.
 - Windows, a real browser and careers of several seasons were not measured.
 
 ## Past weeks are not read again after each step
@@ -70,3 +70,25 @@ An independent review showed one real error in the first version: a write of ano
 connection during the read was taken as already known. The source is now recorded before
 the read, and a test covers it. Corruption of the file that bypasses SQLite is noticed at
 the next opening, no longer at the next page after an append.
+
+## One reading of the Saved Entry lists
+
+Needs `HISTORY_ON_DEMAND`, which the profile `fast` contains. The page shows Entry lists
+that depend only on Saved data, but it read the last decision again after each week
+transition and each Draw: 7 to 17 MB of text during one FAX season.
+
+- An unsaved transition moves rows of the Saved window into the archive. That changed the
+  key of the kept lists although the Saved career was the same. The same Saved head is now
+  accepted as the same source. A write of another process still ends it.
+- After a Save the lists are built again. Player, origin and status of each application
+  are kept for the exact row they came from while it stays the last decision. An archived
+  row is authenticated again each time. The decision itself is not kept, its objects take
+  about 150 MiB at the end of the season. This applies to the first result format, which
+  repeats every application of the season. A first version that kept whole decisions only
+  for the second format saved nothing in the FAX career and was replaced.
+
+An independent review found no way to show wrong or unsaved data. The Saved lists can stay
+for the whole head because a transition is refused until every due decision is saved. The
+review found one test whose substitute runtime lacked the newly used method; corrected.
+`test_kept_saved_entries_equal_a_reading_of_every_page` compares every page of a real career
+with and without the kept lists, over nine weeks, a restart and a Restore.

@@ -1,4 +1,4 @@
-"""The last Saved Entry decision is decoded once, but found and authenticated for every overview."""
+"""The lists of the last Saved Entry decision are read once, but its row is found for every overview."""
 
 from types import SimpleNamespace
 
@@ -13,7 +13,7 @@ pytestmark = pytest.mark.pr_critical
 
 def _row(command, content="a"):
     return SimpleNamespace(command_id=command, content=content,
-                           result={"entry": {"portfolio": "package", "content": content}})
+                           result={"entry": {"portfolio": "package", "week": 3, "ordinal": 1, "content": content}})
 
 
 class _Runtime:
@@ -22,7 +22,7 @@ class _Runtime:
     def __init__(self, window=(), archive=()):
         self.signed = SimpleNamespace(receipts=tuple(window))
         self.archive = {row.command_id: row for row in archive}
-        self.world = SimpleNamespace(entry_result_format="v2")
+        self.world = SimpleNamespace(entry_result_format=None)
 
     def digest_of(self, row):
         return "digest:" + row.content
@@ -39,7 +39,8 @@ def decoded(monkeypatch):
 
     def read_result(rt, entry):
         decoded.append(entry["content"])
-        return object()
+        return SimpleNamespace(applications=[SimpleNamespace(
+            edition_id="edition", player_id=entry["content"], origin="main", status="entered", hidden="private")])
 
     def reread(rt, command, digest):
         row = rt.archive.get(command)
@@ -51,7 +52,7 @@ def decoded(monkeypatch):
 
 
 def _show(rt, command="decide", fingerprint="package"):
-    return portfolio._shown_decision(rt, SimpleNamespace(fingerprint="package"), command, fingerprint)
+    return portfolio._shown_applications(rt, SimpleNamespace(fingerprint="package"), command, fingerprint)
 
 
 def test_the_same_decision_is_decoded_once_also_after_it_moves_to_the_archive(decoded):
@@ -72,11 +73,12 @@ def test_another_content_command_or_missing_row_is_never_answered_from_the_kept_
     first = _show(rt)
     assert _show(rt, "later")[1] is not first[1]
     _show(rt)
+    assert first == ([3, 1], {"edition": [("a", "main", "entered")]})
     changed = _Runtime(**runtime(_row("decide", "c")))
-    changed.shown_decision = rt.shown_decision
-    assert _show(changed)[0]["content"] == "c"
+    changed.shown_applications = rt.shown_applications
+    assert _show(changed)[1]["edition"][0].player_id == "c"
     missing = _Runtime()
-    missing.shown_decision = rt.shown_decision
+    missing.shown_applications = rt.shown_applications
     with pytest.raises(G2IntegrityError):
         _show(missing)
     assert decoded == ["a", "b", "a", "c"]
@@ -89,12 +91,9 @@ def test_a_decision_of_another_package_is_refused(decoded):
         _show(rt, fingerprint="other")
 
 
-@pytest.mark.parametrize("case", ("switched off", "first result format"))
-def test_nothing_is_kept_without_the_switch_or_for_the_long_first_format(decoded, monkeypatch, case):
+def test_nothing_is_kept_without_the_switch(decoded, monkeypatch):
     rt = _Runtime(window=[_row("decide")])
-    if case == "switched off":
-        monkeypatch.delenv(closed_seasons.FLAG)
-    else:
-        rt.world.entry_result_format = None
-    _show(rt), _show(rt)
-    assert decoded == ["a", "a"] and getattr(rt, "shown_decision", None) is None
+    monkeypatch.delenv(closed_seasons.FLAG)
+    _show(rt)
+    _show(rt)
+    assert decoded == ["a", "a"] and getattr(rt, "shown_applications", None) is None

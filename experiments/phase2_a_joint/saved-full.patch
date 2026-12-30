@@ -1,20 +1,34 @@
 diff --git a/tests/api/test_gen2_managed_saved_seats.py b/tests/api/test_gen2_managed_saved_seats.py
-index 2f84b20ff87bd4088a692b3704d66f848f8674c4..defa18aef9d923112c7d55d8c6a9d9f32849e88f 100644
+index 2f84b20ff87bd4088a692b3704d66f848f8674c4..5c171a102d74aba10a98347194307e44fa76906d 100644
 --- a/tests/api/test_gen2_managed_saved_seats.py
 +++ b/tests/api/test_gen2_managed_saved_seats.py
-@@ -12,4 +12,5 @@ from tests.api import test_gen2_saved_template_seats as seats
+@@ -7,10 +7,13 @@ from urllib.parse import urlencode
+ from beta_engine.experiment_gen2 import saved_reader
+ from beta_engine.experiment_gen2.l5store import L5Store
+ from beta_engine.experiment_gen2.portable import standalone
+-from beta_engine.experiment_gen2.portable.runtime_env import configured_l5_verification_env
++from beta_engine.experiment_gen2.portable.runtime_env import (
++    configured_l5_verification_env,
++)
+ from tests.api import test_gen2_saved_template_seats as seats
  from tests.api.test_gen2_ordinary_template_finals import _advance_to_feeder_draw
  from tests.api.test_gen2_ordinary_template_package import EVENT, _create, _draw, _play
 +from tests.support.gen2_http import call as native_call
  from tests.support.gen2_managed import call, route, serve_managed
  from tests.support.gen2_portable_support import upload_archive_http
-@@ -46,4 +47,15 @@ def _finish_and_export(career, before, qualifying, schedule):
+
+@@ -45,6 +48,21 @@ def _finish_and_export(career, before, qualifying, schedule):
+         confirmed = tour.save()
          tour.step("transition", "publish")
          published = tour.save()
 +        if EVENT not in published["edition_evidence"]:
-+            assert "deferred_history" in published
++            deferred = published["deferred_history"]
++            assert deferred["schema_version"] == "gen2_deferred_history.v2" and deferred["complete"] is False
++            (listed,) = [row for season in deferred["seasons"] for row in season["editions"]
++                         if row["edition_id"] == EVENT]
 +            query = urlencode({"edition_id": EVENT})
 +            detail = native_call("GET", f"{tour.url}/closed-history?{query}", 200)
++            assert detail["schema_version"] == "gen2_closed_history.v1" and detail["editions"] == [listed]
 +            for key in ("run_id", "branch_id", "saved_head_revision_id", "draft_version",
 +                        "checkpoint_fingerprint", "tour_fingerprint"):
 +                assert detail[key] == published[key]
@@ -24,3 +38,4 @@ index 2f84b20ff87bd4088a692b3704d66f848f8674c4..defa18aef9d923112c7d55d8c6a9d9f3
 +            }}
 
      seats._check_played(main, published, repair, seats.FINALS_FEEDER)
+     seats._check_effective_field(saved, published)

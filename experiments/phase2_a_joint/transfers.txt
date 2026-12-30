@@ -1,0 +1,33 @@
+created old a73610ab20330d59591a9d7f3a4646eed3c341d07aeae7123a592ab6af9b6156 {'opening': '30f996b902dc93e8a7a01f9c2b639614f5f013f95c4fd08e70380e0d47187380', 'full': '4954e2378fcf0a941e8f9a71263858ceaab09ea4bc9971b74d437292829e2025', 'custom': '37d6b8c1708efd38dad90fb93c8996ced191ed9f4d4c81f1e0eebb4ac879c7d3', 'compact': '4f8dd946fa9f964888c81a051f4d061903ba026889290cfad5c635cf63c01783'}
+created new 112865dfd343195aee9f5497549a3148aa8915468745bcbd38f76fa20ca4b535 {'opening': '729a81cc680dd13e35df33a0749bb3ee950ede5d040b74e2ce800ea44951971a', 'full': '51bf1418afc565d7439bb0b9e1f1f6262684c9fc5addfe50cd10e2af5a4f7713', 'custom': 'beef73ed4d51bd167e2bbedeb95cb4480eb86265c07570cf00e45d15487ff187', 'compact': '0d934ff263ab252122d02e57422f9567002765c696640435608d5154bc04c8f9'}
+52-logical-week.v2 unchanged Full + Replay ddb2282cf7856207181384f9e67b5aad489b25e79c7dfcd14e82fa3131106bb0 7f125783670d8caca7dd68bee3f34f04a1facce4c72a46d5c609f35e12e9b806
+52-sport-rng.v3 unchanged Full + Replay 70b0325be31ce9e712964acc7d508d5f12cb68a9b8e08f3d66c94d3b6658b30d f05101189f4c2c8ea57ee68e3baeb0246acc37540e639dd7a7202450a4bfc2e9
+61-logical-week.v2 unchanged Full + Replay 74e12e4bc26e4656cbde8339dde78e7028b2a3c9280aa6f4d4941e3f6062a30a 0c41dc202f1209ad84cbcb7a25acf6a8c592d8dc5a3dc86b673944a7e3183023
+61-sport-rng.v3 unchanged Full + Replay cc034147c6a6f3d3a219e997f7cf6a7b7c95ebbc5c4779f6ff22ad4baffa12c3 21d1fc5be9cfb503f682f30ca8f77b965e494176300c09e21a77eb5cbd7824c9
+opening validate refused ['calendar_state.v5', 'birth_event']
+opening import refused ['calendar_state.v5', 'birth_event']
+full validate refused ['opening_intake']
+full import refused ['opening_intake']
+custom validate refused ['opening_intake']
+custom import refused ['opening_intake']
+compact validate refused ['opening_intake']
+compact import refused ['opening_intake']
+Saved reader 0, profile off, canonical off
+old opening verified 1 pointers 1 revisions
+old full verified 2 pointers 6 revisions
+old custom verified 2 pointers 5 revisions
+old compact verified 1 pointers 1 revisions
+new opening verified 1 pointers 1 revisions
+new full verified 2 pointers 6 revisions
+new custom verified 2 pointers 5 revisions
+new compact verified 1 pointers 1 revisions
+Local build _g2_canonical.cpython-312-x86_64-linux-gnu.so 252935509c96f16feae3a854d31f87a73426cefdf6fa06649c5a831c2acc7e8d
+Saved reader 1, profile fast, canonical verify
+old opening verified 1 pointers 1 revisions
+old full verified 2 pointers 6 revisions
+old custom verified 2 pointers 5 revisions
+old compact verified 1 pointers 1 revisions
+new opening verified 1 pointers 1 revisions
+new full verified 2 pointers 6 revisions
+new custom verified 2 pointers 5 revisions
+new compact verified 1 pointers 1 revisions

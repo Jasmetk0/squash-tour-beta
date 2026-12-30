@@ -16,15 +16,17 @@ echo "Private outputs: $work"
 export PYTHONHASHSEED=0 SQUASH_COMPILED_CANONICAL=off BETA_ENGINE_MATCH_WORKERS=0
 # The new test helper is also the driver for the old engine. Only one src is on the path.
 run() {
-    local engine=$1
-    shift
-    (cd "$engine" && PYTHONPATH="$engine/src:$new" python "$lab/transfer.py" "$@")
+    local engine=$1 script=$2
+    shift 2
+    (cd "$engine" && PYTHONPATH="$engine/src:$new" python "$lab/$script.py" "$@")
 }
 export SQUASH_GEN2_NATIVE=0 SQUASH_GEN2_PROFILE=off SQUASH_GEN2_CPP_CANONICAL=off
-run "$old" produce "$work/legacy" old
-run "$new" produce "$work/current" new
+run "$old" transfer produce "$work/legacy" old
+run "$new" transfer produce "$work/current" new
+run "$new" control create "$work/no-target"
 export PYTHONHASHSEED=13
-run "$old" reject "$work/current" "$work/rejected"
+run "$old" control consume "$work/no-target"
+run "$old" transfer reject "$work/current" "$work/rejected"
 for reader in 0 1; do
     export SQUASH_GEN2_SAVED_READER=$reader
     if [[ $reader == 1 ]]; then
@@ -34,6 +36,6 @@ for reader in 0 1; do
     fi
     echo "Saved reader $reader, profile $SQUASH_GEN2_PROFILE, canonical $SQUASH_GEN2_CPP_CANONICAL"
     for input in legacy current; do
-        run "$new" consume "$work/$input" "$work/$input-$reader"
+        run "$new" transfer consume "$work/$input" "$work/$input-$reader"
     done
 done

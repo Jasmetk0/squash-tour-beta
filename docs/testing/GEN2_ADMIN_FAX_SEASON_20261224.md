@@ -168,4 +168,4 @@ python -m tools.desktop.acceptance_gen2 --help
 
 The Windows workflow `windows-preview.yml` runs the packaged check on each change of
 its paths. Its manual input `gen2_full_season` plays the complete season,
-`gen2_history_on_demand` and `gen2_fast_profile` choose the switches.
+`gen2_history_on_demand` and `gen2_fast_profile` choose the switches (replaced by `gen2_profile` in #2450).

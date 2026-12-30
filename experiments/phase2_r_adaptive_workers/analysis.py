@@ -189,16 +189,39 @@ def _collect(rows):
         if row["status"] != "PASS":
             failures.append({k: row[k] for k in (*KEY, "status")})
             continue
+        if row.get("schema") == "r.v1":
+            if row["reason"] != "exit" or row["code"] != 0:
+                raise ValueError("unsuccessful process")
+            if (
+                sum(s["size"] for s in row["slots"]) != row["matches"]
+                or sum(s["accepted"] for s in row["slots"]) != row["accepted"]
+            ):
+                raise ValueError("inconsistent slot totals")
+            if row["mode"] == "serial" and (row["accepted"] or row["spawned"]):
+                raise ValueError("workers in serial")
         design = tuple(
             row.get(k)
-            for k in ("schema", "head", "base", "sources", "verify", "native_sha256")
+            for k in (
+                "schema",
+                "head",
+                "base",
+                "sources",
+                "verify",
+                "native_sha256",
+                "os",
+                "cpu",
+                "logical_cpus",
+                "python",
+                "queue",
+                "costs",
+            )
         ) + (row["metrics"].get("interval_ms"),)
         if designs.setdefault(row["backend"], design) != design:
             raise ValueError("mixed revisions, instrumentation, verification or binary")
         signature = row["signature"]
         if not isinstance(signature, str) or not signature:
             raise ValueError("missing sporting signature")
-        key = (row["case"], row["backend"], row["seed"])
+        key = (row["case"], row["seed"])
         sport = (signature, row["matches"])
         if signatures.setdefault(key, sport) != sport:
             raise ValueError("sporting mismatch within a case, backend and seed")

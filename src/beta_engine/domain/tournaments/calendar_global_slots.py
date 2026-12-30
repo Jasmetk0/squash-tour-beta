@@ -791,7 +791,8 @@ class GlobalSlot(FrozenInput):
         }
         # The same canonical hash; the roster array is composed from each
         # record's encoding shared by value within the replay scope.
-        players = records_array_bytes(self.players)
+        written = _roster_texts(self.players)
+        players = records_array_bytes(self.players) if written is None else b"[" + b",".join(written) + b"]"
         if players is None:
             body["players"] = [p.model_dump(mode="json") for p in self.players]
             result = canonical_hash(body)
@@ -1506,6 +1507,13 @@ def _freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
     return _validated_slot(initial.model_copy(update={"scheduled": scheduled}))
 
 
+def _roster_texts(players):
+    """``written_records``, read once in one step for this exact tuple: a slot is frozen, checked and played there."""
+    from beta_engine.domain.replay_scope import identity_values
+
+    return identity_values("slot_roster_texts", (players,), lambda: written_records(players))
+
+
 def _validated_slot(value):
     """The strict JSON decoding of ``value``, which decodes only the records that are new.
 
@@ -1518,7 +1526,7 @@ def _validated_slot(value):
     from beta_engine.domain.tournaments.inspection_inputs import active_draw_plans
 
     memo = active_draw_plans()
-    texts = written_records(value.players) if memo is not None else None
+    texts = _roster_texts(value.players) if memo is not None else None
     if texts is None:
         return _validated_slot_json(value.model_dump_json())
     known = memo.roster(len(texts), written_records)
@@ -1533,7 +1541,7 @@ def _validated_slot(value):
             return _validated_slot_json(value.model_dump_json())
         if memo.verify and slot != GlobalSlot.model_validate_json(value.model_dump_json()):
             raise ValueError("Remembered slot records differ from their complete decoding")
-    if written_records(slot.players) != texts:
+    if _roster_texts(slot.players) != texts:
         raise ValueError("Decoded slot records differ from their frozen source")
     memo.remember_roster(texts, slot.players)
     return slot

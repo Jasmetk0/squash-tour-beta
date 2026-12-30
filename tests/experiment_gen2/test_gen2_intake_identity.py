@@ -97,3 +97,29 @@ def test_updated_catalogue_proof_does_not_authorize_another_plan(prepared, chang
                          health=opening.health)
     with selected(world_stream(world)), pytest.raises(G2IntegrityError):
         native_cohorts.verify(rt, _packages(opening), updated, 10)
+
+
+def test_sporting_package_changes_neither_the_pool_nor_the_intake_draw():
+    import json
+
+    from beta_engine.domain.run_packages import CanonicalPackageDocument
+    from beta_engine.experiment_gen2.native_auto_entry import reviewed_package
+    from tests.support.gen2_native import RankedMain
+
+    clock = RunCalendar(52, 1, 2030, 2)
+    generation = native_creation.RunCalendarInitialPoolPreviewRequest(
+        world_package_id="official_fax_world", target_pool_size=72, seed=3136,
+    )
+    ranked = CanonicalPackageDocument.model_validate_json(json.dumps(RankedMain().document(clock.to_metadata())))
+    worlds = []
+    for package in (None, ranked, reviewed_package(clock)):
+        opening, _ = native_creation._prepare(
+            "Package independence", clock, generation, package, weekly_rng=VERSION, cohort_target=44, numerics=MATH,
+        )
+        worlds.append(opening)
+    assert len({opening.world.run_id for opening in worlds}) == 3
+    assert len({opening.source.fingerprint for opening in worlds}) == 3
+    for opening in worlds[1:]:
+        assert opening.source.records == worlds[0].source.records
+        assert opening.cp.players == worlds[0].cp.players
+        assert [p.player_id for p in opening.world.players] == [p.player_id for p in worlds[0].world.players]

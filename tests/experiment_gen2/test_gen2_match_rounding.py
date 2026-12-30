@@ -54,6 +54,26 @@ def test_exact_ties_binary_exponents_and_native_cutoff(places, sign, monkeypatch
             _assert_rounding_neighbours(native, boundary, sign, places)
 
 
+def test_every_build_of_the_module_accelerates_sport_math(monkeypatch):
+    """Runs on every platform of the native matrix. All values: test_gen2_native_sport_math.py."""
+    from beta_engine.core import numerics_v3 as kernel
+    from beta_engine.domain.players.sport_rng_v3 import selected_stream
+
+    pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
+    monkeypatch.setenv("SQUASH_GEN2_NATIVE", "1")
+    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
+    fast = native_math.accelerator(selected_stream("sport-rng.v3", 7, kernel.VERSION), replay=False)
+    assert fast is not None
+    for n in range(1, 2000):
+        x = n / 2000
+        assert fast.exp(-40 * x).hex() == kernel.exp(-40 * x).hex()
+        assert fast.log(x).hex() == kernel.log(x).hex()
+        assert fast.cos(6 * x).hex() == kernel.cos(6 * x).hex()
+        assert fast.sqrt(80 * x).hex() == kernel.sqrt(80 * x).hex()
+        assert fast.stamina_power(x, 2.2).hex() == kernel.stamina_power(x, 2.2).hex()
+        assert fast.total((x, 0.1, -x, 1 / n)).hex() == kernel.total((x, 0.1, -x, 1 / n)).hex()
+
+
 def test_rounding_scale_accepts_exact_supported_integers_only():
     native = pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
 

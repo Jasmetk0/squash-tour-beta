@@ -1,5 +1,6 @@
 """Closed Editions on demand: the same evidence as a full inspection, read only when opened."""
 
+import gc
 import json
 import sqlite3
 from contextlib import closing
@@ -280,6 +281,119 @@ def test_another_writer_and_a_failed_read_never_leave_old_rows(tmp_path, monkeyp
 
 
 @pytest.mark.pr_critical
+def test_a_saved_history_page_shares_the_evidence_of_the_open_career_under_its_rules(tmp_path, monkeypatch):
+    path = tmp_path / "probe.db"
+    with closing(sqlite3.connect(path)) as db, closing(sqlite3.connect(path)) as other:
+        db.execute("CREATE TABLE probe (id INTEGER)")
+        db.commit()
+        part = SimpleNamespace(base=1, element_digests=lambda _: ["d"])
+        window = SimpleNamespace(base=1, acc=acc_fold(GENESIS, ["d"]))
+        career = SimpleNamespace(
+            store=SimpleNamespace(db=db), sink=object(), _check_head=lambda: None,
+            closed={"tour.editions": part, "cp.events": part}, windows={"tour.editions": window, "cp.events": window},
+            _segment_element=lambda name, key: {"elements": ["d"]} if key == "ed:cup" else None,
+        )
+        older = SimpleNamespace(**vars(career))
+        row = {"edition": {"edition_id": "cup", "name": "Cup", "week": {"season_index": 0, "week": 1}}}
+        monkeypatch.setattr(closed_seasons, "_read", lambda *_: json.dumps(row))
+        reads = []
+
+        def project(runtime, ids, events):
+            if ids:
+                reads.append("older" if runtime is older else "career")
+            return {eid: (json.dumps({"matches": [], "read": len(reads)}), ()) for eid in ids}
+
+        monkeypatch.setattr(closed_seasons, "_project", project)
+        read = lambda runtime=career: closed_seasons.closed_edition(runtime, "cup")["read"]
+        assert [read(), read()] == [1, 2]  # nothing is kept before the Admin has its own cache
+
+        reader = closed_seasons.ClosedSeasons()
+        reader._refresh(career, db.execute("PRAGMA data_version").fetchone()[0])
+        assert [read(), read()] == [3, 3]
+        assert reader.evidence(career, "unknown") is None
+        with pytest.raises(G2IntegrityError, match="no authenticated result"):
+            closed_seasons.closed_edition(career, "unknown")
+        with reader.append_scope(career), db:  # a Save of this Admin
+            db.execute("INSERT INTO probe VALUES (1)")
+        assert read() == 3
+        closed_seasons.closed_edition(career, "cup")["read"] = "changed by a page"
+        assert read() == 3
+        assert [read(older), read(older)] == [4, 5]  # an older revision reads its own archive
+
+        def refresh():
+            reader._refresh(career, db.execute("PRAGMA data_version").fetchone()[0])
+
+        with db:  # any other write of this process
+            db.execute("INSERT INTO probe VALUES (2)")
+        assert [read(), read()] == [6, 7]  # until the next overview each page reads its own Edition
+        refresh()
+        assert [read(), read()] == [8, 8]
+        with other:  # a write of another one
+            other.execute("INSERT INTO probe VALUES (3)")
+        assert [read(), read()] == [9, 10]
+        refresh()
+        assert [read(), read()] == [11, 11]
+        del reader, refresh  # a Restore replaces the cache of the Admin
+        gc.collect()
+        assert [read(), read()] == [12, 13]
+        assert set(reads) == {"older", "career"}
+
+
+@pytest.mark.pr_critical
+def test_an_edition_closed_by_this_career_keeps_the_projection_of_its_last_overview(monkeypatch):
+    from beta_engine.experiment_gen2 import edition_inspection as history
+
+    def authority(eid, *, confirmed=True, digest=None):
+        return SimpleNamespace(edition=SimpleNamespace(edition_id=eid), result_confirmed=confirmed,
+                               digest=digest or "digest-of-" + eid)
+
+    def row(eid):
+        return json.dumps({"edition": {"edition_id": eid, "name": eid, "week": {"season_index": 0, "week": 3}}})
+
+    monkeypatch.setattr(closed_seasons, "_read", lambda _, digest: row(digest.removeprefix("digest-of-")))
+    read = []
+
+    def project(_, ids, events):
+        read.extend(ids)
+        return {eid: (json.dumps({"from": "archive"}), ("archive",)) for eid in ids}
+
+    monkeypatch.setattr(closed_seasons, "_project", project)
+    runtime = SimpleNamespace(closed={}, windows={}, sink=object(), digest_of=lambda item: item.digest)
+
+    def close(*editions):
+        for name, digests in (("tour.editions", ["digest-of-" + eid for eid in editions]), ("cp.events", ["s"])):
+            runtime.closed[name] = SimpleNamespace(base=len(digests), element_digests=lambda _, d=digests: list(d))
+            runtime.windows[name] = SimpleNamespace(base=len(digests), acc=history.acc_fold(GENESIS, digests))
+
+    def shown(eid):
+        reader._load(runtime, [eid])
+        return json.loads(reader.rows[eid][0])["from"], reader.rows[eid][1]
+
+    live = {"from": "live"}, ("live",)
+    archive, reader = ("archive", ("archive",)), closed_seasons.ClosedSeasons()
+    close("one")
+    reader.offer(authority("one"), live)
+    reader._refresh(runtime, 7)
+    assert shown("one") == archive  # the first catalogue of a career trusts no earlier overview
+
+    close("one", "two", "three", "four", "five")
+    reader.offer(authority("two"), live)
+    reader.offer(authority("three", digest="another"), live)
+    reader.offer(authority("four", confirmed=False), live)
+    reader.offer(authority("deleted"), live)
+    reader.offer(authority("one"), live)
+    reader._refresh(runtime, 7)
+    assert shown("two") == ("live", ("live",)) and set(reader.rows) == {"one", "two"}
+    assert [shown(eid) for eid in ("one", "three", "four", "five")] == [archive] * 4
+    assert read == ["one", "three", "four", "five"] and not reader.offered
+
+    close("one", "two", "three", "four", "five", "six")
+    reader.offer(authority("six"), live)
+    reader._refresh(runtime, 8)  # another writer
+    assert not reader.rows and shown("six") == shown("two") == archive
+
+
+@pytest.mark.pr_critical
 def test_both_reading_modes_together_are_refused(tmp_path, monkeypatch):
     from beta_engine.api.gen2_admin import create_gen2_admin_app
 
@@ -387,6 +501,16 @@ def test_live_evidence_is_projected_again_for_any_change_but_the_confirmation(mo
     # An Edition that left the live Tour is not kept.
     overview((cup, event, slots))
     assert overview((other, event, slots))[1] == ["other"] and overview((cup, event, slots))[1] == ["cup"]
+
+    # Its owner is told once, with the last authority that was shown.
+    released = []
+    live = tour_evidence.LiveEvidence(lambda *closed: released.append(closed))
+    overview((cup, event, slots), (other, event, slots))
+    overview((confirmed, event, slots), (other, event, slots))
+    assert not released
+    overview((other, event, slots))
+    overview((other, event, slots))
+    assert released == [(confirmed, first[0])]
 
 
 @pytest.mark.pr_critical

@@ -1014,6 +1014,22 @@ class L5Runtime(L2Runtime):
             yield
 
     @contextlib.contextmanager
+    def inspection_scope(self):
+        """The scope of one page read: like a command, it derives each Draw plan of an open Edition once.
+
+        A page asks for the next slot and for both kinds of transition blockers,
+        and each of them needs the plans, sources and terminal digests again.
+        Every use still digests its complete current input. What outlives the
+        read are the opt-in memos of the commands, under their own switches.
+        """
+        with (inspection_inputs(draws=128, match_guard_budget=64 * 1024 * 1024,
+                                terminal_digests=self._terminal_digests(),
+                                match_guard=self._match_guard(),
+                                draw_plans=self._draw_plans()),
+              self._step_scope(), self._patches({})):
+            yield
+
+    @contextlib.contextmanager
     def _l5_patches(self):
         import beta_engine.application.calendar_official_ranking_preview as ranking_preview
         import beta_engine.application.calendar_tour_service as service

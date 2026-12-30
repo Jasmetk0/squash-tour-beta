@@ -139,9 +139,14 @@ class DrawPlans:
 
 @contextmanager
 def inspection_inputs(*, match_guard_budget=None, closed_groups=False, terminal_digests=None,
-                      match_guard=None, draw_plans=None):
-    """``match_guard(match)`` may give a digest of its complete current content, or None."""
+                      match_guard=None, draw_plans=None, draws=None):
+    """``match_guard(match)`` may give a digest of its complete current content, or None.
+
+    ``draws`` is how many distinct Draw plans and feeder sources the scope itself may keep.
+    """
     cache = {"active": True}
+    if draws is not None:
+        cache.update(plan_limit=draws, feeder_limit=draws)
     if draw_plans is not None:
         cache["draw_plans"] = draw_plans
     if match_guard is not None:
@@ -212,8 +217,7 @@ def saved_load_inputs(*, draws=128):
 
     Keeps up to ``draws`` distinct Draw plans and feeder sources, no Match guards.
     """
-    with inspection_inputs(match_guard_budget=0):
-        _inputs.get().update(plan_limit=draws, feeder_limit=draws)
+    with inspection_inputs(match_guard_budget=0, draws=draws):
         yield
 
 

@@ -2696,6 +2696,8 @@ class MatchEngine:
                 if shots_roll < threshold:
                     break
                 shots += 1
+            else:
+                shots = 5
             elapsed = round_places(
                 0.16 + shots * (shot_low + shot_span * duration_roll), 3
             )

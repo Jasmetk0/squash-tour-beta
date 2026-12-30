@@ -2,18 +2,31 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 from enum import Enum
 from types import SimpleNamespace
+from typing import Annotated
 
 import pytest
-from pydantic import BaseModel, Field, field_serializer
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    RootModel,
+    ValidationError,
+    create_model,
+    field_serializer,
+)
+from pydantic_core import core_schema
 
 from beta_engine.core import DeterministicRng, numerics_v3, sport_arithmetic
 from beta_engine.domain.matches import MatchEngine
 from beta_engine.domain.matches.canonical_text import model_text
 from beta_engine.domain.matches.control import RallyCalibrationProfile
+from beta_engine.domain.matches.gameplans import EffectiveMatchGameplanSnapshot
 from beta_engine.domain.matches.rallies import RallyEffortChangeReason as Reason
 from beta_engine.domain.matches.rallies import RallyPhasePace
 from beta_engine.domain.matches.rally_segments import CONTROL_VALUES, RallySegmentModel
@@ -24,6 +37,8 @@ from beta_engine.domain.matches.stamina import (
     StaminaAdvanceMemo,
     StaminaTransitionCause,
 )
+from beta_engine.domain.players.sport_rng_v3 import VERSION, selected_stream
+from beta_engine.experiment_gen2.match_rng import active_match_rng
 from scripts import benchmark_match_engine as bench
 
 CALIBRATION = RallyCalibrationProfile()
@@ -131,29 +146,121 @@ def test_undeclared_values_are_left_to_the_ordinary_encoder(changes):
     assert model_text(value) is None
 
 
-def test_missing_members_and_special_classes_are_left_to_the_ordinary_encoder():
+def test_missing_members_are_left_to_the_ordinary_encoder():
     value = Outer(text="t")
     del value.__dict__["count"]
     assert model_text(value) is None
 
-    class Alias(BaseModel):
-        name: str = Field(default="n", serialization_alias="other")
 
-    class Hidden(BaseModel):
-        name: str = Field(default="n", exclude=True)
-
-    class Custom(BaseModel):
-        name: str = "n"
-
+def test_a_nested_subclass_is_left_to_the_ordinary_encoder():
+    class Quiet(Inner):
         @field_serializer("name")
-        def shout(self, value):
-            return value.upper()
+        def hide(self, value):
+            return "hidden"
 
-    class Holder(BaseModel):
-        item: Custom = Custom()
+    value = Outer(text="t", inner=Quiet(name="i", size=1.0))
+    assert len(Quiet.model_fields) == len(Inner.model_fields)
+    assert model_text(value) is None
+    value = Outer(text="t", many=(Quiet(name="i", size=1.0),))
+    assert model_text(value) is None
 
-    for special in (Alias(), Hidden(), Custom(), Holder()):
-        assert model_text(special) is None
+
+Rounded = Annotated[float, PlainSerializer(lambda value: round(value, 1))]
+
+
+class Alias(BaseModel):
+    name: str = Field(default="n", serialization_alias="other")
+
+
+class Generated(BaseModel):
+    model_config = ConfigDict(alias_generator=str.upper, serialize_by_alias=True)
+    name: str = "n"
+
+
+class Hidden(BaseModel):
+    name: str = Field(default="n", exclude=True)
+
+
+class Custom(BaseModel):
+    name: str = "n"
+
+    @field_serializer("name")
+    def shout(self, value):
+        return value.upper()
+
+
+class Encoders(BaseModel):
+    model_config = ConfigDict(json_encoders={float: lambda value: "encoded"})
+    size: float = 1.5
+
+
+class OwnDump(BaseModel):
+    size: float = 1.5
+
+    def model_dump(self, **_):
+        return {"size": "own"}
+
+
+class Root(RootModel[str]):
+    root: str = "r"
+
+
+class CoreSchema(BaseModel):
+    size: int = 1
+
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source, handler):
+        return core_schema.no_info_after_validator_function(
+            lambda value: value,
+            handler(source),
+            serialization=core_schema.plain_serializer_function_ser_schema(
+                lambda value: "custom"
+            ),
+        )
+
+
+class RoundedField(BaseModel):
+    size: Rounded = 1.26
+
+
+class RoundedMany(BaseModel):
+    sizes: tuple[Rounded, ...] = (1.26,)
+
+
+class RoundedPair(BaseModel):
+    sizes: tuple[Rounded, Rounded] = (1.26, 1.26)
+
+
+class RoundedOptional(BaseModel):
+    size: Rounded | None = 1.26
+
+
+class Tree(BaseModel):
+    branches: tuple[Tree, ...] = ()
+
+
+class Chain(BaseModel):
+    following: Chain | None = None
+
+
+SPECIAL = (Alias, Generated, Hidden, Custom, Encoders, OwnDump, Root, CoreSchema)
+SPECIAL += (RoundedField, RoundedMany, RoundedPair, RoundedOptional, Tree, Chain)
+
+
+@pytest.mark.parametrize("special", SPECIAL, ids=lambda cls: cls.__name__)
+def test_special_classes_are_left_to_the_ordinary_encoder_at_any_depth(special):
+    held = create_model("Held", item=(special, ...))
+    many = create_model("Many", items=(tuple[special, ...], ...))
+    maybe = create_model("Maybe", item=(special | None, ...))
+    either = create_model("Either", item=(Inner | special, ...))
+    for value in (
+        special(),
+        held(item=special()),
+        many(items=(special(),)),
+        maybe(item=special()),
+        either(item=special()),
+    ):
+        assert model_text(value) is None
 
 
 def test_text_follows_a_changed_value():
@@ -282,7 +389,156 @@ def test_control_transitions_and_closure_follow_the_written_formula(portable):
             )
 
 
+def test_intensity_pace_and_pressure_follow_the_written_formulas():
+    c, random_ = CALIBRATION, random.Random(7)
+    players = tuple(
+        SimpleNamespace(play_style="retrieving", mental=70, physical=physical)
+        for physical in (93, 41)
+    )
+    model = RallySegmentModel(c, players)
+    paces = set()
+    for _ in range(5_000):
+        side, level = random_.randrange(2), random_.randrange(4)
+        reserve = random_.choice((random_.random(), 0.0, 1.0))
+        requested = (0.78, 1.00, 1.16, 1.32)[level]
+        execution = 0.45 + reserve * 0.40 + players[side].physical / 99.0 * 0.15
+        execution = max(0.45, min(1.0, execution))
+        assert model.intensity(side, level, reserve) == (
+            round(1.0 + (requested - 1.0) * execution, 8)
+            if requested > 1.0
+            else requested
+        )
+
+        intensities = random_.uniform(0.7, 1.4), random_.uniform(0.7, 1.4)
+        preference, roll = random_.uniform(-0.3, 0.3), random_.random()
+        noise = -0.15 + (0.15 - -0.15) * roll
+        signal = sum(intensities) / 2.0 - 1.0 + preference + noise
+        expected = (
+            RallyPhasePace.FAST
+            if signal > 0.08
+            else RallyPhasePace.PATIENT
+            if signal < -0.07
+            else RallyPhasePace.BALANCED
+        )
+        assert model.pace(sum(intensities), preference, roll) is expected
+        paces.add(expected)
+    assert len(paces) == 3
+
+    for before in CONTROL_VALUES:
+        for after in CONTROL_VALUES:
+            mean = (before + after) / 2.0
+            for side, own in enumerate((mean, -mean)):
+                factor = (
+                    1.0 + -own * c.pressure_workload_per_control_step
+                    if own < 0
+                    else 1.0 - own * c.controlled_workload_relief_per_step
+                )
+                kept = model.pressure[before + after + 4][side]
+                assert kept == (factor, round(factor, 8))
+    for pace, thresholds, seconds in (
+        (
+            RallyPhasePace.FAST,
+            c.fast_segment_shot_cdf,
+            c.fast_seconds_per_shot_range,
+        ),
+        (
+            RallyPhasePace.BALANCED,
+            c.balanced_segment_shot_cdf,
+            c.balanced_seconds_per_shot_range,
+        ),
+        (
+            RallyPhasePace.PATIENT,
+            c.patient_segment_shot_cdf,
+            c.patient_seconds_per_shot_range,
+        ),
+    ):
+        low, high = seconds
+        assert model.pace_rules[pace] == (thresholds, low, high - low)
+
+
+# --- complete matches pinned on the engine before the fast paths ----------------------
+
+# Computed on ``a67574fa6`` by ``unusual_matches`` below, on Python 3.12 and 3.11.
+UNUSUAL_LEGACY = "1684e9665dcf64d9c68ca6f33d8bf8d7e44a46b286c1180ec9e1337245d8e9ba"
+UNUSUAL_V3 = "b1f883c1e1bab3ecacba6edf2ccfe3786790f0fd4dffe2f9487a578a42521db3"
+
+
+def unusual_matches():
+    """Matches with other calibrations and with stamina bars kept in another order."""
+
+    digest = hashlib.sha256()
+    for index in range(6):
+        random_ = random.Random(index)
+        a, b = (
+            bench._player(
+                f"{side}{index}",
+                random_.randrange(35, 96),
+                style=random_.choice(bench.STYLES),
+                archetype=random_.choice(bench.ARCHETYPES),
+                spread=random_.randrange(9),
+            )
+            for side in "AB"
+        )
+        context = bench.context_for(f"unusual-{index}", a, b, 3)
+        calibration = RallyCalibrationProfile(
+            opening_terminal_probability=random_.uniform(0.0, 0.2),
+            base_segment_closure_probability=random_.uniform(0.0, 0.2),
+            late_closure_starts_after_segment=random_.randint(1, 23),
+            fast_segment_shot_cdf=(0.2, 0.3, 0.5, 0.6),
+            patient_segment_shot_cdf=(0.1, 0.2, 0.4, 0.5),
+            stay_transition_weight=0.5,
+            local_transition_weight=0.4,
+            significant_break_weight=0.3,
+            direct_reversal_weight=0.2,
+            pressure_workload_per_control_step=random_.uniform(0.1, 0.25),
+            controlled_workload_relief_per_step=random_.uniform(0.1, 0.25),
+            low_reserve_effort_change_probability=0.7,
+            strong_pressure_effort_change_probability=0.6,
+            tactical_effort_change_probability=0.3,
+        )
+        stamina = EffectiveMatchStaminaSnapshot.create(context=context)
+        values = stamina.model_dump()
+        for profile in values["player_profiles"]:
+            bars = list(profile["bars"])
+            random_.shuffle(bars)
+            for bar in bars:
+                bar["workload_cost_factor"] *= 1 + index % 3
+            profile["bars"] = tuple(bars)
+        result = MatchEngine(DeterministicRng(4400 + index)).simulate(
+            context,
+            effective_match_stamina=type(stamina).model_validate(values),
+            rally_calibration_profile=calibration,
+        )
+        digest.update(result.model_dump_json().encode("utf-8"))
+    return digest.hexdigest()
+
+
+def test_unusual_matches_are_byte_identical_to_the_engine_before():
+    assert unusual_matches() == UNUSUAL_LEGACY
+
+
+def test_unusual_v3_matches_are_byte_identical_to_the_engine_before():
+    stream = selected_stream(VERSION, 803, numerics_v3.VERSION)
+    with active_match_rng(stream=stream, replay=True):
+        assert unusual_matches() == UNUSUAL_V3
+
+
 # --- stamina ------------------------------------------------------------------------
+
+
+def test_workloads_that_no_record_would_accept_are_refused():
+    result = MatchEngine(DeterministicRng(5)).simulate(
+        bench.context_for(
+            "bad-workload", bench._player("A", 80), bench._player("B", 78), 3
+        )
+    )
+    events, log = result.rally_log.events, result.stamina_log
+    log.validate_rally_outcomes(events)
+    transition = next(x for x in log.transitions if x.player_workloads)
+    transition.player_workloads[0].workload_units = -1.0
+    events[0].effort_context.player_efforts[0].workload_units = -1.0
+    with pytest.raises(ValidationError):
+        log.validate_rally_outcomes(events)
 
 
 def test_bars_kept_in_another_order_give_the_same_reserves(played):
@@ -350,6 +606,16 @@ def test_kept_match_values_equal_fresh_ones(played, monkeypatch):
         return MatchEngine(DeterministicRng(991)).simulate(context).model_dump_json()
 
     kept = play()
+    # An entry holds its plans, otherwise their ids could be given to new ones.
+    known = {}
+    gameplans = EffectiveMatchGameplanSnapshot.create(
+        context=context, simulation_seed=991
+    )
+    plans = gameplans.initial_gameplans
+    entry = MatchEngine._gameplan_pair_terms(gameplans, *plans, known)
+    assert known == {(id(plans[0]), id(plans[1])): entry}
+    assert all(x is y for x, y in zip(entry.plans, plans, strict=True))
+
     terms, verdict, restart = (
         MatchEngine._gameplan_pair_terms,
         MatchEngine._resolve_rally_situation,

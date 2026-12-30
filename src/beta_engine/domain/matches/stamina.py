@@ -71,13 +71,18 @@ def _aligned(bars: tuple[StaminaBarProfile | StaminaBarState, ...]) -> bool:
     return (bars[0].dimension, bars[1].dimension, bars[2].dimension) == _DIMENSIONS
 
 
+def _first(bars: tuple, dimension: StaminaDimension):
+    for bar in bars:
+        if bar.dimension == dimension:
+            return bar
+    raise StopIteration  # as next() on the exhausted search did
+
+
 def _in_order(bars: tuple) -> tuple:
-    if _aligned(bars):
+    if len(bars) == 3 and _aligned(bars):
         return bars
-    return tuple(
-        next(bar for bar in bars if bar.dimension == dimension)
-        for dimension in _DIMENSIONS
-    )
+    explosive, rally, match = _DIMENSIONS
+    return _first(bars, explosive), _first(bars, rally), _first(bars, match)
 
 
 class PlayerStaminaProfile(BaseModel):
@@ -328,7 +333,7 @@ class PlayerStaminaDelta(BaseModel):
     def changes_for(self, bars: tuple[StaminaBarState, ...]) -> tuple[float, ...]:
         """This change in the order of the given bars."""
 
-        if _aligned(bars):
+        if len(bars) == 3 and _aligned(bars):
             return (self.explosive, self.rally, self.match)
         return tuple(self.for_dimension(bar.dimension) for bar in bars)
 
@@ -925,13 +930,15 @@ class MatchStaminaLog(BaseModel):
                 )
             if effort_context.base_workload_units != self.rally_workload(rally):
                 raise ValueError("rally effort uses the wrong base workload")
-            if [
-                (workload.player_id, workload.workload_units)
-                for workload in transition.player_workloads
-            ] != [
-                (effort.player_id, effort.workload_units)
+            # Building the records also validates the live workloads again.
+            expected_workloads = tuple(
+                PlayerStaminaWorkload(
+                    player_id=effort.player_id,
+                    workload_units=effort.workload_units,
+                )
                 for effort in effort_context.player_efforts
-            ]:
+            )
+            if transition.player_workloads != expected_workloads:
                 raise ValueError(
                     "rally individual workload does not match effort context"
                 )

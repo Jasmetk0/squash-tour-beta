@@ -9,9 +9,10 @@ compiles one function per class that writes the same text at once.
 The ordinary encoding stays the definition. A function writes a value only when
 its exact type is the declared one, every float is finite, every nested record is
 exactly the declared class and the record holds exactly its declared fields.
-Anything else, and every class with a custom serializer, alias or excluded field,
-gives None and the caller encodes the ordinary dump. Nothing is remembered between
-calls except the compiled functions, so the text always describes the current value.
+Anything else gives None, and so does every class that holds, at any depth, a custom
+serializer, an alias, an excluded field, a root model or itself. The caller then
+encodes the ordinary dump. Nothing is remembered between calls except the compiled
+functions, so the text always describes the current value.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ from json.encoder import encode_basestring
 from types import NoneType, UnionType
 from typing import Annotated, Any, Literal, Union, get_args, get_origin
 
-from pydantic import BaseModel
+from pydantic import BaseModel, RootModel
 
 
 class _Undeclared(Exception):
@@ -200,7 +201,11 @@ def _function(source: _Source, body: str):
 def _check_class(cls: type[BaseModel]) -> None:
     decorators = cls.__pydantic_decorators__
     if (
-        decorators.field_serializers
+        issubclass(cls, RootModel)
+        or cls.model_dump is not BaseModel.model_dump
+        or cls.model_config.get("json_encoders")
+        or cls.model_config.get("serialize_by_alias")
+        or decorators.field_serializers
         or decorators.model_serializers
         or decorators.computed_fields
         or cls.model_config.get("extra") == "allow"
@@ -218,6 +223,41 @@ def _check_class(cls: type[BaseModel]) -> None:
             or any("Serializer" in type(item).__name__ for item in field.metadata)
         ):
             raise _Undeclared
+
+
+def _check_schema(cls: type[BaseModel]) -> None:
+    """Refuse a serializer that pydantic itself knows of, wherever it was declared."""
+    waiting: list[Any] = [cls.__pydantic_core_schema__]
+    if not isinstance(waiting[0], dict):
+        raise _Undeclared
+    seen: set[int] = set()
+    while waiting:
+        node = waiting.pop()
+        if id(node) in seen:
+            continue
+        seen.add(id(node))
+        if isinstance(node, dict):
+            if "serialization" in node:
+                raise _Undeclared
+            waiting.extend(node.values())
+        elif isinstance(node, (list, tuple)):
+            waiting.extend(node)
+
+
+def _models(annotation: Any):
+    if _is(annotation, BaseModel):
+        yield annotation
+    elif get_origin(annotation) is not Literal:
+        for item in get_args(annotation):
+            yield from _models(item)
+
+
+def _check_nesting(cls: type[BaseModel], above: tuple[type, ...] = ()) -> None:
+    if cls in above:
+        raise _Undeclared
+    for field in cls.model_fields.values():
+        for item in _models(field.annotation):
+            _check_nesting(item, (*above, cls))
 
 
 def _compile(cls: type[BaseModel], exclude: tuple[str, ...]):
@@ -242,6 +282,8 @@ def model_text(value: BaseModel, exclude: tuple[str, ...] = ()) -> str | None:
         write = _writers[key]
     except KeyError:
         try:
+            _check_schema(key[0])
+            _check_nesting(key[0])
             write = _writer(*key)
         except _Undeclared:
             write = _writers[key] = _stop

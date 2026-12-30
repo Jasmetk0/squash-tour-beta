@@ -226,6 +226,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                     await _activate(opened, opened.run.run_id, opened.run.branch_id, tour=True)
                 yield
             finally:
+                strict_events.forget()
                 # Import workers may be awaiting a replacement lease on this loop.
                 await anyio.to_thread.run_sync(job_manager.close)
 
@@ -384,6 +385,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         except ValueError as exc:
             raise HTTPException(422, "Invalid Viewer publication page") from exc
         async with app.state.lock:
+            published = False
             try:
                 with coordinator.read_lease(run_id, f"viewer-{uuid4().hex[:12]}"):
                     opened = _open_primary(run_id)
@@ -399,9 +401,11 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                         opened = replace(opened, career=career)
                     elif career is not None:  # another Branch, it only lends its events
                         strict_events.lend(strict_events.career_of(opened, opened.sporting_run_id), career)
-                    return project_local_run_envelope(
+                    result = project_local_run_envelope(
                         presenter(opened, **options), local_run_id=run_id, sporting_run_id=opened.sporting_run_id
                     )
+                published = True
+                return result
             except CareerBusyError as exc:
                 raise HTTPException(409, {"code": exc.code, "message": CAREER_BUSY_PUBLIC_MESSAGE}) from exc
             except ViewerContinuationExpired as exc:
@@ -411,7 +415,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
             except (OSError, sqlite3.DatabaseError, KeyError, ValueError, ManagedRegistryError) as exc:
                 raise HTTPException(409, "Verified Viewer publication is unavailable") from exc
             finally:
-                if app.state.active is not None:
+                if not published or app.state.active is not None:
                     strict_events.forget()
 
     @app.get(BASE + "/runs/{run_id}/branches")

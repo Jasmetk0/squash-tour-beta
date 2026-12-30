@@ -3,9 +3,11 @@
 Everything happens through the real page: creation, reviewed commands, Save,
 restart after a killed process, Restore, Fork and the public Viewer page. The
 default length ends with the first confirmed tournament result; ``--full-season``
-continues until the career has nothing left to play. The memory of the whole
-process tree is measured and nothing may keep running after the application
-ends. Run it as a module from the repository root:
+continues until the career has nothing left to play. The application chooses its
+own performance profile unless ``--profile`` names one. At the end the career
+continues in reference mode, then without the native module. Memory is
+measured for observed Job members. No helper may remain after shutdown.
+Run it as a module from the repository root:
 ``python -m tools.desktop.acceptance_gen2``.
 """
 from __future__ import annotations
@@ -13,7 +15,6 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
-import os
 import re
 import shutil
 import sqlite3
@@ -23,8 +24,9 @@ import tempfile
 import time
 from pathlib import Path
 
-from tools.desktop.acceptance import explain_page, launch, stop
+from tools.desktop.acceptance import child_env, explain_page, launch, stop
 from tools.desktop.acceptance_http import read_json
+from tools.desktop.launcher import GEN2_PROFILES
 from tools.desktop.process_tree import ProcessTree
 
 PROFILE = "fax-reference-v03-season-v1"
@@ -38,13 +40,14 @@ ACTIONS = ("Zpracovat|Naplánovat|Vyhodnotit|Sestavit|Určit|Rozlosovat", "Potvr
 POSITION = r"^S\d+ · W\d+ · (Saved|Working Draft)$"
 
 
-def wait_ready(process, timeout=180):
+def wait_ready(process, timeout=180, *, output=None):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if process.poll() is not None:
             raise AssertionError(f"Portable Gen II process exited during startup: {process.returncode}")
         try:
-            if read_json("health", timeout=5) == (200, {"status": "ok", "engine": "gen2-managed"}):
+            if ((output is None or ("READY " + CATALOGUE).encode() in output.read_bytes().splitlines())
+                    and read_json("health", timeout=5) == (200, {"status": "ok", "engine": "gen2-managed"})):
                 return
         except OSError:
             pass
@@ -200,19 +203,70 @@ def closed_career(data, known):
     files = [path for path in (data / "gen2-careers").rglob("*") if path.is_file()]
     left = [path.name for path in files if path.name.endswith(("-wal", "-shm", "-journal"))]
     assert not left, f"The closed application left {left}"
-    [career] = [path for path in files if path.name == "career.sqlite"]
-    with contextlib.closing(sqlite3.connect(f"{career.as_uri()}?immutable=1", uri=True)) as database:
-        roots = dict(database.execute("SELECT revision_id, root FROM l5_revisions"))
-        heads = dict(database.execute("SELECT head_revision_id, head_root FROM l5_branches"))
-    assert all(roots.get(revision) == root for revision, root in [*known.items(), *heads.items()])
-    known.update(heads)
+    current, heads = {}, {}
+    for career in sorted(path for path in files if path.name == "career.sqlite"):
+        with contextlib.closing(sqlite3.connect(f"{career.as_uri()}?immutable=1", uri=True)) as db:
+            [(run,)] = db.execute("SELECT value FROM l5_meta WHERE key='run_id'")
+            assert run and run not in heads, f"Duplicate or empty Run in {career}"
+            heads[run] = {}
+            for rev, branch, root in db.execute("SELECT revision_id, branch_id, root FROM l5_revisions"):
+                current[run, branch, rev] = root
+            for branch, rev, root in db.execute("SELECT branch_id, head_revision_id, head_root FROM l5_branches"):
+                assert current[run, branch, rev] == root, (run, branch, rev)
+                heads[run][branch] = {"revision_id": rev, "root": root}
+            assert heads[run], f"Missing branches of {run}"
+    assert heads, "No closed career"
+    for key, root in known.items():
+        assert current.get(key) == root and key[1] in heads[key[0]], f"Lost or changed revision {key}"
+    known.update(current)
     return heads
 
 
 def native_line(data):
-    """What the engine wrote about its native module at its last start."""
-    lines = [line for line in (data / "launcher.log").read_text(encoding="utf-8").splitlines() if "Gen II: " in line]
-    return lines[-1].split("Gen II: ", 1)[1]
+    """Compatibility for the separate native comparison client."""
+    lines = (data / "launcher.log").read_text(encoding="utf-8").splitlines()
+    return next(line.split("Gen II: ", 1)[1] for line in reversed(lines) if "Gen II: " in line)
+
+
+def start_environment(legacy):
+    env = child_env()
+    if legacy:
+        # --fast-profile historically requested a clean profile even with workflow defaults.
+        env = {k: v for k, v in env.items() if not k.startswith("SQUASH_GEN2_")}
+    return env
+
+
+def start_record(data, offset, output, env, requested):
+    """Require matching evidence from this invocation, independent of previous restarts."""
+    from beta_engine.experiment_gen2 import performance_profile as policy
+
+    expected = env.copy()
+    if requested is not None:
+        expected[policy.PROFILE] = requested
+    policy.apply(expected)
+    summary = policy.summary(expected)
+    switches = {name: expected[name] for name, switch in policy.SWITCHES.items()
+                if switch.values and expected.get(name) in switch.values}
+    writer = expected.get("SQUASH_GEN2_CPP_CANONICAL")
+    switches["G2_CPP_CANONICAL"] = writer if writer in ("on", "verify") else None
+    with (data / "launcher.log").open("rb") as stream:
+        stream.seek(offset)
+        logged = stream.read().decode("utf-8").splitlines()
+    lines = output.read_text(encoding="utf-8", errors="replace").splitlines()
+    assert summary in lines and any(line.endswith(summary) for line in logged), summary
+    [actual] = [json.loads(line.removeprefix("Gen II switches: ")) for line in lines
+                if line.startswith("Gen II switches: ")]
+    assert actual == switches, (actual, switches)
+    [native] = [line for line in lines if line.startswith("Gen II: ")]
+    assert any(line.endswith(native) for line in logged), native
+    assert "READY " + CATALOGUE in lines, "No READY from this launcher"
+    [pid] = [int(line.removeprefix("Gen II PID: ")) for line in lines if line.startswith("Gen II PID: ")]
+    assert pid > 0
+    baseline = policy.values(expected.get(policy.PROFILE) or "off")
+    overrides = {name: value for name, value in actual.items()
+                 if name not in ("G2_CPP_CANONICAL", policy.PROFILE) and baseline.get(name) != value}
+    return {"pid": pid, "settings": summary, "effective": actual, "profile_overrides": overrides,
+            "native": native.removeprefix("Gen II: ")}
 
 
 def confirm_and_save():
@@ -226,47 +280,86 @@ def confirm_and_save():
     return reached
 
 
-def main():
-    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+def without_module_profile(requested):
+    """Only the final Python-only restart cannot verify against a removed native writer."""
+    return "fast" if requested == "fast-verify" else requested
+
+
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--full-season", action="store_true")
-    parser.add_argument("--fast-profile", action="store_true",
-                        help="Play with the proposed switches, then open the career without any")
-    args = parser.parse_args()
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument("--fast-profile", action="store_true", help="Legacy clean fast run with off restart")
+    choice.add_argument("--profile", choices=GEN2_PROFILES,
+                        help="Start the application with this profile instead of its own default")
+    args = parser.parse_args(argv)
+    if args.fast_profile:
+        args.profile = "fast"
+    return args
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+    args = parse_args()
     if sys.platform != "win32":
         raise SystemExit("This acceptance must execute the actual Windows executable on Windows.")
     from playwright.sync_api import sync_playwright
 
+    env = start_environment(args.fast_profile)
+    if env.get("SQUASH_GEN2_NATIVE") == "0":
+        raise SystemExit("FAX acceptance requires the native module on first start. "
+                         "Use the packaged desktop tests for NATIVE=0.")
     evidence = args.evidence.resolve()
     evidence.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="Squash Gen II "))
     package, data = work / "Program český prostor", work / "Kariéry žebříček"
     shutil.copytree(args.package.resolve(), package)
     metadata = json.loads((package / "build-info.json").read_text(encoding="utf-8"))
-    processes, report = [], {"source_commit": metadata["source_commit"], "profile": PROFILE,
-                             "fast_profile": args.fast_profile}
-    if args.fast_profile:
-        native = [path.name for path in package.rglob("_g2_canonical*.pyd")]
-        assert native, "This package was built without the native module"
-        # A switch named by the workflow would win over the profile.
-        for name in [name for name in os.environ if name.startswith("SQUASH_GEN2_")]:
-            del os.environ[name]
-    chosen, trees = "fast" if args.fast_profile else None, {}
-    report["process_tree"], report["closed"], known = {}, {}, {}
+    requested = args.profile or env.get("SQUASH_GEN2_PROFILE") or None
+    report = {"source_commit": metadata["source_commit"], "career_profile": PROFILE,
+              "performance_profile": requested or "off"}
+    [module] = package.rglob("_g2_canonical*.pyd")
+    trees = {}
+    report.update(starts={}, process_tree={}, closed={}, memory_acceptance="HOLD")
+    known = {}
 
-    def start(label, *, profile=chosen, **options):
-        process = launch(package, data, evidence, label, work, gen2=True, profile=profile, **options)
-        processes.append(process)
-        trees[process] = label, ProcessTree(process)
-        wait_ready(process)
+    def start(label, *, profile=args.profile, **options):
+        log = data / "launcher.log"
+        offset = log.stat().st_size if log.exists() else 0
+        process, tree = launch(package, data, evidence, label, work, gen2=True, profile=profile, env=env,
+                               measured_spawn=ProcessTree.spawn, **options)
+        trees[process] = label, tree
+        output = evidence / (label + ".log")
+        wait_ready(process, output=output)
+        record = start_record(data, offset, output, env, profile)
+        tree.observe_ready(record["pid"])
+        report["starts"][label] = record
+        native = "native module in use:" if module.exists() else "Python only."
+        assert record["native"].startswith(native), record
+        return process
+
+    def continued(process, label, *, remove_module=False, **options):
+        """Reopen in a new process, compare the career and play on until a Save."""
+        saved = career.position(), career.revision()
+        close(process)
+        if remove_module:
+            module.unlink()  # of the copied package
+        process = start(label, **options)
+        started = time.monotonic()
+        reopen(page)
+        assert (career.position(), career.revision()) == saved
+        report[label] = {"native": report["starts"][label]["native"], "reopen_seconds": round(time.monotonic() - started, 1),
+                         "peak_memory_mib": peak_memory(process),
+                         "continues": career.play(lambda step: step == "Save")}
+        assert career.revision() != saved[1]
         return process
 
     def ended(process):
         """Record the memory of the ended application and check that no helper is left."""
         label, tree = trees.pop(process)
-        report["process_tree"][label] = tree.finish()
+        report["process_tree"][label] = tree.finish_process(process)
 
     def close(process):
         label = trees[process][0]
@@ -277,7 +370,12 @@ def main():
         report["closed"][label] = {"seconds": seconds, "heads": closed_career(data, known)}
 
     try:
-        process = start("gen2-first-start", batch=True)
+        # Prove the .bat entry separately. Its Job must contain both cmd and the EXE.
+        # Only the direct EXE is an unambiguous owner for the deliberate crash.
+        process = start("gen2-batch", batch=True)
+        stop(process)
+        ended(process)
+        process = start("gen2-first-start")
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
             page = browser.new_page(viewport={"width": 1280, "height": 900})
@@ -290,7 +388,7 @@ def main():
                 editions = page.get_by_label("Vybraný turnaj").locator("option")
                 assert editions.count() == EDITIONS, f"The page offers {editions.count()} Editions"
                 assert career.position() == "S1 · W1 · Saved"
-                report["native"] = native_line(data)
+                report["native"] = report["starts"]["gen2-first-start"]["native"]
                 assert "native module in use" in report["native"], report["native"]
                 report["first_result"] = career.play(confirm_and_save())
                 assert career.position().startswith("S2 · "), report
@@ -299,7 +397,7 @@ def main():
                 assert career.act() != "Save"
                 draft, saved = career.position(), career.revision()
                 assert draft.endswith("Working Draft")
-                subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], check=True, capture_output=True)
+                trees[process][1].terminate()
                 process.wait(timeout=60)
                 ended(process)
                 process = start("gen2-after-kill")
@@ -345,28 +443,35 @@ def main():
                 assert (career.position(), career.revision()) == branches["restored"]
                 report["restored_continues"] = career.play(lambda label: label == "Save")
                 assert career.revision() != branches["restored"][1]
-                position, saved = career.position(), career.revision()
-                if args.fast_profile:
-                    # Without the profile the first page reads the whole history in helper processes.
-                    close(process)
-                    process = start("gen2-restart-default", profile=None)
-                    started = time.monotonic()
-                    career = reopen(page)
-                    report["reopen_default_seconds"] = round(time.monotonic() - started, 1)
-                    report["peak_memory_mib"]["reopen_default"] = peak_memory(process)
-                    assert (career.position(), career.revision()) == (position, saved)
+                # A reference run must never silently switch to fast on restart.
+                process = continued(process, "gen2-reference", profile="off")
+                fallback = without_module_profile(requested)
+                report["without_module_profile"] = fallback or "off"
+                process = continued(process, "gen2-without-module", profile=fallback, remove_module=True)
+                assert "Python only" in report["gen2-without-module"]["native"], report
+                position = career.position()
             browser.close()
         close(process)
         for label, peak in report["process_tree"].items():
+            assert peak["coverage"] == "root assigned before resume", (label, peak)
+            if label == "gen2-batch":
+                assert peak["processes_total"] >= 2, peak
             assert peak["working_sets_mib"] < MEMORY_LIMIT_MIB, (label, peak)
         databases = [path.stat().st_size for path in (data / "gen2-careers").rglob("*.sqlite")]
         report.update(status="passed", position=position, database_mib=round(max(databases) / 2**20))
         (evidence / "gen2-result.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
         print(json.dumps(report, indent=2, ensure_ascii=False))
     finally:
-        for process in processes:
-            if process.poll() is None:
-                subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], check=False)
+        prior = sys.exception()
+        for process, (label, tree) in trees.items():
+            try:
+                report["process_tree"][label] = tree.finish_process(process)
+            except (OSError, RuntimeError, AssertionError, subprocess.TimeoutExpired) as error:
+                report["process_tree"][label] = {"cleanup_error": str(error)}
+                if prior is not None:
+                    prior.add_note(f"{label} cleanup failed: {error}")
+        if trees and prior is None:
+            raise AssertionError(f"Unfinished starts: {report['process_tree']}")
         if "status" not in report:
             print(json.dumps(report, indent=2, ensure_ascii=False))
             for log in [*evidence.glob("gen2-*.log"), data / "launcher.log"]:

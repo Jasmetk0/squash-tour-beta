@@ -301,13 +301,30 @@ def host_gen2(root: Path, data: Path, stop: threading.Event, *, open_browser: bo
         try:
             configure_internal_runtime()
         except ValueError as exc:
-            raise LaunchError("Wrong Gen II settings: " + str(exc)) from exc
+            raise LaunchError("Wrong Gen II settings: " + str(exc)
+                              + ". Correct them, or start with --profile off.") from exc
         settings = performance_profile.summary(os.environ)
         logging.getLogger("desktop.gen2").info("%s", settings)
         print(settings, flush=True)
+        # Exclude paths, keys, IDs and arbitrary values from acceptance diagnostics.
+        effective = {key: os.environ[key] for key, switch in performance_profile.SWITCHES.items()
+                     if switch.values and os.environ.get(key) in switch.values}
+        effective["G2_CPP_CANONICAL"] = os.environ.get("G2_CPP_CANONICAL")
+        print("Gen II switches: " + json.dumps(effective, sort_keys=True), flush=True)
+        from beta_engine.experiment_gen2.native_module import native_module, native_status
+
+        profile = os.environ.get(performance_profile.PROFILE) or "off"
+        if profile == "fast-verify" or any(os.environ.get(key) == "verify" for key in (
+                "SQUASH_GEN2_CPP_CANONICAL", "SQUASH_GEN2_NATIVE_MATCH_RNG")):
+            try:
+                native_module()
+            except ImportError as exc:
+                raise LaunchError(f"Gen II verification requires the native module. {exc}") from exc
+        if profile != "off":
+            print("Reference mode without the profile / Referencni rezim bez profilu: "
+                  "Spustit_Squash_Engine_Gen2.bat --profile off", flush=True)
         from beta_engine.api.gen2_managed_admin import create_managed_admin_app
         from beta_engine.experiment_gen2.managed_registry import ManagedRegistryError
-        from beta_engine.experiment_gen2.native_module import native_status
 
         try:
             app = create_managed_admin_app(data / GEN2_CAREERS, port=8000, dist=root / "web/dist")
@@ -323,6 +340,7 @@ def host_gen2(root: Path, data: Path, stop: threading.Event, *, open_browser: bo
         api_thread = threading.Thread(target=serve, args=(server, api_socket, failures), name="desktop-gen2")
         api_thread.start()
         wait_until_started(server, api_thread, failures, stop)
+        print(f"Gen II PID: {os.getpid()}", flush=True)
         print("READY " + GEN2_PAGE, flush=True)
         if open_browser:
             webbrowser.open(GEN2_PAGE)
@@ -681,7 +699,8 @@ def main(argv=None) -> int:
     parser.add_argument("--gen2", action="store_true",
                         help="Open the experimental Gen II careers; they keep a separate data folder")
     parser.add_argument("--profile", choices=GEN2_PROFILES,
-                        help="Performance profile of the Gen II careers, instead of SQUASH_GEN2_PROFILE")
+                        help="Override SQUASH_GEN2_PROFILE for Gen II. Without either selection, "
+                             "the engine uses reference mode (off).")
     parser.add_argument("--data-dir", type=Path, help="Advanced: empty or same-build test data folder")
     parser.add_argument("--version", action="store_true")
     parser.add_argument("--backup", action="store_true", help="Create a safe offline ZIP backup")
@@ -691,8 +710,6 @@ def main(argv=None) -> int:
     try:
         if args.profile and not args.gen2:
             raise LaunchError("--profile requires --gen2.")
-        if args.profile:
-            os.environ["SQUASH_GEN2_PROFILE"] = args.profile
         root = resource_root()
         build = read_build(root)
         if args.version:
@@ -723,6 +740,8 @@ def main(argv=None) -> int:
         # Ctrl+C also requests a graceful lifespan shutdown; no updater or tray.
         for sig in (signal.SIGINT, signal.SIGTERM):
             signal.signal(sig, lambda *_: stop.set())
+        if args.profile is not None:
+            os.environ["SQUASH_GEN2_PROFILE"] = args.profile
         (host_gen2 if args.gen2 else host)(root, data, stop, open_browser=not args.no_browser)
         print("STOPPED / UKONCENO. Saved data retained.", flush=True)
         return 0

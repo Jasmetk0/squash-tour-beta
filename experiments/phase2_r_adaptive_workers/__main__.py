@@ -118,10 +118,14 @@ def verify_engine(home):
             require(key in expected, "extra engine file")
             data = path.read_bytes()
             if expected[key]:
-                blob = b"blob %d\0" % len(data) + data
+
+                def oid(raw):
+                    return hashlib.sha1(
+                        b"blob %d\0" % len(raw) + raw, usedforsecurity=False
+                    ).hexdigest()
+
                 require(
-                    hashlib.sha1(blob, usedforsecurity=False).hexdigest()
-                    == expected[key],
+                    expected[key] in {oid(data), oid(data.replace(b"\r\n", b"\n"))},
                     "changed Git file",
                 )
             require(hashlib.sha256(data).hexdigest() == files[key], "pin drift")

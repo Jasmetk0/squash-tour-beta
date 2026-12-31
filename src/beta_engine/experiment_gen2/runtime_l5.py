@@ -2419,6 +2419,7 @@ class L5Runtime(L2Runtime):
         store, db = self.store, self.store.db
         source_id, source_root = (self.head_id, self.head_root)
         source = self.header
+        verified = None
         if target_saved is not None:
             current_version = db.execute("PRAGMA data_version").fetchone()[0]
             if reviewed_version != current_version:
@@ -2430,7 +2431,7 @@ class L5Runtime(L2Runtime):
                 raise G2ConflictError("Fork target is not an authenticated Saved ancestor")
             source_id, source_root, source = selected
             if (source_id, source_root) != (self.head_id, self.head_root):
-                self._verify_ancestor((source_id, source_root), semantic=True)
+                verified = self._verify_ancestor((source_id, source_root), semantic=True)
 
         owner = source["branch_id"]
         change = {"forked_from_pointer": owner, "forked_from_revision_id": source_id,
@@ -2466,6 +2467,8 @@ class L5Runtime(L2Runtime):
             root = store.put_revision(header)
             store.move_branch(self.run_id, new_pointer_id, revision_id, root)
             store.read_header(self.run_id, revision_id, root)
+        if managed_receipt is not None:
+            strict_events.offer(strict_events.career_of(store, self.run_id), verified)
         return {"pointer": new_pointer_id, "revision_id": revision_id, "root": root}
 
     def ancestors(self):

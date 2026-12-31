@@ -470,7 +470,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         if active is None or active[0] != key:
             decoded = None
             if tour and active is not None and active[0][0] == run_id and hasattr(active[1].state, "gen2"):
-                decoded = strict_events.handed_over(active[1].state.gen2)  # another Branch of the same career
+                decoded = strict_events.left_behind(  # another Branch of the same career
+                    strict_events.career_of(opened, opened.sporting_run_id), active[1].state.gen2)
             elif tour:
                 decoded = strict_events.kept(strict_events.career_of(opened, opened.sporting_run_id))  # the Viewer
             strict_events.forget()

@@ -77,6 +77,29 @@ def lend(career, rt):
     _kept = None if loan is None else (career, loan)
 
 
+def offer(career, loan):
+    """Keep what a Fork has just verified, for the opening of the new Branch.
+
+    A command of this session built most of these events, so ``events_of`` cannot lend
+    them. Verifying them for the Fork took as long as opening the Branch will, and their
+    memory is already there. The managed app forgets them with the next command.
+    """
+    global _kept
+    _kept = None if loan is None else (career, loan)
+
+
+def left_behind(career, rt):
+    """``handed_over`` and what the last Fork of this career has verified (``offer``)."""
+    loan, verified = handed_over(rt), kept(career)
+    if verified is None:
+        return loan
+    if loan is None:
+        # Nothing of ``rt`` itself is lent, but its close must not unfreeze these models either.
+        rt.borrows_heap = getattr(rt, "head_check", None) is None
+        return verified
+    return {**loan[0], **verified[0]}, verified[1]
+
+
 def kept(career):
     owner, loan = _kept or (career, None)
     if owner != career:

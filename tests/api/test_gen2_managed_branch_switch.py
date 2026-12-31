@@ -36,9 +36,9 @@ def _refused_in_a_repeat(execute):
     return refuse
 
 
-def _fork(client, url, view):
+def _fork(client, url, view, target=None):
     command = {"command_id": "fork", "display_name": "Druhá",
-               "target_revision_id": view.json()["saved_head_revision_id"]}
+               "target_revision_id": target or view.json()["saved_head_revision_id"]}
     proof = call(client, "POST", url + "/fork/preview", 200, data=command, snapshot=view.headers[SNAPSHOT]).json()
     return call(client, "POST", url + "/fork/execute", 201, snapshot=view.headers[SNAPSHOT], data={
         "command": proof["command"], "expected_preview_fingerprint": proof["preview_fingerprint"],
@@ -47,6 +47,38 @@ def _fork(client, url, view):
 
 def _views(client, urls):
     return [call(client, "GET", url, 200).json() for url in urls]
+
+
+@pytest.mark.parametrize("next_step", ["open", "command", "damage"])
+def test_a_new_branch_takes_over_what_its_fork_has_verified(tmp_path, monkeypatch, next_step):
+    """Commands of this session built the events, so the Fork from an older position decodes them."""
+    monkeypatch.setenv(verified_heads.FLAG, "process")
+    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
+    pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
+    decoded = _decodes(monkeypatch)
+    with serve_app_inprocess(tmp_path / "owned") as (app, client, __):
+        parent = create(client, "Fork po hraní", "synthetic-w52-w4-v1", "create-taken-over")
+        url = route(parent, "calendar-tour")
+        target = _advance(client, url, "parent-w2").json()["saved_head_revision_id"]
+        view = _advance(client, url, "parent-w3")
+        decoded.clear()
+        child = _fork(client, url, view, target)
+        verified = list(decoded)
+        assert verified and strict_events._kept is not None
+        decoded.clear()
+        if next_step == "command":  # it gets the memory
+            _advance(client, url, "parent-w4")
+            assert strict_events._kept is None
+        if next_step == "damage":  # an event changed in memory is not the stored one
+            (__, (events, _)) = strict_events._kept
+            event = next(iter(events.values()))
+            object.__setattr__(event, "health_fingerprint", "0" * 64)
+        shown = _views(client, [route(child, "calendar-tour")])
+        assert strict_events._kept is None
+        assert len(decoded) == {"open": 0, "command": len(verified), "damage": 1}[next_step]
+        app.state.active = None
+        strict_events.forget()
+        assert _views(client, [route(child, "calendar-tour")]) == shown
 
 
 @pytest.mark.parametrize("mode", ["off", "process"])

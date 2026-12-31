@@ -59,3 +59,4 @@ add "CP-046 match helpers" d8c29b610d3e5d7736a319051c820c438f45096a 4089d61a3 7d
 git apply --index --whitespace=error "$SETS/patches/test_s_recovery_child_budget.diff"
 git commit --quiet --no-verify -m "Compose: test of stream S with the child budget of CP-045"
 tree "test_s_recovery" cc947333733128a462915f24724d301e78b21e25
+add "CP-050 Finals after a long session" 97627813a9fd23f779d58c3931de902e51e979ec 7d69e2f42 ea9f3e241 src tests

@@ -40,7 +40,7 @@ kinds of children that use this now reserve 640 MiB: those of a load, of Finals 
 | Peak of the loading process during that open | 1.5 GiB | 0.9 GiB |
 | All processes together during that open | 2.3 GiB | 1.8 GiB |
 | First Restore after it, one run each | 54.6 s | 49.3 s |
-| Finals admission in season 2, one run each | 42.7 s | 6.4 s |
+| Finals admission in season 2, one run each, short session (see CP-050 for a whole season) | 42.7 s | 6.4 s |
 | Season 2 from W19 to W56 with the Finals, one run each | 385 s | 338 s |
 
 The rows from Restore on are from the first form, where only the children worked in parts. Its opens took 138, 141 and,
@@ -87,3 +87,22 @@ room is no longer the last one to ask. How matches are distributed is unchanged.
 A freshly opened career in season 10 holds only 1.7 GiB. There the children started before this change too. The digests of
 the season 2 runs are the same. The season 10 runs begin with a Restore whose new revision has its own name, so their
 digests cannot be compared; the results of the children are compared by the tests of this module.
+
+## CP-050: Finals admission after a season in one session
+
+The 6.4 s above came from a session of a few weeks. In CP-049 a whole second season was played in one session, and with the
+same 5 GiB admission took 27 to 28 s. The simulating process then holds 2.7 GiB or more, about 2.1 GiB are free, and the child that
+works ahead asked for 2.8 GiB. From the middle of the season on it did not start any more.
+
+It now asks for its own 640 MiB and 768 MiB that stay free. In these runs it held at most 324 MiB. What it validates, how the
+answers are used and the limit for the whole process tree are unchanged.
+
+| Season 2, 524 actions through the Admin, 5 GiB | `buuk` | Composed tree | with this change |
+|---|---:|---:|---:|
+| Finals admission | 53.8 / 50.7 s | 27.8 / 27.1 s | 4.9 s |
+| All actions | 971 / 977 s | 618 / 580 s | 539 s |
+| Largest process tree | 3.4 / 3.2 GiB | 3.2 / 3.1 GiB | 3.2 GiB |
+
+Order: composed, `buuk`, `buuk`, composed, then one run with the change. Equal fingerprints after all 524 actions. The
+difference in the last row of times is larger than what admission explains (22 s), the rest is noise between runs. Linux,
+four cores, limit by a cgroup. Windows and a real computer with 8 GiB were not measured.

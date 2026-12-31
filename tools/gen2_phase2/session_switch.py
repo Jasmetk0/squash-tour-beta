@@ -31,7 +31,7 @@ def main():
     from player_season import _action
 
     configure_internal_runtime()
-    names = itertools.count(1)
+    names = itertools.count(16**8)  # not a name that the career may already hold
     gen2_admin.uuid4 = lambda: types.SimpleNamespace(hex=f"{next(names):032x}")
     current, assign = {}, State.__setattr__
 
@@ -63,7 +63,7 @@ def main():
 
         call(parent, "/opening-status", label="first open")
         view, _ = call(parent, label="page")
-        for index in itertools.count():
+        for index in itertools.count(100_000):  # the career may already hold c0, c1, ...
             runtime = current["runtime"]()
             action = _action(view, index, view["state"]["week"], runtime, int(last_week))
             if action is None:

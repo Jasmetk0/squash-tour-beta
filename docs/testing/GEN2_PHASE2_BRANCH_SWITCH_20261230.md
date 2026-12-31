@@ -110,10 +110,9 @@ every one of the 216 and 357 actions.
 
 **The price.** After the first Fork the process keeps 3.8 instead of 2.8 GiB, although the left career is
 freed. In a shorter run with the same effect 720 of 1,466 MB were empty pages between the kept events.
-Python uses them again for later play, so four more changes added nothing, but it does not return
-them to the system. With 5 GiB for the program about 1.25 GiB then remain free. That is
-less than the 1.4 GiB which the child ahead of the Finals admission asks for, so an admission in the same
-session is expected to take about 27 instead of 5 s (not measured). A restart of the application ends this.
+Python uses them again, so four more changes added nothing. Played on in the same session to the end
+of the season (144 actions, 211 s), the process fell to 3.5 GiB with the next week, and the Finals
+admission took 7.1 s, against 4.9 s in a session without a Fork and 27 to 28 s before.
 
 Not solved: creating the first Fork in the middle of a season still takes 48 s and holds the window
 twice, on every version about 4.5 GiB for that moment.

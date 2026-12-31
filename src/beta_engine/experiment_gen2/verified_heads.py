@@ -161,6 +161,11 @@ def _prove_bytes(store, digests):
     return proven
 
 
+def prove_stored(store, digests):
+    """Raise unless each of these bodies is still stored and proves its digest."""
+    _prove_bytes(store, digests)
+
+
 def _remember_packed(proven):
     with _LOCK:
         if len(_PACKED) + len(proven) > _PACKED_LIMIT:

@@ -13,7 +13,10 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import logging
 import struct
+from collections import OrderedDict
+from typing import NamedTuple
 from unittest.mock import patch
 
 from beta_engine.domain.replay_scope import identity_value, replay_value_scope
@@ -294,6 +297,52 @@ def history_at(rt, ordinal):
     return _read_pair(rt, rt.sink, ordinal, *ids)
 
 
+class _Audited(NamedTuple):
+    """What one complete audit of this process found, week by week."""
+
+    pairs: tuple  # the digests of both states of each week
+    before: tuple  # the Health prefix before each week, see ``Sha256State.raw``
+    births: tuple  # of each week
+    first_week: dict
+
+
+_LOG = logging.getLogger(__name__)
+_AUDITED = OrderedDict()  # (run, sporting Branch, initial world) -> the newest audit
+_AUDITED_LIMIT = 4
+
+
+def _remembers(rt):
+    from beta_engine.experiment_gen2 import verified_heads
+
+    return verified_heads.mode() in verified_heads.IN_PROCESS and not rt._replay
+
+
+def _audited_weeks(rt, key, pairs):
+    """The remembered audit and how many of its first weeks stand for the same states here.
+
+    Only within one process and only where head proofs of a process are allowed,
+    see verified_heads.py. A week was checked against nothing but the states up to
+    it and the key. Its stored bodies are read and authenticated again.
+    """
+    from beta_engine.experiment_gen2 import verified_heads
+
+    known = _AUDITED.get(key)
+    if known is None or not _remembers(rt):
+        return None, 0
+    count = 0
+    for old, new in zip(known.pairs, pairs, strict=False):
+        if old != new:
+            break
+        count += 1
+    try:
+        verified_heads.prove_stored(rt.store, [digest for pair in pairs[:count] for digest in pair])
+    except Exception as failure:
+        # The complete audit reports what is wrong, exactly as without this.
+        _LOG.warning("Known weeks are audited again: %s", failure)
+        return None, 0
+    return known, count
+
+
 def audit_history(rt):
     """Stream *stored* bodies, not replay's pending replacements for missing data.
 
@@ -308,11 +357,21 @@ def audit_history(rt):
     facts = rt.summary["k27"]
     check_head(rt)
     ids = [_ids(rt, name, persisted=True) + rt.windows[name].digests for name in (LIFE, HEALTH)]
-    prefix = Sha256State().update(b"[")
-    births = {}
-    previous = None
     stop = rt.cp.week.ordinal
-    for i in range(stop + 1):
+    pairs = tuple(zip(*ids, strict=True))
+    key = (rt.run_id, rt.branch_id, rt.payload["content"]["initial_world"]["fingerprint"])
+    known, count = _audited_weeks(rt, key, pairs[:stop + 1])
+    # The last known week is read again: the next one continues from its states.
+    start = max(count - 1, 0)
+    before = list(known.before[:start]) if count else []
+    born = list(known.births[:start]) if count else []
+    first_week = known.first_week if count else None
+    if count and first_week != facts["first_week"]:
+        raise G2IntegrityError("K-27 opening week differs from history")
+    prefix = Sha256State(known.before[start]) if count else Sha256State().update(b"[")
+    births = {player: fact for week in born for player, fact in week.items()}
+    previous = None
+    for i in range(start, stop + 1):
         # _read_states and natural carry ask for the same freshly parsed
         # fingerprints several times. Expire this memo every week and keep
         # only what last week's own bytes proved about the carried pair.
@@ -321,23 +380,32 @@ def audit_history(rt):
                 for state, digests in zip(previous, ids, strict=True):
                     _know_fingerprint(state, digests[i - 1])
             (life, health), (_, health_body) = _read_states(rt, rt.store, i, *ids)
-            if i == 0 and life.week.model_dump(mode="json") != facts["first_week"]:
-                raise G2IntegrityError("K-27 opening week differs from history")
-            if isinstance(health, CalendarNativeHealthTransitionState) and (
+            if i == 0:
+                first_week = life.week.model_dump(mode="json")
+                if first_week != facts["first_week"]:
+                    raise G2IntegrityError("K-27 opening week differs from history")
+            if i >= count and isinstance(health, CalendarNativeHealthTransitionState) and (
                 previous is None or health != advance_native_health_week(
                     previous_lifecycle=previous[0], previous_health=previous[1], next_lifecycle=life,
                 )
             ):
                 raise G2IntegrityError(f"K-27 natural Health replay failed at week {i}")
+            before.append(prefix.raw())
             if i < stop:
                 if i:
                     prefix.update(b",")
                 prefix.update(health_body)
-            births.update(_births((life,)))
+            born.append(_births((life,)))
+            births.update(born[-1])
             previous = life, health
     if prefix.raw() != _health_prefix(facts["health"], stop).raw() or births != facts["births"]:
         raise G2IntegrityError("K-27 summary differs from closed history")
     _applications(_submissions(rt), life, facts)
+    if _remembers(rt):
+        _AUDITED[key] = _Audited(pairs[:stop + 1], tuple(before), tuple(born), first_week)
+        _AUDITED.move_to_end(key)
+        while len(_AUDITED) > _AUDITED_LIMIT:
+            _AUDITED.popitem(last=False)
     return {"weeks": stop + 1, "birth_events": len(births)}
 
 

@@ -170,3 +170,43 @@ pages are a safe claim. An independent review found no wrong answer, but a close
 that could stay in memory for weeks when no later week asked again. The kept answers now go
 with the state they are about, at the end of every step. That fix came after the
 measurement; it only drops values.
+
+# Opening a tournament closed long ago (31 December, CP-044)
+
+Closed tournaments are read from the event archive on demand. To show one of them the server read the whole closed
+segment it lies in: up to 84 slots and 1.3 GB of text in a FAX career, although the tournament itself has about 80 MB.
+Every slot was inflated, compared with its digest, decoded to text and only then dropped because it never names the
+tournament. The next tournament of the same weeks did all of it again.
+
+- `history_lookup.slot_editions` finds the tournaments of a slot from its authorities, which stand at the end of the text.
+  It is a filter: a text it does not understand is decoded strictly as before.
+- `ArchiveFacts` remembers for the digest of an authenticated text which tournaments it is about. This reader, the strict
+  check of past Finals and the read-only children teach it. It lives with one open store.
+- A slot known to be about other tournaments is not inflated again. Its stored bytes are read and proven again
+  (`prove_row`), so damage anywhere in the segment is still reported with the same error at the same place.
+- The matches of the tournament itself are decoded strictly every time, as before.
+
+| Six tournaments of one segment after ten seasons, `fast`, Linux, 4 cores | Before | After |
+|---|---:|---:|
+| First tournament | 6.37 and 5.94 s | 5.61 and 5.41 s |
+| The next five, mean | 5.32 and 4.98 s | 2.55 and 2.37 s |
+| All six | 33.0 and 30.8 s | 18.3 and 17.3 s |
+
+Order old, new, new, old; the bytes of all responses are equal. The first pair is older than the fixes from the review.
+A short segment gains less: eight tournaments from the end of a season took 18.8 instead of 20.8 s. What remains is
+mostly the strict decoding of the tournament's own matches.
+
+It needs `ARCHIVE_FACTS` (part of `fast`). In its mode `verify` everything is
+inflated and every answer compared. A Replay is unchanged, and so is every stored format.
+
+One thing differs for a deliberately forged archive with matching digests: an invalid slot of another tournament that
+names the shown one somewhere used to fail the page and is now passed over. The shown evidence cannot change, because
+it is built only from strictly decoded slots bound to the confirmed state. A complete Replay
+refuses such an archive, because it calculates every slot again.
+
+An independent review by a separate agent compared old and new evidence for every selection of a small career and for a
+real FAX career of 183 closed events and found no difference. It found four small things; an unhandled deep nesting, a
+second copy of a large text in memory and the narrower test in `verify` are fixed. A row whose stored body is text instead
+of bytes still fails with another message than before.
+
+Tests: `tests/experiment_gen2/test_closed_edition_reuse.py`, `tests/api/test_gen2_closed_seasons.py`.

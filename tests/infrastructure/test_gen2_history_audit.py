@@ -232,8 +232,8 @@ def test_damage_in_a_known_week_is_reported_as_before(audited, monkeypatch, dama
 class NearbyPool:
     """Children in this process. ``busy`` tells which of their tasks have finished before anyone asks."""
 
-    def __init__(self, store, finished=lambda number: True, change=lambda answer: answer):
-        self.store, self.finished, self.change, self.tasks = store, finished, change, 0
+    def __init__(self, finished=lambda number: True, change=lambda answer: answer):
+        self.finished, self.change, self.tasks = finished, change, 0
         self._processes = {}
 
     def submit(self, task, *arguments):
@@ -258,10 +258,7 @@ def ahead(audited, monkeypatch):
 
     def prepared(change_pairs=lambda pairs: pairs, opening=None, **pool):
         def start(rt):
-            def created(self, source, children):
-                self.futures, self.pool = {}, NearbyPool(audited.store, **pool)
-
-            monkeypatch.setattr(load_readers.ReaderPool, "__init__", created)
+            monkeypatch.setattr(load_readers, "ProcessPoolExecutor", lambda **_: NearbyPool(**pool))
             key, pairs = k27.stored_pairs(rt)
             readers = history_readers._HistoryReaders(
                 None, key, change_pairs(pairs), k27.known_weeks(key, pairs), rt.cp.week.ordinal,

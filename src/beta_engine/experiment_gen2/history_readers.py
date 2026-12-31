@@ -34,7 +34,12 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from types import SimpleNamespace
 
-from beta_engine.experiment_gen2 import archive_workers, k27, load_readers, verified_heads
+from beta_engine.experiment_gen2 import (
+    archive_workers,
+    k27,
+    load_readers,
+    verified_heads,
+)
 from beta_engine.experiment_gen2.inspection_budget import (
     STALL_SECONDS,
     held_mib,
@@ -82,13 +87,15 @@ def _checked(key, around, first, stop, opening):
         return None
 
 
-class _HistoryReaders(load_readers.ReaderPool):
+class _HistoryReaders(load_readers._LoadReaders):
+    """The same children with other tasks: what they owe is keyed by ``(first week, stop)``."""
+
     def __init__(self, source, key, pairs, first, stop, opening, children):
         self.key, self.opening = key, opening
         self.chunks = {(start, min(start + WEEKS, stop)): _around(pairs, start, min(start + WEEKS, stop))
                        for start in range(first, stop, WEEKS)}
-        self.order, self.own = list(self.chunks), {}
-        super().__init__(source, children)
+        super().__init__(source, {}, {}, children)
+        self.order = list(self.chunks)  # what this process may take over, see ``_help``
         try:
             for chunk, around in self.chunks.items():
                 self.futures[chunk] = self.pool.submit(_checked, key, around, *chunk, opening)
@@ -141,24 +148,6 @@ class _HistoryReaders(load_readers.ReaderPool):
                        for week, births in zip(weeks, answer, strict=True))):
             return None
         return answer
-
-    def _help(self, check):
-        """Check some weeks that no child has begun, the last ones first."""
-        while self.order:
-            chunk = self.order.pop()
-            future = self.futures.get(chunk)
-            if future is not None and future.cancel():
-                del self.futures[chunk]
-                try:
-                    self.own[chunk] = check(chunk)
-                except Exception:  # raised when it is the turn of these weeks
-                    self.own[chunk] = None
-                return True
-        return False
-
-    def stop(self):
-        self.order.clear()
-        super().stop()
 
 
 def _children():

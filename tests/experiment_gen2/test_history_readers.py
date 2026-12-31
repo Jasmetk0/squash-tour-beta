@@ -6,7 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from beta_engine.experiment_gen2 import history_readers, k27, load_readers, verified_heads
+from beta_engine.experiment_gen2 import (
+    history_readers,
+    k27,
+    load_readers,
+    verified_heads,
+)
 from tests.experiment_gen2.test_reader_children import career, path  # noqa: F401
 
 

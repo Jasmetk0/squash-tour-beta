@@ -2,7 +2,8 @@
 
 import base64
 from collections import OrderedDict
-from contextlib import closing
+from concurrent.futures import Future
+from contextlib import closing, nullcontext
 import hashlib
 import json
 from types import SimpleNamespace
@@ -16,7 +17,7 @@ from beta_engine.domain.players.calendar_prospect_birth import (
     advance_calendar_lifecycle_with_prospects,
     build_calendar_prospect_birth_event,
 )
-from beta_engine.experiment_gen2 import k27, verified_heads
+from beta_engine.experiment_gen2 import history_readers, k27, load_readers, verified_heads
 from beta_engine.experiment_gen2.l5hash import STATE_KIND, Sha256State
 from beta_engine.experiment_gen2.l5store import ClosedSeq, L5Store
 from beta_engine.experiment_gen2.ledger import GENESIS, G2IntegrityError
@@ -75,7 +76,7 @@ def audited(request, tmp_path, monkeypatch):
     lives, healths = careers()
 
     with closing(L5Store(tmp_path / "history.sqlite", create=True)) as store:
-        def run(*, facts=None, weeks=WEEKS, branch="b", replay=False):
+        def run(*, facts=None, weeks=WEEKS, branch="b", replay=False, ahead=None):
             """The result, or the refusal. ``read`` then holds the weeks that were read strictly."""
             read.clear()
             sink = _Sink(store)
@@ -102,8 +103,9 @@ def audited(request, tmp_path, monkeypatch):
                            "state": base64.b64encode(prefix.raw()).decode()},
                 "first_week": lives[0]["week"], "births": births, **(facts or {})}}
             encoded = writer.stats.get("models", 0) if writer is not None else 0
-            result = k27.audit_history(rt)
-            if writer is not None:
+            with ahead(rt) if ahead else nullcontext():
+                result = k27.audit_history(rt)
+            if writer is not None and ahead is None:
                 assert writer.stats["models"] - encoded == 2 * len(read) and not writer.stats.get("fallback")
             return result
 
@@ -114,7 +116,7 @@ def test_complete_history_is_replayed(audited):
     assert audited.run() == {"weeks": WEEKS, "birth_events": 1}
 
 
-@pytest.mark.parametrize("known", [False, True])
+@pytest.mark.parametrize("known", [False, True, "children"])
 @pytest.mark.parametrize("attack, reason", [
     ("health_of_carried_player", "natural Health replay"),
     ("health_link", "invalid owner or predecessor"),
@@ -126,8 +128,9 @@ def test_complete_history_is_replayed(audited):
     ("births", "summary differs"),
     ("prefix", "summary differs"),
 ])
-def test_forged_history_is_rejected(audited, attack, reason, known, monkeypatch):
+def test_forged_history_is_rejected(audited, ahead, attack, reason, known, monkeypatch):
     lives, healths, facts = audited.lives, audited.healths, {}
+    monkeypatch.delenv(verified_heads.FLAG)
     if known:  # this process has already audited the honest history
         monkeypatch.setenv(verified_heads.FLAG, "process")
         audited.run()
@@ -161,8 +164,10 @@ def test_forged_history_is_rejected(audited, attack, reason, known, monkeypatch)
     elif attack == "prefix":
         facts["health"] = {"kind": STATE_KIND, "closed": WEEKS - 1, "state": base64.b64encode(
             Sha256State().update(b"[" + b"x" * 40).raw()).decode()}
+    if known == "children":
+        k27._AUDITED.clear()
     with pytest.raises(G2IntegrityError, match=reason):
-        audited.run(facts=facts)
+        audited.run(facts=facts, ahead=ahead() if known == "children" else None)
 
 
 @pytest.mark.parametrize("mode", [mode for mode in ("process", "background") if mode in verified_heads.MODES])
@@ -222,3 +227,151 @@ def test_damage_in_a_known_week_is_reported_as_before(audited, monkeypatch, dama
     with db:
         db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (body, digest))
     audited.run()
+
+
+class NearbyPool:
+    """Children in this process. ``busy`` tells which of their tasks have finished before anyone asks."""
+
+    def __init__(self, store, finished=lambda number: True, change=lambda answer: answer):
+        self.store, self.finished, self.change, self.tasks = store, finished, change, 0
+        self._processes = {}
+
+    def submit(self, task, *arguments):
+        future, number = Future(), self.tasks
+        self.tasks += 1
+        if self.finished(number):
+            future.set_result(self.change(task(*arguments)))
+        return future
+
+    def shutdown(self, **_):
+        pass
+
+
+@pytest.fixture
+def ahead(audited, monkeypatch):
+    """``ahead(...)`` starts such children for the weeks a run is about to audit."""
+    monkeypatch.setenv(verified_heads.FLAG, "process")
+    monkeypatch.setattr(history_readers, "WEEKS", 2)
+    monkeypatch.setattr(history_readers, "_writers", {})
+    monkeypatch.setattr(load_readers, "_store", audited.store)
+    monkeypatch.setattr(audited.store, "assert_same_file", lambda: None, raising=False)
+
+    def prepared(change_pairs=lambda pairs: pairs, opening=None, **pool):
+        def start(rt):
+            def created(self, source, children):
+                self.futures, self.pool = {}, NearbyPool(audited.store, **pool)
+
+            monkeypatch.setattr(load_readers.ReaderPool, "__init__", created)
+            key, pairs = k27.stored_pairs(rt)
+            readers = history_readers._HistoryReaders(
+                None, key, change_pairs(pairs), k27.known_weeks(key, pairs), rt.cp.week.ordinal,
+                opening or rt.summary["k27"]["first_week"], 1)
+            token = history_readers._active.set(readers)
+            prepared.readers = readers
+
+            class Ended:
+                def __enter__(self):
+                    return readers
+
+                def __exit__(self, *_):
+                    history_readers._active.reset(token)
+                    readers.stop()
+            return Ended()
+        return start
+    return prepared
+
+
+@pytest.mark.parametrize("finished", [lambda _: True, lambda _: False, lambda number: number == 0,
+                                      lambda number: number == 1], ids=["all", "none", "first", "last"])
+def test_children_give_the_same_result(audited, ahead, finished):
+    expected = audited.run()
+    remembered = k27._AUDITED.copy()
+    k27._AUDITED.clear()
+    assert audited.run(ahead=ahead(finished=finished)) == expected
+    assert k27._AUDITED == remembered
+    audited.run()
+    assert audited.read == [WEEKS - 1]
+
+
+def test_answered_weeks_are_not_read_strictly_again(audited, ahead, monkeypatch):
+    def answered(rt):
+        block = ahead()(rt)
+        audited.read.clear()  # what the children have read
+        return block
+
+    audited.run(ahead=answered)
+    assert audited.read == [WEEKS - 2, WEEKS - 1]
+
+
+@pytest.mark.parametrize("change", [
+    lambda answer: None, lambda answer: answer[:-1], lambda answer: list(answer), lambda answer: (None,) * len(answer),
+], ids=["failed", "short", "list", "other"])
+def test_an_unusable_answer_is_repeated(audited, ahead, change):
+    expected = audited.run()
+    k27._AUDITED.clear()
+    assert audited.run(ahead=ahead(change=change)) == expected
+
+
+@pytest.mark.parametrize("position, honest", [(0, 0), (2, 1), (3, 1)])
+@pytest.mark.parametrize("side", [0, 1])
+def test_answers_for_other_weeks_are_not_used(audited, ahead, position, honest, side):
+    """Another digest in one week: neither its answer nor any later one counts."""
+    expected = audited.run()
+    k27._AUDITED.clear()
+
+    def changed(pairs):
+        pair = list(pairs[position])
+        pair[side] = pairs[position - 1][side]
+        return (*pairs[:position], tuple(pair), *pairs[position + 1:])
+
+    answers = []
+
+    def wrong(answer):
+        answers.append(answer)
+        return answer if len(answers) <= honest else ({"9": ["wrong", {}]},) * 2
+
+    assert audited.run(ahead=ahead(change_pairs=changed, change=wrong)) == expected
+    assert len(answers) == 2
+
+
+def test_answers_for_another_opening_or_owner_are_not_used(audited, ahead):
+    expected = audited.run()
+    k27._AUDITED.clear()
+    wrong = ahead(opening=audited.lives[1]["week"], change=lambda _: ({"9": ["wrong", {}]},) * 2)
+    assert audited.run(ahead=wrong) == expected
+    with pytest.raises(G2IntegrityError, match="invalid owner"):
+        audited.run(branch="other", ahead=ahead())
+
+
+def test_wrong_births_of_a_child_never_pass(audited, ahead):
+    audited.run()
+    k27._AUDITED.clear()
+    with pytest.raises(G2IntegrityError, match="summary differs"):
+        audited.run(ahead=ahead(change=lambda answer: ({"9": ["wrong", {}]},) * len(answer)))
+
+
+@pytest.mark.parametrize("known", [0, 1, 3])
+@pytest.mark.parametrize("damage", ["changed", "foreign", "missing"])
+@pytest.mark.parametrize("week_index", [0, 1, 2, WEEKS - 1])
+@pytest.mark.parametrize("name", ["lives", "healths"])
+def test_damage_is_reported_as_without_children(audited, ahead, damage, week_index, name, known):
+    audited.run()
+    k27._AUDITED.clear()
+    if known:
+        audited.run(weeks=known)
+    digests = [hashlib.sha256(text(state).encode()).hexdigest() for state in getattr(audited, name)]
+    db, digest = audited.store.db, digests[week_index]
+    body = db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()[0]
+    other = db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digests[week_index - 1],)).fetchone()[0]
+    changed = {"changed": body[:-9] + bytes([body[-9] ^ 1]) + body[-8:], "foreign": other, "missing": b""}[damage]
+    with db:
+        db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (changed, digest))
+    remembered, refusals = k27._AUDITED.copy(), []
+    for start in (None, ahead(), ahead(finished=lambda _: False)):
+        k27._AUDITED.clear()
+        k27._AUDITED.update(remembered)
+        with pytest.raises(Exception) as refused:
+            audited.run(ahead=start)
+        refusals.append((type(refused.value), str(refused.value)))
+        assert k27._AUDITED == remembered
+    assert len(set(refusals)) == 1

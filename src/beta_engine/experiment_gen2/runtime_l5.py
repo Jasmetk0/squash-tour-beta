@@ -74,6 +74,7 @@ from beta_engine.experiment_gen2.compact_history import (
     CompactHistory, configured_history, live_slot_results, share_result_names,
 )
 from beta_engine.experiment_gen2.content_guard import configured_guard
+from beta_engine.experiment_gen2.history_readers import history_readers
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash, utf8
 from beta_engine.experiment_gen2.match_rng import active_match_rng
@@ -2478,7 +2479,7 @@ class L5Runtime(L2Runtime):
         Returns the checkpoint events it decoded, by digest, for a Restore that
         loads the same content next (``verified_heads``), else None.
         """
-        with historical_reader(
+        with history_readers(self, self.store.read_header(self.run_id, *found)), historical_reader(
             self, self.branch_id, self.pointer_id, found, semantic=semantic,
             decoded=strict_events.events_of(self),
         ) as probe:

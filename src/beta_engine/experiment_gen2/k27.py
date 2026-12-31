@@ -317,6 +317,17 @@ def _remembers(rt):
     return verified_heads.only_in_process() and not rt._replay
 
 
+def _after_week(rt, before, pairs, ordinal):
+    """The Health prefix after this week, from its authenticated bytes and the prefix before it.
+
+    A checked state has exactly the bytes of its digest, so the stored text is its body.
+    """
+    prefix = Sha256State(before)
+    if ordinal:
+        prefix.update(b",")
+    return prefix.update(rt.store.get_blob(pairs[ordinal][1]).encode("utf-8")).raw()
+
+
 def _audited_weeks(rt, key, pairs):
     """The remembered audit and how many of its first weeks stand for the same states here.
 
@@ -343,32 +354,86 @@ def _audited_weeks(rt, key, pairs):
     return known, count
 
 
+def stored_pairs(rt):
+    """The key of a remembered audit and the digests of both states of each stored week, the current one included."""
+    ids = [_ids(rt, name, persisted=True) + rt.windows[name].digests for name in (LIFE, HEALTH)]
+    return (rt.run_id, rt.branch_id, rt.payload["content"]["initial_world"]["fingerprint"]), tuple(zip(*ids, strict=True))
+
+
+def known_weeks(key, pairs):
+    """With how many weeks of the remembered audit these begin. Says nothing about their stored bodies."""
+    known = _AUDITED.get(key)
+    if known is None:
+        return 0
+    return next((i for i, (old, new) in enumerate(zip(known.pairs, pairs)) if old != new),
+                min(len(known.pairs), len(pairs)))
+
+
+def _check_carry(ordinal, previous, life, health):
+    from beta_engine.domain.players.calendar_native_health_transition import (
+        CalendarNativeHealthTransitionState,
+        advance_native_health_week,
+    )
+
+    if isinstance(health, CalendarNativeHealthTransitionState) and (
+        previous is None or health != advance_native_health_week(
+            previous_lifecycle=previous[0], previous_health=previous[1], next_lifecycle=life,
+        )
+    ):
+        raise G2IntegrityError(f"K-27 natural Health replay failed at week {ordinal}")
+
+
+def check_weeks(rt, reader, ids, first, stop, opening):
+    """Check weeks ``first`` to ``stop - 1`` like ``audit_history`` and return the births of each.
+
+    The week before them is read as well, because ``first`` continues from it.
+    """
+    previous, births = None, []
+    for i in range(max(first - 1, 0), stop):
+        with replay_value_scope(fresh=True):
+            if previous is not None:
+                for state, digests in zip(previous, ids, strict=True):
+                    _know_fingerprint(state, digests[i - 1])
+            life, health = _read_pair(rt, reader, i, *ids)
+            if i == 0 and life.week.model_dump(mode="json") != opening:
+                raise G2IntegrityError("K-27 opening week differs from history")
+            if i >= first:
+                _check_carry(i, previous, life, health)
+                births.append(_births((life,)))
+            previous = life, health
+    return tuple(births)
+
+
 def audit_history(rt):
     """Stream *stored* bodies, not replay's pending replacements for missing data.
 
     Check the prefix state, each link, natural Health carry, birth facts and
     old applications. K-20 separately re-executes all commands from migration.
     """
-    from beta_engine.domain.players.calendar_native_health_transition import (
-        CalendarNativeHealthTransitionState,
-        advance_native_health_week,
-    )
+    from beta_engine.experiment_gen2.history_readers import checked_births
 
     facts = rt.summary["k27"]
     check_head(rt)
-    ids = [_ids(rt, name, persisted=True) + rt.windows[name].digests for name in (LIFE, HEALTH)]
+    key, pairs = stored_pairs(rt)
+    ids = [[pair[side] for pair in pairs] for side in (0, 1)]
     stop = rt.cp.week.ordinal
-    pairs = tuple(zip(*ids, strict=True))
-    key = (rt.run_id, rt.branch_id, rt.payload["content"]["initial_world"]["fingerprint"])
     known, count = _audited_weeks(rt, key, pairs[:stop + 1])
-    # The last known week is read again: the next one continues from its states.
-    start = max(count - 1, 0)
-    before = list(known.before[:start]) if count else []
-    born = list(known.births[:start]) if count else []
+    before = list(known.before[:count]) if count else []
+    born = list(known.births[:count]) if count else []
     first_week = known.first_week if count else None
     if count and first_week != facts["first_week"]:
         raise G2IntegrityError("K-27 opening week differs from history")
-    prefix = Sha256State(known.before[start]) if count else Sha256State().update(b"[")
+    if _remembers(rt):
+        for week_births in checked_births(rt, key, pairs, count, stop, facts["first_week"]):
+            before.append(_after_week(rt, before[-1], pairs, count - 1) if count
+                          else Sha256State().update(b"[").raw())
+            born.append(week_births)
+            first_week = facts["first_week"]
+            count += 1
+    # The last known week is read again: the next one continues from its states.
+    start = max(count - 1, 0)
+    prefix = Sha256State(before[start]) if count else Sha256State().update(b"[")
+    del before[start:], born[start:]
     births = {player: fact for week in born for player, fact in week.items()}
     previous = None
     for i in range(start, stop + 1):
@@ -384,12 +449,8 @@ def audit_history(rt):
                 first_week = life.week.model_dump(mode="json")
                 if first_week != facts["first_week"]:
                     raise G2IntegrityError("K-27 opening week differs from history")
-            if i >= count and isinstance(health, CalendarNativeHealthTransitionState) and (
-                previous is None or health != advance_native_health_week(
-                    previous_lifecycle=previous[0], previous_health=previous[1], next_lifecycle=life,
-                )
-            ):
-                raise G2IntegrityError(f"K-27 natural Health replay failed at week {i}")
+            if i >= count:
+                _check_carry(i, previous, life, health)
             before.append(prefix.raw())
             if i < stop:
                 if i:

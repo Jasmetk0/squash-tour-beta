@@ -1,8 +1,8 @@
 """Strict validation of archived events in read-only child processes (opt-in).
 
 A long career must validate many archived slots to find a few Finals matches.
-Children open their own read-only connection, authenticate each text, build and
-validate the same strict model and check its owner. They return only the IDs of
+Children open their own read-only connection, authenticate each text, validate
+it with the same strict models and check its owner. They return only the IDs of
 the matches of a valid event. The parent skips an event without a wanted match
 and reads every other event itself, so it never accepts foreign model data, and
 every failure is raised by the ordinary serial path at the same position.
@@ -17,7 +17,7 @@ from contextlib import closing
 from dataclasses import dataclass
 
 from beta_engine.domain.players.sport_rng_v3 import world_stream
-from beta_engine.experiment_gen2 import history_lookup
+from beta_engine.experiment_gen2 import history_lookup, slot_parts
 from beta_engine.experiment_gen2.inspection_budget import (
     STALL_SECONDS,
     end_process,
@@ -31,11 +31,11 @@ from beta_engine.experiment_gen2.match_rng import active_match_rng, current_stre
 
 # A child pays for its imports first. Few events are faster in the parent.
 MIN_EVENTS = 24
-# A child used up to 0.9 GiB in S2 W6. Admit two with a margin for larger slots,
-# so that a long career stays below the 8 GiB product limit.
 MAX_CHILDREN = 2
-CHILD_MIB = 2048
-# Meanwhile the parent can hold such a slot as well, plus its texts.
+# A child validates one match after the other (slot_parts.py) and held at most 381 MiB
+# in ten FAX seasons. The rest is a margin for larger slots.
+CHILD_MIB = 640
+# Meanwhile the parent can hold a complete slot, plus its texts.
 PARENT_MIB = 2560
 
 
@@ -66,9 +66,11 @@ def validated_event(source, store, digest):
 
     with paused_cyclic_gc():
         text = history_lookup.read(_Sink(store), digest)
-        accepted = history_lookup._accepted(source, text, _event_model)
-        match_ids = tuple(match.match_id for match in accepted)
-        del accepted
+        match_ids = slot_parts.match_ids(source, text, _event_model)
+        if match_ids is None:  # no slot with matches, or it is not valid
+            accepted = history_lookup._accepted(source, text, _event_model)
+            match_ids = tuple(match.match_id for match in accepted)
+            del accepted
     return match_ids, history_lookup.named_editions(text)
 
 

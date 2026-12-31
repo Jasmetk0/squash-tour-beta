@@ -7,7 +7,7 @@ once a transition closed them, so one child process can do the same work earlier
 
 * After a Save, the events of newly closed segments with a direct-entry Edition
   go to one read-only child (see archive_workers.py). It authenticates the text,
-  builds the same strict model and checks its owner. It returns only match IDs
+  validates it with the same strict models and checks its owner. It returns only match IDs
   and the digest of the stored bytes.
 * Admission learns these answers as archive facts (see archive_facts.py). It
   still reads every row, proves again that it holds this text and decodes each event with
@@ -44,7 +44,7 @@ from beta_engine.experiment_gen2.inspection_budget import (
 )
 
 FLAG = "SQUASH_GEN2_FINALS_AHEAD"
-CHILD_MIB = 1536  # such a child used up to 0.9 GiB
+CHILD_MIB = archive_workers.CHILD_MIB
 PARENT_MIB = 1536  # what the simulating process may still grow meanwhile
 TREE_MIB = 8192
 

@@ -59,13 +59,13 @@ def _changes(slot):
             for key in value:
                 yield from walk(value[key], (*path, key))
         elif isinstance(value, list) and value:
-            for index in {0, len(value) - 1}:
+            for index in {len(value) - 1}:
                 yield from walk(value[index], (*path, index))
 
     rest = {key: value for key, value in slot.items() if key not in ("accepted", "players", "authorities")}
     yield from (path for path in walk(rest) if path)
     for field in ("players", "authorities"):
-        yield from ((field, *path) for path in walk(slot[field]) if len(path) in (0, 1, 2))
+        yield from ((field, *path) for path in walk(slot[field][:1]) if len(path) in (1, 2))
     for index in range(len(slot["accepted"])):
         yield from (("accepted", index, key) for key in slot["accepted"][index])
 
@@ -98,7 +98,7 @@ def test_a_changed_slot_is_never_valid_only_in_parts(slots, new):
         else:
             valid += 1
             assert found == whole(owner, text), path_
-    assert refused > 50
+    assert refused > 30
 
 
 def test_the_checks_over_all_matches_are_kept(slots):

@@ -1,10 +1,11 @@
 """Play weeks in the managed Admin, then create a Fork, change the Branch and restore, all in ONE session.
 
-    python tools/gen2_phase2/session_switch.py ROOT RUN BRANCH LAST_WEEK_ORDINAL LOG
+    python tools/gen2_phase2/session_switch.py ROOT RUN BRANCH LAST_WEEK_ORDINAL LOG [PLAY_ON_TO]
 
 ROOT is a COPY of a managed folder: this plays on, creates a Branch and restores an
 older position. ``branch_switch.py`` times the same changes right after a start.
-After a season in one session the simulating process holds much more memory.
+After a season in one session the simulating process holds much more memory. With
+PLAY_ON_TO the first Branch is then played on to that week, still in the same session.
 """
 import itertools
 import json
@@ -19,7 +20,7 @@ SNAPSHOT, PORT = "X-Gen2-Managed-Snapshot", 8123
 
 
 def main():
-    root, run, parent, last_week, log = sys.argv[1:]
+    root, run, parent, last_week, log, *play_on = sys.argv[1:]
     from fastapi.testclient import TestClient
     from starlette.datastructures import State
 
@@ -62,29 +63,32 @@ def main():
             return answer.json(), seconds
 
         call(parent, "/opening-status", label="first open")
-        view, _ = call(parent, label="page")
-        for index in itertools.count(100_000):  # the career may already hold c0, c1, ...
-            runtime = current["runtime"]()
-            action = _action(view, index, view["state"]["week"], runtime, int(last_week))
-            if action is None:
-                break
-            command = {
-                "expected_saved_head": runtime.head_id, "expected_checkpoint_fingerprint": runtime.cp_fp,
-                "expected_tour_fingerprint": runtime.tour_fingerprint,
-                "operator_label": "lab", "audit_reason": "lab", **action}
-            proof, a = call(parent, "/preview", command)
-            _, b = call(parent, "/execute", {
-                "command": command, "expected_preview_fingerprint": proof["preview_fingerprint"],
-                "explicit_confirmation": True})
-            _, c = call(parent)
-            _, d = call(parent, "/save", {
-                "expected_draft_version": runtime.draft_version,
-                "expected_calendar_tour_fingerprint": runtime.tour_fingerprint})
-            view, e = call(parent)
-            put(kind="step", week=runtime.signed.week.ordinal, action=action["action"],
-                stage=(action.get("data") or {}).get("stage"), t=[a, b, c, d, e],
-                root=[runtime.head_root, runtime.cp_fp, runtime.tour_fingerprint])
-        del runtime
+        indices = itertools.count(100_000)  # the career may already hold c0, c1, ...
+
+        def play(view, last_week):
+            for index in indices:
+                runtime = current["runtime"]()
+                action = _action(view, index, view["state"]["week"], runtime, int(last_week))
+                if action is None:
+                    break
+                command = {
+                    "expected_saved_head": runtime.head_id, "expected_checkpoint_fingerprint": runtime.cp_fp,
+                    "expected_tour_fingerprint": runtime.tour_fingerprint,
+                    "operator_label": "lab", "audit_reason": "lab", **action}
+                proof, a = call(parent, "/preview", command)
+                _, b = call(parent, "/execute", {
+                    "command": command, "expected_preview_fingerprint": proof["preview_fingerprint"],
+                    "explicit_confirmation": True})
+                _, c = call(parent)
+                _, d = call(parent, "/save", {
+                    "expected_draft_version": runtime.draft_version,
+                    "expected_calendar_tour_fingerprint": runtime.tour_fingerprint})
+                view, e = call(parent)
+                put(kind="step", week=runtime.signed.week.ordinal, action=action["action"],
+                    stage=(action.get("data") or {}).get("stage"), t=[a, b, c, d, e],
+                    root=[runtime.head_root, runtime.cp_fp, runtime.tour_fingerprint])
+
+        play(call(parent, label="page")[0], last_week)
         listing, _ = call(parent, "/saved-revisions")
         rows = sorted(next(v for v in listing.values() if isinstance(v, list)), key=lambda row: row["sequence"])
         target = rows[-4]["revision_id"]
@@ -101,7 +105,9 @@ def main():
             put(kind="left", freed=left() is None)
         review = call(parent, f"/saved-revisions/{target}/restore-preflight", label="review the Restore")[0]["review"]
         call(parent, f"/saved-revisions/{target}/restore", {**review, "explicit_confirmation": True}, label="Restore")
-        call(parent, label="  its page")
+        view, _ = call(parent, label="  its page")
+        if play_on:
+            play(view, play_on[0])
 
 
 if __name__ == "__main__":

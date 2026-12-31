@@ -66,6 +66,7 @@ git commit --quiet --no-verify -m "Compose: test of stream S with the child budg
 tree "test_s_recovery" cc947333733128a462915f24724d301e78b21e25
 add "CP-050 a long session" ed63b0f66935960570bbb5a50f0a8550b613aa4a 7d69e2f42 489eb44be src tests
 add "CP-052 helpers between Preview and Execute" f93d86958820fbc51dcfc33db729a702ad26a108 d8aada13a edb7b01c2 src tests
+add "CP-052 after its review" 8cb9dee03b6150b294063f563653f24458c8cb99 4fa9ab611^ 4fa9ab611 src tests
 option() { # name, patch
     git apply --index --whitespace=nowarn -C1 "$SETS/patches/$2"
     git commit --quiet --no-verify -m "Compose: option $1 (off)"
@@ -73,7 +74,7 @@ option() { # name, patch
 case "$OPTIONS" in *" held "*) option "CP-051, held weeks" held_weeks_option.diff;; esac
 case "$OPTIONS" in *" ahead "*) option "CP-052, next Preview" preview_ahead_option.diff;; esac
 case "$OPTIONS" in
-    *held*ahead*) tree "both options" f8a4464dd9bce32a75509e0df59a9c2944c7b885 ;;
-    *held*) tree "option held" 377cd541d139172a359d038df86aeb72d211902f ;;
-    *ahead*) tree "option ahead" 66654050872e4eb043c17a1e7751f6e8d70f9dd8 ;;
+    *held*ahead*) tree "both options" 2447c25ce55abe795dd865212d61b4db13128c6e ;;
+    *held*) tree "option held" b556c7edf76c56c6eb1bfd6e58335fa6781d5c13 ;;
+    *ahead*) tree "option ahead" 7e21f68095afb6f15e8cd9125dafca37c82a3629 ;;
 esac

@@ -1,5 +1,5 @@
 diff --git a/src/beta_engine/api/gen2_admin.py b/src/beta_engine/api/gen2_admin.py
-index be1378054..0f1307e84 100644
+index be1378054..161fb954c 100644
 --- a/src/beta_engine/api/gen2_admin.py
 +++ b/src/beta_engine/api/gen2_admin.py
 @@ -438,6 +438,10 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
@@ -13,7 +13,7 @@ index be1378054..0f1307e84 100644
      def inspection_lock():
          # A legacy reader and v2/verified share the same bounded worker budget.
          return app.state.active_read.lock if experimental else nullcontext()
-@@ -452,12 +456,15 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+@@ -452,13 +456,17 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
  
      @app.get(prefix)
      async def inspect():
@@ -24,12 +24,15 @@ index be1378054..0f1307e84 100644
                  view = _consistent_inspection(runtime, app.state.edition_history, inspection)
          except (KeyError, ValueError, TypeError) as exc:
              raise conflict(exc) from exc
+-        return _inspection_response(view)
++        response = _inspection_response(view)
 +        if next_preview.enabled():
-+            ahead.after(runtime, view)
-         return _inspection_response(view)
++            ahead.after(runtime, view)  # counts its delay from here, the page goes first
++        return response
  
      if on_demand:
-@@ -485,7 +492,10 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+         @app.get(prefix + "/closed-history")
+@@ -485,7 +493,10 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
              check_position(request)
              if ranking_web:
                  require_ranking_action(payload)
@@ -43,10 +46,10 @@ index be1378054..0f1307e84 100644
              if reviewed["branch_id"] != branch_id:
 diff --git a/src/beta_engine/experiment_gen2/next_preview.py b/src/beta_engine/experiment_gen2/next_preview.py
 new file mode 100644
-index 000000000..ce3e844c7
+index 000000000..01f57927e
 --- /dev/null
 +++ b/src/beta_engine/experiment_gen2/next_preview.py
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,99 @@
 +"""Opt-in: prepare the next Preview while the user still reads the page.
 +
 +After an overview the next action is nearly always the one the page offers. This
@@ -91,6 +94,14 @@ index 000000000..ce3e844c7
 +    return None
 +
 +
++def _free(runtime):
++    """Nothing else needs the memory or the step lock, for example an import."""
++    from beta_engine.experiment_gen2.runtime_l5 import _idle_step
++
++    with _idle_step() as idle:
++        return idle and getattr(runtime, "kept_reader", None) is None
++
++
 +def _position(command):
 +    return (command["expected_saved_head"], command["expected_checkpoint_fingerprint"],
 +            command["expected_tour_fingerprint"])
@@ -132,7 +143,7 @@ index 000000000..ce3e844c7
 +        from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
 +
 +        self.timer, runtime = None, runtime()
-+        if runtime is None or runtime is not self.current():
++        if runtime is None or runtime is not self.current() or not _free(runtime):
 +            return
 +        try:
 +            runtime.preview_payload(CalendarTourCommand.model_validate(command))
@@ -151,15 +162,18 @@ index 2332f4974..f0ad9d973 100644
      "HELD_WEEKS": Switch(("0", "1")),  # measured in issue 2480, not decided yet, see held_weeks.py
      "CLOSING": Switch(("v1", "v2")),  # read only when a career is created, see closing_rule.py
 diff --git a/src/beta_engine/experiment_gen2/runtime_l2.py b/src/beta_engine/experiment_gen2/runtime_l2.py
-index d2b4d7897..61177c5bc 100644
+index d2b4d7897..4cc58b753 100644
 --- a/src/beta_engine/experiment_gen2/runtime_l2.py
 +++ b/src/beta_engine/experiment_gen2/runtime_l2.py
-@@ -948,6 +948,13 @@ class L2Runtime:
+@@ -948,6 +948,16 @@ class L2Runtime:
                  return self._preview_slot(command)
              return self._preview_general(command)
  
 +    def retained_preview(self, command):
 +        """The Preview kept for the Execute of exactly this command and position, or None."""
++        settle = getattr(self, "settle_head_check", None)
++        if settle is not None:  # an ordinary Preview reports a failed check of the past too
++            settle()
 +        cached = getattr(self, "_preview_cache", None)
 +        if cached is None or cached[0] != self._preview_cache_key(command):
 +            return None
@@ -168,12 +182,32 @@ index d2b4d7897..61177c5bc 100644
      def preview_payload(self, command):
          """Review the public JSON without exposing retained preparation objects."""
          self._preview_cache = None
+diff --git a/src/beta_engine/experiment_gen2/runtime_l5.py b/src/beta_engine/experiment_gen2/runtime_l5.py
+index 7026ecabe..0b21fe2ae 100644
+--- a/src/beta_engine/experiment_gen2/runtime_l5.py
++++ b/src/beta_engine/experiment_gen2/runtime_l5.py
+@@ -574,6 +574,7 @@ class L5Runtime(L2Runtime):
+ 
+     def _load_head(self, *, semantic, head=None):
+         self._discard_retained_terminal_projections()
++        self._preview_cache = None  # of the head that is left, its memory belongs to the load
+         self._half_adopted = False  # Everything below is decoded again from the store.
+         # Lent events are the same objects as before a Restore, so what was derived from them would be found again.
+         self._persist = None
+@@ -2628,6 +2629,7 @@ class L5Runtime(L2Runtime):
+ 
+             saved_reader.drop(self)
+         super().close()
++        self._preview_cache = None
+         # They refer back to this runtime. Without them it goes when its owner drops
+         # it, and the collection before the next load does not walk its history.
+         self.cp_hash = self.receipt_ids = None
 diff --git a/tests/experiment_gen2/test_gen2_next_preview.py b/tests/experiment_gen2/test_gen2_next_preview.py
 new file mode 100644
-index 000000000..02d61edab
+index 000000000..ed03b14e8
 --- /dev/null
 +++ b/tests/experiment_gen2/test_gen2_next_preview.py
-@@ -0,0 +1,199 @@
+@@ -0,0 +1,229 @@
 +"""The Preview prepared while the user reads: the same answers and Saves, never in the way of a click."""
 +
 +import asyncio
@@ -181,6 +215,7 @@ index 000000000..02d61edab
 +import os
 +import subprocess
 +import sys
++from contextlib import nullcontext
 +from pathlib import Path
 +from types import SimpleNamespace
 +
@@ -283,6 +318,33 @@ index 000000000..02d61edab
 +    assert _guesses(monkeypatch, _ordinary, current=False) == []
 +
 +
++@pytest.mark.parametrize("busy", ("reader", "step"))
++def test_no_guess_beside_other_heavy_work(monkeypatch, busy):
++    from beta_engine.experiment_gen2 import runtime_l5
++
++    def play(ahead, runtime):
++        if busy == "reader":
++            runtime.kept_reader = object()
++        else:
++            monkeypatch.setattr(runtime_l5, "_idle_step", lambda: nullcontext(False))
++        _ordinary(ahead, runtime)
++
++    assert _guesses(monkeypatch, play) == []
++
++
++def test_a_retained_preview_never_hides_a_failed_check_of_the_past():
++    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
++
++    def failed():
++        raise ValueError("A past season did not pass")
++
++    runtime = SimpleNamespace(_preview_cache=("key", ({"impact": {}},)), _preview_cache_key=lambda command: "key")
++    assert L2Runtime.retained_preview(runtime, _command()) == {"impact": {}}
++    runtime.settle_head_check = failed
++    with pytest.raises(ValueError, match="past season"):
++        L2Runtime.retained_preview(runtime, _command())
++
++
 +def test_a_failed_guess_is_silent(monkeypatch):
 +    assert len(_guesses(monkeypatch, _ordinary, failure=ValueError("stale"))) == 1
 +
@@ -367,8 +429,10 @@ index 000000000..02d61edab
 +                    assert time.monotonic() < deadline
 +                    time.sleep(0.01)
 +        runtime = app.state.gen2
++        assert not next_preview.enabled() or runtime._preview_cache is None or runtime._preview_cache[0][1] == runtime.head_id
 +        print(json.dumps({"steps": steps, "answers": answers, "calculated": [name for name, _ in calculated],
 +                          "root": [runtime.head_root, runtime.cp_fp, runtime.tour_fingerprint]}))
++    assert runtime._preview_cache is None  # a closed career keeps no Preview
 +
 +
 +if __name__ == "__main__":

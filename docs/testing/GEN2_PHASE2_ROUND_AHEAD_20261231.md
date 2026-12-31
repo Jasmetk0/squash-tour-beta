@@ -47,6 +47,8 @@ A B C C B A na tichém stroji, stejné otisky po každé akci ve všech šesti b
 | náhled losu | 0,27 / 0,27 s | 0,28 / 0,27 s | 0,01 / 0,01 s |
 | Save po kole | 0,08 / 0,08 s | 0,09 / 0,08 s | 0,10 / 0,09 s |
 
+Po opravách z kontroly jeden další běh C: 29,8 s, stejné otisky.
+
 Bez jakékoli pauzy se potvrzení kola nezmění (0,64 a 0,76 proti 0,68 a 0,75 s).
 
 ## Negativní výsledek: otevření v desáté sezoně
@@ -55,6 +57,19 @@ Zbývajících asi 120 s s `HELD_WEEKS` jsem profiloval včetně podřízených 
 celou dobu (tři procesy po 112 s, hlavní 130 s CPU). Asi dvě třetiny jsou přísná kontrola zápasů všech minulých sezon,
 asi 13 % čtení a SHA-256. Dvojí práci jsem nenašel. Zkrátit to jde jen změnou důvěry v už ověřená data
 (`VERIFIED_HEADS`), a o té rozhoduje Radim.
+
+## Nezávislá kontrola
+
+Žádné přijetí špatného náhledu ani zápasu nenašla. Pět nálezů, všechny opravené. Vlastní test nemá pořadí
+odeslání stránky a uvolnění náhledu při Restore:
+
+1. Se zapnutou volbou a `VERIFIED_HEADS=background` stejný náhled neohlásil neúspěšnou kontrolu minulé sezony
+   (potvrzení a Save ji odmítly dál). Teď ji ohlásí.
+2. Kdo se na náhled díval přes minutu a pak otevřel jiný, přišel do konce sezení o pomocníky. Zavlekla to první
+   verze této změny (`edb7b01c2`), `buuk` tím netrpí. Obsah zůstal správně.
+3. Zpoždění přípravy se počítalo ještě před sestavením stránky.
+4. Uchovaný náhled zůstával v paměti při Restore a po zavření kariéry.
+5. Příprava nebrala ohled na krok jiné kariéry ani na otevřenou starší pozici. V obou případech se teď vynechá.
 
 ## Oprava testu
 

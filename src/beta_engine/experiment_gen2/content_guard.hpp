@@ -7,6 +7,7 @@
 #pragma once
 
 #include "graph_codec.hpp"
+#include <algorithm>
 
 namespace gen2_guard {
 using gen2_graph::Class;
@@ -66,6 +67,13 @@ public:
     }
 
 private:
+    // Only a hint to the processor: an old match is mostly outside of its caches.
+    static void fetch([[maybe_unused]] const PyObject* value) {
+#if defined(__GNUC__)
+        __builtin_prefetch(value);
+#endif
+    }
+
     char* room(size_t more) {
         if (size_ + more > out_.size()) out_.resize((size_ + more) * 2);
         char* at = out_.data() + size_;
@@ -82,6 +90,12 @@ private:
         std::memcpy(at + 1, &value, sizeof value);
     }
 
+    // A short form where the number fits, under a kind of its own.
+    void number(char kind, char small, std::uint64_t value) {
+        if (value < 256) return put(small, static_cast<std::uint8_t>(value));
+        put(kind, value);
+    }
+
     void text(PyObject* value) {
         Py_ssize_t size;
         const char* data = PyUnicode_AsUTF8AndSize(value, &size);
@@ -89,8 +103,9 @@ private:
             PyErr_Clear();
             throw Declined{};
         }
-        put('s', static_cast<std::uint64_t>(size));
-        std::memcpy(room(static_cast<size_t>(size)), data, static_cast<size_t>(size));
+        const size_t length = static_cast<size_t>(size);
+        number('s', 'S', length);
+        std::memcpy(room(length), data, length);
     }
 
     void visit(PyObject* value, int depth) {
@@ -104,8 +119,11 @@ private:
             int overflow = 0;
             const long long number = PyLong_AsLongLongAndOverflow(value, &overflow);
             if (overflow) throw Declined{};
+            if (number >= 0 && number < 256) return put('I', static_cast<std::uint8_t>(number));
             return put('i', number);
         }
+        const auto& member = members_[slot_of(value)];
+        if (member.first == value) return put('e', member.second);
         if (depth >= gen2_graph::kMaxDepth) throw Declined{};
         if (Py_REFCNT(value) == 1) return composite(value, type, depth + 1);  // nothing else leads here
         const Written::Entry known = written_.of(value);
@@ -125,8 +143,14 @@ private:
     void composite(PyObject* value, PyTypeObject* type, int depth) {
         if (type == &PyTuple_Type || type == &PyList_Type) {
             const Py_ssize_t count = PySequence_Fast_GET_SIZE(value);
-            put(type == &PyTuple_Type ? 't' : 'l', static_cast<std::uint64_t>(count));
-            for (Py_ssize_t i = 0; i < count; ++i) visit(PySequence_Fast_GET_ITEM(value, i), depth);
+            if (type == &PyTuple_Type) number('t', 'T', static_cast<std::uint64_t>(count));
+            else number('l', 'L', static_cast<std::uint64_t>(count));
+            PyObject* const* const items = PySequence_Fast_ITEMS(value);
+            for (Py_ssize_t i = 0; i < std::min<Py_ssize_t>(count, kAhead); ++i) fetch(items[i]);
+            for (Py_ssize_t i = 0; i < count; ++i) {
+                if (i + kAhead < count) fetch(items[i + kAhead]);
+                visit(PySequence_Fast_GET_ITEM(value, i), depth);
+            }
             return;
         }
         if (type == &PyDict_Type) {
@@ -157,8 +181,11 @@ private:
         if (!cls.model) {
             const auto member = table_.members.find(value);
             if (member == table_.members.end()) throw Declined{};
-            put('e', index);
-            return put('e', member->second.second);
+            const std::uint32_t place = member->second.second;
+            if (index >= 256 || place >= 256) return put('E', std::uint64_t{index} << 32 | place);
+            const auto small = static_cast<std::uint16_t>(index << 8 | place);
+            members_[slot_of(value)] = {value, small};
+            return put('e', small);
         }
         const Slots& slots = table_.slots;
         PyObject* extra = Slots::at(value, slots.extra);
@@ -169,12 +196,22 @@ private:
         const Py_ssize_t count = PyTuple_GET_SIZE(cls.items.get());
         if (!PyDict_CheckExact(fields.get()) || PyDict_GET_SIZE(fields.get()) != count) throw Declined{};
         put('m', index);
+        // Fetch the values of the next fields from memory while one is written.
+        PyObject* ahead[kAhead];
         PyObject *key, *item;
-        Py_ssize_t at = 0;
-        for (Py_ssize_t i = 0; PyDict_Next(fields.get(), &at, &key, &item); ++i) {
-            PyObject* name = PyTuple_GET_ITEM(cls.items.get(), i);
+        Py_ssize_t at = 0, read = 0;
+        const auto next = [&] {
+            if (!PyDict_Next(fields.get(), &at, &key, &item)) throw Declined{};
+            PyObject* name = PyTuple_GET_ITEM(cls.items.get(), read);
             if (key != name && !(PyUnicode_CheckExact(key) && PyUnicode_Compare(key, name) == 0)) throw Declined{};
-            visit(item, depth);
+            fetch(item);
+            ahead[read++ % kAhead] = item;
+        };
+        while (read < std::min<Py_ssize_t>(count, kAhead)) next();
+        for (Py_ssize_t i = 0; i < count; ++i) {
+            PyObject* const current = ahead[i % kAhead];
+            if (read < count) next();
+            visit(current, depth);
         }
     }
 
@@ -189,7 +226,14 @@ private:
         return index;
     }
 
+    static size_t slot_of(PyObject* value) {
+        return (reinterpret_cast<std::uintptr_t>(value) >> 4) * 0x9e3779b97f4a7c15ULL >> 55;
+    }
+
+    static constexpr Py_ssize_t kAhead = 8;
     const Table& table_;
+    // Members of enums, which the table keeps alive, with the short form of their place.
+    std::pair<PyObject*, std::uint16_t> members_[512] = {};
     std::pair<PyTypeObject*, std::uint32_t> recent_[64] = {};
     static constexpr size_t kRetained = 4 * 1024 * 1024;
     std::vector<char>& out_;

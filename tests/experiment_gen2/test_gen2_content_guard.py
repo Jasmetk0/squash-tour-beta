@@ -44,6 +44,11 @@ def test_every_difference_changes_the_bytes(content):
         (("a",), "b"), (1, 2), (2, 1), (1, (2,)), Side.A, Side.B, Value(), Value(number=1.0), Value(text="a"),
         Value(whole=0), Value.model_construct(number=0), Value.model_construct(text=None), Changing(), Root(),
         (Value(), Value()), (Value(), Value(number=-0.0)),
+        # Both sides of the short forms, and changes in every place around the values read ahead.
+        255, 256, 257, -256, *("x" * size for size in (255, 256, 257)),
+        *(kind((None,) * size) for kind in (tuple, list) for size in (255, 256, 257)),
+        *(kind(int(at == place) for at in range(20)) for kind in (tuple, list) for place in range(21)),
+        *({str(at): int(at == place) for at in range(20)} for place in range(21)),
     ]
     seen = [content(Root.model_construct(anything=value)) for value in values]
     assert all(seen) and len(set(seen)) == len(values)

@@ -161,6 +161,11 @@ def _prove_bytes(store, digests):
     return proven
 
 
+def only_in_process():
+    """True when proofs are kept by this process alone, which then may remember other checks of a load too."""
+    return mode() in ("process", "background")
+
+
 def prove_stored(store, digests):
     """Raise unless each of these bodies is still stored and proves its digest."""
     _prove_bytes(store, digests)

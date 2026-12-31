@@ -314,7 +314,7 @@ _AUDITED_LIMIT = 4
 def _remembers(rt):
     from beta_engine.experiment_gen2 import verified_heads
 
-    return verified_heads.mode() in verified_heads.IN_PROCESS and not rt._replay
+    return verified_heads.only_in_process() and not rt._replay
 
 
 def _audited_weeks(rt, key, pairs):

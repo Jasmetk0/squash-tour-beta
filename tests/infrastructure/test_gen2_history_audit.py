@@ -165,7 +165,7 @@ def test_forged_history_is_rejected(audited, attack, reason, known, monkeypatch)
         audited.run(facts=facts)
 
 
-@pytest.mark.parametrize("mode", verified_heads.IN_PROCESS)
+@pytest.mark.parametrize("mode", [mode for mode in ("process", "background") if mode in verified_heads.MODES])
 def test_known_weeks_are_not_read_strictly_again(audited, monkeypatch, mode):
     monkeypatch.setenv(verified_heads.FLAG, mode)
     third = audited.run(weeks=3)

@@ -23,7 +23,6 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
 )
 from beta_engine.experiment_gen2 import closing_rule, sealed_matches
 from beta_engine.experiment_gen2 import inspection_workers as workers
-from beta_engine.experiment_gen2.archive_facts import archive_facts
 from beta_engine.experiment_gen2.edition_inspection import (
     EditionInspection,
     _decode_event,
@@ -88,6 +87,8 @@ class _Slots:
     """
 
     def __init__(self, runtime, ids, digests):
+        from beta_engine.experiment_gen2.archive_facts import archive_facts
+
         self.runtime, self.ids, self.digests = runtime, ids, digests
         self.facts = archive_facts(runtime)
 

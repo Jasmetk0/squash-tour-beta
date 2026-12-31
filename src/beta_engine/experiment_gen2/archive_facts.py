@@ -76,9 +76,9 @@ class ArchiveFacts:
         self.verify = False
         self._facts = {}
         self._undecoded = set()  # digests of facts from a model of this process, not from its text
-        self._editions = {}  # digest -> the Editions of its text, see history_lookup.named_editions
         self._receipt_prefixes = {}
         self._packed = {}  # digest -> digest of the stored bytes that were inflated and proven
+        self._editions = {}  # digest -> the Editions of its text, see history_lookup.named_editions
 
     def _learn(self, model, digest, fact):
         if self._facts.setdefault((model, digest), fact) != fact:

@@ -438,6 +438,10 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
 
+    from beta_engine.experiment_gen2 import next_preview
+
+    ahead = next_preview.NextPreview(lambda: getattr(app.state, "gen2", None))
+
     def inspection_lock():
         # A legacy reader and v2/verified share the same bounded worker budget.
         return app.state.active_read.lock if experimental else nullcontext()
@@ -452,12 +456,15 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
 
     @app.get(prefix)
     async def inspect():
+        ahead.cancel()
         try:
             runtime = app.state.gen2
             async with inspection_lock():
                 view = _consistent_inspection(runtime, app.state.edition_history, inspection)
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
+        if next_preview.enabled():
+            ahead.after(runtime, view)
         return _inspection_response(view)
 
     if on_demand:
@@ -485,7 +492,10 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
             check_position(request)
             if ranking_web:
                 require_ranking_action(payload)
-            reviewed = runtime.preview_payload(payload)
+            ahead.heard(payload)
+            reviewed = (runtime.retained_preview(payload) if next_preview.enabled() else None)
+            if reviewed is None:
+                reviewed = runtime.preview_payload(payload)
             if reviewed.get("run_id") != run_id or reviewed.get("branch_id") not in (branch_id, runtime.branch_id):
                 raise ValueError("Preview does not belong to the selected Run/Branch")
             if reviewed["branch_id"] != branch_id:

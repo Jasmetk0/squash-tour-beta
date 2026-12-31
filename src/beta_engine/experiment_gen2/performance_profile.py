@@ -83,6 +83,7 @@ SWITCHES = {PREFIX + name: switch for name, switch in {
     "SEALED_MATCHES": Switch(_CHECKED),
     "VERIFIED_HEADS_KEY": _SETTING,
     "CLOSING_FACTS": Switch(("0", "1")),  # measured in issue 2480, not decided yet
+    "PREVIEW_AHEAD": Switch(("0", "1")),  # measured in issue 2480, not decided yet, see next_preview.py
     "HELD_WEEKS": Switch(("0", "1")),  # likewise, see held_weeks.py
     "WINDOW_READERS": Switch(("0", "1")),  # likewise
     "CLOSING": Switch(("v1", "v2")),  # read only when a career is created, see closing_rule.py

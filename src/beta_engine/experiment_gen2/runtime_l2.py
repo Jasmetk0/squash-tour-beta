@@ -948,6 +948,13 @@ class L2Runtime:
                 return self._preview_slot(command)
             return self._preview_general(command)
 
+    def retained_preview(self, command):
+        """The Preview kept for the Execute of exactly this command and position, or None."""
+        cached = getattr(self, "_preview_cache", None)
+        if cached is None or cached[0] != self._preview_cache_key(command):
+            return None
+        return private_json_copy(cached[1][0])
+
     def preview_payload(self, command):
         """Review the public JSON without exposing retained preparation objects."""
         self._preview_cache = None

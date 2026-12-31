@@ -136,7 +136,7 @@ def _open(runtime, sporting, pointer, saved):
     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
     probe.borrows_heap = probe.display_only = True
     probe.shown_facts = {}
-    probe.decoded_before = strict_events.events_of(runtime)
+    probe.decoded_before = strict_events.events_beside(runtime)
     try:
         probe._load_head(semantic=True, head=saved)
     except BaseException:

@@ -8,7 +8,7 @@ import pytest
 
 from beta_engine.api import gen2_managed_viewer
 from beta_engine.api.gen2_managed_admin import BASE
-from beta_engine.experiment_gen2 import history_lookup, strict_events, verified_heads
+from beta_engine.experiment_gen2 import history_lookup, saved_reader, strict_events, verified_heads
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 from tests.api.test_gen2_managed_auto_runner import invoke
 from tests.api.test_gen2_managed_fork import SNAPSHOT, _advance
@@ -49,10 +49,11 @@ def _views(client, urls):
     return [call(client, "GET", url, 200).json() for url in urls]
 
 
-@pytest.mark.parametrize("next_step", ["open", "command", "damage"])
+@pytest.mark.parametrize("next_step", ["open", "page", "command", "damage"])
 def test_a_new_branch_takes_over_what_its_fork_has_verified(tmp_path, monkeypatch, next_step):
     """Commands of this session built the events, so the Fork from an older position decodes them."""
     monkeypatch.setenv(verified_heads.FLAG, "process")
+    monkeypatch.setenv(saved_reader.FLAG, "1")
     monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
     pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
     decoded = _decodes(monkeypatch)
@@ -60,25 +61,50 @@ def test_a_new_branch_takes_over_what_its_fork_has_verified(tmp_path, monkeypatc
         parent = create(client, "Fork po hraní", "synthetic-w52-w4-v1", "create-taken-over")
         url = route(parent, "calendar-tour")
         target = _advance(client, url, "parent-w2").json()["saved_head_revision_id"]
-        view = _advance(client, url, "parent-w3")
+        view = _advance(client, url, "parent-last")
         decoded.clear()
         child = _fork(client, url, view, target)
         verified = list(decoded)
-        assert verified and strict_events._kept is not None
+        assert len(verified) == 1 and strict_events._kept is not None
         decoded.clear()
+        if next_step == "page":  # of the same older position, while the parent stays open
+            call(client, "GET", f"{url}/saved-revisions/{target}/sport-history?kind=editions", 200)
+            assert not decoded and strict_events._kept is not None
         if next_step == "command":  # it gets the memory
-            _advance(client, url, "parent-w4")
+            call(client, "POST", url + "/preview", 409, data={}, snapshot="stale")
             assert strict_events._kept is None
         if next_step == "damage":  # an event changed in memory is not the stored one
-            (__, (events, _)) = strict_events._kept
-            event = next(iter(events.values()))
+            __, (events, __) = strict_events._kept
+            event, = events.values()
             object.__setattr__(event, "health_fingerprint", "0" * 64)
+        left = weakref.ref(app.state.active[1].state.gen2)
         shown = _views(client, [route(child, "calendar-tour")])
-        assert strict_events._kept is None
-        assert len(decoded) == {"open": 0, "command": len(verified), "damage": 1}[next_step]
+        assert strict_events._kept is None and left() is None
+        assert len(decoded) == {"open": 0, "page": 0, "command": 1, "damage": 1}[next_step]
         app.state.active = None
-        strict_events.forget()
+        monkeypatch.setenv(verified_heads.FLAG, "off")
         assert _views(client, [route(child, "calendar-tour")]) == shown
+
+
+def test_the_verified_events_join_those_of_the_career_itself(monkeypatch):
+    class Career:
+        borrows_heap = head_check = None
+
+    career, own = ("career.sqlite", "run"), {}
+    monkeypatch.setattr(strict_events, "events_of", lambda rt: own.get("loan"))
+    strict_events.offer(career, ({"b": 2, "c": 3}, "names"))
+    try:
+        rt = Career()
+        assert strict_events.left_behind(career, rt) == ({"b": 2, "c": 3}, "names") and rt.borrows_heap
+        own["loan"] = {"a": 1, "b": 1}, "own names"
+        assert strict_events.left_behind(career, Career()) == ({"a": 1, "b": 2, "c": 3}, "names")
+        assert strict_events.left_behind(("other.sqlite", "run"), Career()) == own["loan"]
+        assert strict_events._kept is None  # it belonged to another career
+        own.clear()
+        rt = Career()
+        assert strict_events.left_behind(career, rt) is None and not rt.borrows_heap
+    finally:
+        strict_events.forget()
 
 
 @pytest.mark.parametrize("mode", ["off", "process"])

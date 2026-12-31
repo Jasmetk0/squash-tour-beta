@@ -88,16 +88,26 @@ def offer(career, loan):
     _kept = None if loan is None else (career, loan)
 
 
+def _with_verified(loan, career):
+    verified = kept(career)
+    if loan is None or verified is None:
+        return verified or loan
+    return {**loan[0], **verified[0]}, verified[1]
+
+
 def left_behind(career, rt):
     """``handed_over`` and what the last Fork of this career has verified (``offer``)."""
-    loan, verified = handed_over(rt), kept(career)
-    if verified is None:
-        return loan
-    if loan is None:
+    loan = handed_over(rt)
+    both = _with_verified(loan, career)
+    if loan is None and both is not None:
         # Nothing of ``rt`` itself is lent, but its close must not unfreeze these models either.
         rt.borrows_heap = getattr(rt, "head_check", None) is None
-        return verified
-    return {**loan[0], **verified[0]}, verified[1]
+    return both
+
+
+def events_beside(rt):
+    """``events_of`` an open career and what its last Fork has verified, for a page of an older revision."""
+    return _with_verified(events_of(rt), (str(rt.store.path), rt.run_id))
 
 
 def kept(career):

@@ -464,7 +464,7 @@ def test_room_is_counted_only_without_other_helpers(monkeypatch):
 
 
 def test_the_child_starts_beside_a_full_parent_of_a_long_session(monkeypatch):
-    """5 GiB for the program, 2.7 GiB in the simulating process and four match workers: 2.1 GiB are free."""
+    """5 GiB for the program and 2.7 GiB of them in the simulating process: 2.1 GiB are free."""
     free = [2150]
     monkeypatch.setattr(inspection_budget, "resident_mib", lambda: 2700)
     monkeypatch.setattr(inspection_budget, "_available", lambda: free[0] * 1024**2)

@@ -880,16 +880,15 @@ class L2Runtime:
                 raise G2ConflictError("Branch HEAD changed underneath unsaved work; reopen and recover")
             self._load_head(semantic=True)
 
+    @contextlib.contextmanager
     def _timed(self, key):
-        runtime = self
-
-        class _T:
-            def __enter__(self):
-                self.t = time.perf_counter()
-
-            def __exit__(self, *exc):
-                runtime.timers[key] = runtime.timers.get(key, 0.0) + time.perf_counter() - self.t
-        return _T()
+        # No class of its own: a class is a cycle, and one that refers to the runtime is
+        # frozen after the step with everything it holds (see ``borrows_heap``).
+        started = time.perf_counter()
+        try:
+            yield
+        finally:
+            self.timers[key] = self.timers.get(key, 0.0) + time.perf_counter() - started
 
     # ------------------------------------------------------------- commands
 

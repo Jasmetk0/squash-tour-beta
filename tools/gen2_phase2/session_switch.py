@@ -95,8 +95,10 @@ def main():
             "explicit_confirmation": True}, label="create the Fork")[0]["branch_id"]
         for branch, label in ((child, "open the Fork"), (parent, "back"), (child, "the Fork again"),
                               (parent, "back again")):
+            left = current["runtime"]
             call(branch, "/opening-status", label=label)
             call(branch, label="  its page")
+            put(kind="left", freed=left() is None)
         review = call(parent, f"/saved-revisions/{target}/restore-preflight", label="review the Restore")[0]["review"]
         call(parent, f"/saved-revisions/{target}/restore", {**review, "explicit_confirmation": True}, label="Restore")
         call(parent, label="  its page")

@@ -209,7 +209,7 @@ def inspection_inputs(*, match_guard_budget=None, closed_groups=False, terminal_
     outer, cache = _current(), {"active": True}
     if checked_plans is None and outer is not None:
         checked_plans = (outer.get("checked_plans"),)
-    if checked_plans:
+    if checked_plans and checked_plans[0] is not None:
         cache["checked_plans"] = checked_plans[0]
     if draws is not None:
         cache.update(plan_limit=draws, feeder_limit=draws)

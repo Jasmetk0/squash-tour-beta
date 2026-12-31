@@ -153,12 +153,20 @@ data does not match, the complete check runs as before and reports it the same w
 |---|---:|---:|
 | Check of the player history, first in a process | 10.5 s | 10.5 s |
 | Check of the player history, every later one | 10.5 s | 0.1 to 0.2 s |
-| Fork from an older position, first in a process | 30.4 s | 28.6 s |
-| Restore of the same position after the Fork | 20.8 s | 10.6 s |
+| Fork from an older position, first in a process | 30.4 s | 23.6 s |
+| Restore of the same position after the Fork | 20.8 s | 10.2 s |
 
-- Only with `VERIFIED_HEADS=process` or `background`, so with the profile `fast`. Without it, in an audit, in a
+The Fork also gains from commit `f956009d2`. A load decodes every past Edition several times and each time builds
+the plan of its Draw, only to check that it can be built: 375 different Draws, 733 builds at the open and 592 more at
+the Fork. All plans would need about 250 MB, so a load keeps 128. Now the process keeps 64 bytes for each Draw that
+passed, the digests of the complete binding and Draw, and digests both again at every use (`DRAW_PLAN_REUSE`, part
+of `fast`). The first open gains about 2 s, which is within the noise.
+
+- The weeks: only with `VERIFIED_HEADS=process` or `background`, so with the profile `fast`. Without it, in an audit, in a
   Replay and in the modes `stored` and `verify` everything is read.
-- The first Fork or Restore after a start is not shorter: 10 s of player history and about 15 s of past Finals.
+- What stays in the first Fork or Restore after a start: 10 s of player history and about 10 s of past Finals.
   Both grow with the number of seasons.
 - `test_gen2_history_audit.py`: nine forged histories and a changed, exchanged or missing week are refused also
   after an earlier successful check, with the same message.
+- `test_native_canonical_knockout_contracts.py`: a load that knows an Edition refuses a change of any single value
+  of its binding or Draw with the same message as before (150 values in the test, all 1,016 once by hand).

@@ -170,3 +170,37 @@ of `fast`). The first open gains about 2 s, which is within the noise.
   after an earlier successful check, with the same message.
 - `test_native_canonical_knockout_contracts.py`: a load that knows an Edition refuses a change of any single value
   of its binding or Draw with the same message as before (150 values in the test, all 1,016 once by hand).
+
+# The first Fork or Restore in a long career (31 December, CP-043)
+
+After ten seasons the first Fork or Restore of a process verified an older position for 50 seconds. In the last
+21 to 25 of them one process parsed the player states of 664 weeks while the other processors had nothing to do.
+
+`history_readers.py`: when the verification starts, a few read-only children begin with these weeks. They run the
+same function as the audit (`k27.check_weeks`) and answer only who was born when. The verifying process
+
+- uses an answer only for exactly the digests it was given for, together with both weeks before them,
+- reads and authenticates every body again at its turn, computes the running Health digest itself, parses the last two
+  weeks itself and makes every final comparison itself,
+- checks weeks itself that no child has begun, and repeats a week a child could not answer, so a failure is reported
+  by the same code in the same order.
+
+| Older position after ten seasons, `fast`, Linux, 4 cores, order new, old, old, new | Before | After |
+|---|---:|---:|
+| Complete verification | 53.1 and 49.7 s | 27.2 and 28.5 s |
+| Of it the player history, after the past Finals | 25.0 and 21.2 s | 0.2 and 0.2 s |
+
+The final form leaves the readers of past Finals their memory and may start fewer children. On the integration branch with
+every finished set a whole Restore then took 32.7 s (one run, 52 s before the change), the same one again 10.8 s, with the
+same roots. A child held 118 MiB.
+
+It works only with `ARCHIVE_READERS=load` and `VERIFIED_HEADS=process`, both part of `fast`, and from 96 unknown weeks on.
+A Replay, `internal audit` and every other mode are unchanged. No stored format changes.
+
+An independent review by a separate agent found one lost refusal in the first form: a Lifecycle body damaged after a child
+had read it was reported only by the next audit. It also found that a broken child could swap births between weeks and that
+the children took memory from the readers of past Finals. All are fixed, with tests that fail without the fixes.
+
+Tests: `test_history_readers.py` (real children, a killed and a silent one, the conditions of a start) and
+`test_gen2_history_audit.py` (nine forged histories and damage in every week, before the start and after the answers, are
+refused with the same message with and without children).

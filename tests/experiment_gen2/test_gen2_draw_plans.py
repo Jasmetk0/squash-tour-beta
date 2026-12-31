@@ -119,3 +119,89 @@ def test_the_switch_is_opt_in_and_never_used_by_a_replay(monkeypatch):
     assert rt._draw_plans().verify
     rt._replay = True
     assert rt._draw_plans() is None
+
+
+def check(checked, binding, draw, source, **scope):
+    with inputs.saved_load_inputs(checked_plans=checked), inputs.inspection_inputs(**scope):
+        inputs.check_plan(binding, draw, source.build)
+
+
+def test_a_known_content_is_checked_without_its_plan_also_in_a_later_load():
+    checked, source = inputs.CheckedPlans(), Source()
+    binding, draws = Binding(event={"q": [1.0]}), [Draw(players=[str(index)]) for index in range(300)]
+    for _ in range(2):  # more than the plans one load may keep
+        for draw in draws:
+            check(checked, binding, draw.model_copy(deep=True), source)
+    assert source.builds == 300 == len(checked) and (checked.hits, checked.misses) == (300, 300)
+    # A caller that uses the plan still gets one that was built from its own input.
+    with inputs.saved_load_inputs(checked_plans=checked):
+        assert inputs.verified_plan(binding, draws[7], source.build) == Plan(rows=["7"])
+    assert source.builds == 301
+
+
+@pytest.mark.parametrize("change", (
+    lambda binding, draw: binding.event["q"].append(1.0),
+    lambda binding, draw: binding.event["q"].__setitem__(0, float("nan")),
+    lambda binding, draw: binding.event.update(r=[]),
+    lambda binding, draw: draw.players.reverse(),
+))
+def test_a_changed_content_is_checked_again_and_refused(change):
+    checked, source = inputs.CheckedPlans(), Source()
+    binding, draw = Binding(event={"q": [1.0]}), Draw(players=["a", "b"])
+    check(checked, binding, draw, source)
+    change(binding, draw)
+
+    def refuse(_draw):
+        raise ValueError("differs from its exact Saved feeder plan")
+
+    source.build = refuse
+    for _ in range(2):  # a failure is never kept
+        with pytest.raises(ValueError, match="exact Saved feeder plan"):
+            check(checked, binding, draw, source)
+    assert len(checked) == 1 and checked.hits == 0
+
+
+def test_a_content_that_changes_while_its_plan_is_built_is_not_kept():
+    checked, source = inputs.CheckedPlans(), Source()
+    binding, draw = Binding(event={}), Draw(players=["a"])
+
+    def build(current):
+        current.players.append("b")
+        return Plan(rows=current.players)
+
+    source.build = build
+    check(checked, binding, draw, source)
+    assert not len(checked)
+
+
+def test_verification_builds_every_known_plan_and_the_memo_is_bounded():
+    checked, source = inputs.CheckedPlans(verify=True, limit=2), Source()
+    binding, draws = Binding(event={}), [Draw(players=[str(index)]) for index in range(3)]
+    for draw in (*draws, draws[2]):
+        check(checked, binding, draw, source)
+    assert len(checked) == 2 and checked.hits == 1
+    with pytest.raises(ZeroDivisionError):
+        with inputs.saved_load_inputs(checked_plans=checked):
+            inputs.check_plan(binding, draws[2], lambda _draw: 1 / 0)
+    # Without the memo, or outside of a load, every check builds.
+    before = source.builds
+    inputs.check_plan(binding, draws[2], source.build)
+    assert source.builds == before + 1
+
+
+def test_only_a_load_with_the_switch_knows_checked_contents(monkeypatch):
+    rt = object.__new__(L5Runtime)
+    rt._replay = False
+    monkeypatch.delenv("SQUASH_GEN2_DRAW_PLAN_REUSE", raising=False)
+    assert rt._checked_plans() is None
+    for value in ("0", "yes"):
+        monkeypatch.setenv("SQUASH_GEN2_DRAW_PLAN_REUSE", value)
+        assert rt._checked_plans() is None
+    monkeypatch.setenv("SQUASH_GEN2_DRAW_PLAN_REUSE", "1")
+    known, other = rt._checked_plans(), object.__new__(L5Runtime)
+    other._replay = False
+    assert known is other._checked_plans() is rt._checked_plans() and not known.verify
+    rt._replay = True
+    assert rt._checked_plans() is None
+    monkeypatch.setenv("SQUASH_GEN2_DRAW_PLAN_REUSE", "verify")
+    assert other._checked_plans().verify and other._checked_plans() is not known

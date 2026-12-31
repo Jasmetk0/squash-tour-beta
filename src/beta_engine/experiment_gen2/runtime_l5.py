@@ -66,7 +66,7 @@ from unittest import mock
 
 from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
-from beta_engine.domain.tournaments.inspection_inputs import DrawPlans, TerminalDigests, inspection_inputs
+from beta_engine.domain.tournaments.inspection_inputs import CheckedPlans, DrawPlans, TerminalDigests, inspection_inputs
 from beta_engine.experiment_gen2 import (
     archive_facts, closed_ranking, closing_rule, finals_ahead, held_weeks, history_lookup, k27, match_workers, strict_events, verified_heads,
 )
@@ -299,6 +299,7 @@ class _Receipts:
         pass  # the window Tour is the source
 
 
+_CHECKED_PLANS = CheckedPlans()
 GLOBAL_SLOT_SCHEMAS = frozenset(f"calendar_global_slot.v{i}" for i in range(1, 5))
 NATIVE_WEEK_SCHEMA = "calendar_native_sporting_week.v1"
 
@@ -636,6 +637,16 @@ class L5Runtime(L2Runtime):
             self._historical_decode_anchor = None
             self._absent_matches = ()
 
+    def _checked_plans(self):
+        """The Draws of past Editions this process has checked, or None."""
+        global _CHECKED_PLANS
+        mode = None if self._replay else os.environ.get("SQUASH_GEN2_DRAW_PLAN_REUSE")
+        if mode not in {"1", "verify"}:
+            return None
+        if _CHECKED_PLANS.verify != (mode == "verify"):
+            _CHECKED_PLANS = CheckedPlans(verify=mode == "verify")
+        return _CHECKED_PLANS
+
     def _decode(self, rid, root, header, *, expected_head, fax_frame_inspection=False):
         from beta_engine.domain.tournaments.inspection_inputs import saved_load_inputs
 
@@ -643,7 +654,7 @@ class L5Runtime(L2Runtime):
         # once per distinct complete content, within this load only.
         # Archived Finals sources are strict event reads too, so the encoder is
         # scoped to the complete cold verification.
-        with (_loading_heap(borrowed=self.borrows_heap), saved_load_inputs(),
+        with (_loading_heap(borrowed=self.borrows_heap), saved_load_inputs(checked_plans=self._checked_plans()),
               active_writer(self._native_writer)):
             self._decode_head(rid, root, header, expected_head=expected_head,
                               fax_frame_inspection=fax_frame_inspection)

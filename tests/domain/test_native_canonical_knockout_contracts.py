@@ -637,3 +637,49 @@ def test_feeder_source_cache_bounds_do_not_skip_validation(monkeypatch):
             verified_feeder_source(oversized, "a" * 64, build)
         assert len(calls) == 12
 
+
+
+def _forgeries(text):
+    """The Saved text of an Edition with one value changed, for every value of its binding and Draw."""
+    value = json.loads(text)
+
+    def walk(node, path):
+        items = node.items() if isinstance(node, dict) else enumerate(node) if isinstance(node, list) else ()
+        for key, item in items:
+            if isinstance(item, (dict, list)):
+                yield from walk(item, (*path, key))
+            else:
+                yield (*path, key), item
+
+    for name in ("canonical_binding", "draw"):
+        for path, item in walk(value[name], (name,)):
+            forged = json.loads(text)
+            place = forged
+            for key in path[:-1]:
+                place = place[key]
+            place[path[-1]] = (not item if isinstance(item, bool) else item + 1 if isinstance(item, (int, float))
+                               else "forged" if item is None else item + "x")
+            yield path, json.dumps(forged)
+
+
+def test_a_load_that_knows_an_edition_refuses_every_forgery_as_before(authority):
+    from beta_engine.domain.tournaments.inspection_inputs import CheckedPlans, saved_load_inputs
+
+    def verdict(text, checked):
+        with saved_load_inputs(checked_plans=checked):
+            try:
+                return CalendarEditionAuthority.model_validate_json(text)
+            except ValueError as refusal:
+                return str(refusal)
+
+    text, checked = authority.model_dump_json(), CheckedPlans()
+    assert verdict(text, checked) == verdict(text, checked) == authority
+    assert (checked.hits, len(checked)) == (1, 1)
+    forgeries = list(_forgeries(text))
+    chosen = forgeries[::max(1, len(forgeries) // 150)]
+    refused = 0
+    for path, forged in chosen:
+        known = verdict(forged, checked)
+        assert known == verdict(forged, None), path
+        refused += isinstance(known, str)
+    assert len(chosen) >= 100 and refused > 0.9 * len(chosen)

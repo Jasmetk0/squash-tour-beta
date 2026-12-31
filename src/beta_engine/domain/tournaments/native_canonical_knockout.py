@@ -152,6 +152,11 @@ class NativeCanonicalDrawBinding(FrozenInput):
 
         return verified_plan(self, draw, self._build_plan)
 
+    def check_plan(self, draw: TournamentDrawAuthority) -> None:
+        from beta_engine.domain.tournaments.inspection_inputs import check_plan
+
+        check_plan(self, draw, self._build_plan)
+
     def _build_plan(self, draw):
         if self.main_repair is None:
             return self._original_plan(draw)

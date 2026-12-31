@@ -94,13 +94,20 @@ def test_k27_close_events_never_splits_overlapping_cross_week_edition():
 
     def _trans(target_ordinal: int):
         obj = object.__new__(CalendarNativeSportingWeek)
-        object.__setattr__(obj, "__dict__", {"advance": SimpleNamespace(target_week=_wk(target_ordinal))})
+        object.__setattr__(obj, "__dict__", {"advance": SimpleNamespace(
+            target_week=_wk(target_ordinal), branch_id="branch", weekly_rng=None)})
         return obj
 
     def _slot(ordinal: int, edition_ids: tuple[str, ...]):
         obj = object.__new__(GlobalSlot)
-        auths = tuple(SimpleNamespace(edition=SimpleNamespace(edition_id=eid)) for eid in edition_ids)
-        object.__setattr__(obj, "__dict__", {"week": _wk(ordinal), "authorities": auths, "accepted": ()})
+        first = {"FAX-V03-D01": 67, "FAX-V03-P01": 68, "FAX-V03-G03": 69}
+        auths = tuple(SimpleNamespace(
+            edition=SimpleNamespace(edition_id=eid),
+            canonical_binding=SimpleNamespace(schedule=SimpleNamespace(
+                qualification=(SimpleNamespace(week=_wk(first[eid])),))),
+        ) for eid in edition_ids)
+        object.__setattr__(obj, "__dict__", {"week": _wk(ordinal), "authorities": auths, "accepted": (),
+                                             "run_id": "run", "branch_id": "branch"})
         return obj
 
     # Events from W7 (D01), W8 (P01), W9 (P01 + G03).

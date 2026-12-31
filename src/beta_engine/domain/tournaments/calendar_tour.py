@@ -295,7 +295,7 @@ class CalendarEditionAuthority(FrozenInput):
             binding = self.canonical_binding
             if binding is None or self.draw is None or self.submissions or self.field is not None or self.ranking_authority is not None:
                 raise ValueError("Canonical Edition requires its sole exact Saved Draw binding")
-            binding.plan(self.draw)
+            binding.check_plan(self.draw)
             event = binding.source_event
             if self.edition.announcement_week != canonical_announcement_week(binding):
                 raise ValueError("Canonical announcement differs from its Saved source")

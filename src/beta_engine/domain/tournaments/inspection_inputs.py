@@ -162,14 +162,53 @@ class DrawPlans:
         return built
 
 
+class CheckedPlans:
+    """Which contents of a binding and its Draw are known to build their plan.
+
+    An Edition only checks that its plan can be built and does not use the plan.
+    A load decodes every past Edition several times and holds far more of them
+    than plans fit in memory. This keeps 64 bytes for each instead: the digests
+    of both complete canonical inputs. A use digests both again, so any changed
+    input is checked as before. A failure is never kept. ``verify`` builds every
+    plan as before and fails if a known content does not build.
+    """
+
+    def __init__(self, *, limit=1 << 16, verify=False):
+        self.limit = limit
+        self.verify = verify
+        self.hits = self.misses = 0
+        self._known = OrderedDict()
+
+    def __len__(self):
+        return len(self._known)
+
+    def check(self, binding, draw, build):
+        key = _canonical_guard(binding) + _canonical_guard(draw)
+        if key in self._known:
+            self.hits += 1
+            if self.verify:
+                build(draw)
+            return
+        self.misses += 1
+        build(draw)
+        if _canonical_guard(binding) + _canonical_guard(draw) == key:  # still what was built
+            self._known[key] = None
+            while len(self._known) > self.limit:
+                self._known.popitem(last=False)
+
+
 @contextmanager
 def inspection_inputs(*, match_guard_budget=None, closed_groups=False, terminal_digests=None,
-                      match_guard=None, draw_plans=None, draws=None):
+                      match_guard=None, draw_plans=None, draws=None, checked_plans=None):
     """``match_guard(match)`` may give a digest of its complete current content, or None.
 
     ``draws`` is how many distinct Draw plans and feeder sources the scope itself may keep.
     """
-    cache = {"active": True}
+    outer, cache = _current(), {"active": True}
+    if checked_plans is None and outer is not None:
+        checked_plans = outer.get("checked_plans")
+    if checked_plans is not None:
+        cache["checked_plans"] = checked_plans
     if draws is not None:
         cache.update(plan_limit=draws, feeder_limit=draws)
     if draw_plans is not None:
@@ -237,12 +276,12 @@ def _current():
 
 
 @contextmanager
-def saved_load_inputs(*, draws=128):
+def saved_load_inputs(*, draws=128, checked_plans=None):
     """The same reuse for one Saved load, which meets every Draw of its window.
 
     Keeps up to ``draws`` distinct Draw plans and feeder sources, no Match guards.
     """
-    with inspection_inputs(match_guard_budget=0, draws=draws):
+    with inspection_inputs(match_guard_budget=0, draws=draws, checked_plans=checked_plans):
         yield
 
 
@@ -269,6 +308,15 @@ def verified_plan(binding, draw, build):
     if len(cache) < cache.get("plan_limit", 16):
         cache[key] = (plan, _snapshot(plan) if isinstance(plan, BaseModel) else None)
     return plan
+
+
+def check_plan(binding, draw, build):
+    """Raise what ``verified_plan`` raises, for a caller that does not use the plan."""
+    checked = (_current() or {}).get("checked_plans")
+    if checked is None:
+        verified_plan(binding, draw, build)
+    else:
+        checked.check(binding, draw, lambda current: verified_plan(binding, current, build))
 
 
 def verified_feeder_source(source_text, expected_fingerprint, build):

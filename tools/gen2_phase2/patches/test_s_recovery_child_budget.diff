@@ -1,0 +1,31 @@
+diff --git a/tests/experiment_gen2/test_s_recovery.py b/tests/experiment_gen2/test_s_recovery.py
+index 88cc167d..fe51a6a7 100644
+--- a/tests/experiment_gen2/test_s_recovery.py
++++ b/tests/experiment_gen2/test_s_recovery.py
+@@ -15,7 +15,7 @@ import pytest
+ 
+ 
+ @contextmanager
+-def capacity(cpus=2, free_mib=4608):
++def capacity(cpus=2, free_mib=3328):
+     """Supply machine readings, leaving the decision and the processes real."""
+     from beta_engine.experiment_gen2 import inspection_budget
+ 
+@@ -65,7 +65,7 @@ def _worker_final(readers, store, mid):
+     from beta_engine.experiment_gen2.l5store import packed_digest
+ 
+     for digest, future in readers.futures.items():
+-        ids, packed = future.result(load_readers.STALL_SECONDS)
++        ids, packed, *_ = future.result(load_readers.STALL_SECONDS)  # it may add the Editions
+         if mid in ids:
+             assert ids == (mid,)
+             assert packed == packed_digest(store._read_blob_body(digest))
+@@ -155,7 +155,7 @@ def _scenario(work):
+         with _opened(path) as rt:
+             edition, = rt.native_qmain.all_finals[0].direct_entry_event_ids
+             expected = rt.match_detail(edition + ":main:R2-N1")
+-        for cpus, free_mib, children in ((1, 8192, 0), (2, 4607, 0), (2, 4608, 1)):
++        for cpus, free_mib, children in ((1, 8192, 0), (2, 3327, 0), (2, 3328, 1)):
+             with _opened(path) as rt, capacity(cpus, free_mib):
+                 _read(rt, expected, children)
+         with _opened(path) as rt, capacity(), _guard_stuck_workers(), new_processes_never_start(work / "career"):

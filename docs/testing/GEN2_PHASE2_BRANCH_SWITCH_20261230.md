@@ -80,11 +80,12 @@ every one of the 216 and 357 actions.
 
 | After 22 weeks of play, middle of the season | `buuk` | Composed tree before | Now |
 |---|---:|---:|---:|
-| Create the Fork, three revisions back | 56.6 | 47.8 | 48.3 |
-| Open the Fork | 48.5 | 43.9 | 7.0 |
-| Back | 58.0 | 12.4 | 13.5 |
-| The Fork again | 51.9 | 7.6 | 8.0 |
-| Restore | 54.9 | 14.2 | 14.2 |
+| Create the Fork, three revisions back | 56.6 | 47.8 | 50.6 |
+| Open the Fork | 48.5 | 43.9 | 8.0 |
+| Back | 58.0 | 12.4 | 12.2 |
+| The Fork again | 51.9 | 7.6 | 7.4 |
+| Restore | 54.9 | 14.2 | 15.9 |
+| Main process after the changes, GiB | 2.7 | 2.8 | 3.8 |
 
 | After 43 weeks of play, end of the season | `buuk` | Composed tree before | Now |
 |---|---:|---:|---:|
@@ -101,10 +102,18 @@ every one of the 216 and 357 actions.
 - **A load after a long session started no read-only children.** They were refused because the loading process
   might still grow by 2 GiB. After a season it already holds the memory of the career it has just left.
   `load_readers.py` now reserves only the difference, at least 768 MiB.
-- **An independent review found a leak in the first version.** The timer of every step created a
-  class. A class is a cycle that refers to the runtime, and the heap is frozen after each step, so
-  a career that was left stayed in memory: 4.5 instead of 2.8 GiB. The timer has no class any
-  more and a test checks that the career is gone.
+- **An independent review found a leak in the first version.** A career that was left stayed in memory
+  because the heap is frozen after each step, with every cycle that refers to the runtime. There were
+  two: the timer of every step created a class (`runtime_l2.py`), and the service that executes a
+  reviewed command held a function bound to itself (`prepared_application.py`). Both are gone, each has
+  a test, and the measuring script reports for every change whether the career was freed. It was, every time.
+
+**The price.** After the first Fork the process keeps 3.8 instead of 2.8 GiB, although the left career is
+freed. In a shorter run with the same effect 720 of 1,466 MB were empty pages between the kept events.
+Python uses them again for later play, so four more changes added nothing, but it does not return
+them to the system. With 5 GiB for the program about 1.25 GiB then remain free. That is
+less than the 1.4 GiB which the child ahead of the Finals admission asks for, so an admission in the same
+session is expected to take about 27 instead of 5 s (not measured). A restart of the application ends this.
 
 Not solved: creating the first Fork in the middle of a season still takes 48 s and holds the window
 twice, on every version about 4.5 GiB for that moment.

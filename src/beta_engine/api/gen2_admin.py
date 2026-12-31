@@ -292,7 +292,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
                 store.authenticated_lineage(run_id, branch_id, expected_head=head)
             runtime_source = (
                 L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True, background=True,
-                               decoded=decoded)
+                               decoded=decoded, may_hold_weeks=True)
                 if fax_w3_review is None
                 else fax_w3_review.open(store, expected_head=head)
             )

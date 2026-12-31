@@ -1,0 +1,1842 @@
+diff --git a/src/beta_engine/api/gen2_admin.py b/src/beta_engine/api/gen2_admin.py
+index fea6f1059..be1378054 100644
+--- a/src/beta_engine/api/gen2_admin.py
++++ b/src/beta_engine/api/gen2_admin.py
+@@ -291,7 +291,8 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+             if sporting != branch_id:
+                 store.authenticated_lineage(run_id, branch_id, expected_head=head)
+             runtime_source = (
+-                L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True, decoded=decoded)
++                L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True, decoded=decoded,
++                               may_hold_weeks=True)
+                 if fax_w3_review is None
+                 else fax_w3_review.open(store, expected_head=head)
+             )
+diff --git a/src/beta_engine/api/gen2_managed_history.py b/src/beta_engine/api/gen2_managed_history.py
+index d5a92366a..b0b6f0fa1 100644
+--- a/src/beta_engine/api/gen2_managed_history.py
++++ b/src/beta_engine/api/gen2_managed_history.py
+@@ -21,7 +21,7 @@ from beta_engine.application.calendar_tour_season_summary import (
+ from beta_engine.domain.rankings.calendar_official import (
+     CalendarOfficialRankingSnapshot,
+ )
+-from beta_engine.domain.tournaments.calendar_global_slots import completed_tournaments
++from beta_engine.domain.tournaments.calendar_global_slots import completed_tournaments, split_editions
+ from beta_engine.domain.tournaments.calendar_tour import (
+     CalendarEditionAuthority,
+     CalendarTourTransition,
+@@ -205,7 +205,10 @@ def _read_played(probe, edition_id):
+     authority = probe.history_edition(edition_id)
+     if authority is None or not authority.result_confirmed:
+         raise ValueError("Edition is absent or not confirmed at this Saved position")
+-    for event in (*probe.cp.tournaments, *completed_tournaments(probe.cp.events, edition_ids=(edition_id,))):
++    # A closed Edition may begin before the window, see closing_rule.py. Its evidence is then joined below.
++    split = edition_id in split_editions(probe.cp.events)
++    played = () if split else completed_tournaments(probe.cp.events, edition_ids=(edition_id,))
++    for event in (*probe.cp.tournaments, *played):
+         if event.tournament_id == edition_id:
+             return project_edition(authority, event, probe.cp.events)[0]
+     if saved_reader.enabled():
+diff --git a/src/beta_engine/domain/tournaments/calendar_global_slots.py b/src/beta_engine/domain/tournaments/calendar_global_slots.py
+index 73ffe16db..57944b39a 100644
+--- a/src/beta_engine/domain/tournaments/calendar_global_slots.py
++++ b/src/beta_engine/domain/tournaments/calendar_global_slots.py
+@@ -1044,9 +1044,17 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
+         return (
+             self.competition_root.tournaments
+             + tuple(e for e in self.events if isinstance(e, CalendarFollowupKnockout))
+-            + completed_tournaments(self.events)
++            + self._window_tournaments()
+         )
+ 
++    def _window_tournaments(self):
++        split = split_editions(self.events)
++        if not split:
++            return completed_tournaments(self.events)
++        # Closed Editions whose first slots are archived, see experiment_gen2.closing_rule.
++        whole = {a.edition.edition_id for e in self.events if isinstance(e, GlobalSlot) for a in e.authorities} - split
++        return completed_tournaments(self.events, edition_ids=whole)
++
+     def tournaments_for(self, edition_ids):
+         selected = frozenset(edition_ids)
+         if not selected:
+@@ -1206,6 +1214,21 @@ def _canonical_slot_result(authority, relevant, owner):
+     )
+ 
+ 
++def split_editions(events, authorities=None):
++    """Cross-week Editions, of the slots or given, whose schedule begins before the first week of ``events``."""
++    from beta_engine.domain.tournaments.native_cross_week import is_cross_week
++
++    if not events or not isinstance(events[0], CalendarNativeSportingWeek):
++        return frozenset()
++    start = events[0].advance.target_week.ordinal
++    if authorities is None:
++        authorities = (a for e in events if isinstance(e, GlobalSlot) for a in e.authorities)
++    return frozenset(
++        a.edition.edition_id for a in authorities
++        if is_cross_week(a) and a.canonical_binding.schedule.qualification[0].week.ordinal < start
++    )
++
++
+ def completed_tournaments(events, *, owner=None, edition_ids=None):
+     """Derive terminal projections without rewriting shared frozen slots.
+ 
+diff --git a/src/beta_engine/experiment_gen2/closed_seasons.py b/src/beta_engine/experiment_gen2/closed_seasons.py
+index 6dc74e171..27b23df6d 100644
+--- a/src/beta_engine/experiment_gen2/closed_seasons.py
++++ b/src/beta_engine/experiment_gen2/closed_seasons.py
+@@ -21,8 +21,8 @@ from beta_engine.application.calendar_tour_evidence import (
+ from beta_engine.domain.tournaments.calendar_global_slots import (
+     global_replay_projection_scope,
+ )
++from beta_engine.experiment_gen2 import closing_rule, sealed_matches
+ from beta_engine.experiment_gen2 import inspection_workers as workers
+-from beta_engine.experiment_gen2 import sealed_matches
+ from beta_engine.experiment_gen2.edition_inspection import (
+     EditionInspection,
+     _decode_event,
+@@ -33,6 +33,7 @@ from beta_engine.experiment_gen2.edition_inspection import (
+     _read,
+     _row,
+     _scan,
++    archived_only,
+     sporting_scope,
+ )
+ from beta_engine.experiment_gen2.history_lookup import read_all, read_unknown, slot_editions, without_other_matches
+@@ -189,11 +190,12 @@ def _selected_rows(runtime, ids, events):
+             with sporting_scope(runtime):
+                 if _event(runtime, values[0]) is not None:
+                     return {}  # Not a week boundary, so the segment cannot be read alone.
+-        parts.append((start, values))
++        parts.append((start, values, keys))
+         whole = whole and len(_editions(keys)) == len(owners)
+         promised += [key[len(_MATCH):] for key in keys if _owners((key,), ids)]
+     if not parts:
+         return {}
++    parts = closing_rule.read_alone(runtime, parts)
+     sealed = _sealed_rows(runtime, ids, parts, promised) if len(ids) == 1 and sealed_matches.mode() else None
+     if sealed and sealed_matches.mode() == "1":
+         return sealed
+@@ -229,6 +231,7 @@ def _window_rows(runtime, ids):
+     projection = _Projection(runtime, ids)
+     with global_replay_projection_scope():
+         projection.add(runtime.cp.tournaments, runtime.cp.events)
++    projection.join_split()
+     return projection.rows
+ 
+ 
+@@ -236,7 +239,7 @@ def _project(runtime, ids, events):
+     """Strict evidence of exactly these closed Editions, in their given order."""
+     if not ids:
+         return {}
+-    rows = _selected_rows(runtime, ids, events)
++    rows = _selected_rows(runtime, archived_only(runtime, ids), events)
+     missing = _absent(ids, rows)
+     if missing:
+         # A closed Edition can keep its matches in the active window, as long
+diff --git a/src/beta_engine/experiment_gen2/closing_rule.py b/src/beta_engine/experiment_gen2/closing_rule.py
+new file mode 100644
+index 000000000..f749dc8d0
+--- /dev/null
++++ b/src/beta_engine/experiment_gen2/closing_rule.py
+@@ -0,0 +1,100 @@
++"""Which played events an L5 career closes, and how a tighter rule is read.
++
++``g2.l5.closing.v1`` never splits an Edition between closed and open events.
++Cross-week Editions overlap, so one open Edition holds the finished one that
++shared a slot with it, that one holds the one before, and so on: up to eleven
++weeks in the middle of a season.
++
++``g2.l5.closing.v2`` keeps only what an Edition that is not closed yet needs.
++A closed Edition can then have its first slots in the archive and its last
++ones in the window. The rule is a part of the Saved summary: it is chosen once,
++when a career is created natively (``SQUASH_GEN2_CLOSING=v2``, experimental and
++off), never for a migrated career or a FAX setup frame. Every later Save,
++Restore, Fork and Replay of that career follows it.
++"""
++
++import os
++
++from beta_engine.experiment_gen2 import k27
++from beta_engine.experiment_gen2.ledger import G2IntegrityError
++
++FLAG = "SQUASH_GEN2_CLOSING"
++V1, V2 = "g2.l5.closing.v1", "g2.l5.closing.v2"
++K27_V2 = "g2.l5.closing.k27.v2"
++_TIGHT = {V2, K27_V2}
++K27_POLICIES = {k27.POLICY, K27_V2}
++
++
++def chosen():
++    """The start of the summary of a new career."""
++    mode = os.environ.get(FLAG, "")
++    if mode not in {"", "v1", "v2"}:
++        raise ValueError(f"{FLAG} must be v1 or v2")
++    return {"closing_policy": V2} if mode == "v2" else {}
++
++
++def is_tight(summary):
++    return summary.get("closing_policy") in _TIGHT
++
++
++def reads_split(rt):
++    """Whether a closed Edition of this runtime can lie partly in its window."""
++    return is_tight(getattr(rt, "summary", {})) or getattr(rt, "held", None) is not None
++
++
++def policy_of(summary):
++    """The identity which exactly this summary must carry."""
++    if "k27" in summary:
++        return K27_V2 if is_tight(summary) else k27.POLICY
++    return V2 if is_tight(summary) else V1
++
++
++def check_window(rt, events):
++    """Only a closed Edition of a career with the tighter rule may begin before the window."""
++    from beta_engine.domain.tournaments.calendar_global_slots import split_editions
++
++    from beta_engine.experiment_gen2 import held_weeks
++
++    split = split_editions(events)
++    tight = reads_split(rt)
++    if tight:
++        split |= split_editions(events, rt.state.editions)  # also one with no slot in the window
++    if (split and not tight) or held_weeks.splits_stored_window(rt, events):
++        raise G2IntegrityError("The window begins inside an Edition")
++    closed = rt.closed["tour.editions"]
++    for eid in split:
++        if not closed.contains(rt.sink, "ed:" + eid):
++            raise G2IntegrityError("The window begins inside an Edition that is not closed")
++
++
++def _editions(keys):
++    return {key.split(":", 2)[1] for key in keys if key.startswith("match:")}
++
++
++def read_alone(rt, parts):
++    """``(start, digests)`` of segments, joined where one Edition lies in several of them."""
++    if reads_split(rt):
++        parts = chains(parts)
++    return [(start, digests) for start, digests, _ in parts]
++
++
++def chains(parts):
++    """Join neighbouring ``(start, digests, keys)`` which share an Edition.
++
++    Under the first rule no close operation shares one with another. The keys
++    are hints: a wrong one can only join too much or leave a reader with an incomplete Edition, which it refuses.
++    """
++    parts = list(parts)
++    last = {eid: index for index, part in enumerate(parts) for eid in _editions(part[2])}
++    joined, group, until = [], [], -1
++    for index, part in enumerate(parts):
++        if group and index > until:
++            joined.append(group)
++            group = []
++        group.append(part)
++        until = max([until, index, *(last[eid] for eid in _editions(part[2]))])
++    if group:
++        joined.append(group)
++    return [group[0] if len(group) == 1 else
++            (group[0][0], tuple(d for part in group for d in part[1]), tuple(k for part in group for k in part[2]))
++            for group in joined]
+diff --git a/src/beta_engine/experiment_gen2/edition_inspection.py b/src/beta_engine/experiment_gen2/edition_inspection.py
+index 5aa2b63a7..1bd7f2a65 100644
+--- a/src/beta_engine/experiment_gen2/edition_inspection.py
++++ b/src/beta_engine/experiment_gen2/edition_inspection.py
+@@ -31,6 +31,7 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
+     GlobalSlot,
+     completed_tournaments,
+     global_replay_projection_scope,
++    split_editions,
+ )
+ from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
+ from beta_engine.domain.tournaments.inspection_inputs import inspection_inputs
+@@ -200,16 +201,42 @@ class _Projection:
+         evidence, results = project_edition(authority, event, slots)
+         self.rows[eid] = _row(evidence, results)
+ 
++    def join_split(self):
++        """Closed Editions with their first slots in the archive and their last ones in the window."""
++        ids = {eid for eid in split_editions(self.runtime.cp.events) if eid in self.ids and eid not in self.rows}
++        if not ids:
++            return
++        from beta_engine.experiment_gen2.inspection_workers import _keyed_segments
++
++        events = _directory(self.runtime, "cp.events")
++        for eid in sorted(ids):
++            mark = f"match:{eid}:"
++            with sporting_scope(self.runtime), _closed_week(), active_writer(
++                    configured_writer(self.runtime.sink.store)):
++                archived = (_event(self.runtime, digest) for _, values, keys in _keyed_segments(self.runtime, events)
++                            if any(key.startswith(mark) for key in keys) for digest in values)
++                slots = [e for e in (*archived, *self.runtime.cp.events) if isinstance(e, GlobalSlot)
++                         and any(a.edition.edition_id == eid for a in e.authorities)]
++                self.add(completed_tournaments(slots, edition_ids=(eid,)), slots)
++
+     def finish(self):
+         # The last open Edition may keep already confirmed matches in the active window.
+         if len(self.rows) != len(self.ids):
+             with global_replay_projection_scope():
+                 self.add(self.runtime.cp.tournaments, self.runtime.cp.events)
++        if len(self.rows) != len(self.ids):
++            self.join_split()
+         if self.rows.keys() != self.ids.keys():
+             raise G2IntegrityError("Closed Edition has no authenticated terminal evidence")
+         return {eid: self.rows[eid] for eid in self.ids}
+ 
+ 
++def archived_only(runtime, ids):
++    """Without the Editions which are not complete in the archive."""
++    split = split_editions(runtime.cp.events)
++    return {eid: digest for eid, digest in ids.items() if eid not in split} if split else ids
++
++
+ def sporting_stream(runtime):
+     """The stream whose arithmetic a career was played with, or None for the ordinary functions."""
+     return getattr(runtime, "stream", None) or world_stream(getattr(runtime, "world", None))
+@@ -314,12 +341,13 @@ def _project_tail(runtime, authorities, events):
+     from beta_engine.experiment_gen2.inspection_workers import parallel_rows
+ 
+     ids = _identities(runtime, authorities)
+-    projection = _Projection(runtime, ids)
+-    rows = parallel_rows(runtime, ids, events)
++    projection = _Projection(runtime, archived_only(runtime, ids))  # the others join in finish()
++    rows = parallel_rows(runtime, projection.ids, events)
+     if rows is None:
+         _scan(projection, events)
+     else:
+         projection.rows = rows
++    projection.ids = ids
+     return projection.finish()
+ 
+ 
+@@ -379,7 +407,8 @@ class EditionInspection:
+         return editions[:len(self.editions)] == self.editions and events[:len(self.events)] == self.events
+ 
+     def _extend(self, runtime, editions, events):
+-        # L5 never closes the events of a still open Edition. Previously
++        # L5 never closes the events of a still open Edition. A closed one may
++        # end in the window, and was then joined when it closed. Previously
+         # projected editions can therefore be skipped in both sequences.
+         tail = _project_tail(runtime, editions[len(self.editions):], events[len(self.events):])
+         if self.rows.keys() & tail.keys():
+diff --git a/src/beta_engine/experiment_gen2/finals_ahead.py b/src/beta_engine/experiment_gen2/finals_ahead.py
+index 1908ec28b..7bee101f0 100644
+--- a/src/beta_engine/experiment_gen2/finals_ahead.py
++++ b/src/beta_engine/experiment_gen2/finals_ahead.py
+@@ -33,7 +33,7 @@ import os
+ import threading
+ from contextlib import closing, suppress
+ 
+-from beta_engine.experiment_gen2 import archive_workers
++from beta_engine.experiment_gen2 import archive_workers, held_weeks
+ from beta_engine.experiment_gen2.archive_facts import archive_facts
+ from beta_engine.experiment_gen2.inspection_budget import (
+     end_process,
+@@ -109,7 +109,7 @@ class FinalsAhead:
+     def saved(self, rt):
+         """Hand over the events of segments that became part of the Saved history."""
+         self._receive()
+-        owner, seq, editions = (rt.run_id, rt.branch_id), rt.closed["cp.events"], _editions(rt)
++        owner, seq, editions = (rt.run_id, rt.branch_id), held_weeks.stored_events(rt), _editions(rt)
+         position = owner, seq.root, tuple(editions)
+         if position != self._position:
+             for segment in _segments(rt, seq, editions):
+diff --git a/src/beta_engine/experiment_gen2/held_weeks.py b/src/beta_engine/experiment_gen2/held_weeks.py
+new file mode 100644
+index 000000000..4881f17ec
+--- /dev/null
++++ b/src/beta_engine/experiment_gen2/held_weeks.py
+@@ -0,0 +1,312 @@
++"""Weeks which stay in the stored open window although no unclosed Edition needs them.
++
++Closing rule v1 never splits an Edition, so overlapping cross-week Editions keep
++up to eleven finished weeks open. A career holds them all as models, and every
++load decodes them again: in the middle of a season they are three quarters of it.
++
++With ``SQUASH_GEN2_HELD_WEEKS=1`` (experimental, off) a runtime treats them like
++archived history: their digests and match keys stay, their models do not. What is
++stored does not change by a byte. The window of a revision, its closed directory,
++the resumable checkpoint hash and every later closing are those of rule v1.
++
++* A load still reads every stored text, checks it against its digest and
++  continues the checkpoint fingerprint over it. The held texts are not decoded
++  strictly. As for an archived week, that happens when they are read.
++  Whether a text is written canonically, and the content of a week's roster,
++  are then checked only by a load without the switch and by a Replay.
++* ``rt.closed["cp.events"]`` covers archived and held events, with segments that
++  exist only in memory. ``stored`` is the directory as Saved, and the only one
++  that a manifest, a proof of stored bytes or an advance reader may use.
++* A Replay never holds weeks.
++"""
++
++import json
++import os
++import re
++from typing import NamedTuple
++
++from beta_engine.experiment_gen2 import closing_rule
++from beta_engine.experiment_gen2.l5store import digest_text
++from beta_engine.experiment_gen2.ledger import G2IntegrityError
++
++FLAG = "SQUASH_GEN2_HELD_WEEKS"
++_COMMAND = b'"command_id":"'
++_BRANCH = re.compile(rb'\{"advance":\{"branch_id":"([^"\\]*)"')
++_TARGET = b'"target_week":'
++_WEEK = {"health_fingerprint", "health_history_fingerprint", "lifecycle_fingerprint", "schema_version"}
++_AUTHORITIES = b'"authorities":['
++_EVENTS = "cp.events"
++
++
++class Row(NamedTuple):
++    """What the closing rule needs to know of one event."""
++
++    starts: int | None  # the week that begins with this event
++    week: int | None  # the week of a slot
++    editions: tuple
++    keys: tuple
++    played: int
++    # Compared at a load, so that holding a week drops none of these checks.
++    owner: tuple  # what the text says of its Run and Branch
++    begins: int | None  # the first week of a cross-week Edition of a slot
++    rng: str | None  # of a week
++
++
++def wanted(rt):
++    """Only in a career opened for play or for a page, and in the readers of its older revisions.
++
++    Whoever opens a career to verify it, as an import does, gets the complete strict load. Never in a
++    Replay, nor in the throwaway runtime that prepares the first revision of a career.
++    """
++    return (os.environ.get(FLAG) == "1" and rt.may_hold_weeks and not rt._replay and rt.stored_head
++            and not closing_rule.is_tight(rt.summary))
++
++
++def _begins(schedules):
++    return min((week.ordinal for week in schedules), default=None)
++
++
++def row_of(event):
++    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
++    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
++    from beta_engine.domain.tournaments.native_cross_week import is_cross_week
++
++    slot = isinstance(event, GlobalSlot)
++    starts = event.advance.target_week.ordinal if isinstance(event, CalendarNativeSportingWeek) else None
++    matches = event.accepted if slot else getattr(event, "accepted", ()) or getattr(event, "matches", ()) or ()
++    keys = []
++    for match in matches:
++        if getattr(match, "command_id", None):
++            keys.append("cmd:" + match.command_id)
++        if getattr(match, "match_id", None):
++            keys.append("match:" + match.match_id)
++    if getattr(event, "command_id", None):
++        keys.append("cmd:" + event.command_id)
++    played = 0 if starts is not None else len(event.accepted if slot else event.matches)
++    editions = tuple(a.edition.edition_id for a in event.authorities) if slot else ()
++    if starts is not None:
++        return Row(starts, None, (), tuple(keys), 0, (event.advance.branch_id,), None, event.advance.weekly_rng)
++    begins = _begins(a.canonical_binding.schedule.qualification[0].week
++                     for a in event.authorities if is_cross_week(a)) if slot else None
++    return Row(None, event.week.ordinal if slot else None, editions, tuple(keys), played,
++               (event.run_id, event.branch_id), begins, None)
++
++
++def _week(value):
++    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
++
++    return RunWeekPosition.model_validate_json(json.dumps(value))
++
++
++def _commands(raw, end):
++    """The command of every accepted match. ``find`` is several times faster here than a pattern."""
++    found, at = [], raw.find(_COMMAND, 0, end)
++    while at >= 0:
++        start = at + len(_COMMAND)
++        stop = raw.find(b'"', start, end)
++        value = raw[start:stop]
++        if stop < 0 or b"\\" in value:
++            return ()  # an escaped name, the decoded slot tells it
++        found.append(value)
++        at = raw.find(_COMMAND, stop, end)
++    return found
++
++
++def _row_of_slot_text(raw):
++    """``row_of`` a canonical slot without its matches, or None where only the decoded slot can tell."""
++    from beta_engine.domain.tournaments.configured_qmain import CROSS_BINDING_SCHEMA
++
++    cut = raw.rfind(_AUTHORITIES)
++    if cut < 0 or not raw.startswith(b'{"accepted":['):
++        return None
++    try:
++        rest = json.loads(b"{" + raw[cut:])
++        week = _week(rest["week"])
++        bindings = [a.get("canonical_binding") or {} for a in rest["authorities"]]
++        begins = _begins(_week(b["schedule"]["qualification"][0]["week"]) for b in bindings
++                         if b.get("schema_version") == CROSS_BINDING_SCHEMA)
++        owner = rest["run_id"], rest["branch_id"]
++        editions = tuple(a["edition"]["edition_id"] for a in rest["authorities"])
++        ids = sorted(item["match_id"] for item in rest["scheduled"])
++    except (ValueError, KeyError, TypeError, IndexError):
++        return None
++    commands = _commands(raw, cut)
++    if rest.get("walkovers") or rest.get("inherited_match_ids") or len(commands) != len(ids):
++        return None
++    keys = tuple(key for mid, command in zip(ids, commands, strict=True)
++                 for key in ("cmd:" + command.decode(), "match:" + mid))
++    return Row(None, week.ordinal, editions, keys, len(ids), owner, begins, None)
++
++
++def _row_of_week_text(raw):
++    """``row_of`` a canonical week without its players, or None where only the decoded week can tell."""
++    branch = _BRANCH.match(raw)
++    cut = -1 if branch is None else raw.rfind(_TARGET)
++    if cut < 0:
++        return None
++    text = "{" + raw[cut:].decode()
++    try:
++        advance, end = json.JSONDecoder().raw_decode(text)
++        event = json.loads("{" + text[end:].removeprefix(","))
++        if event.keys() != _WEEK or event["schema_version"] != "calendar_native_sporting_week.v1":
++            return None
++        return Row(_week(advance["target_week"]).ordinal, None, (), (), 0,
++                   (branch[1].decode(),), None, advance.get("weekly_rng"))
++    except (ValueError, KeyError, TypeError):
++        return None
++
++
++def first_kept(rows, first_week, *, tight):
++    """Where the window begins after a closing at which ``first_week`` is the first week still needed."""
++    first_of = {}
++    for row in rows:
++        for eid in row.editions:
++            first_of[eid] = min(row.week, first_of.get(eid, row.week))
++    while True:
++        start = None
++        for index, row in enumerate(rows):
++            if row.starts == first_week:
++                start = index
++        if not start:
++            return None
++        pulled = min([first_week, *(first_of[eid] for row in rows[start:] for eid in row.editions)])
++        if pulled == first_week or tight:
++            return start
++        first_week = pulled
++
++
++class _Overlay:
++    """Takes the directory of the held weeks. Nothing of it is ever stored."""
++
++    def __init__(self, sink):
++        self.texts = sink.overlay
++
++    def put_blob(self, text, digest=None):
++        digest = digest or digest_text(text)
++        self.texts[digest] = text
++        return digest
++
++
++class HeldWeeks:
++    def __init__(self, rt):
++        window = rt.windows[_EVENTS]
++        self.stored = rt.closed[_EVENTS]
++        self.base, self.acc = window.base, window.acc  # of the stored window
++        self.hash = rt.cp_hash.base  # the state after the last closed event
++        self.rows, self.digests, self.states = [], [], []
++        self.places = {}  # key: its segment, which no stored index names
++        rt.closed[_EVENTS] = self.stored.copy()
++        rt.held = self
++
++    @property
++    def played(self):
++        return sum(row.played for row in self.rows)
++
++    def hold(self, rt, rows, digests, states):
++        """The next events of the window become held ones."""
++        from beta_engine.experiment_gen2.runtime_l5 import acc_fold
++
++        window, closed, overlay = rt.windows[_EVENTS], rt.closed[_EVENTS], _Overlay(rt.sink)
++        begin = [index for index, row in enumerate(rows) if row.starts is not None or not index]
++        for start, end in zip(begin, [*begin[1:], len(rows)], strict=True):  # one segment for each week
++            keys = [key for row in rows[start:end] for key in row.keys]
++            self.places.update(dict.fromkeys(keys, closed.append(overlay, digests[start:end], keys, start=closed.base)))
++        window.base += len(digests)
++        window.acc = acc_fold(window.acc, digests)
++        rt.cp_hash.base, rt.cp_hash.closed, rt.cp_hash.chain = states[-1], rt.cp_hash.closed + len(digests), []
++        self.rows += rows
++        self.digests += digests
++        self.states += states
++
++    def close(self, rt, count):
++        """The first ``count`` held events are closed in the stored history, exactly as rule v1 closes them."""
++        from beta_engine.experiment_gen2.runtime_l5 import acc_fold
++
++        if count > len(self.rows):
++            raise G2IntegrityError("cp.events: closing an event that is still needed")
++        digests, rows = self.digests[:count], self.rows[:count]
++        keys = [key for row in rows for key in row.keys]
++        segment = self.stored.append(rt.sink, digests, keys, start=self.base)
++        rt.summary.setdefault("_index", []).extend(
++            (*key.split(":", 1), segment, index) for index, key in enumerate(keys))
++        rt.summary["closed_played"] = rt.summary.get("closed_played", 0) + sum(row.played for row in rows)
++        self.acc, self.base = acc_fold(self.acc, digests), self.base + count
++        self.hash = self.states[count - 1]
++        for part in (self.rows, self.digests, self.states):
++            del part[:count]
++
++    def location(self, window):
++        """The physical fields of the stored window."""
++        return {"base": self.base, "closed_acc": self.acc, "closed_root": self.stored.root,
++                "window": [*self.digests, *window]}
++
++    def hash_json(self, checkpoint_hash):
++        return type(checkpoint_hash)(self.hash, self.base, None).to_json()
++
++
++def stored_events(rt):
++    """The directory of closed events as it is Saved."""
++    held = getattr(rt, "held", None)
++    return rt.closed[_EVENTS] if held is None else held.stored
++
++
++def played(rt):
++    """Matches of this career which its open window does not hold."""
++    held = getattr(rt, "held", None)
++    return rt.summary.get("closed_played", 0) + (0 if held is None else held.played)
++
++
++def places(rt, name, key):
++    """Segments that may hold ``key``, as hints beside those of the stored index."""
++    held = getattr(rt, "held", None) if name == _EVENTS else None
++    return [] if held is None or key not in held.places else [held.places[key]]
++
++
++def first_needed(state, week):
++    """The first week of any Edition that is not closed yet, at most ``week``."""
++    from beta_engine.domain.tournaments.native_cross_week import is_cross_week
++
++    return min([week, *(
++        a.canonical_binding.schedule.qualification[0].week.ordinal if is_cross_week(a) else a.edition.week.ordinal
++        for a in state.editions)])
++
++
++def load(rt, digests, first_week, decode):
++    """Hold the first weeks of a stored window. Returns how many of its events are held.
++
++    Stops at the event that begins ``first_week``. If there is none, nothing is
++    held. Neither if a held event has another owner or weekly RNG, or an Edition
++    that began before the window: the ordinary load then finds what it always found.
++    """
++    rows, states, state = [], [], rt.cp_hash.base
++    with_separator = rt.cp_hash.closed
++    for raw_digest, raw in rt.store.iter_utf8_bytes(digests):
++        row = _row_of_week_text(raw) or _row_of_slot_text(raw) or row_of(decode(raw))
++        if row.starts == first_week:
++            break
++        state = state.copy().update(b"," if with_separator or rows else b"").update(raw)
++        rows.append(row)
++        states.append(state)
++    else:
++        return 0
++    if rows and _agrees(rt, rows, row.rng):
++        HeldWeeks(rt).hold(rt, rows, list(digests[:len(rows)]), states)
++        return len(rows)
++    return 0
++
++
++def _agrees(rt, rows, rng):
++    """``rng`` is that of the first week in the window, which is compared with the creation of the career."""
++    owner = rt.run_id, rt.branch_id
++    first = rows[0].starts
++    return (all(row.owner == (owner if row.starts is None else owner[1:]) for row in rows)
++            and all(row.rng == rng for row in rows if row.starts is not None)
++            and (first is None or all(row.begins is None or row.begins >= first for row in rows)))
++
++
++def splits_stored_window(rt, events):
++    """Whether rule v1 would refuse the stored window for an Edition of its decoded ``events``."""
++    held = getattr(rt, "held", None)
++    first = held.rows[0].starts if held is not None and held.rows else None
++    return first is not None and any(begins is not None and begins < first
++                                     for begins in (row_of(event).begins for event in events))
+diff --git a/src/beta_engine/experiment_gen2/history_lookup.py b/src/beta_engine/experiment_gen2/history_lookup.py
+index 44ea50fda..0668e151e 100644
+--- a/src/beta_engine/experiment_gen2/history_lookup.py
++++ b/src/beta_engine/experiment_gen2/history_lookup.py
+@@ -9,6 +9,7 @@ import os
+ from contextlib import contextmanager
+ from itertools import islice
+ 
++from beta_engine.experiment_gen2 import held_weeks
+ from beta_engine.experiment_gen2.archive_facts import archive_facts
+ from beta_engine.experiment_gen2.l5store import digest_text, packed_digest
+ from beta_engine.experiment_gen2.ledger import G2IntegrityError
+@@ -87,7 +88,7 @@ def locate(rt, name, key):
+     seq = rt.closed[name]
+     members = tuple(_segments(rt.sink, seq))
+     allowed = set(members)
+-    for digest, _ in rt.store.index_get(*key.split(":", 1)):
++    for digest in (*held_weeks.places(rt, name, key), *(row[0] for row in rt.store.index_get(*key.split(":", 1)))):
+         if digest in allowed:
+             found = _member(rt.sink, seq, digest, key)
+             if found is not None:
+diff --git a/src/beta_engine/experiment_gen2/inspection_workers.py b/src/beta_engine/experiment_gen2/inspection_workers.py
+index 9234f8628..7be8af1f9 100644
+--- a/src/beta_engine/experiment_gen2/inspection_workers.py
++++ b/src/beta_engine/experiment_gen2/inspection_workers.py
+@@ -14,6 +14,7 @@ import multiprocessing
+ import os
+ import logging
+ 
++from beta_engine.experiment_gen2 import closing_rule
+ from beta_engine.experiment_gen2.finals_ahead import give_way
+ from beta_engine.experiment_gen2.inspection_budget import (
+     STALL_SECONDS,
+@@ -140,7 +141,8 @@ def few_matches(parts):
+ 
+ 
+ def _segments(runtime, events):
+-    return [(start, values) for start, values, _ in _keyed_segments(runtime, events)]
++    """Parts of the closed prefix which can be read without their neighbours."""
++    return closing_rule.read_alone(runtime, _keyed_segments(runtime, events))
+ 
+ 
+ def reader_parts(runtime, events):
+diff --git a/src/beta_engine/experiment_gen2/l5audit.py b/src/beta_engine/experiment_gen2/l5audit.py
+index dc0d93c71..835dcac2d 100644
+--- a/src/beta_engine/experiment_gen2/l5audit.py
++++ b/src/beta_engine/experiment_gen2/l5audit.py
+@@ -233,7 +233,7 @@ def replay_range(store, run_id, sporting, pointer, chain, first, last, *, progre
+     base, or another call ends exactly there. Only Restore targets on the
+     authenticated prefix preceding a resumed anchor may appear in prior.
+     """
+-    from beta_engine.experiment_gen2 import k27, native_finals_admission
++    from beta_engine.experiment_gen2 import closing_rule, k27, native_finals_admission
+     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+ 
+     rt = L5Runtime(store, run_id, sporting, pointer=pointer)
+@@ -262,7 +262,7 @@ def replay_range(store, run_id, sporting, pointer, chain, first, last, *, progre
+             # A run can opt in after prior L5 weeks. Select only the requested
+             # policy. replay_check still re-derives and compares every byte.
+             policy = store.get_json(header["summary"])["closing_policy"]
+-            rt._activate_k27 = policy == k27.POLICY
++            rt._activate_k27 = policy in closing_rule.K27_POLICIES
+             if "k27" in rt.summary and not rt._activate_k27:
+                 raise G2IntegrityError("K-27 downgrade without Restore")
+         for digest in header["steps"]:
+diff --git a/src/beta_engine/experiment_gen2/load_readers.py b/src/beta_engine/experiment_gen2/load_readers.py
+index b8e75df8b..975b1cb81 100644
+--- a/src/beta_engine/experiment_gen2/load_readers.py
++++ b/src/beta_engine/experiment_gen2/load_readers.py
+@@ -31,7 +31,7 @@ from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+ from contextlib import contextmanager
+ from functools import partial
+ 
+-from beta_engine.experiment_gen2 import archive_workers
++from beta_engine.experiment_gen2 import archive_workers, held_weeks
+ from beta_engine.experiment_gen2.archive_facts import archive_facts
+ from beta_engine.experiment_gen2.inspection_budget import (
+     STALL_SECONDS,
+@@ -111,7 +111,7 @@ def _suggested(rt, facts, editions):
+             _, key, segment = max(rounds)  # the last round is the final
+             hinted.setdefault(segment, set()).add(key)
+     waiting = {}
+-    for segment in rt.closed["cp.events"].segments(rt.store):
++    for segment in held_weeks.stored_events(rt).segments(rt.store):
+         if segment in hinted:
+             elements = rt.store.get_json(segment)["elements"]
+             unproven = facts.unproven_events(rt, _event_model, elements, hinted[segment])
+diff --git a/src/beta_engine/experiment_gen2/performance_profile.py b/src/beta_engine/experiment_gen2/performance_profile.py
+index 3aa39fc9c..2332f4974 100644
+--- a/src/beta_engine/experiment_gen2/performance_profile.py
++++ b/src/beta_engine/experiment_gen2/performance_profile.py
+@@ -81,6 +81,8 @@ SWITCHES = {PREFIX + name: switch for name, switch in {
+     "FINALS_DIRECT_EVENTS": Switch(_CHECKED),
+     "SEALED_MATCHES": Switch(_CHECKED),
+     "VERIFIED_HEADS_KEY": _SETTING,
++    "HELD_WEEKS": Switch(("0", "1")),  # measured in issue 2480, not decided yet, see held_weeks.py
++    "CLOSING": Switch(("v1", "v2")),  # read only when a career is created, see closing_rule.py
+     "INSPECTION_FINE_PARTS": Switch(("0", "1")),
+     "REPLAY_READ_REUSE": Switch(_CHECKED),
+     "READ_V2": Switch(("0", "1")),
+diff --git a/src/beta_engine/experiment_gen2/runtime_l5.py b/src/beta_engine/experiment_gen2/runtime_l5.py
+index babb69252..804031917 100644
+--- a/src/beta_engine/experiment_gen2/runtime_l5.py
++++ b/src/beta_engine/experiment_gen2/runtime_l5.py
+@@ -68,7 +68,7 @@ from beta_engine.domain.canonical_records import model_bytes
+ from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+ from beta_engine.domain.tournaments.inspection_inputs import CheckedPlans, DrawPlans, TerminalDigests, inspection_inputs
+ from beta_engine.experiment_gen2 import (
+-    archive_facts, closed_ranking, finals_ahead, history_lookup, k27, match_workers, strict_events, verified_heads,
++    archive_facts, closed_ranking, closing_rule, finals_ahead, held_weeks, history_lookup, k27, match_workers, strict_events, verified_heads,
+ )
+ from beta_engine.experiment_gen2.compact_history import (
+     CompactHistory, configured_history, live_slot_results, share_result_names,
+@@ -133,7 +133,7 @@ def _ORIGINAL_CP_FINGERPRINT(cp):
+ LIFE_WINDOW = int(os.environ.get("G2_L5_LIFE", "0"))  # 0: keep every lifecycle/Health week (production needs week 0)
+ WRITE_GATE = os.environ.get("G2_L5_WRITE_GATE") == "1"  # K-20: Save only on an audited base (K-26 anchor)
+ _SESSION_VERIFIED: set = set()  # (path, run, pointer, revision, root) written by this process past the gate
+-CLOSING_POLICY = "g2.l5.closing.v1"
++CLOSING_POLICY = closing_rule.V1
+ SEQ_NAMES = tuple(f"tour.{f}" for f in TOUR_SEQS) + ("cp.events", "lifecycle.states", "health.states")
+ # Closed-only derived sequences (no live window): every Submission of a closed
+ # Edition, in Edition order. Production birth replay, Turn Pro and the ranking
+@@ -208,6 +208,7 @@ class _Sink:
+ 
+     def __init__(self, store):
+         self.store, self.pending = store, {}
++        self.overlay = {}  # directories of held weeks, never stored
+         self.counters = store.counters
+ 
+     def put_blob(self, text, digest=None):
+@@ -220,13 +221,15 @@ class _Sink:
+         text = self.pending.get(digest)
+         if type(text) is bytes:
+             return text.decode()
++        if text is None and self.overlay:
++            text = self.overlay.get(digest)
+         return text if text is not None else self.store.get_blob(digest)
+ 
+     def get_json(self, digest):
+         return json.loads(self.get_blob(digest))
+ 
+     def get_blobs(self, digests):
+-        out = {d: self.get_blob(d) for d in digests if d in self.pending}
++        out = {d: self.get_blob(d) for d in digests if d in self.pending or d in self.overlay}
+         rest = [d for d in digests if d not in out]
+         if rest:
+             out.update(self.store.get_blobs(rest))
+@@ -259,6 +262,7 @@ def historical_reader(runtime, sporting, pointer, head, *, semantic, decoded=Non
+     """Own a single disposable reader over the caller's authenticated ancestor."""
+     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
+     probe.borrows_heap = True
++    probe.may_hold_weeks = runtime.may_hold_weeks
+     probe.decoded_before = decoded
+     try:
+         probe._load_head(semantic=semantic, head=head)
+@@ -472,8 +476,10 @@ class L5Runtime(L2Runtime):
+ 
+     # ================================================================ open
+     @classmethod
+-    def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None, decoded=None):
++    def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None, decoded=None,
++             may_hold_weeks=False):
+         self = cls(store, run_id, branch_id, pointer=pointer)
++        self.may_hold_weeks = may_hold_weeks
+         self.decoded_before = decoded
+         self._semantic = semantic
+         started = time.perf_counter()
+@@ -652,6 +658,7 @@ class L5Runtime(L2Runtime):
+ 
+         store = self.store
+         self.sink = _Sink(store)
++        self.held, self.stored_head = None, True
+         self._absent_matches = ()
+         self._closed_results = None
+         self._ranking_results = {}
+@@ -659,10 +666,10 @@ class L5Runtime(L2Runtime):
+         self.shown_applications = None
+         self._digests = {}
+         comps = header["components"]
+-        policy = k27.POLICY if "k27" in summary else CLOSING_POLICY
+-        if summary.get("kind") != "g2.l5.summary.v1" or summary.get("closing_policy") != policy:
++        if (summary.get("kind") != "g2.l5.summary.v1"
++                or summary.get("closing_policy") != closing_rule.policy_of(summary)):
+             raise G2IntegrityError("Closed-history summary has a foreign identity")
+-        if policy == k27.POLICY and not self.k27_enabled:
++        if "k27" in summary and not self.k27_enabled:
+             raise G2Unsupported("This K-27 revision requires G2_K27=1")
+         self.summary = summary
+         self.cp_hash = CheckpointHash.from_json(summary["cp_hash"], self._event_text)
+@@ -702,8 +709,12 @@ class L5Runtime(L2Runtime):
+         # Authenticate and parse each window in bounded batches rather than
+         # holding all inflated JSON alongside the reconstructed models.
+         self.windows = {}
+-        cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"])
+-        state = self._decode_tour(manifests[TOUR_KEY], {f: windows[f"tour.{f}"] for f in TOUR_SEQS})
++        tour = {f: windows[f"tour.{f}"] for f in TOUR_SEQS}
++        # Which weeks are still needed is a matter of the Editions, so they come first there.
++        state = self._decode_tour(manifests[TOUR_KEY], tour) if held_weeks.wanted(self) else None
++        cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"],
++                             needed=None if state is None else held_weeks.first_needed(state, state.week.ordinal))
++        state = state or self._decode_tour(manifests[TOUR_KEY], tour)
+         life, life_docs = self._decode_list(windows["lifecycle.states"], "lifecycle.states")
+         health, health_docs = self._decode_list(windows["health.states"], "health.states")
+         _freeze_heap()
+@@ -728,6 +739,7 @@ class L5Runtime(L2Runtime):
+         self._draft_life, self._draft_health = [], []
+         self.cp = self.saved = cp
+         self.state = self.signed = state
++        closing_rule.check_window(self, cp.events)
+         if "k27" in summary:
+             k27.check_head(self)
+         elif self.k27_enabled and any(self.closed[k].base for k in (k27.LIFE, k27.HEALTH)):
+@@ -822,7 +834,7 @@ class L5Runtime(L2Runtime):
+         return TypeAdapter(model).validate_json(text)
+ 
+     @with_paused_cyclic_gc
+-    def _decode_cp(self, manifest, part):
++    def _decode_cp(self, manifest, part, *, needed=None):
+         from beta_engine.domain.tournaments.calendar_global_slots import (
+             GlobalCompetitionCheckpoint,
+         )
+@@ -834,7 +846,16 @@ class L5Runtime(L2Runtime):
+             self._field_sets = sets  # it owns the name sets which these events share
+         field_sets = self._ready_field_sets()
+         events = []
+-        for digest, raw in self.store.iter_utf8_bytes(part["window"]):
++
++        def decode(raw):
++            with share_result_names(field_sets):
++                return history_lookup.decode_checkpoint_event(raw, _event_model)
++
++        window = part["window"]
++        self.windows["cp.events"] = Window(part["base"], part["closed_acc"], (), ())
++        if needed is not None:
++            window = window[held_weeks.load(self, window, needed, decode):]
++        for digest, raw in self.store.iter_utf8_bytes(window):
+             event, encoded = decoded.get(digest), None
+             if event is not None:
+                 encoded = (utf8(self._canonical_text(event)) if self._native_writer is None
+@@ -846,8 +867,7 @@ class L5Runtime(L2Runtime):
+             # pause at each event so long loads service its collection budget.
+             with paused_cyclic_gc():
+                 if event is None:
+-                    with share_result_names(field_sets):
+-                        event = history_lookup.decode_checkpoint_event(raw, _event_model)
++                    event = decode(raw)
+                     del raw  # release before compaction and independent re-encoding
+                     if field_sets is not None:
+                         field_sets.share(event)
+@@ -868,8 +888,8 @@ class L5Runtime(L2Runtime):
+         for validator in cls.__pydantic_decorators__.model_validators.values():
+             validator.func(cp)
+         self._remember(root, manifest["root_cp"])
+-        self.windows["cp.events"] = Window(part["base"], part["closed_acc"], events, part["window"])
+-        strict_events.decoded(self, events, part["window"])
++        self.windows["cp.events"].objs, self.windows["cp.events"].digests = events[:], list(window)
++        strict_events.decoded(self, events, window)
+         return cp
+ 
+     def _decode_tour(self, manifest, parts):
+@@ -963,8 +983,10 @@ class L5Runtime(L2Runtime):
+ 
+     def _physical(self, seq_name, objs):
+         window, closed = self.windows[seq_name], self.closed[seq_name]
+-        return {"base": window.base, "closed_acc": window.acc, "closed_root": closed.root,
+-                "window": [self.digest_of(o, put=True) for o in objs]}
++        digests = [self.digest_of(o, put=True) for o in objs]
++        if seq_name == "cp.events" and self.held is not None:
++            return self.held.location(digests)
++        return {"base": window.base, "closed_acc": window.acc, "closed_root": closed.root, "window": digests}
+ 
+     @staticmethod
+     def _logical(manifest):
+@@ -1170,7 +1192,7 @@ class L5Runtime(L2Runtime):
+ 
+             def l5_played(checkpoint):
+                 value = ClosedPlayed(original_played(checkpoint))
+-                value.closed = runtime.summary.get("closed_played", 0)
++                value.closed = held_weeks.played(runtime)
+                 return value
+ 
+             stack.enter_context(mock.patch.object(GlobalCompetitionCheckpoint, "played_continuations",
+@@ -1181,8 +1203,7 @@ class L5Runtime(L2Runtime):
+                 # matches, but the next sequence must include their count.
+                 # Call the unpatched window projection so nested scopes do
+                 # not add the closed summary twice.
+-                return (checkpoint._window_played_continuation_count()
+-                        + runtime.summary.get("closed_played", 0))
++                return checkpoint._window_played_continuation_count() + held_weeks.played(runtime)
+ 
+             stack.enter_context(mock.patch.object(GlobalCompetitionCheckpoint, "played_continuation_count",
+                                                   property(l5_played_count)))
+@@ -2022,66 +2043,33 @@ class L5Runtime(L2Runtime):
+         return ordinal + validity + 1
+ 
+     def _close_events(self, week, record):
+-        from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
+-            CalendarNativeSportingWeek,
+-        )
+-
+-        from beta_engine.domain.tournaments.native_cross_week import is_cross_week
+-
+-        from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+-
+-        events = self.cp.events
+-        open_weeks = [
+-            a.canonical_binding.schedule.qualification[0].week.ordinal if is_cross_week(a) else a.edition.week.ordinal
+-            for a in self.state.editions
+-        ]
+-        open_weeks = [ordinal for ordinal in open_weeks if ordinal < week]
+-        first_week = min([week, *open_weeks])
+-        edition_first_week: dict[str, int] = {}
+-        for event in events:
+-            if not isinstance(event, GlobalSlot):
+-                continue
+-            ev_ord = event.week.ordinal
+-            for a in event.authorities:
+-                eid = a.edition.edition_id
+-                prev = edition_first_week.get(eid)
+-                if prev is None or ev_ord < prev:
+-                    edition_first_week[eid] = ev_ord
+-        while True:
+-            start = None
+-            for i, event in enumerate(events):
+-                if isinstance(event, CalendarNativeSportingWeek) and event.advance.target_week.ordinal == first_week:
+-                    start = i
+-            if not start:
+-                return
+-            pulled = first_week
+-            for event in events[start:]:
+-                if not isinstance(event, GlobalSlot):
+-                    continue
+-                for a in event.authorities:
+-                    ew = edition_first_week.get(a.edition.edition_id, pulled)
+-                    pulled = min(pulled, ew)
+-            if pulled == first_week:
+-                break
+-            first_week = pulled
+-
+-        keys = []
+-        played = 0
+-        for event in events[:start]:
+-            if not isinstance(event, CalendarNativeSportingWeek):
+-                played += len(event.accepted if isinstance(event, GlobalSlot) else event.matches)
+-            for m in getattr(event, "accepted", ()) or getattr(event, "matches", ()) or ():
+-                command_id = getattr(m, "command_id", None)
+-                if command_id:
+-                    keys.append("cmd:" + command_id)
+-                if getattr(m, "match_id", None):
+-                    keys.append("match:" + m.match_id)
+-            command_id = getattr(event, "command_id", None)
+-            if command_id:
+-                keys.append("cmd:" + command_id)
++        events, held = self.cp.events, self.held
++        rows = [held_weeks.row_of(event) for event in events]
++        first_week = held_weeks.first_needed(self.state, week)
++        if held is None and held_weeks.wanted(self):
++            held = held_weeks.HeldWeeks(self)
++        tight = held is not None or closing_rule.is_tight(self.summary)
++        start = held_weeks.first_kept(rows, first_week, tight=tight)
++        if held is not None:
++            closed = held_weeks.first_kept([*held.rows, *rows], first_week, tight=False)
++            if start:
++                digests = [self.digest_of(event, put=True) for event in events[:start]]
++                self.cp_hash.extend(events[:start])
++                held.hold(self, rows[:start], digests, [state for _, state in self.cp_hash.chain])
++                window = self.windows["cp.events"]
++                if window.digests[:start] != digests:
++                    raise G2IntegrityError("cp.events: closing a non-prefix")
++                window.objs, window.digests = window.objs[start:], window.digests[start:]
++                self.cp = self.cp.model_copy(update={"events": events[start:]})
++            if closed:
++                held.close(self, closed)
++                record["events"] = closed
++            return
++        if not start:
++            return
+         self.cp_hash.close(events, start)
+-        self._close("cp.events", events[:start], keys)
+-        self.summary["closed_played"] = self.summary.get("closed_played", 0) + played
++        self._close("cp.events", events[:start], [key for row in rows[:start] for key in row.keys])
++        self.summary["closed_played"] = self.summary.get("closed_played", 0) + sum(row.played for row in rows[:start])
+         self.cp = self.cp.model_copy(update={"events": events[start:]})
+         record["events"] = start
+ 
+@@ -2201,11 +2189,21 @@ class L5Runtime(L2Runtime):
+ 
+     _replay = False
+     _replaying_draft = False  # only while re-executing the authenticated Working Draft
++    stored_head = False  # whether this runtime was loaded from a Saved revision
++    held = None  # weeks of the stored window that are not decoded, see held_weeks.py
++    may_hold_weeks = False  # only the Admin and the public pages ask for it, never a verification
+     replayed_admission = None  # see native_finals_admission.replayed
+     earlier_finals_rule = False  # only while _recover_draft repeats an unsaved admission
+     _absent_matches = ()
+     _write_ok = True  # open() computes it under the K-20 write gate; migration/replay never pass open()
+ 
++    def _put_summary(self):
++        closed = {**self.closed, "cp.events": held_weeks.stored_events(self)}
++        return self.sink.put_blob(u_text({
++            **self.summary, "kind": "g2.l5.summary.v1", "closing_policy": closing_rule.policy_of(self.summary),
++            "cp_hash": self.cp_hash.to_json() if self.held is None else self.held.hash_json(self.cp_hash),
++            "closed": {name: seq.to_json() for name, seq in closed.items()}}))
++
+     def _save_parts(self):
+         """Component manifests, summary and step blobs of the revision Save would write."""
+         with self._step_scope():
+@@ -2223,11 +2221,7 @@ class L5Runtime(L2Runtime):
+         for name, text in self.comp_texts.items():
+             components[name] = self.sink.put_blob(text)
+         index_rows = self.summary.pop("_index", [])
+-        policy = k27.POLICY if "k27" in self.summary else CLOSING_POLICY
+-        summary = {**self.summary, "kind": "g2.l5.summary.v1", "closing_policy": policy,
+-                   "cp_hash": self.cp_hash.to_json(),
+-                   "closed": {name: seq.to_json() for name, seq in self.closed.items()}}
+-        summary_digest = self.sink.put_blob(u_text(summary))
++        summary_digest = self._put_summary()
+         steps = [self.sink.put_blob(u_text(request)) for request, _ in self.pending]
+         return components, summary_digest, steps, index_rows
+ 
+@@ -3052,7 +3046,7 @@ class _StartingFrame(NamedTuple):
+     index_rows: list[tuple[str, str, str, int]]
+ 
+ 
+-def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirror: bool):
++def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirror: bool, closing=None):
+     """Encode validated starting authority in an unopened, throwaway runtime.
+ 
+     The caller chooses whether to build the stock mirror. Without one, the
+@@ -3061,7 +3055,7 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
+     pointer and transaction untouched. The caller owns header and publication.
+     """
+     state, cp = src.state, src.cp.model_copy(update={"events": tuple(src.cp.events)})
+-    rt.summary = {"ranking_results": [], "facts": facts}
++    rt.summary = {"ranking_results": [], "facts": facts, **(closing or {})}
+     rt.closed = {name: ClosedSeq(name) for name in SEQ_NAMES + CLOSED_ONLY}
+     rt._closed_subs = None
+     life = tuple(src.lifecycle[k] for k in sorted(src.lifecycle))
+@@ -3105,17 +3099,16 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
+     for name, text in rt.comp_texts.items():
+         components[name] = rt.sink.put_blob(text)
+     index_rows = rt.summary.pop("_index", [])
+-    summary = {**rt.summary, "kind": "g2.l5.summary.v1", "closing_policy": CLOSING_POLICY,
+-               "cp_hash": rt.cp_hash.to_json(),
+-               "closed": {name: seq.to_json() for name, seq in rt.closed.items()}}
+-    return _StartingFrame(top, components, rt.sink.put_blob(u_text(summary)),
++    return _StartingFrame(top, components, rt._put_summary(),
+                           rt.cp_fp, rt.tour_fingerprint, index_rows)
+ 
+ 
+ def write_initial_root(src, rt, run_id, branch_id, facts, *, kind, change, payload_schema):
+     """Serialize validated starting authority into a fresh L5 ledger."""
+     store = rt.store
+-    frame = prepare_starting_frame(src, rt, run_id, branch_id, facts, use_stock_mirror=kind != NATIVE_CREATION)
++    native = kind == NATIVE_CREATION
++    frame = prepare_starting_frame(src, rt, run_id, branch_id, facts, use_stock_mirror=not native,
++                                   closing=closing_rule.chosen() if native else None)
+     header = {"format": HEADER_L5, "run_id": run_id, "revision_id": src.head_id, "branch_id": branch_id,
+               "sporting_branch_id": branch_id, "sequence": 1, "parent_revision_id": None, "parent_root": None,
+               "kind": kind, "payload_schema_version": payload_schema,
+diff --git a/src/beta_engine/experiment_gen2/saved_reader.py b/src/beta_engine/experiment_gen2/saved_reader.py
+index 6b975bd87..b97e111b6 100644
+--- a/src/beta_engine/experiment_gen2/saved_reader.py
++++ b/src/beta_engine/experiment_gen2/saved_reader.py
+@@ -120,6 +120,7 @@ def load_shown(runtime, head, *, ancestor=False):
+         return
+     key = _revision_key(runtime, head)
+     runtime.display_only = ancestor or key in _proven
++    runtime.may_hold_weeks = True
+     runtime._load_head(semantic=True, head=head)
+     if not runtime.display_only:
+         _prove(key)
+@@ -134,6 +135,7 @@ def _open(runtime, sporting, pointer, saved):
+     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
+     probe.borrows_heap = probe.display_only = True
+     probe.shown_facts = {}
++    probe.may_hold_weeks = runtime.may_hold_weeks
+     probe.decoded_before = strict_events.events_beside(runtime)
+     try:
+         probe._load_head(semantic=True, head=saved)
+diff --git a/src/beta_engine/experiment_gen2/saved_seasons.py b/src/beta_engine/experiment_gen2/saved_seasons.py
+index 44a1f4ce7..51deff705 100644
+--- a/src/beta_engine/experiment_gen2/saved_seasons.py
++++ b/src/beta_engine/experiment_gen2/saved_seasons.py
+@@ -7,12 +7,11 @@ from beta_engine.application.calendar_tour_season_summary import (
+     completed_season_indices,
+ )
+ from beta_engine.domain.tournaments.calendar_tour import CalendarTourTransition
+-from beta_engine.experiment_gen2 import k27
++from beta_engine.experiment_gen2 import closing_rule
+ from beta_engine.experiment_gen2.l2 import TOUR_KEY
+ from beta_engine.experiment_gen2.l5store import ClosedSeq, digest_text, u_text
+ from beta_engine.experiment_gen2.ledger import GENESIS, G2IntegrityError
+ from beta_engine.experiment_gen2.runtime_l5 import (
+-    CLOSING_POLICY,
+     FP_DOMAIN,
+     L5Runtime,
+     acc_fold,
+@@ -30,8 +29,7 @@ def _saved_directory(runtime):
+     ):
+         raise G2IntegrityError("Foreign Saved season history")
+     summary = store.get_json(header["summary"])
+-    policy = k27.POLICY if "k27" in summary else CLOSING_POLICY
+-    if summary["kind"] != "g2.l5.summary.v1" or summary["closing_policy"] != policy:
++    if summary["kind"] != "g2.l5.summary.v1" or summary["closing_policy"] != closing_rule.policy_of(summary):
+         raise G2IntegrityError("Foreign Saved summary")
+     tour = store.get_json(header["components"][TOUR_KEY])
+     frame = tour["frame"]
+diff --git a/src/beta_engine/experiment_gen2/verified_heads.py b/src/beta_engine/experiment_gen2/verified_heads.py
+index 643494a9d..27f39fad9 100644
+--- a/src/beta_engine/experiment_gen2/verified_heads.py
++++ b/src/beta_engine/experiment_gen2/verified_heads.py
+@@ -45,6 +45,7 @@ import threading
+ from collections import OrderedDict, deque
+ from concurrent.futures import ThreadPoolExecutor
+ 
++from beta_engine.experiment_gen2 import held_weeks
+ from beta_engine.experiment_gen2.l2 import TOUR_KEY
+ from beta_engine.experiment_gen2.l5store import _authenticated_bytes, packed_digest
+ from beta_engine.experiment_gen2.ledger import G2IntegrityError
+@@ -81,7 +82,8 @@ def _scope(run_id, selected):
+     # The other switch reads less while loading. A process proof covers what was
+     # read, a stored one the whole closed history: neither may stand for the other.
+     direct = os.environ.get("SQUASH_GEN2_FINALS_DIRECT_EVENTS") == "1"
+-    return f"{run_id}:{'direct' if direct else 'complete'}:{'read' if selected == 'process' else 'closed'}"
++    held = ":held" if os.environ.get(held_weeks.FLAG) == "1" else ""  # decodes less of the window
++    return f"{run_id}:{'direct' if direct else 'complete'}:{'read' if selected == 'process' else 'closed'}{held}"
+ 
+ 
+ def _equal_heads(chain):
+@@ -106,7 +108,7 @@ def _equal_heads(chain):
+ def _closed_history(rt):
+     """Every page, segment and element of the closed history of this head, from its own directories."""
+     found = {}
+-    for closed in rt.closed.values():
++    for closed in {**rt.closed, "cp.events": held_weeks.stored_events(rt)}.values():
+         found.update(dict.fromkeys(closed.pages))
+         found.update(dict.fromkeys(closed.segments(rt.store)))
+         found.update(dict.fromkeys(closed.element_digests(rt.store)))
+diff --git a/tests/api/test_gen2_closed_seasons.py b/tests/api/test_gen2_closed_seasons.py
+index 97e05e82c..bfba65506 100644
+--- a/tests/api/test_gen2_closed_seasons.py
++++ b/tests/api/test_gen2_closed_seasons.py
+@@ -454,7 +454,7 @@ def _runtime(segments, texts):
+     closed = SimpleNamespace(
+         base=len(events), segments=lambda _: list(rows), _check_segment=lambda _: None)
+     sink = SimpleNamespace(get_json=rows.__getitem__, get_blob=texts.__getitem__, pending={})
+-    return SimpleNamespace(closed={"cp.events": closed}, sink=sink), events
++    return SimpleNamespace(closed={"cp.events": closed}, sink=sink, cp=SimpleNamespace(events=())), events
+ 
+ 
+ @pytest.mark.pr_critical
+diff --git a/tests/api/test_gen2_closing_v2.py b/tests/api/test_gen2_closing_v2.py
+new file mode 100644
+index 000000000..ce8cb34bb
+--- /dev/null
++++ b/tests/api/test_gen2_closing_v2.py
+@@ -0,0 +1,178 @@
++"""A career whose closed Edition lies partly in the archive and partly in the open window."""
++import json
++import re
++from contextlib import closing, contextmanager
++
++import pytest
++
++from beta_engine.domain.calendar.run_calendar import RunCalendar
++from beta_engine.domain.run_packages import CanonicalPackageDocument
++from beta_engine.domain.tournaments.calendar_global_slots import split_editions
++from beta_engine.experiment_gen2 import closing_rule, edition_inspection, runtime_l2
++from beta_engine.experiment_gen2.closed_seasons import closed_edition
++from beta_engine.experiment_gen2.l5store import L5Store
++from beta_engine.experiment_gen2.ledger import G2IntegrityError
++from beta_engine.experiment_gen2.native_entry_portfolio import CROSS_KIND
++from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
++from tests.api.test_gen2_native_entry_portfolio import finish_due
++from tests.api.test_gen2_native_portfolio_cross_week import cross_document
++from tests.support.gen2_http import run_cli
++from tests.support.gen2_native import NativeCareer, NativeScenario
++from tools.gen2_phase2.sport_compare import compare
++
++A, B = "synthetic-portfolio-a", "synthetic-portfolio-b"
++_NAME = re.compile(r"gen2-saved-[0-9a-f]{32}|[0-9a-f]{64}")
++
++
++def _package(clock):
++    """A: Qualification W8, Main W9. B: Qualification W9, Main W10. They share only W9."""
++    raw = cross_document(clock).model_dump(mode="json")
++
++    def at(week):
++        return {"calendar": clock.to_metadata(), "season_index": 0, "week": week}
++
++    row = raw["entities"][0]
++    row.update(entity_kind=CROSS_KIND, entity_schema_version=3)
++    row["payload"].update(schema_version=CROSS_KIND, qualification_week=at(8), week=at(9),
++                          qualification_slots=[1, 2], main_slots=[1, 2])
++    return CanonicalPackageDocument.model_validate(raw)
++
++
++def _slots(tour, week, *numbers):
++    for number in numbers:
++        assert tour.view()["next_slot"]["number"] == number
++        tour.step("next-slot", f"w{week}-slot-{number}")
++        saved = tour.save()
++    return saved
++
++
++def _to_split(career):
++    """Play until A is closed and B, which began in the same week, is still open."""
++    with career.serve() as tour:
++        for week in range(1, 8):
++            finish_due(tour, week)
++            tour.step("transition", f"open-w{week + 1}")
++            tour.save()
++        finish_due(tour, 8)
++        _slots(tour, 8, 1, 2)
++        tour.step("transition", "open-w9")
++        tour.save()
++        _slots(tour, 9, 1, 2)
++        tour.step("confirm-result", "confirm-a", edition_id=A)
++        tour.save()
++        _slots(tour, 9, 5, 6)
++        tour.step("transition", "open-w10")
++        return tour.save()
++
++
++def _to_end(career, **branch):
++    with career.serve(**branch) as tour:
++        _slots(tour, 10, 1, 2)
++        tour.step("confirm-result", "confirm-b", edition_id=B)
++        tour.save()
++        tour.step("transition", "open-w11")
++        return tour.save()
++
++
++@pytest.fixture(autouse=True)
++def engine(monkeypatch):
++    for name in ("G2_L5", "G2_INCR", "G2_K27"):
++        monkeypatch.setenv(name, "1")
++    monkeypatch.setattr(runtime_l2, "INCR", True)  # read on import, which another test may have done
++    monkeypatch.delenv(closing_rule.FLAG, raising=False)
++
++
++@contextmanager
++def _opened(career):
++    with closing(L5Store(career.database, run_id=career.run)) as store, closing(
++            L5Runtime.open(store, career.run, career.source, may_hold_weeks=True)) as rt:
++        yield rt
++
++
++def _content(value):
++    return _NAME.sub("#", json.dumps(value, sort_keys=True))
++
++
++@pytest.fixture(scope="module")
++def careers(tmp_path_factory):
++    folder = tmp_path_factory.mktemp("closing")
++    scenario = NativeScenario(population=48)
++    source = folder / "source.json"
++    source.write_text(_package(RunCalendar.from_metadata(scenario.calendar)).model_dump_json(), encoding="utf-8")
++    result = {}
++    for rule in ("v1", "v2"):
++        args = ("create", folder / f"{rule}.sqlite", "--edition-package", source, "--name", scenario.name,
++                "--world", "official_fax_world", "--players", "48", "--seed", "802",
++                "--year", "2030", "--weeks", "52", "--offset", "1", "--seasons", "2")
++        with pytest.MonkeyPatch.context() as patch:
++            patch.setenv(closing_rule.FLAG, rule)
++            preview = run_cli(*args)
++            career = NativeCareer(folder / f"{rule}.sqlite", run_cli(*args, "--confirm", preview["preview_fingerprint"]))
++        # From here on only the Saved summary decides.
++        with pytest.MonkeyPatch.context() as patch:
++            patch.delenv(closing_rule.FLAG, raising=False)
++            result[rule] = career, _to_split(career)
++    return result
++
++
++def _same_sport(careers, left, right):
++    (one, _), (two, _) = careers["v1"], careers["v2"]
++    rows = list(compare(one.database, two.database, left["saved_head_revision_id"], right["saved_head_revision_id"]))
++    assert [row["sequence"] for row in rows if row["other_differences"]] == []
++    assert sum(row["compared_matches"] for row in rows) > 0
++
++
++def test_the_tighter_rule_splits_a_closed_edition_and_nothing_else(careers):
++    _same_sport(careers, careers["v1"][1], careers["v2"][1])
++    evidence, starts = {}, {}
++    for rule, (career, saved) in careers.items():
++        assert len(saved["edition_evidence"][A]["matches"]) == 6
++        with _opened(career) as rt:
++            assert rt.summary["closing_policy"] == closing_rule.policy_of(rt.summary)
++            assert closing_rule.is_tight(rt.summary) == (rule == "v2")
++            assert split_editions(rt.cp.events) == ({A} if rule == "v2" else set())
++            starts[rule] = rt.cp.events[0].advance.target_week.week
++            # The whole Edition through the page of one Edition and through the scan of all of them.
++            one = closed_edition(rt, A)
++            rows = edition_inspection._project_tail(
++                rt, edition_inspection._directory(rt, "tour.editions"), edition_inspection._directory(rt, "cp.events"))
++            assert list(rows) == [A] and json.loads(rows[A][0]) == one
++            results = [row.model_dump(mode="json") for row in rows[A][1]]
++            evidence[rule] = _content([one, results, saved["edition_evidence"][A]])
++    assert starts == {"v1": 8, "v2": 9}
++    assert evidence["v1"] == evidence["v2"]
++
++
++def test_a_split_which_the_rule_does_not_allow_is_refused(careers):
++    with _opened(careers["v2"][0]) as rt:
++        events, summary = rt.cp.events, rt.summary
++        closing_rule.check_window(rt, events)
++        rt.summary = {key: value for key, value in summary.items() if key != "closing_policy"}
++        with pytest.raises(G2IntegrityError, match="inside an Edition$"):
++            closing_rule.check_window(rt, events)
++        rt.summary = summary
++        # B is open and began in W9. A window from W10 would lack its Qualification, even with no slot of B in it.
++        week = next(index for index, event in enumerate(events[1:], 1) if split_editions((event,), rt.state.editions))
++        with pytest.raises(G2IntegrityError, match="not closed"):
++            closing_rule.check_window(rt, events[week:])
++
++
++@pytest.mark.pr_critical
++def test_a_split_career_goes_on_through_restore_fork_and_replay(careers):
++    career, split = careers["v2"]
++    revision = split["saved_head_revision_id"]
++    career.fork(branch="from-split", revision="fork-of-split")
++    ends = {rule: _to_end(career) for rule, (career, _) in careers.items()}
++    _same_sport(careers, ends["v1"], ends["v2"])
++    assert ends["v2"]["edition_evidence"].keys() == {A, B}
++    assert career.audit()["head"] == ends["v2"]["saved_head_revision_id"]
++    with career.serve(branch="from-split") as tour:
++        assert tour.view()["edition_evidence"][A] == split["edition_evidence"][A]
++    child = _to_end(career, branch="from-split")
++    with career.serve() as tour:
++        tour.restore(revision)
++        assert tour.view()["edition_evidence"][A] == split["edition_evidence"][A]
++    again = _to_end(career)
++    for end in (child, again):
++        assert _content(end["edition_evidence"]) == _content(ends["v2"]["edition_evidence"])
++    assert career.audit()["head"] == again["saved_head_revision_id"]
+diff --git a/tests/api/test_gen2_held_weeks.py b/tests/api/test_gen2_held_weeks.py
+new file mode 100644
+index 000000000..f87e428e8
+--- /dev/null
++++ b/tests/api/test_gen2_held_weeks.py
+@@ -0,0 +1,240 @@
++"""A stored career of closing rule v1 whose finished weeks are not decoded into the open window."""
++import json
++import os
++import shutil
++import sqlite3
++from contextlib import closing
++
++import pytest
++
++from beta_engine.domain.calendar.run_calendar import RunCalendar
++from beta_engine.domain.tournaments.calendar_global_slots import split_editions
++from beta_engine.experiment_gen2 import closing_rule, edition_inspection, held_weeks, runtime_l2
++from beta_engine.experiment_gen2.closed_seasons import closed_edition
++from beta_engine.experiment_gen2.l5store import L5Store
++from beta_engine.experiment_gen2.ledger import G2IntegrityError
++from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
++from tests.api.test_gen2_closing_v2 import A, B, _content, _opened, _package, _to_end, _to_split
++from tests.support.gen2_http import run_cli
++from tests.support.gen2_native import NativeCareer, NativeScenario
++
++
++@pytest.fixture(autouse=True)
++def engine(monkeypatch):
++    for name in ("G2_L5", "G2_INCR", "G2_K27", held_weeks.FLAG):
++        monkeypatch.setenv(name, "1")
++    monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "0")  # these tests compare the evidence in the Admin view
++    monkeypatch.setattr(runtime_l2, "INCR", True)  # read on import, which another test may have done
++
++
++@pytest.fixture(scope="module")
++def played(tmp_path_factory):
++    """Played with held weeks up to the point where A is closed and B, which shared W9 with it, is open."""
++    folder = tmp_path_factory.mktemp("held")
++    scenario = NativeScenario(population=48)
++    source = folder / "source.json"
++    source.write_text(_package(RunCalendar.from_metadata(scenario.calendar)).model_dump_json(), encoding="utf-8")
++    args = ("create", folder / "career.sqlite", "--edition-package", source, "--name", scenario.name,
++            "--world", "official_fax_world", "--players", "48", "--seed", "802",
++            "--year", "2030", "--weeks", "52", "--offset", "1", "--seasons", "2")
++    with pytest.MonkeyPatch.context() as patch:
++        patch.setenv(held_weeks.FLAG, "1")
++        patch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "0")
++        preview = run_cli(*args)
++        career = NativeCareer(folder / "career.sqlite", run_cli(*args, "--confirm", preview["preview_fingerprint"]))
++        split = _to_split(career)
++    shutil.copy(career.database, folder / "at-split.sqlite")  # the career itself is played on by one test
++    return career, split
++
++
++@pytest.fixture
++def at_split(played):
++    career = played[0]
++    return NativeCareer(career.database.with_name("at-split.sqlite"), career.opening)
++
++
++def _parts(career):
++    """What a Save of the opened career would store, and the fingerprints that seed the next step."""
++    with _opened(career) as rt:
++        rows = [] if rt.held is None else list(rt.held.rows)
++        return rt._save_parts(), rt.cp_hash.fingerprint(rt.cp), held_weeks.played(rt), rows, len(rt.cp.events)
++
++
++def test_a_career_with_held_weeks_is_stored_as_without_them(at_split, monkeypatch):
++    career = at_split
++    held = _parts(career)
++    monkeypatch.setenv(held_weeks.FLAG, "0")
++    plain = _parts(career)
++    assert held[:2] == plain[:2]
++    assert held[4] + len(held[3]) == plain[4] and held[3] and not plain[3]
++    assert held[2] == plain[2] + sum(row.played for row in held[3]) > plain[2]
++    with _opened(career) as rt:  # the strict models give the same rows as the texts
++        assert [held_weeks.row_of(event) for event in rt.cp.events[:len(held[3])]] == held[3]
++        assert split_editions(rt.cp.events) == set()
++    # A full Replay closes every week again with rule v1 and compares every Saved root.
++    assert career.audit()["head"]
++
++
++def _evidence(rt):
++    rows = edition_inspection._project_tail(
++        rt, edition_inspection._directory(rt, "tour.editions"), edition_inspection._directory(rt, "cp.events"))
++    assert json.loads(rows[A][0]) == closed_edition(rt, A)
++    return {eid: [row[0], [result.model_dump(mode="json") for result in row[1]]] for eid, row in rows.items()}
++
++
++def test_a_closed_edition_is_read_across_held_and_open_events(at_split, monkeypatch):
++    career = at_split
++    with _opened(career) as rt:
++        assert split_editions(rt.cp.events) == {A}
++        found = _evidence(rt)
++        key = next(key for row in rt.held.rows for key in row.keys if key.startswith("match:"))
++        hits = rt.counters.index_hits
++        assert key in rt._segment_element("cp.events", key)["keys"] and rt.counters.index_hits == hits + 1
++        assert rt.closed_has(key) and not held_weeks.stored_events(rt).contains(rt.sink, key)
++        match = rt.match_detail(key.removeprefix("match:")).model_dump(mode="json")
++    monkeypatch.setenv(held_weeks.FLAG, "0")
++    with _opened(career) as rt:
++        assert rt.held is None and rt._segment_element("cp.events", key) is None
++        assert rt.match_detail(key.removeprefix("match:")).model_dump(mode="json") == match
++    assert found.keys() == {A}
++
++
++def test_the_history_of_a_saved_position_reads_held_weeks(at_split, monkeypatch):
++    from beta_engine.api.gen2_managed_history import saved_match_details, saved_sport_history
++
++    def pages():
++        with _opened(at_split) as rt:
++            head = rt.head_id
++            shown = [saved_sport_history(rt, head, kind=kind, edition_id=A) for kind in ("results", "matches")]
++            ids = [row["match_id"] for row in shown[1]["rows"]][:2]
++            return (rt.held is None, split_editions(rt.cp.events)), shown, saved_match_details(
++                rt, head, match_ids=ids, rally_offset=0)
++
++    held = pages()
++    monkeypatch.setenv(held_weeks.FLAG, "0")
++    plain = pages()
++    assert held[0] == (False, {A}) and plain[0] == (True, set())
++    assert held[1:] == plain[1:] and plain[1][1]["rows"]
++
++
++@pytest.mark.pr_critical
++def test_restore_fork_and_replay_do_not_depend_on_held_weeks(played, monkeypatch):
++    career, split = played
++    revision = split["saved_head_revision_id"]
++    career.fork(branch="from-split", revision="fork-of-split")
++    end = _to_end(career)
++    assert end["edition_evidence"].keys() == {A, B}
++    monkeypatch.setenv(held_weeks.FLAG, "0")  # another program may go on without them
++    child = _to_end(career, branch="from-split")
++    monkeypatch.setenv(held_weeks.FLAG, "1")
++    with career.serve() as tour:
++        tour.restore(revision)
++        assert tour.view()["edition_evidence"][A] == split["edition_evidence"][A]
++    again = _to_end(career)
++    for other in (child, again):
++        assert _content(other["edition_evidence"]) == _content(end["edition_evidence"])
++    assert career.audit()["head"] == again["saved_head_revision_id"]
++
++
++def _reopen(career, path):
++    with closing(L5Store(path, run_id=career.run)) as store, closing(
++            L5Runtime.open(store, career.run, career.source, may_hold_weeks=True)) as rt:
++        return rt.held.rows if rt.held else [], rt.cp_hash.fingerprint(rt.cp)
++
++
++def test_a_damaged_held_week_does_not_open(at_split, tmp_path):
++    career = at_split
++    with _opened(career) as rt:
++        digests = list(rt.held.digests)
++        count = len(digests)
++    path = tmp_path / "damaged.sqlite"
++    for position, change in ((1, "other"), (count - 1, "missing")):
++        shutil.copy(career.database, path)
++        with closing(sqlite3.connect(path)) as db, db:
++            if change == "other":
++                db.execute("UPDATE l5_blobs SET body=(SELECT body FROM l5_blobs WHERE digest=?) WHERE digest=?",
++                           (digests[0], digests[position]))
++            else:
++                db.execute("DELETE FROM l5_blobs WHERE digest=?", (digests[position],))
++        with pytest.raises((G2IntegrityError, KeyError)):
++            _reopen(career, path)
++
++
++def _change(row, **values):
++    return row._replace(**values) if row is not None else None
++
++
++@pytest.mark.parametrize("text, change", [
++    ("_row_of_slot_text", {"owner": ("another-run", "another-branch")}),
++    ("_row_of_week_text", {"owner": ("another-branch",)}),
++    ("_row_of_slot_text", {"begins": 0}),
++])
++def test_a_week_that_an_ordinary_load_would_question_is_not_held(at_split, monkeypatch, text, change):
++    expected = _reopen(at_split, at_split.database)
++    original = getattr(held_weeks, text)
++    monkeypatch.setattr(held_weeks, text, lambda raw: _change(original(raw), **change))
++    assert expected[0] and _reopen(at_split, at_split.database) == ([], expected[1])
++
++
++def test_another_weekly_rng_is_not_held(at_split):
++    with _opened(at_split) as rt:
++        rows, rng = rt.held.rows, rt.cp.events[0].advance.weekly_rng
++        assert held_weeks._agrees(rt, rows, rng)
++        index = next(index for index, row in enumerate(rows) if row.starts is not None)
++        assert not held_weeks._agrees(rt, [*rows[:index], _change(rows[index], rng="other"), *rows[index + 1:]], rng)
++
++
++def test_a_decoded_edition_from_before_the_stored_window_is_refused(at_split):
++    with _opened(at_split) as rt:
++        closing_rule.check_window(rt, rt.cp.events)
++        rt.held.rows[0] = _change(rt.held.rows[0], starts=10)
++        with pytest.raises(G2IntegrityError, match="inside an Edition$"):
++            closing_rule.check_window(rt, rt.cp.events)
++
++
++def _closed_now(career, *, late=False):
++    """What a Save stores when B is closed now, with the rows of the index."""
++    with _opened(career) as rt:
++        if late:
++            os.environ[held_weeks.FLAG] = "1"
++        rt.state = rt.state.model_copy(update={"editions": ()})
++        rt.tour_fingerprint = rt.tour_fingerprint_of(rt.state)
++        rt._close_events(rt.state.week.ordinal, {})
++        assert (rt.held is None) == (os.environ[held_weeks.FLAG] == "0")
++        components, summary, steps, index = rt._save_parts()
++        return components, summary, steps, index, rt.sink.pending.keys()
++
++
++def test_a_closing_stores_the_same_with_and_without_held_weeks(at_split, monkeypatch):
++    held = _closed_now(at_split)
++    monkeypatch.setenv(held_weeks.FLAG, "0")
++    plain = _closed_now(at_split)
++    assert plain[3] and held == plain
++    assert _closed_now(at_split, late=True) == plain
++
++
++def test_a_verification_decodes_every_week(at_split):
++    with closing(L5Store(at_split.database, run_id=at_split.run)) as store, closing(
++            L5Runtime.open(store, at_split.run, at_split.source)) as rt:  # as an import opens it
++        assert rt.held is None and split_editions(rt.cp.events) == set()
++    with _opened(at_split) as rt:
++        assert rt.held.rows
++
++
++def test_a_runtime_that_was_not_loaded_holds_nothing(at_split):
++    with _opened(at_split) as rt:
++        assert held_weeks.wanted(rt)
++        fresh = L5Runtime(rt.store, rt.run_id, rt.branch_id)
++        fresh.may_hold_weeks = True  # prepares the first revision of a migrated career
++        assert not held_weeks.wanted(fresh)
++
++
++def test_texts_that_do_not_tell_their_keys_are_decoded(at_split, monkeypatch):
++    career = at_split
++    expected = _reopen(career, career.database)
++    for name in ("_row_of_slot_text", "_row_of_week_text"):
++        monkeypatch.setattr(held_weeks, name, lambda raw: None)
++    assert _reopen(career, career.database) == expected and expected[0]
++    # No event begins the first needed week: everything stays in the window.
++    monkeypatch.setattr(held_weeks, "first_needed", lambda state, week: 10 ** 6)
++    assert _reopen(career, career.database) == ([], expected[1])
+diff --git a/tests/experiment_gen2/test_gen2_closing_rule.py b/tests/experiment_gen2/test_gen2_closing_rule.py
+new file mode 100644
+index 000000000..133eee67f
+--- /dev/null
++++ b/tests/experiment_gen2/test_gen2_closing_rule.py
+@@ -0,0 +1,87 @@
++"""The tighter closing rule is chosen once per career and read everywhere."""
++from types import SimpleNamespace
++
++import pytest
++
++from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
++from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot, split_editions
++from beta_engine.domain.tournaments.native_cross_week import CROSS_BINDING_SCHEMA
++from beta_engine.experiment_gen2 import closing_rule, k27
++from beta_engine.experiment_gen2.ledger import G2IntegrityError
++
++
++def _made(cls, **fields):
++    event = object.__new__(cls)
++    object.__setattr__(event, "__dict__", fields)
++    return event
++
++
++def _week(ordinal):
++    return SimpleNamespace(ordinal=ordinal)
++
++
++def _start(ordinal):
++    return _made(CalendarNativeSportingWeek, advance=SimpleNamespace(target_week=_week(ordinal)))
++
++
++def _slot(ordinal, **editions):
++    """``editions``: name -> first week of a cross-week schedule, or None for an ordinary Edition."""
++    return _made(GlobalSlot, week=_week(ordinal), accepted=(), authorities=tuple(SimpleNamespace(
++        edition=SimpleNamespace(edition_id=name),
++        canonical_binding=None if first is None else SimpleNamespace(
++            schema_version=CROSS_BINDING_SCHEMA,
++            schedule=SimpleNamespace(qualification=(SimpleNamespace(week=_week(first)),))),
++    ) for name, first in editions.items()))
++
++
++def test_the_rule_is_chosen_at_creation_and_stays(monkeypatch):
++    monkeypatch.delenv(closing_rule.FLAG, raising=False)
++    assert closing_rule.chosen() == {} and closing_rule.policy_of({}) == "g2.l5.closing.v1"
++    monkeypatch.setenv(closing_rule.FLAG, "v2")
++    summary = closing_rule.chosen()
++    # An existing career does not look at the setting.
++    assert closing_rule.policy_of({}) == "g2.l5.closing.v1" and closing_rule.policy_of({"k27": {}}) == k27.POLICY
++    monkeypatch.delenv(closing_rule.FLAG)
++    assert closing_rule.policy_of(summary) == "g2.l5.closing.v2"
++    later = {**summary, "k27": {}}
++    later["closing_policy"] = closing_rule.policy_of(later)
++    assert later["closing_policy"] == "g2.l5.closing.k27.v2" == closing_rule.policy_of(later)
++    # A summary with a foreign identity never equals the one it must carry.
++    for foreign in ({"closing_policy": "g2.l5.closing.v3"}, {"closing_policy": k27.POLICY},
++                    {"closing_policy": "g2.l5.closing.v2", "k27": {}}, {"closing_policy": "g2.l5.closing.k27.v2"}):
++        assert closing_rule.policy_of(foreign) != foreign["closing_policy"]
++    monkeypatch.setenv(closing_rule.FLAG, "v3")
++    with pytest.raises(ValueError):
++        closing_rule.chosen()
++
++
++def test_an_edition_is_split_when_its_schedule_begins_before_the_window():
++    events = (_start(9), _slot(9, P01=8, G03=9, B01=None), _start(10), _slot(10, G03=9))
++    assert split_editions(events) == {"P01"}
++    assert split_editions(events[1:]) == split_editions(()) == frozenset()  # no week to compare with
++
++    def window(closed, policy):
++        return SimpleNamespace(summary={"closing_policy": policy}, sink=None, state=SimpleNamespace(editions=()), closed={
++            "tour.editions": SimpleNamespace(contains=lambda _, key: key in closed)})
++
++    closing_rule.check_window(window({"ed:P01"}, "g2.l5.closing.v2"), events)
++    closing_rule.check_window(window((), "g2.l5.closing.v1"), events[2:3])
++    with pytest.raises(G2IntegrityError, match="inside an Edition$"):
++        closing_rule.check_window(window({"ed:P01"}, "g2.l5.closing.v1"), events)
++    with pytest.raises(G2IntegrityError, match="not closed"):
++        closing_rule.check_window(window({"ed:G03"}, "g2.l5.closing.v2"), events)
++
++
++def _part(start, *editions):
++    return start, (f"d{start}",), tuple(f"match:{eid}:main:R1-1" for eid in editions) + (f"cmd:{start}",)
++
++
++def test_only_parts_which_share_an_edition_are_joined():
++    alone = [_part(0, "A"), _part(1), _part(2, "B", "C"), _part(3, "D")]
++    assert closing_rule.chains(alone) == alone
++    parts = [_part(0, "A"), _part(1, "B"), _part(2, "C"), _part(3, "B", "D"), _part(4, "D"), _part(5, "E")]
++    joined = closing_rule.chains(parts)
++    assert [(start, digests) for start, digests, _ in joined] == [
++        (0, ("d0",)), (1, ("d1", "d2", "d3", "d4")), (5, ("d5",))]
++    assert joined[1][2] == tuple(key for part in parts[1:5] for key in part[2])
++    assert closing_rule.chains([]) == []
+diff --git a/tools/gen2_phase2/sport_compare.py b/tools/gen2_phase2/sport_compare.py
+new file mode 100644
+index 000000000..1b596fa58
+--- /dev/null
++++ b/tools/gen2_phase2/sport_compare.py
+@@ -0,0 +1,97 @@
++"""Compare what was played in two careers of the same seed, ignoring only fingerprints.
++
++    python -m tools.gen2_phase2.sport_compare A.sqlite B.sqlite REVISION
++
++Two careers stored under different closing rules differ in fingerprints: each
++Draw records the content root of the revision it was drawn from. Everything
++else must be equal: every rally, clock, stamina transition, score, award,
++ranking, receipt and player state. Exits with 1 on any other difference.
++"""
++import argparse
++from collections import Counter
++from contextlib import closing
++import json
++import re
++import sqlite3
++import sys
++
++SEQUENCES = (
++    ("calendar_player_sporting_checkpoint", "cp.events"),
++    *(("calendar_tour_authority", f"tour.{name}") for name in ("editions", "rankings", "transitions", "receipts")),
++    ("player_lifecycle", "lifecycle.states"), ("player_health_state", "health.states"),
++)
++# A fingerprint, or the random name of a Saved revision.
++_DIGEST = re.compile(r"(?:[a-z-]+:)?[0-9a-f]{64}|gen2-saved-[0-9a-f]{32}")
++
++
++def _head(path, revision):
++    from beta_engine.experiment_gen2.l5store import L5Store
++
++    with closing(sqlite3.connect(path)) as db:
++        header = json.loads(db.execute("SELECT header FROM l5_revisions WHERE revision_id=?", (revision,)).fetchone()[0])
++    return header, L5Store(path, run_id=header["run_id"])
++
++
++def _elements(header, store, component, name):
++    from beta_engine.experiment_gen2.runtime_l5 import ClosedSeq
++
++    part = store.get_json(header["components"][component])["seqs"][name]
++    data = store.get_json(header["summary"])["closed"][name]
++    closed = ClosedSeq(name, data["base"], data["pages"], data["tail"])
++    closed.load(store)
++    return [*closed.element_digests(store), *part["window"]]
++
++
++def _differences(a, b, path, digests, others):
++    if type(a) is not type(b):
++        others[path] += 1
++    elif isinstance(a, dict):
++        if a.keys() != b.keys():
++            others[path + " (members)"] += 1
++        for key in a.keys() & b.keys():
++            _differences(a[key], b[key], f"{path}.{key}", digests, others)
++    elif isinstance(a, list):
++        if len(a) != len(b):
++            others[path + " (length)"] += 1
++        for left, right in zip(a, b):
++            _differences(left, right, path, digests, others)
++    elif a != b:
++        both = isinstance(a, str) and _DIGEST.fullmatch(a) and _DIGEST.fullmatch(b)
++        (digests if both else others)[path] += 1
++
++
++def compare(first, second, revision, second_revision=None):
++    """One row for each sequence. ``other_differences`` must stay empty."""
++    (left, a), (right, b) = _head(first, revision), _head(second, second_revision or revision)
++    with closing(a), closing(b):
++        for component, name in SEQUENCES:
++            x, y = _elements(left, a, component, name), _elements(right, b, component, name)
++            digests, others = Counter(), Counter()
++            if len(x) != len(y):
++                others["number of elements"] += 1
++            matches = 0
++            for i, j in zip(x, y):
++                if i != j:
++                    one, two = a.get_json(i), b.get_json(j)
++                    matches += len(one.get("accepted", ()))
++                    _differences(one, two, name, digests, others)
++            yield {"sequence": name, "elements": len(x), "equal_bytes": sum(i == j for i, j in zip(x, y)),
++                   "compared_matches": matches, "different_fingerprints": sum(digests.values()),
++                   "other_differences": dict(others)}
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("first")
++    parser.add_argument("second")
++    parser.add_argument("revision")
++    args = parser.parse_args()
++    wrong = 0
++    for row in compare(args.first, args.second, args.revision):
++        wrong += bool(row["other_differences"])
++        print(json.dumps(row), flush=True)
++    return 1 if wrong else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())

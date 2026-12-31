@@ -12,6 +12,8 @@ the resumable checkpoint hash and every later closing are those of rule v1.
 * A load still reads every stored text, checks it against its digest and
   continues the checkpoint fingerprint over it. The held texts are not decoded
   strictly. As for an archived week, that happens when they are read.
+  Whether a text is written canonically, and the content of a week's roster,
+  are then checked only by a load without the switch and by a Replay.
 * ``rt.closed["cp.events"]`` covers archived and held events, with segments that
   exist only in memory. ``stored`` is the directory as Saved, and the only one
   that a manifest, a proof of stored bytes or an advance reader may use.
@@ -51,8 +53,12 @@ class Row(NamedTuple):
 
 
 def wanted(rt):
-    """Never in a Replay, nor in the throwaway runtime that prepares the first revision of a career."""
-    return (os.environ.get(FLAG) == "1" and not rt._replay and rt.stored_head
+    """Only in a career opened for play or for a page, and in the readers of its older revisions.
+
+    Whoever opens a career to verify it, as an import does, gets the complete strict load. Never in a
+    Replay, nor in the throwaway runtime that prepares the first revision of a career.
+    """
+    return (os.environ.get(FLAG) == "1" and rt.may_hold_weeks and not rt._replay and rt.stored_head
             and not closing_rule.is_tight(rt.summary))
 
 

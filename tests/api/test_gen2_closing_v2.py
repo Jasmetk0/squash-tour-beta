@@ -85,7 +85,7 @@ def engine(monkeypatch):
 @contextmanager
 def _opened(career):
     with closing(L5Store(career.database, run_id=career.run)) as store, closing(
-            L5Runtime.open(store, career.run, career.source)) as rt:
+            L5Runtime.open(store, career.run, career.source, may_hold_weeks=True)) as rt:
         yield rt
 
 

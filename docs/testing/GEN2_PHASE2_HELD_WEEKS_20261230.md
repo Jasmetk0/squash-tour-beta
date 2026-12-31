@@ -56,17 +56,43 @@ the same code, so no difference in slot time is claimed.
 * The rows taken from the texts equal those of the strict models for every sixth
   event of a two-season career, and for a further two in fifteen.
 
+## A long session with 5 GiB (31 December 2026, CP-051)
+
+`tools/gen2_phase2/session_switch.py` with a limit of 5 GiB for the program, `fast`, one run each on the
+code of CP-050: opened at S2 W18, 22 weeks played, Fork, four changes of the Branch, Restore, then played
+on to the end of the season with Finals. The fingerprints after all 360 actions are equal.
+
+| Seconds | Without | With held weeks |
+|---|---:|---:|
+| First open | 53.6 | 17.0 |
+| Create the first Fork | 53.9 | 17.9 |
+| Open the Fork, back, again, back again | 8.8, 13.2, 8.3, 8.9 | 6.6, 11.8, 6.3, 6.8 |
+| Restore | 16.3 | 13.6 |
+| 216 actions before, 144 after | 282, 211 | 264, 193 |
+| Finals admission | 6.7 | 6.8 |
+| Peak of the main process | 4.4 GiB | 2.2 GiB |
+| Peak of all processes | 4.7 GiB | 2.9 GiB |
+
+An independent review of the combination compared all stored tables and several hundred pages with and
+without the switch, all equal. It found one fault: an import, whose strict load is what refuses a crafted
+archive, would have held weeks too. Now only the Admin and the public pages ask for held weeks
+(`may_hold_weeks`). An import and every other verification load everything as before.
+
+`sh tools/gen2_phase2/compose_all.sh FOLDER held` adds this option to the composed tree of CP-050.
+
 ## What a load no longer proves
 
 For the held weeks only: strict validation of the models and the comparison with
-their canonical encoding. Content that is invalid under a correct digest would be
-reported when it is read or replayed, as for archived weeks, not at the load.
+their canonical encoding, also for the roster of a week. Content that is invalid under a correct digest would be
+reported when it is read or replayed, as for archived weeks, not at the load. A text
+that is valid but not canonical, and the roster of a week, are reported only by a Replay.
+Damage on the disk is still found at once, by the digests.
 Switching this on is therefore Radim's decision.
 
 ## Before it could be used
 
 * The history of a Saved position (`gen2_managed_history.py`, owned by #2484) must
   read a closed Edition across both parts. Without that fix its page of such an
-  Edition fails with an error, now also for existing careers. A tested patch is in
-  #2476 (comment 8219399296).
-* Windows, Portable export and import, and a career of ten seasons were not run.
+  Edition fails with an error, now also for existing careers. The patch with a test is
+  part of the option above, not of this branch.
+* Windows and a career of ten seasons were not run.

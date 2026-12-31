@@ -120,7 +120,7 @@ def test_restore_fork_and_replay_do_not_depend_on_held_weeks(played, monkeypatch
 
 def _reopen(career, path):
     with closing(L5Store(path, run_id=career.run)) as store, closing(
-            L5Runtime.open(store, career.run, career.source)) as rt:
+            L5Runtime.open(store, career.run, career.source, may_hold_weeks=True)) as rt:
         return rt.held.rows if rt.held else [], rt.cp_hash.fingerprint(rt.cp)
 
 
@@ -195,10 +195,19 @@ def test_a_closing_stores_the_same_with_and_without_held_weeks(at_split, monkeyp
     assert _closed_now(at_split, late=True) == plain
 
 
+def test_a_verification_decodes_every_week(at_split):
+    with closing(L5Store(at_split.database, run_id=at_split.run)) as store, closing(
+            L5Runtime.open(store, at_split.run, at_split.source)) as rt:  # as an import opens it
+        assert rt.held is None and split_editions(rt.cp.events) == set()
+    with _opened(at_split) as rt:
+        assert rt.held.rows
+
+
 def test_a_runtime_that_was_not_loaded_holds_nothing(at_split):
     with _opened(at_split) as rt:
         assert held_weeks.wanted(rt)
-        fresh = L5Runtime(rt.store, rt.run_id, rt.branch_id)  # prepares the first revision of a migrated career
+        fresh = L5Runtime(rt.store, rt.run_id, rt.branch_id)
+        fresh.may_hold_weeks = True  # prepares the first revision of a migrated career
         assert not held_weeks.wanted(fresh)
 
 

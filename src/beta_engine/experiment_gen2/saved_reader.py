@@ -122,6 +122,7 @@ def load_shown(runtime, head, *, ancestor=False):
         return
     key = _revision_key(runtime, head)
     runtime.display_only = ancestor or key in _proven
+    runtime.may_hold_weeks = True
     runtime._load_head(semantic=True, head=head)
     if not runtime.display_only:
         _prove(key)
@@ -136,6 +137,7 @@ def _open(runtime, sporting, pointer, saved):
     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
     probe.borrows_heap = probe.display_only = True
     probe.shown_facts = {}
+    probe.may_hold_weeks = runtime.may_hold_weeks
     probe.decoded_before = strict_events.events_beside(runtime)
     try:
         probe._load_head(semantic=True, head=saved)

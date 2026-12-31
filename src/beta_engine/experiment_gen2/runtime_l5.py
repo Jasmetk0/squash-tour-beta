@@ -263,6 +263,7 @@ def historical_reader(runtime, sporting, pointer, head, *, semantic, decoded=Non
     """Own a single disposable reader over the caller's authenticated ancestor."""
     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
     probe.borrows_heap = True
+    probe.may_hold_weeks = runtime.may_hold_weeks
     probe.decoded_before = decoded
     try:
         probe._load_head(semantic=semantic, head=head)
@@ -479,9 +480,10 @@ class L5Runtime(L2Runtime):
     # ================================================================ open
     @classmethod
     def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None, background=False,
-             decoded=None):
+             decoded=None, may_hold_weeks=False):
         self = cls(store, run_id, branch_id, pointer=pointer)
         self.verifies_in_background = background
+        self.may_hold_weeks = may_hold_weeks
         self.decoded_before = decoded
         self._semantic = semantic
         try:
@@ -2236,6 +2238,7 @@ class L5Runtime(L2Runtime):
     _replaying_draft = False  # only while re-executing the authenticated Working Draft
     stored_head = False  # whether this runtime was loaded from a Saved revision
     held = None  # weeks of the stored window that are not decoded, see held_weeks.py
+    may_hold_weeks = False  # only the Admin and the public pages ask for it, never a verification
     replayed_admission = None  # see native_finals_admission.replayed
     earlier_finals_rule = False  # only while _recover_draft repeats an unsaved admission
     _absent_matches = ()

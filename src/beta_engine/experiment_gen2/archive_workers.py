@@ -32,8 +32,8 @@ from beta_engine.experiment_gen2.match_rng import active_match_rng, current_stre
 # A child pays for its imports first. Few events are faster in the parent.
 MIN_EVENTS = 24
 MAX_CHILDREN = 2
-# A child validates one match after the other (slot_parts.py) and held at most 381 MiB
-# in ten FAX seasons. The rest is a margin for larger slots.
+# A child validates one match after the other (slot_parts.py) and held at most 430 MiB
+# in ten FAX seasons. The rest is a margin, also for the rare slot it validates as a whole.
 CHILD_MIB = 640
 # Meanwhile the parent can hold a complete slot, plus its texts.
 PARENT_MIB = 2560

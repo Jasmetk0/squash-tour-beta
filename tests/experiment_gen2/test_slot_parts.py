@@ -139,6 +139,28 @@ def test_a_cut_text_is_exactly_the_whole_text(slots):
         assert parts(owner, text[:-1] + "," + value + "}") is None
 
 
+@pytest.mark.parametrize("depth", [150, 196, 197, 198, 199, 200, 201, 250])
+def test_the_nesting_of_a_match_is_limited_as_in_its_slot(slots, depth):
+    owner, texts = slots
+    text = min((text for text in texts if len(json.loads(text)["accepted"]) > 1), key=len)
+    deep = "[" * depth + "]" * depth
+    start = len(history_lookup._ACCEPTED)
+    # Neither a member that is repeated later nor an unknown one in the result is refused for itself.
+    repeated = text[:start] + history_lookup._MATCH_START + deep + "," + text[start + 1:]
+    unknown = text.replace('"result":{', '"result":{"zz":' + deep + ",", 1)
+    for value in (repeated, unknown):
+        assert parts(owner, value) == whole(owner, value)
+
+
+def test_a_control_character_in_a_name_is_no_second_member(slots):
+    owner, texts = slots
+    slot = json.loads(min(texts, key=len))
+    slot["authorities"][0]["edition"]["name"] += "\x01"
+    text = canonical(slot)
+    assert "\\u0001" in text and not slot_parts._SECOND.search(text[text.index(history_lookup._ACCEPTED_END):])
+    assert parts(owner, text) == whole(owner, text)
+
+
 def test_it_knows_what_the_slot_reads_of_a_match():
     source = inspect.getsource(GlobalSlot.canonical_evidence)
     used = set(re.findall(r"\bm\.(\w+)", source))

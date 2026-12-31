@@ -279,6 +279,19 @@ def test_another_preview_does_not_wait_behind_an_abandoned_one(workers):
     assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
 
 
+def test_reading_a_preview_for_long_ends_no_child(workers, monkeypatch):
+    old, prepare_old, _, _ = _slot(4)
+    slot, prepare, _, expected = _slot(5)
+    _wait(workers)
+    workers.begin(old, old.remaining, prepare_old)
+    _all_answered(workers, 4)
+    for child in workers.children:
+        child.since -= match_workers.MATCH_SECONDS + 1
+    workers.begin(slot, slot.remaining, prepare)
+    assert len(workers.children) == 2
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected and len(workers.children) == 2
+
+
 @pytest.fixture
 def serving(monkeypatch):
     """A child as a thread of this process: its pipe and the matches it has begun."""

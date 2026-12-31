@@ -217,6 +217,8 @@ class MatchWorkers:
         else:
             prepared = [prepare(slot, item) for item in items]
             turn = _Turn(_tasks(items, prepared, stream))
+        for child in self.children:
+            child.since = time.monotonic()  # nobody listened since the last Preview
         try:
             self._listen(answers=known is None)
             self._request(turn, AHEAD)

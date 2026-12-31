@@ -134,7 +134,9 @@ def test_one_changed_value_of_a_real_match_changes_its_guard():
 
 def test_every_class_of_a_finished_match_is_covered():
     from beta_engine.domain.calendar.run_calendar import RunCalendar
-    from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
+    from beta_engine.domain.players.calendar_continuation_match import (
+        CalendarContinuationMatch,
+    )
 
     table, rows = class_table(native, CalendarContinuationMatch)
     assert {row[0] for row in rows} == set(_classes(CalendarContinuationMatch)) >= {RunCalendar}

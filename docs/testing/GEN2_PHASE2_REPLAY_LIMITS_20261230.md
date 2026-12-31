@@ -52,6 +52,24 @@ Původní testy s původním limitem na `d83c72ea5`, s modulem C++. Jednotlivé 
 
 Bez modulu C++ trvala kariéra s 1 620 turnaji 960 s (jeden běh). W52 bez modulu změřená není.
 
+## Rychlejší čtení zápasu (31. 12., CP-039)
+
+Úplné čtení dohraných zápasů tvořilo asi čtvrtinu přehrání W52. Commit `2afa556ff` ho zrychlil: malá čísla, délky
+a členy výčtů mají kratší zápis a hodnoty dalších polí se předem načítají z paměti. Čte se dál celý zápas a stejně
+často.
+
+| Měření | Před | Po |
+|---|---|---|
+| Jeden zápas, čtení obsahu, 3.12, dvě verze v jednom procesu | 0,49 až 0,50 ms | 0,37 až 0,39 ms |
+| Velikost obsahu, ze které se počítá SHA-256 | 364 kB | 264 kB |
+| Celé přehrání W52, 3.11, obě verze současně, jeden průchod | 670 s | 624 s |
+
+Na 6 000 náhodných změnách skutečného zápasu se stará a nová podoba shodly, které obsahy jsou stejné. Testy obsahu
+prošly i s ASan a UBSan.
+
+**Zamítnuto:** použít uložené odměny hned po otisku turnaje, bez druhého čtení zápasů. Přehrání trvalo 606 s (vedle
+jiných testů, jeden průchod), ale zápas změněný mezi otiskem a odměnami by přestalo hlásit.
+
 ## Paměť
 
 Zápas zabírá v paměti asi 3,6 MB a 1,9 MB z toho jsou množiny názvů polí, u tisíců objektů stejné. `internal audit`

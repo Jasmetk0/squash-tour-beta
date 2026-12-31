@@ -43,9 +43,9 @@ def read_all(sink, digests, *, raw=False):
         return
     with contextlib.closing(sink.store.iter_utf8_bytes(digests)) as stream:
         for _, body in stream:
-            text = body if raw else body.decode()
-            del body  # these texts can exceed 100 MB, keep one form of it
-            yield text
+            text = [body if raw else body.decode()]
+            del body  # these texts can exceed 100 MB, keep one form of it, and none once the consumer drops it
+            yield text.pop()
 
 
 def read_unknown(rt, digests, known, facts, *, raw=False):
@@ -590,7 +590,7 @@ def slot_editions(text):
     try:
         authorities, _ = json.JSONDecoder().raw_decode(rest.decode() if raw else rest)
         return frozenset(authority["edition"]["edition_id"] for authority in authorities) or None
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, RecursionError):
         return None  # Strict decoding judges it.
 
 

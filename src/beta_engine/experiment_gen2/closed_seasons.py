@@ -80,6 +80,8 @@ class _Slots:
     other event shapes stay, and so does each slot of a requested Edition. The
     exact fingerprint of the played Edition is checked afterwards, and an Edition
     with a missing slot has no row here, so the complete closed prefix decides.
+    A slot of another Edition is not validated here, also if it is invalid and
+    names a requested one somewhere (``verify`` still decodes each that does).
 
     A row is only proven by its stored bytes, without unpacking its text again, where
     this open career already knows what that text is about (archive_facts.py): from
@@ -116,9 +118,15 @@ class _Slots:
                     about = slot_editions(body)
                     if self.facts is not None:
                         self.facts.learn_editions(digest, about)
-                    if (any(name.encode() in body for name in names) if about is None
-                            else not about.isdisjoint(self.ids)):
-                        yield digest, without_other_matches(body.decode(), fields)
+                    if about is None or self.facts is not None and self.facts.verify:
+                        wanted = any(name.encode() in body for name in names)
+                    else:
+                        wanted = not about.isdisjoint(self.ids)
+                    if wanted:
+                        text = body.decode()
+                        del body  # both can exceed 100 MB
+                        text = without_other_matches(text, fields)
+                        yield digest, text
 
     def load(self, _, item, roster):
         if item is _WEEK:

@@ -117,6 +117,31 @@ def test_verify_unpacks_everything(opened, monkeypatch):
         assert set(opened.unpacked) == everything
 
 
+def test_several_editions_in_one_request(opened):
+    career, facts_of = opened.career, archive_facts.archive_facts
+    expected = {edition: opened(edition) for edition in opened.editions}
+    authorities = {json.loads(career.store.get_blob(digest))["edition"]["edition_id"]: digest
+                   for digest in _directory(career, "tour.editions")}
+    for ids in ({}, dict(list(authorities.items())[:2]), authorities):
+        for warm in (False, True):
+            if not warm:
+                facts_of(career)._editions.clear()
+            assert closed_seasons._project(career, ids, opened.events) == {eid: expected[eid] for eid in ids}
+
+
+def test_the_editions_of_a_slot_come_from_its_end():
+    def slot(authorities, accepted='{"audit_reason":"x","match_id":"no:m1"}'):
+        return f'{{"accepted":[{accepted}],"authorities":[{authorities}],"branch_id":"b"}}'
+
+    cup, open_ = '{"edition":{"edition_id":"cup"}}', '{"edition":{"edition_id":"open \u00e9"}}'
+    for text, expected in ((slot(cup), {"cup"}), (slot(f"{cup},{open_}"), {"cup", "open \u00e9"}),
+                           (slot(cup, accepted=""), {"cup"}),  # a round of walkovers only
+                           (slot(""), None), (slot("1"), None), (slot("[" * 100_000), None), (slot('{"edition":'), None),
+                           ('{"advance":{}}', None), ("{}", None)):
+        assert history_lookup.slot_editions(text) == history_lookup.slot_editions(text.encode()) == expected
+    assert history_lookup.named_editions('{"advance":{}}') == frozenset()
+
+
 def test_another_answer_about_the_same_text_is_refused(opened):
     facts = archive_facts.archive_facts(opened.career)
     facts.learn_editions("digest", None)

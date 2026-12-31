@@ -13,6 +13,7 @@ from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalRoundSchedule,
     NativeCanonicalTournamentResult,
 )
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 from tests.application import test_canonical_knockout_feeders as feeders
 
 
@@ -101,6 +102,44 @@ def test_changed_awards_are_calculated_again_even_on_the_same_edition(results, e
     (awards, _), = memo._awards.values()
     awards[0].__dict__["ranking_points_awarded"] = 9999
     assert results(value, memo) == results(event(), memo) == expected
+
+
+def test_a_live_career_reads_each_match_once_for_an_event_with_its_own_awards(results, event):
+    """The guard of a match is a complete reading, and W52 publishes all finished Editions again every week."""
+    reads = []
+
+    def counted(value):
+        reads.append(id(value))
+        return content(value)
+
+    def cost(memo, value):
+        reads.clear()
+        with inputs.inspection_inputs(terminal_digests=memo, match_guard=counted):
+            found = calendar_tour.edition_results(results.authority, value)
+        return found, len(reads) / len(value.matches)
+
+    live, replay, value = inputs.TerminalDigests(own_awards=True), inputs.TerminalDigests(), event()
+    expected, _ = cost(live, value)
+    cost(replay, value)
+    assert cost(live, value) == (expected, 1)
+    assert cost(replay, value) == (expected, 2)
+    assert cost(live, event())[0] == expected  # another copy of the event uses the kept awards
+    sets, winner = value.matches[0].result.sets_won, value.matches[0].result.winner_player_id
+    sets[winner] += 1
+    with pytest.raises(ValueError, match="differs from its exact terminal source"):
+        cost(live, value)
+
+
+@pytest.mark.parametrize("own", [True, False])
+def test_only_a_replay_calculates_awards_apart_from_the_event(own):
+    rt = object.__new__(L5Runtime)
+    rt._replay, rt._native_writer = not own, None
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", "1")
+        memo = rt._terminal_digests()
+        assert memo.own_awards is own and rt._terminal_digests() is memo
+        rt._replay = own
+        assert rt._terminal_digests().own_awards is not own
 
 
 @pytest.mark.parametrize("moment", ["digest", "awards"])

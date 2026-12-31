@@ -41,12 +41,16 @@ class TerminalDigests:
     The point awards of a finished Edition are a pure function of the same
     content, and so are the checks made while they are put together. They are
     kept under its digest and the guards of its matches, with a digest of each
-    award, and only with guards that separate every type and value.
+    award, and only with guards that separate every type and value. A live career
+    (``own_awards``) publishes the very events it has played, which keep their
+    first calculation. It uses that as it does without this memo, because the
+    comparison would read every match of every finished Edition once more.
     """
 
-    def __init__(self, *, limit=128, verify=False):
+    def __init__(self, *, limit=128, verify=False, own_awards=False):
         self.limit = limit
         self.verify = verify
+        self.own_awards = own_awards
         self.hits = self.misses = 0
         self._entries = OrderedDict()
         self._awards = OrderedDict()  # complete content -> (awards, their guards)
@@ -443,7 +447,7 @@ def terminal_awards(event, digest):
     """``event.ranking_awards``, where ``digest`` is the fingerprint the caller has just read from it."""
     cache = _current() or {}
     memo = cache.get("terminal_digests")
-    if memo is None or not _plain_result(event):
+    if memo is None or not _plain_result(event) or (memo.own_awards and "ranking_awards" in vars(event)):
         return event.ranking_awards
     # Like the calculation itself, read the rest of the event and compare every
     # match again after the digest was read. Equal texts can still come from
@@ -459,7 +463,10 @@ def terminal_awards(event, digest):
         key.update(guard)
     # The property keeps its first result on the event. Awards that somebody has
     # changed there must not come back as a new calculation.
-    return memo.awards(key.digest(), lambda: type(event).ranking_awards.func(event))
+    awards = memo.awards(key.digest(), lambda: type(event).ranking_awards.func(event))
+    if memo.own_awards:
+        vars(event)["ranking_awards"] = awards  # where the property keeps its result
+    return awards
 
 
 def _exact_tournament_digest(event, cache):

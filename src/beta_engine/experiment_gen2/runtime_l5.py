@@ -537,8 +537,9 @@ class L5Runtime(L2Runtime):
         memo = self._terminal_digest_memo
         if mode == "verify" and getattr(self._native_writer, "model", None) is None:
             raise RuntimeError("Requested verification requires the compiled model encoder")
-        if memo is None or memo.verify != (mode == "verify"):
-            memo = self._terminal_digest_memo = TerminalDigests(verify=mode == "verify")
+        wanted = {"verify": mode == "verify", "own_awards": not self._replay}
+        if memo is None or any(getattr(memo, name) != value for name, value in wanted.items()):
+            memo = self._terminal_digest_memo = TerminalDigests(**wanted)
         return memo
 
     def _draw_plans(self):

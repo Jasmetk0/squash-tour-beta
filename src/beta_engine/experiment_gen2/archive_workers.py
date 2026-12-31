@@ -56,14 +56,20 @@ def archive_of(rt, run_id=None, branch_id=None):
 
 def validated_match_ids(source, store, digest):
     """Authenticate, strictly decode and owner-check one event. Raises what is wrong with it."""
+    return validated_event(source, store, digest)[0]
+
+
+def validated_event(source, store, digest):
+    """``(match IDs, Editions it is about)`` of one event after the same checks."""
     from beta_engine.experiment_gen2.runtime_l5 import _event_model, _Sink
     from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
     with paused_cyclic_gc():
-        accepted = history_lookup._accepted(source, history_lookup.read(_Sink(store), digest), _event_model)
+        text = history_lookup.read(_Sink(store), digest)
+        accepted = history_lookup._accepted(source, text, _event_model)
         match_ids = tuple(match.match_id for match in accepted)
         del accepted
-    return match_ids
+    return match_ids, history_lookup.named_editions(text)
 
 
 def _match_ids(source, digest):

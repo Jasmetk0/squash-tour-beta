@@ -3,8 +3,8 @@
 Opening a career and every Restore strictly validate the same archived slots and
 receipts again, although only a few of them hold what the check looks for. This
 memo keeps the small answer of a completed strict validation: which matches an
-event holds, which Editions a receipt completes, and the week and fingerprint of
-a published ranking. It never keeps a model, a result or an award.
+event holds and which Editions it is about, which Editions a receipt completes,
+and the week and fingerprint of a published ranking. It never keeps a model, a result or an award.
 
 * The key is the model that decoded the text and the SHA-256 digest of the text.
   Every use still reads the row and proves its digest again, so a fact only ever
@@ -76,6 +76,7 @@ class ArchiveFacts:
         self.verify = False
         self._facts = {}
         self._undecoded = set()  # digests of facts from a model of this process, not from its text
+        self._editions = {}  # digest -> the Editions of its text, see history_lookup.named_editions
         self._receipt_prefixes = {}
         self._packed = {}  # digest -> digest of the stored bytes that were inflated and proven
 
@@ -97,6 +98,15 @@ class ArchiveFacts:
         self._learn(model, digest, _Event((rt.run_id, rt.branch_id), frozenset(match_ids)))
         if not known:
             self._undecoded.add(digest)
+
+    def learn_editions(self, digest, editions):
+        """Record what an authenticated text is about. It says nothing about the validity of this text."""
+        if editions is not None and self._editions.setdefault(digest, editions) != editions:
+            raise G2IntegrityError("Closed history gives another answer than its earlier reading")
+
+    def editions(self, digest):
+        """The Editions of exactly this text, none for the boundary between two weeks, None while unknown."""
+        return None if self.verify else self._editions.get(digest)
 
     def learn_packed(self, digest, packed):
         if len(self._packed) >= _PACKED_LIMIT:

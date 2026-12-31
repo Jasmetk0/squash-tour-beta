@@ -34,12 +34,12 @@ from beta_engine.domain.matches.models import (
 from beta_engine.domain.players.calendar_continuation_match import (
     CalendarContinuationMatch,
 )
+from beta_engine.experiment_gen2.history_lookup import slot_editions as editions
 from beta_engine.experiment_gen2.history_lookup import split_slot
 
 FLAG = "SQUASH_GEN2_SEALED_MATCHES"
 MAX_KNOWN = 20_000
 _known = {}  # digest of a slot -> its Editions; a property of the content, so of the digest
-_AUTHORITIES = '],"authorities":'
 
 
 def mode():
@@ -122,18 +122,6 @@ def load_slot(text, fields, roster, decode):
     slot = decode(before + after, roster)
     # The slot's own rules again, with the matches: order, owner, week and frozen snapshot.
     return slot.model_copy(update={"accepted": tuple(map(seal, played))}).canonical_evidence()
-
-
-def editions(text):
-    """Editions that own a match of this slot text, or None for any other shape."""
-    parts = split_slot(text, ())
-    if parts is None:
-        return None
-    authorities, _ = json.JSONDecoder().raw_decode(parts[2], len(_AUTHORITIES))
-    try:
-        return frozenset(authority["edition"]["edition_id"] for authority in authorities)
-    except (KeyError, TypeError):
-        return None  # Strict decoding judges it.
 
 
 def may_concern(digest, ids):

@@ -573,6 +573,24 @@ def split_slot(text, fields):
     return _ACCEPTED, kept, text[end:]
 
 
+def slot_editions(text):
+    """The Editions whose rounds this slot text belongs to, or None for any other shape."""
+    parts = split_slot(text, ())
+    if parts is None:
+        return None
+    authorities, _ = json.JSONDecoder().raw_decode(parts[2], len(_ACCEPTED_END) - 1)
+    try:
+        return frozenset(authority["edition"]["edition_id"] for authority in authorities)
+    except (KeyError, TypeError):
+        return None  # Strict decoding judges it.
+
+
+def named_editions(text):
+    """The Editions a strictly validated event text is about, none for a boundary between two weeks, None if unclear."""
+    # ``decode_event`` validated a text with this beginning as such a boundary.
+    return frozenset() if text.startswith('{"advance":') else slot_editions(text)
+
+
 def without_other_matches(text, fields):
     """A slot text, already authenticated, whose ``accepted`` keeps only the matches with one of ``fields``.
 
@@ -616,8 +634,9 @@ def _fact_texts(rt, elements, remaining, select_model, facts, *, named_only):
     def validate(digest):
         body = rt.store._read_blob_body(digest)
         with paused_cyclic_gc():
-            accepted = _accepted(rt, rt.store._inflate(digest, body), select_model)
-            return tuple(record.match_id for record in accepted), packed_digest(body)
+            text = rt.store._inflate(digest, body)
+            accepted = _accepted(rt, text, select_model)
+            return tuple(record.match_id for record in accepted), packed_digest(body), named_editions(text)
 
     readers = rt.store.load_readers if select_model is _event_model else None
     wanted = frozenset(remaining)
@@ -638,9 +657,10 @@ def _fact_texts(rt, elements, remaining, select_model, facts, *, named_only):
         for digest in elements:
             here = facts.wanted_in_event(rt, select_model, digest, remaining)
             if here is None and readers is not None and (answer := readers.answer(digest, validate)) is not None:
-                match_ids, packed = answer
+                match_ids, packed, editions = answer
                 facts.learn_event(rt, select_model, digest, match_ids)
                 facts.learn_packed(digest, packed)
+                facts.learn_editions(digest, editions)
                 here = facts.wanted_in_event(rt, select_model, digest, remaining)
             if here is None:
                 yield digest, text_of(digest), True
@@ -764,6 +784,7 @@ def grouped_matches(rt, match_ids, select_model, *, named_only=False):
                 accepted = _accepted(rt, text, select_model)
                 if facts is not None and whole:
                     facts.learn_event(rt, select_model, digest, (record.match_id for record in accepted))
+                    facts.learn_editions(digest, named_editions(text))
                 for record in accepted:
                     if record.match_id in remaining:
                         if direct == "verify" and not _names(text, (record.match_id,)):

@@ -264,12 +264,23 @@ def test_nothing_starts_without_its_conditions(career, child, monkeypatch, chang
 
 def test_children_fit_beside_the_load(monkeypatch):
     monkeypatch.setattr(load_readers, "other_helpers", list)
-    for held, limit, expected in ((400, 4, 3), (400, 2, 1), (400, 1, 0), (4900, 4, 1), (5600, 4, 0), (None, 4, 0)):
+    for held, limit, expected in ((400, 4, 3), (400, 2, 1), (400, 1, 0), (4900, 4, 3), (5600, 4, 2), (6784, 4, 1), (6785, 4, 0), (None, 4, 0)):
         monkeypatch.setattr(load_readers, "held_mib", lambda held=held: held)
         monkeypatch.setattr(load_readers, "reader_limit", lambda limit=limit, **_: limit)
         assert load_readers._children() == expected
     monkeypatch.setattr(load_readers, "other_helpers", lambda: [object()])
     assert load_readers._children() == 0
+
+
+def test_a_full_process_loads_with_children(monkeypatch):
+    """5 GiB for the program. A new process holds little, one after a season still holds the career it has left."""
+    monkeypatch.setattr(load_readers, "other_helpers", list)
+    monkeypatch.setattr(inspection_budget, "_cpu_budget", lambda: 4)
+    monkeypatch.delenv("SQUASH_GEN2_MAX_READERS", raising=False)
+    for held, expected in ((300, 3), (1200, 3), (2300, 2), (3000, 1), (3073, 0)):
+        monkeypatch.setattr(load_readers, "held_mib", lambda held=held: held)
+        monkeypatch.setattr(inspection_budget, "_available", lambda held=held: (5120 - held) * 1024**2)
+        assert load_readers._children() == expected
 
 
 def test_a_known_event_is_read_without_its_other_matches(career, monkeypatch):

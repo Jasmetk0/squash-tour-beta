@@ -49,6 +49,8 @@ from beta_engine.experiment_gen2.match_rng import active_match_rng
 MAX_CHILDREN = 3
 CHILD_MIB = archive_workers.CHILD_MIB
 PARENT_MIB = 2048  # what the loading process may still grow meanwhile
+LOADED_MIB = 2368  # the most that it held itself after opening a FAX career, in the middle of a season
+FREE_MIB = 768  # to leave free even if it already holds as much
 TREE_MIB = 8192
 
 _source = _store = _scopes = None  # of a child
@@ -87,9 +89,12 @@ def _children():
     held = None if other_helpers() else held_mib()
     if held is None:
         return 0
-    by_tree = (TREE_MIB - PARENT_MIB - held) // CHILD_MIB
+    # A process that has already simulated for a season holds the memory of the career it left before
+    # this load. The new one goes there first, so only the difference is still to come.
+    growth = min(PARENT_MIB, max(FREE_MIB, LOADED_MIB - held))
+    by_tree = (TREE_MIB - growth - held) // CHILD_MIB
     # The loading process works as well, so one processor stays free for it.
-    return min(MAX_CHILDREN, by_tree, reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB) - 1)
+    return min(MAX_CHILDREN, by_tree, reader_limit(worker_mib=CHILD_MIB, reserve_mib=growth) - 1)
 
 
 def _suggested(rt, facts, editions):

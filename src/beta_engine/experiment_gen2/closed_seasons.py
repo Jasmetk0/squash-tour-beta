@@ -76,10 +76,11 @@ _WEEK = object()  # a proven row that is known to be the marker between two week
 class _Slots:
     """The events of some segments that matter for the requested Editions.
 
-    Left out are played slots that never name one of them, and the matches of
-    other Editions. Every row is still read against its digest. Week boundaries
-    and all other event shapes stay, and so does each slot that names an Edition.
-    The exact fingerprint of the played Edition is checked afterwards.
+    Left out are played slots of other Editions, and the matches of other
+    Editions. Every row is still read against its digest. Week boundaries and all
+    other event shapes stay, and so does each slot of a requested Edition. The
+    exact fingerprint of the played Edition is checked afterwards, and an Edition
+    with a missing slot has no row here, so the complete closed prefix decides.
 
     A row is only proven by its stored bytes, without unpacking its text again, where
     this open career already knows what that text is about (archive_facts.py): from
@@ -94,27 +95,29 @@ class _Slots:
         about = self.facts.editions(digest)
         return about is not None and about.isdisjoint(self.ids)
 
-    def _texts(self):
+    def _bodies(self):
         if self.facts is not None:
-            return read_unknown(self.runtime, self.digests, self._known, self.facts)
-        return read_all(self.runtime.sink, self.digests)
+            return read_unknown(self.runtime, self.digests, self._known, self.facts, raw=True)
+        return read_all(self.runtime.sink, self.digests, raw=True)
 
     def __iter__(self):
         names = tuple(u_text(eid) for eid in self.ids)
         # Match IDs begin with their Edition.
         fields = tuple(f'"match_id":{name[:-1]}:' for name in names)
-        with closing(self._texts()) as texts:
-            for digest, text in texts if self.facts is not None else zip(self.digests, texts, strict=True):
-                if text is None:
+        with closing(self._bodies()) as bodies:
+            for digest, body in bodies if self.facts is not None else zip(self.digests, bodies, strict=True):
+                if body is None:
                     if not self.facts.editions(digest):
                         yield _WEEK
-                elif not text.startswith('{"accepted":'):
-                    yield digest, text
+                elif not body.startswith(b'{"accepted":'):
+                    yield digest, body.decode()
                 else:
+                    about = slot_editions(body)
                     if self.facts is not None:
-                        self.facts.learn_editions(digest, slot_editions(text))
-                    if any(name in text for name in names):
-                        yield digest, without_other_matches(text, fields)
+                        self.facts.learn_editions(digest, about)
+                    if (any(name.encode() in body for name in names) if about is None
+                            else not about.isdisjoint(self.ids)):
+                        yield digest, without_other_matches(body.decode(), fields)
 
     def load(self, _, item, roster):
         if item is _WEEK:

@@ -33,24 +33,25 @@ def read(sink, digest):
     return text
 
 
-def read_all(sink, digests):
-    """``read`` of every digest in order, authenticating persisted texts slightly ahead."""
+def read_all(sink, digests, *, raw=False):
+    """``read`` of every digest in order, authenticating persisted texts slightly ahead. ``raw`` leaves them bytes."""
     digests = tuple(digests)
     if len(digests) < 2 or sink.pending:
         for digest in digests:
-            yield read(sink, digest)
+            text = read(sink, digest)
+            yield text.encode() if raw else text
         return
     with contextlib.closing(sink.store.iter_utf8_bytes(digests)) as stream:
-        for _, raw in stream:
-            text = raw.decode()
-            del raw  # these texts can exceed 100 MB, keep one form of it
+        for _, body in stream:
+            text = body if raw else body.decode()
+            del body  # these texts can exceed 100 MB, keep one form of it
             yield text
 
 
-def read_unknown(rt, digests, known, facts):
+def read_unknown(rt, digests, known, facts, *, raw=False):
     """``(digest, text)`` in order. A row whose text is known only proves it again, its text is None."""
     digests = tuple((digest, known(digest)) for digest in digests)
-    with contextlib.closing(read_all(rt.sink, [digest for digest, skip in digests if not skip])) as texts:
+    with contextlib.closing(read_all(rt.sink, [digest for digest, skip in digests if not skip], raw=raw)) as texts:
         for digest, skip in digests:
             if skip:
                 facts.prove_row(rt.store, digest)
@@ -574,14 +575,22 @@ def split_slot(text, fields):
 
 
 def slot_editions(text):
-    """The Editions whose rounds this slot text belongs to, or None for any other shape."""
-    parts = split_slot(text, ())
-    if parts is None:
+    """The Editions whose rounds a slot text or its bytes belong to, or None where this is not plain.
+
+    Only the end of the text is read, after the last match. A valid slot has these
+    authorities nowhere else. For any other text the answer may be wrong, so it
+    only ever decides what is worth decoding.
+    """
+    raw = isinstance(text, bytes)
+    end = _ACCEPTED_END.encode() if raw else _ACCEPTED_END
+    cut = text.rfind(end)
+    if cut < 0 or not text.startswith(_ACCEPTED.encode() if raw else _ACCEPTED):
         return None
-    authorities, _ = json.JSONDecoder().raw_decode(parts[2], len(_ACCEPTED_END) - 1)
+    rest = text[cut + len(end) - 1:]
     try:
-        return frozenset(authority["edition"]["edition_id"] for authority in authorities)
-    except (KeyError, TypeError):
+        authorities, _ = json.JSONDecoder().raw_decode(rest.decode() if raw else rest)
+        return frozenset(authority["edition"]["edition_id"] for authority in authorities) or None
+    except (ValueError, KeyError, TypeError):
         return None  # Strict decoding judges it.
 
 

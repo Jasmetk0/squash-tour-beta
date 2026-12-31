@@ -585,7 +585,9 @@ def test_segment_keys_select_and_never_replace_the_complete_check(monkeypatch):
 
     monkeypatch.setattr(closed_seasons, "_event", lambda _, digest: None)
     monkeypatch.setattr(closed_seasons, "_scan", scan)
-    monkeypatch.setattr(closed_seasons, "read_all", lambda sink, digests: (sink.get_blob(d) for d in digests))
+    monkeypatch.setattr(closed_seasons, "read_all",
+                        lambda sink, digests, raw=False: (
+                            sink.get_blob(d).encode() if raw else sink.get_blob(d) for d in digests))
     monkeypatch.setattr(inspection_workers, "segment_rows", lambda *_: None)
     full = []
 

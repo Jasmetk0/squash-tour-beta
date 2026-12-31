@@ -24,10 +24,10 @@ def opened(career, monkeypatch):  # noqa: F811
     events = _directory(career, "cp.events")
     unpacked, original = [], history_lookup.read_all
 
-    def read_all(sink, digests):
+    def read_all(sink, digests, **form):
         digests = tuple(digests)
         unpacked.extend(digests)
-        return original(sink, digests)
+        return original(sink, digests, **form)
 
     monkeypatch.setattr(history_lookup, "read_all", read_all)
     monkeypatch.setattr(closed_seasons, "read_all", read_all)

@@ -2,10 +2,12 @@
 
 import json
 import logging
+import multiprocessing
 import os
 import pickle
 import subprocess
 import sys
+import threading
 import time
 from contextlib import closing
 from pathlib import Path
@@ -126,7 +128,7 @@ def test_a_lost_child_is_replaced_by_this_process(workers, caplog, with_stream):
 
 
 @pytest.mark.parametrize("fault", ("damaged", "late"))
-def test_a_damaged_or_missing_answer_is_calculated_here(workers, monkeypatch, fault):
+def test_a_damaged_or_missing_answer_is_calculated_here(workers, monkeypatch, caplog, fault):
     tasks = _tasks(4)
     _wait(workers)
     workers.results(tasks[:2])
@@ -137,15 +139,16 @@ def test_a_damaged_or_missing_answer_is_calculated_here(workers, monkeypatch, fa
         monkeypatch.setattr(child, "late", lambda: bool(child.queue))
     assert workers.results(tasks) == [match_workers._play(*task) for task in tasks]
     assert child not in workers.children
+    assert ("OSError" if fault == "damaged" else "TimeoutError") in caplog.text
 
 
 def _damaged(broken, reply):
     def answer(self):
         if self is not broken:
             return reply(self)
+        assert self.ready
         real = self.connection
-        payloads = [real.recv_bytes(), real.recv_bytes()[:-1] + b"?"]
-        self.connection = SimpleNamespace(recv_bytes=lambda: payloads.pop(0))
+        self.connection = SimpleNamespace(recv_bytes=lambda: real.recv_bytes()[:-1] + b"?")
         try:
             return reply(self)
         finally:
@@ -203,7 +206,7 @@ def test_a_previewed_slot_starts_early_and_is_taken_over_once(workers):
     slot, prepare, prepared, expected = _slot(6)
     _wait(workers)
     workers.begin(slot, slot.remaining, prepare)
-    assert [len(child.queue) for child in workers.children] == [2, 2] and len(prepared) == 6
+    assert [len(child.queue) for child in workers.children] == [3, 3] and len(prepared) == 6
     before = workers.played
     assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
     assert len(prepared) == 6 and workers.played == before + 6
@@ -227,6 +230,118 @@ def test_an_abandoned_preview_never_answers_for_another_slot(workers, change):
     else:
         assert workers.results(_tasks(4)) == expected[::-1]
     assert not any(child.queue for child in workers.children) or workers.results(_tasks(2)) == expected[::-1][:2]
+
+
+def test_a_preview_hands_out_a_limited_number_of_matches(workers):
+    slot, prepare, _, expected = _slot(2 * match_workers.AHEAD + 3)
+    _wait(workers)
+    workers.begin(slot, slot.remaining, prepare)
+    assert [len(child.queue) for child in workers.children] == [match_workers.AHEAD] * 2
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
+
+
+def _all_answered(workers, count):
+    """Until the children have nothing left to play. Their answers stay in the pipes."""
+    deadline = time.monotonic() + 60
+    while sum(child.connection.poll() for child in workers.children) < min(count, len(workers.children)):
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+
+
+def test_the_same_preview_once_more_keeps_what_was_played(workers):
+    slot, prepare, prepared, expected = _slot(6)
+    _wait(workers)
+    workers.begin(slot, slot.remaining, prepare)
+    turn = workers._begun[3]
+    _all_answered(workers, 6)
+    workers.begin(slot, slot.remaining, prepare)
+    assert workers._begun[3] is turn and len(prepared) == 6
+    assert [len(child.queue) for child in workers.children] == [3, 3]
+    before = workers.played
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected and workers.played == before + 6
+
+
+def test_another_preview_does_not_wait_behind_an_abandoned_one(workers):
+    count = 2 * match_workers.AHEAD
+    old, prepare_old, _, _ = _slot(count)
+    slot, prepare, _, expected = _slot(4)
+    _wait(workers)
+    workers.begin(old, old.remaining, prepare_old)
+    abandoned = workers._begun[3]
+    assert not abandoned.waiting
+    deadline = time.monotonic() + 60
+    while sum(turn is abandoned for child in workers.children for turn, _ in child.queue) > 4:
+        assert time.monotonic() < deadline
+        workers.begin(slot, list(slot.remaining), prepare)
+        workers._begun = None  # every time as if for the first time
+        time.sleep(0.05)
+    workers.begin(slot, slot.remaining, prepare)
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
+
+
+@pytest.fixture
+def serving(monkeypatch):
+    """A child as a thread of this process: its pipe and the matches it has begun."""
+    begun, play = [], match_workers._play
+
+    def counted(*task):
+        begun.append(task[1])
+        return play(*task)
+
+    monkeypatch.setattr(match_workers, "_play", counted)
+    ours, theirs = multiprocessing.Pipe()
+    child = threading.Thread(target=match_workers._serve, args=(theirs,), daemon=True)
+    child.start()
+    assert ours.recv_bytes().startswith(match_workers._READY)
+    yield ours, begun, child
+    ours.close()
+    child.join(60)
+    theirs.close()
+    assert not child.is_alive()
+
+
+def test_a_child_plays_on_while_nobody_reads_its_answers(serving):
+    ours, begun, _ = serving
+    tasks = _tasks(5)
+    for task in tasks:
+        ours.send_bytes(pickle.dumps(task))
+    deadline = time.monotonic() + 60
+    while len(begun) < 5:
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+    seeds = [task[1] for task in tasks]
+    assert begun == seeds
+    answers = [ours.recv_bytes() for _ in tasks]
+    assert sum(map(len, answers[1:])) > 65536  # more than a pipe holds
+    codec = graph_codec(MatchResult)
+    for task, answer in zip(tasks, answers, strict=True):
+        body = answer[65:]
+        result = codec.decode(body) if answer[64:65] == match_workers._GRAPH else pickle.loads(body)
+        assert result == match_workers._play(*task)
+
+
+def test_a_child_without_a_parent_drops_the_matches_it_has_not_begun(serving, monkeypatch):
+    ours, begun, child = serving
+    held, going = threading.Event(), threading.Event()
+    play = match_workers._play
+
+    def slow(*task):
+        held.set()
+        assert going.wait(60)
+        return play(*task)
+
+    monkeypatch.setattr(match_workers, "_play", slow)
+    receiver = [thread for thread in threading.enumerate() if "_receive" in thread.name]
+    for task in _tasks(5):
+        ours.send_bytes(pickle.dumps(task))
+    assert held.wait(60)
+    ours.close()
+    for thread in receiver:
+        thread.join(60)
+        assert not thread.is_alive()
+    going.set()
+    child.join(60)
+    assert not child.is_alive() and len(begun) == 1
 
 
 def test_a_caller_that_stops_early_leaves_usable_children(workers):

@@ -65,6 +65,7 @@ PARENT_MIB = 1536  # what the simulating process may still grow
 TREE_MIB = 8192
 MATCH_SECONDS = 60.0  # a match takes about a tenth of a second
 QUEUE = 2  # matches of one child: the one it plays and the next
+AHEAD = 8  # the same after a Preview. The user looks at it for a moment and nobody hands out more
 _READY = b"ready"
 _GRAPH, _PICKLE = b"g", b"p"  # the form of an answer, after the fingerprint of its result
 
@@ -99,12 +100,15 @@ def _serve(connection):
     tasks = queue.SimpleQueue()
     # Always reading, so that the parent never waits for a match to hand out the next.
     threading.Thread(target=_receive, args=(connection, tasks), daemon=True).start()
+    # An answer is larger than the pipe. The child goes on playing while nobody reads it.
+    answers = queue.SimpleQueue()
     with active_writer(writer), active_match_rng():
         try:
             connection.send_bytes(_READY + _signature(codec))
+            threading.Thread(target=_send, args=(connection, answers), daemon=True).start()
             while (task := tasks.get()) is not None:
                 reply = _packed(codec, _play(*pickle.loads(task)))
-                connection.send_bytes(hashlib.sha256(reply).digest() + reply)
+                answers.put(hashlib.sha256(reply).digest() + reply)
                 del task, reply
         except OSError:
             return
@@ -115,7 +119,19 @@ def _receive(connection, tasks):
         while True:
             tasks.put(connection.recv_bytes())
     except (EOFError, OSError):
-        tasks.put(None)
+        try:  # nobody wants the rest
+            while True:
+                tasks.get_nowait()
+        except queue.Empty:
+            tasks.put(None)
+
+
+def _send(connection, answers):
+    try:
+        while True:
+            connection.send_bytes(answers.get())
+    except OSError:  # the parent is gone, which ``_receive`` notices too
+        return
 
 
 class _Turn:
@@ -195,12 +211,15 @@ class MatchWorkers:
 
     def begin(self, slot, items, prepare, *, stream=None):
         """Let the children start with a previewed slot. ``play`` takes over exactly this slot."""
-        self._begun = None
-        prepared = [prepare(slot, item) for item in items]
-        turn = _Turn(_tasks(items, prepared, stream))
+        known = self._take_begun(slot, items, stream)
+        if known is not None:  # the same Preview once more keeps what the children have played
+            prepared, turn = known
+        else:
+            prepared = [prepare(slot, item) for item in items]
+            turn = _Turn(_tasks(items, prepared, stream))
         try:
-            self._greet()
-            self._request(turn)
+            self._listen(answers=known is None)
+            self._request(turn, AHEAD)
         except BaseException:
             self.close()  # a request may be half written
             raise
@@ -208,16 +227,23 @@ class MatchWorkers:
 
     def play(self, slot, items, prepare, *, stream=None, **options):
         """``(index, prepared inputs, result)`` of every match as it arrives, or None without a child."""
-        begun, self._begun = self._begun, None
+        known = self._take_begun(slot, items, stream)
         if not self.children:
             return None
-        if (begun is not None and begun[0] is slot and begun[4] == stream and len(begun[1]) == len(items)
-                and all(known is item for known, item in zip(begun[1], items, strict=True))):
-            _, _, prepared, turn, _ = begun
+        if known is not None:
+            prepared, turn = known
         else:
             prepared = [prepare(slot, item) for item in items]
             turn = _Turn(_tasks(items, prepared, stream))
         return ((index, prepared[index], result) for index, result in self._run(turn, **options))
+
+    def _take_begun(self, slot, items, stream):
+        """``(prepared inputs, turn)`` of the last Preview if it was exactly this slot. It counts once."""
+        begun, self._begun = self._begun, None
+        if (begun is not None and begun[0] is slot and begun[4] == stream and len(begun[1]) == len(items)
+                and all(known is item for known, item in zip(begun[1], items, strict=True))):
+            return begun[2], begun[3]
+        return None
 
     def _run(self, turn, *, verify=False, history=None, fingerprints=None):
         """``(index, result)`` as the matches end. ``fingerprints`` receives those from children.
@@ -253,15 +279,16 @@ class MatchWorkers:
         if isinstance(history, CompactHistory):
             history.finished(finished)
 
-    def _greet(self):
-        """Take the greetings of new children, never an answer."""
+    def _listen(self, *, answers):
+        """Take the greetings of new children and, if asked, the answers that nobody wants any more."""
         for child in tuple(self.children):
-            if not child.ready and child.connection.poll():
+            while (child in self.children and (not child.ready or answers and child.queue)
+                    and child.connection.poll()):
                 self._take(child, None)
 
-    def _request(self, turn):
+    def _request(self, turn, depths=QUEUE):
         """Keep every child busy: one match to play and the next one behind it."""
-        for depth in range(QUEUE):
+        for depth in range(depths):
             for child in tuple(self.children):
                 if turn.waiting and child.ready and len(child.queue) <= depth:
                     index = turn.waiting.popleft()

@@ -1,6 +1,8 @@
 """One-shot hand-over of a private Preview application. Real SQLite counters, isolated planner."""
 
+import gc
 import sqlite3
+import weakref
 from contextlib import closing
 from types import SimpleNamespace
 
@@ -73,6 +75,20 @@ def preview(rt, service, cmd):
 def execute(rt, service, cmd, impact, *, state=None, authority=None, successor=None):
     shared = sharing.share_application(rt, service, cmd)
     return shared._apply(None, None, state or rt.state, authority, cmd, transition_candidate=(impact, successor))
+
+
+def test_the_shared_service_is_no_cycle(rt):
+    """The heap is frozen after each step, so a cycle would keep the runtime after its career was left."""
+    service = Service()
+    shared = sharing.share_application(rt, service, command())
+    assert shared is not service and "_apply" not in vars(service)
+    gone = weakref.ref(shared)
+    gc.disable()
+    try:
+        del shared
+        assert gone() is None
+    finally:
+        gc.enable()
 
 
 def test_head_moved_by_another_writer_is_a_conflict_not_a_reload(rt):

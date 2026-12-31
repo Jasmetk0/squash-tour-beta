@@ -70,6 +70,45 @@ outlived a Restore, events kept after a failed start, a failed background check)
 Repeat: `python tools/gen2_phase2/branch_switch.py PORT RUN BRANCH` against a running
 `serve-managed` with its own copy of a career.
 
+## After a long session (31 December 2026, CP-050)
+
+The table above was measured right after a start. A player changes the Branch after hours of
+play, and then two things were different. `tools/gen2_phase2/session_switch.py` plays from
+season 2 week 18 through the managed app and changes the Branch in the same session. Limit of
+5 GiB for the program (cgroup), profile `fast`, seconds, one run each, equal fingerprints after
+every one of the 216 and 357 actions.
+
+| After 22 weeks of play, middle of the season | `buuk` | Composed tree before | Now |
+|---|---:|---:|---:|
+| Create the Fork, three revisions back | 56.6 | 47.8 | 48.3 |
+| Open the Fork | 48.5 | 43.9 | 7.0 |
+| Back | 58.0 | 12.4 | 13.5 |
+| The Fork again | 51.9 | 7.6 | 8.0 |
+| Restore | 54.9 | 14.2 | 14.2 |
+
+| After 43 weeks of play, end of the season | `buuk` | Composed tree before | Now |
+|---|---:|---:|---:|
+| Create the Fork | 8.6 | 13.5 | 9.3 |
+| Open the Fork | 1.9 | 2.8 | 2.1 |
+| Back | 44.9 | 54.5 | 19.7 |
+| Restore | 5.5 | 3.1 | 2.6 |
+
+- **Events that commands have built cannot be lent.** They have the same canonical text as the
+  decoded ones, but not the same content: other types of numbers and other sets of given fields. Tried
+  on 9 slots, all 9 differed. So the first Fork after some weeks of play decodes the window once.
+  The new Branch now takes over exactly these verified events (`strict_events.offer`), and so
+  does a page of an older revision. The next command forgets them.
+- **A load after a long session started no read-only children.** They were refused because the loading process
+  might still grow by 2 GiB. After a season it already holds the memory of the career it has just left.
+  `load_readers.py` now reserves only the difference, at least 768 MiB.
+- **An independent review found a leak in the first version.** The timer of every step created a
+  class. A class is a cycle that refers to the runtime, and the heap is frozen after each step, so
+  a career that was left stayed in memory: 4.5 instead of 2.8 GiB. The timer has no class any
+  more and a test checks that the career is gone.
+
+Not solved: creating the first Fork in the middle of a season still takes 48 s and holds the window
+twice, on every version about 4.5 GiB for that moment.
+
 # Viewer pages and changes between careers
 
 **Viewer.** With the career open in the Admin on the same Branch and head, a public page is

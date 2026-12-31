@@ -138,3 +138,27 @@ Two stay as they are. If a change of the Branch fails before the load begins, th
 career that was left waits for the next open or close. Lent events are bound to the file, the run and
 their exact text, not to the arithmetic of the career: that could only differ in a file rebuilt on purpose
 with the same events, which was not tried.
+
+# Repeated Fork and Restore in a long career (31 December, CP-040)
+
+Before they write, Fork and Restore verify the target position completely. Besides the past Finals they read
+the player states (Lifecycle and Health) of every week of the career: 358 weeks and 10.5 s after five
+seasons, each time.
+
+Commit `ccba01e10`: a process remembers which weeks it has completely verified. The next check reads and
+authenticates their stored bodies again, but parses only the last known week and every newer one. If stored
+data does not match, the complete check runs as before and reports it the same way.
+
+| FAX career after five seasons, `fast`, Linux, one run | Before | After |
+|---|---:|---:|
+| Check of the player history, first in a process | 10.5 s | 10.5 s |
+| Check of the player history, every later one | 10.5 s | 0.1 to 0.2 s |
+| Fork from an older position, first in a process | 30.4 s | 28.6 s |
+| Restore of the same position after the Fork | 20.8 s | 10.6 s |
+
+- Only with `VERIFIED_HEADS=process` or `background`, so with the profile `fast`. Without it, in an audit, in a
+  Replay and in the modes `stored` and `verify` everything is read.
+- The first Fork or Restore after a start is not shorter: 10 s of player history and about 15 s of past Finals.
+  Both grow with the number of seasons.
+- `test_gen2_history_audit.py`: nine forged histories and a changed, exchanged or missing week are refused also
+  after an earlier successful check, with the same message.

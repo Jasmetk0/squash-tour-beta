@@ -49,8 +49,8 @@ def expected(older, monkeypatch):
 def test_real_children_find_what_this_process_finds(older, monkeypatch, caplog):
     alone, started = expected(older, monkeypatch), history_readers._started
 
-    def finished(rt, target):
-        readers = started(rt, target)
+    def finished(rt, found):
+        readers = started(rt, found)
         for future in readers.futures.values():
             future.result(120)
         return readers
@@ -71,8 +71,8 @@ def test_a_lost_or_stuck_child_costs_only_time(older, monkeypatch, caplog, troub
     alone, started = expected(older, monkeypatch), history_readers._started
     monkeypatch.setattr(history_readers, "STALL_SECONDS", 0.1)
 
-    def broken(rt, target):
-        readers = started(rt, target)
+    def broken(rt, found):
+        readers = started(rt, found)
         future = next(iter(readers.futures.values()))
         if trouble == "ended":
             for child in tuple(readers.pool._processes.values()):
@@ -104,32 +104,34 @@ def test_a_failed_start_costs_only_time(older, monkeypatch, caplog):
 ])
 def test_only_the_profile_starts_them(older, monkeypatch, name, value):
     monkeypatch.setattr(history_readers, "_HistoryReaders", lambda *_: pytest.fail("started"))
-    target = older.rt.store.read_header(older.rt.run_id, *older.found)
     monkeypatch.delenv(name) if value is None else monkeypatch.setenv(name, value)
-    assert history_readers._started(older.rt, target) is None
+    assert history_readers._started(older.rt, older.found) is None
 
 
 def test_no_start_in_a_replay_beside_other_readers_or_for_few_weeks(older, monkeypatch):
     monkeypatch.setattr(history_readers, "_HistoryReaders", lambda *_: "started")
-    target = older.rt.store.read_header(older.rt.run_id, *older.found)
-    assert history_readers._started(older.rt, target) == "started"
+    assert history_readers._started(older.rt, older.found) == "started"
     for owner, name, value in ((older.rt, "_replay", True), (older.rt.store, "read_trace", {}),
                                (older.rt.store, "load_readers", object()),
                                (history_readers, "MIN_WEEKS", older.weeks + 1),
                                (history_readers, "_children", lambda: 0)):
         with monkeypatch.context() as patch:
             patch.setattr(owner, name, value)
-            assert history_readers._started(older.rt, target) is None
+            assert history_readers._started(older.rt, older.found) is None
     with monkeypatch.context() as patch:
         patch.setattr(older.rt.store, "db", SimpleNamespace(in_transaction=True))
-        assert history_readers._started(older.rt, target) is None
+        assert history_readers._started(older.rt, older.found) is None
 
 
 def test_children_need_memory(monkeypatch):
     monkeypatch.setattr(history_readers, "other_helpers", lambda: [])
     monkeypatch.setattr(history_readers, "reader_limit", lambda **_: 4)
     room = load_readers.TREE_MIB - load_readers.PARENT_MIB
-    for held, children in ((0, 3), (room - 512, 1), (room - 511, 0), (None, 0)):
+    reader, child = load_readers.CHILD_MIB, history_readers.CHILD_MIB
+    # What is left beside the three, two, one or no readers of past Finals that fit.
+    for held, children in ((0, 3), (room - 3 * reader - 2 * child, 2), (room - 3 * reader, 0),
+                           (room - 2 * reader - child, 1), (room - child, 1), (room - child + 1, 0),
+                           (room + 1, 0), (None, 0)):
         monkeypatch.setattr(history_readers, "held_mib", lambda held=held: held)
         assert history_readers._children() == children
     monkeypatch.setattr(history_readers, "other_helpers", lambda: ["unknown"])

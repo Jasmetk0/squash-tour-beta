@@ -427,6 +427,8 @@ def audit_history(rt):
         for week_births in checked_births(rt, key, pairs, count, stop, facts["first_week"]):
             before.append(_after_week(rt, before[-1], pairs, count - 1) if count
                           else Sha256State().update(b"[").raw())
+            # Both bodies are read again at their turn: they may have changed since the check.
+            rt.store.get_blob(pairs[count][0])
             born.append(week_births)
             first_week = facts["first_week"]
             count += 1

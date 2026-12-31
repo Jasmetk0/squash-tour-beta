@@ -13,9 +13,9 @@ processes as soon as the verification starts:
   and the same rules as this process: canonical bytes, owner, links to the week
   before, roster and natural Health carry. It returns only who was born when.
 * ``k27.audit_history`` compares every digest a child was given with those of the
-  position it audits, and uses an answer only for exactly these. It reads all
-  Health bytes itself for the prefix, parses the last two weeks itself and does
-  every final comparison itself.
+  position it audits, and uses an answer only for exactly these. It reads and
+  authenticates every body again, so later damage is found as before, parses the
+  last two weeks itself and does every final comparison itself.
 * Weeks no child has begun are checked by this process, so it never waits for
   work that it could do itself.
 * A failure is no answer. This process then checks the same weeks itself, in the
@@ -48,7 +48,7 @@ from beta_engine.experiment_gen2.l5store import L5Store
 WEEKS = 16  # one answer
 MIN_WEEKS = 96  # a child pays for its imports first
 MAX_CHILDREN = 3
-CHILD_MIB = 512
+CHILD_MIB = 256
 _active = ContextVar("history_readers", default=None)
 _writers = {}  # of a child
 
@@ -135,7 +135,10 @@ class _HistoryReaders(load_readers.ReaderPool):
         except Exception as failure:
             self.lost(failure)
             return None
-        if type(answer) is not tuple or len(answer) != chunk[1] - chunk[0] or any(type(b) is not dict for b in answer):
+        weeks = range(*chunk)
+        if (type(answer) is not tuple or len(answer) != len(weeks)
+                or any(type(births) is not dict or births.keys() - {str(week)}
+                       for week, births in zip(weeks, answer, strict=True))):
             return None
         return answer
 
@@ -162,19 +165,23 @@ def _children():
     held = None if other_helpers() else held_mib()
     if held is None:
         return 0
-    by_tree = (load_readers.TREE_MIB - load_readers.PARENT_MIB - held) // CHILD_MIB
+    room = max(load_readers.TREE_MIB - load_readers.PARENT_MIB - held, 0)
+    # The readers of past Finals start a moment later and save more, so they keep their memory.
+    room -= min(load_readers.MAX_CHILDREN, room // load_readers.CHILD_MIB) * load_readers.CHILD_MIB
+    by_tree = room // CHILD_MIB
     # The verifying process works as well, so one processor stays free for it.
     return min(MAX_CHILDREN, by_tree,
                reader_limit(worker_mib=CHILD_MIB, reserve_mib=load_readers.PARENT_MIB) - 1)
 
 
-def _started(rt, target):
+def _started(rt, found):
     if (os.environ.get("SQUASH_GEN2_ARCHIVE_READERS") != "load" or not verified_heads.only_in_process()
             or rt._replay or rt.pending or type(rt.store) is not L5Store or rt.store.db.in_transaction
             or rt.store.load_readers is not None or rt.store.read_trace is not None or "k27" not in rt.summary):
         return None
     # The target is an ancestor, so its history begins like the one of this position.
     # Its own audit compares the digests, a wrong guess here only costs time.
+    target = rt.store.read_header(rt.run_id, *found)
     closed = rt.store.get_json(target["summary"])["k27"]["health"]["closed"]
     key, pairs = k27.stored_pairs(rt)
     first, stop = k27.known_weeks(key, pairs[:closed]), min(closed, len(pairs))
@@ -188,11 +195,11 @@ def _started(rt, target):
 
 
 @contextmanager
-def history_readers(rt, target):
-    """Check the closed weeks of the ancestor with the header ``target`` ahead while the block verifies it."""
+def history_readers(rt, found):
+    """Check the closed weeks of the ancestor ``found`` ahead while the block verifies it."""
     readers = None
     try:
-        readers = _started(rt, target)
+        readers = _started(rt, found)
     except Exception as failure:  # only advance work, the block reads and checks the same history
         logging.getLogger(__name__).warning("Gen II history readers not started: %s", type(failure).__name__)
     if readers is None:

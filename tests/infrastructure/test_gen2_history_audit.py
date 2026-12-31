@@ -305,11 +305,13 @@ def test_answered_weeks_are_not_read_strictly_again(audited, ahead, monkeypatch)
 
 @pytest.mark.parametrize("change", [
     lambda answer: None, lambda answer: answer[:-1], lambda answer: list(answer), lambda answer: (None,) * len(answer),
-], ids=["failed", "short", "list", "other"])
+    lambda answer: answer[::-1], lambda answer: ({"9": ["wrong", {}]},) * len(answer),
+], ids=["failed", "short", "list", "other", "swapped", "foreign"])
 def test_an_unusable_answer_is_repeated(audited, ahead, change):
-    expected = audited.run()
+    expected, remembered = audited.run(), k27._AUDITED.copy()
     k27._AUDITED.clear()
     assert audited.run(ahead=ahead(change=change)) == expected
+    assert k27._AUDITED == remembered
 
 
 @pytest.mark.parametrize("position, honest", [(0, 0), (2, 1), (3, 1)])
@@ -347,7 +349,8 @@ def test_wrong_births_of_a_child_never_pass(audited, ahead):
     audited.run()
     k27._AUDITED.clear()
     with pytest.raises(G2IntegrityError, match="summary differs"):
-        audited.run(ahead=ahead(change=lambda answer: ({"9": ["wrong", {}]},) * len(answer)))
+        audited.run(ahead=ahead(change=lambda answer: tuple(
+            {week: ["wrong", {}] for week in births} for births in answer)))
 
 
 @pytest.mark.parametrize("known", [0, 1, 3])
@@ -364,10 +367,20 @@ def test_damage_is_reported_as_without_children(audited, ahead, damage, week_ind
     body = db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()[0]
     other = db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digests[week_index - 1],)).fetchone()[0]
     changed = {"changed": body[:-9] + bytes([body[-9] ^ 1]) + body[-8:], "foreign": other, "missing": b""}[damage]
-    with db:
-        db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (changed, digest))
+
+    def damaged(content=changed):
+        with db:
+            db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (content, digest))
+
+    def damaged_after_the_answers(rt):
+        damaged(body)
+        block = ahead()(rt)
+        damaged()
+        return block
+
+    damaged()
     remembered, refusals = k27._AUDITED.copy(), []
-    for start in (None, ahead(), ahead(finished=lambda _: False)):
+    for start in (None, ahead(), ahead(finished=lambda _: False), damaged_after_the_answers):
         k27._AUDITED.clear()
         k27._AUDITED.update(remembered)
         with pytest.raises(Exception) as refused:

@@ -2479,7 +2479,7 @@ class L5Runtime(L2Runtime):
         Returns the checkpoint events it decoded, by digest, for a Restore that
         loads the same content next (``verified_heads``), else None.
         """
-        with history_readers(self, self.store.read_header(self.run_id, *found)), historical_reader(
+        with history_readers(self, found), historical_reader(
             self, self.branch_id, self.pointer_id, found, semantic=semantic,
             decoded=strict_events.events_of(self),
         ) as probe:

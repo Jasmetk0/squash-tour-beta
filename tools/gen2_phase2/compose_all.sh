@@ -65,5 +65,5 @@ add "CP-050 a long session" ed63b0f66935960570bbb5a50f0a8550b613aa4a 7d69e2f42 4
 if [ "$OPTION" = held ]; then
     git apply --index --whitespace=nowarn "$SETS/patches/held_weeks_option.diff"
     git commit --quiet --no-verify -m "Compose: option CP-051, held weeks (off)"
-    tree "CP-051 option" ba84945b262306a9aa68284ffa14f23b0369e51d
+    tree "CP-051 option" a1f525b9900e080fb5717af0ec67d6c42e39e658
 fi

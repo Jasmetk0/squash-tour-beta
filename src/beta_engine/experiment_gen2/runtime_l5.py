@@ -263,7 +263,7 @@ def historical_reader(runtime, sporting, pointer, head, *, semantic, decoded=Non
     """Own a single disposable reader over the caller's authenticated ancestor."""
     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
     probe.borrows_heap = True
-    probe.may_hold_weeks = runtime.may_hold_weeks
+    probe.may_hold_weeks = getattr(runtime, "may_hold_weeks", False)
     probe.decoded_before = decoded
     try:
         probe._load_head(semantic=semantic, head=head)

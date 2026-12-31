@@ -763,7 +763,7 @@ index 3aa39fc9c..2332f4974 100644
      "REPLAY_READ_REUSE": Switch(_CHECKED),
      "READ_V2": Switch(("0", "1")),
 diff --git a/src/beta_engine/experiment_gen2/runtime_l5.py b/src/beta_engine/experiment_gen2/runtime_l5.py
-index babb69252..804031917 100644
+index babb69252..7026ecabe 100644
 --- a/src/beta_engine/experiment_gen2/runtime_l5.py
 +++ b/src/beta_engine/experiment_gen2/runtime_l5.py
 @@ -68,7 +68,7 @@ from beta_engine.domain.canonical_records import model_bytes
@@ -813,7 +813,7 @@ index babb69252..804031917 100644
      """Own a single disposable reader over the caller's authenticated ancestor."""
      probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
      probe.borrows_heap = True
-+    probe.may_hold_weeks = runtime.may_hold_weeks
++    probe.may_hold_weeks = getattr(runtime, "may_hold_weeks", False)
      probe.decoded_before = decoded
      try:
          probe._load_head(semantic=semantic, head=head)
@@ -1123,7 +1123,7 @@ index babb69252..804031917 100644
                "sporting_branch_id": branch_id, "sequence": 1, "parent_revision_id": None, "parent_root": None,
                "kind": kind, "payload_schema_version": payload_schema,
 diff --git a/src/beta_engine/experiment_gen2/saved_reader.py b/src/beta_engine/experiment_gen2/saved_reader.py
-index 6b975bd87..b97e111b6 100644
+index 6b975bd87..abb8278fc 100644
 --- a/src/beta_engine/experiment_gen2/saved_reader.py
 +++ b/src/beta_engine/experiment_gen2/saved_reader.py
 @@ -120,6 +120,7 @@ def load_shown(runtime, head, *, ancestor=False):
@@ -1138,7 +1138,7 @@ index 6b975bd87..b97e111b6 100644
      probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
      probe.borrows_heap = probe.display_only = True
      probe.shown_facts = {}
-+    probe.may_hold_weeks = runtime.may_hold_weeks
++    probe.may_hold_weeks = getattr(runtime, "may_hold_weeks", False)
      probe.decoded_before = strict_events.events_beside(runtime)
      try:
          probe._load_head(semantic=True, head=saved)

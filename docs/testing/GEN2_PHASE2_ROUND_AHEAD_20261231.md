@@ -27,7 +27,7 @@ Saved i Draft, počítadla SQLite, celý příkaz). Jiný požadavek se počít�
 - Rozhodnutí o přihláškách a losy mají příkaz předem známý, náhled je hotový celý.
 - U kola si klient volí nové označení příkazu. Náhled se proto počítá znovu, ale z už připraveného kola, a pomocníci
   mezitím hrají.
-- Přechod týdne a potvrzení turnaje se nepřipravují.
+- Potvrzení turnaje se nepřipravuje. Přechod týdne přidává CP-053.
 - Podobu příkazu (seed, popisek, důvod) se Admin učí z posledního náhledu, první akce po otevření se proto nezrychlí.
 - Nic se nepřipravuje, dokud má hráč otevřený náhled k potvrzení. Požadavek, který přijde dřív, přípravu zruší.
 - Cena: příprava běží ve stejném vlákně jako požadavky. Kdo do sekundy po stránce otevře něco jiného, počká na její

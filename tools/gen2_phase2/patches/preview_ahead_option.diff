@@ -46,10 +46,10 @@ index be1378054..161fb954c 100644
              if reviewed["branch_id"] != branch_id:
 diff --git a/src/beta_engine/experiment_gen2/next_preview.py b/src/beta_engine/experiment_gen2/next_preview.py
 new file mode 100644
-index 000000000..01f57927e
+index 000000000..0be5d103f
 --- /dev/null
 +++ b/src/beta_engine/experiment_gen2/next_preview.py
-@@ -0,0 +1,99 @@
+@@ -0,0 +1,181 @@
 +"""Opt-in: prepare the next Preview while the user still reads the page.
 +
 +After an overview the next action is nearly always the one the page offers. This
@@ -64,18 +64,28 @@ index 000000000..01f57927e
 +* The client chooses a new command ID for each round. That Preview is calculated
 +  again, but from the round that is already prepared, and the match helpers have
 +  been playing it meanwhile (``match_workers``).
++* A week or season transition reads nothing but the action and the seed of its
++  command. Its calculation is kept without the command ID (``share_transition``).
++  Every check of the command and the position runs again for the click.
 +* A failure stays silent. The click repeats it and tells the reason.
 +
 +``SQUASH_GEN2_PREVIEW_AHEAD=1`` enables it (experimental, off).
 +"""
 +
 +import asyncio
++import copy
++import functools
++import hashlib
 +import os
 +import weakref
 +
++from beta_engine.domain.run_packages import canonical_hash
++from beta_engine.experiment_gen2.ledger import G2ConflictError
++
 +FLAG = "SQUASH_GEN2_PREVIEW_AHEAD"
 +DELAY = 0.05  # s, what the page asks for right after its overview comes first
-+COMMAND_ID = "preview-ahead"  # of a round, never confirmed
++COMMAND_ID = "preview-ahead"  # of a round or a transition, never confirmed
++TRANSITIONS = frozenset({"transition", "season-transition"})
 +
 +
 +def enabled():
@@ -91,7 +101,79 @@ index 000000000..01f57927e
 +    slot = view.get("next_slot")
 +    if slot and any(not match["completed"] for match in slot["matches"]):
 +        return {"action": "next-slot", "command_id": COMMAND_ID}
++    if view.get("saved"):  # a transition starts from a Save, and no blocker means nothing else is open
++        for action, blockers in (("transition", "transition_blockers"),
++                                 ("season-transition", "season_transition_blockers")):
++            if view.get(blockers) == []:
++                return {"action": action, "command_id": COMMAND_ID}
 +    return None
++
++
++def _without_id(rt, command):
++    return rt._preview_cache_key(command.model_copy(update={"command_id": COMMAND_ID}))
++
++
++def _digest(result):
++    """Of the review and of the new week that an Execute would save."""
++    impact, successor = result
++    content = hashlib.sha256(canonical_hash(impact).encode())
++    content.update(successor.events[-1].model_dump_json().encode())
++    return content.digest()
++
++
++def _recorded(store, calculate):
++    """The result and the digest of every stored text it has read, None if one is not known."""
++    reads, before, inflate = [], store.counters.blobs_read, store._inflate_bytes
++
++    def recorded(digest, body):
++        reads.append(digest)
++        return inflate(digest, body)
++
++    store._inflate_bytes = recorded
++    try:
++        result = calculate()
++    finally:
++        del store._inflate_bytes
++    return result, tuple(dict.fromkeys(reads)) if store.counters.blobs_read - before == len(reads) else None
++
++
++def _candidate(rt, original, session, ctx, state, command):
++    """The calculated transition, kept for another Preview of the same one at the same position.
++
++    A second use refuses what a new calculation would: it reads and authenticates
++    the same stored texts again and compares the complete new week and its review.
++    """
++    key, kept = _without_id(rt, command), rt._prepared_transition
++    rt._prepared_transition = None
++    if kept is not None and kept[0] == key and kept[1] is state and kept[2] is ctx[4]:
++        for digest in kept[4]:
++            rt.store.get_utf8_bytes(digest)
++        if _digest(kept[3]) != kept[5]:
++            raise G2ConflictError("The prepared transition changed before its Preview")
++        rt._prepared_transition = kept
++        return kept[3]
++    kept = None  # its memory belongs to the calculation
++    result, reads = _recorded(rt.store, lambda: original(session, ctx, state, command))
++    # Only the native calculation is known to read nothing else of the command.
++    if (result[0].get("native_transition") is True and getattr(result[1], "events", None)
++            and reads is not None and key == _without_id(rt, command)):
++        rt._prepared_transition = key, state, ctx[4], result, reads, _digest(result)
++    return result
++
++
++def share_transition(rt, service, command):
++    """This service with the kept calculation in front of its own, or the service itself.
++
++    Only a Preview for the public keeps one: the others hand out their own objects.
++    """
++    if not enabled() or command.action not in TRANSITIONS or getattr(rt, "_replay", False):
++        return service
++    if not rt._public_preview:
++        rt._prepared_transition = None
++        return service
++    shared = copy.copy(service)  # bound to itself it would be a cycle that refers to the runtime
++    shared._transition_candidate = functools.partial(_candidate, rt, service._transition_candidate)
++    return shared
 +
 +
 +def _free(runtime):
@@ -162,10 +244,27 @@ index 2332f4974..f0ad9d973 100644
      "HELD_WEEKS": Switch(("0", "1")),  # measured in issue 2480, not decided yet, see held_weeks.py
      "CLOSING": Switch(("v1", "v2")),  # read only when a career is created, see closing_rule.py
 diff --git a/src/beta_engine/experiment_gen2/runtime_l2.py b/src/beta_engine/experiment_gen2/runtime_l2.py
-index d2b4d7897..4cc58b753 100644
+index d2b4d7897..4e5f7125a 100644
 --- a/src/beta_engine/experiment_gen2/runtime_l2.py
 +++ b/src/beta_engine/experiment_gen2/runtime_l2.py
-@@ -948,6 +948,16 @@ class L2Runtime:
+@@ -62,6 +62,7 @@ from beta_engine.experiment_gen2.ledger import (
+     u_text,
+ )
+ from beta_engine.experiment_gen2.private_copy import private_json_copy
++from beta_engine.experiment_gen2.next_preview import share_transition
+ from beta_engine.experiment_gen2.prepared_application import share_application
+ 
+ SUBMISSIONS_KEY = "tournament_application_submissions"
+@@ -474,6 +475,8 @@ def _repoint_prefix_chains(projections, events):
+ 
+ class L2Runtime:
+     _prepared_application = None  # see prepared_application.py
++    _prepared_transition = None  # see next_preview.py
++    _public_preview = False
+ 
+     def __init__(self, store: L2Store, run_id: str, branch_id: str, *, pointer=None):
+         # ``branch_id`` is the SPORTING identity bound inside the authenticated
+@@ -948,13 +951,27 @@ class L2Runtime:
                  return self._preview_slot(command)
              return self._preview_general(command)
  
@@ -182,15 +281,46 @@ index d2b4d7897..4cc58b753 100644
      def preview_payload(self, command):
          """Review the public JSON without exposing retained preparation objects."""
          self._preview_cache = None
+         if getattr(self, "_replay", False) or getattr(self, "_finals_execution", None) is not None:
+             return private_json_copy(self.preview(command)[0])
+         key = self._preview_cache_key(command)
+-        prepared = self.preview(command)
++        self._public_preview = True
++        try:
++            prepared = self.preview(command)
++        finally:
++            self._public_preview = False
+         payload = private_json_copy(prepared[0])
+         if key == self._preview_cache_key(command):
+             self._preview_cache = (key, prepared)
+@@ -967,7 +984,8 @@ class L2Runtime:
+             raise G2Unsupported(f"Gen II-L2 does not implement {command.action}")
+         captured = {}
+         with self._patches(captured), (self._incremental() if INCR else contextlib.nullcontext()):
+-            prepared = share_application(self, CalendarTourService(None), command)._prepare_from_context(
++            service = share_transition(self, share_application(self, CalendarTourService(None), command), command)
++            prepared = service._prepare_from_context(
+                 self.mirror.session, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed)
+         if captured:
+             raise G2Unsupported("Preview attempted a write")
+@@ -1138,7 +1156,7 @@ class L2Runtime:
+             return found.result
+         captured = {}
+         cached = getattr(self, "_preview_cache", None)
+-        self._preview_cache = None
++        self._preview_cache = self._prepared_transition = None
+         use_cached = (
+             cached is not None
+             and not getattr(self, "_replay", False)
 diff --git a/src/beta_engine/experiment_gen2/runtime_l5.py b/src/beta_engine/experiment_gen2/runtime_l5.py
-index 7026ecabe..0b21fe2ae 100644
+index 7026ecabe..e0ce7c70d 100644
 --- a/src/beta_engine/experiment_gen2/runtime_l5.py
 +++ b/src/beta_engine/experiment_gen2/runtime_l5.py
 @@ -574,6 +574,7 @@ class L5Runtime(L2Runtime):
  
      def _load_head(self, *, semantic, head=None):
          self._discard_retained_terminal_projections()
-+        self._preview_cache = None  # of the head that is left, its memory belongs to the load
++        self._preview_cache = self._prepared_transition = None  # of the head that is left, its memory belongs to the load
          self._half_adopted = False  # Everything below is decoded again from the store.
          # Lent events are the same objects as before a Restore, so what was derived from them would be found again.
          self._persist = None
@@ -198,24 +328,26 @@ index 7026ecabe..0b21fe2ae 100644
  
              saved_reader.drop(self)
          super().close()
-+        self._preview_cache = None
++        self._preview_cache = self._prepared_transition = None
          # They refer back to this runtime. Without them it goes when its owner drops
          # it, and the collection before the next load does not walk its history.
          self.cp_hash = self.receipt_ids = None
 diff --git a/tests/experiment_gen2/test_gen2_next_preview.py b/tests/experiment_gen2/test_gen2_next_preview.py
 new file mode 100644
-index 000000000..ed03b14e8
+index 000000000..c90e63c90
 --- /dev/null
 +++ b/tests/experiment_gen2/test_gen2_next_preview.py
-@@ -0,0 +1,229 @@
+@@ -0,0 +1,460 @@
 +"""The Preview prepared while the user reads: the same answers and Saves, never in the way of a click."""
 +
 +import asyncio
++import gc
 +import json
 +import os
 +import subprocess
 +import sys
-+from contextlib import nullcontext
++import weakref
++from contextlib import closing, contextmanager, nullcontext
 +from pathlib import Path
 +from types import SimpleNamespace
 +
@@ -225,6 +357,7 @@ index 000000000..ed03b14e8
 +from beta_engine.experiment_gen2 import next_preview
 +
 +RUN, BRANCH = "run", "branch"
++WEEKS = 6  # a season of the small career
 +ENTRY = {"command_id": "entry:1", "stage": "decide", "data": {"stage": "decide", "ordinal": 7}}
 +
 +
@@ -277,6 +410,103 @@ index 000000000..ed03b14e8
 +    ([{"completed": True}, {"completed": False}], "next-slot"), ([{"completed": True}], None), ([], None)))
 +def test_only_a_round_with_open_matches_is_expected(matches, action):
 +    assert (next_preview.expected(_view(next_slot={"matches": matches})) or {}).get("action") == action
++
++
++@pytest.mark.parametrize("changes, action", (
++    ({"saved": True, "transition_blockers": []}, "transition"),
++    ({"saved": True, "transition_blockers": ["season"], "season_transition_blockers": []}, "season-transition"),
++    ({"saved": True, "transition_blockers": ["open"], "season_transition_blockers": ["open"]}, None),
++    ({"saved": False, "transition_blockers": []}, None), ({"saved": True}, None)))
++def test_a_transition_is_expected_only_after_a_save_and_without_a_blocker(changes, action):
++    assert (next_preview.expected(_view(**changes)) or {}).get("action") == action
++
++
++class Store:
++    def __init__(self):
++        self.counters = SimpleNamespace(blobs_read=0)
++
++    def _inflate_bytes(self, digest, body):
++        raise AssertionError("nothing is stored")
++
++
++class Transitions:
++    """A runtime and its service with nothing but the calculation of a transition."""
++
++    def __init__(self, native=True):
++        self._prepared_transition, self.head, self.native = None, "head1", native
++        self._public_preview, self.unknown_read, self.weeks = True, False, "events"
++        self.store = Store()
++        self.state, self.ctx, self.calculated = object(), (0, 0, 0, 0, object()), []
++
++    def _preview_cache_key(self, command):
++        return self.head, command.model_dump_json()
++
++    def _transition_candidate(self, session, ctx, state, command):
++        self.calculated.append(command.command_id)
++        self.store.counters.blobs_read += self.unknown_read
++        events = (SimpleNamespace(model_dump_json=lambda: "week"),)
++        week = SimpleNamespace(**{self.weeks: events})
++        return {"native_transition": self.native, "number": len(self.calculated), "ages": [20]}, week
++
++    def ask(self, *, state=None, ctx=None, **changes):
++        command = _command(action="transition", **changes)
++        service = next_preview.share_transition(self, self, command)
++        return service._transition_candidate(None, ctx or self.ctx, state or self.state, command)
++
++
++@pytest.fixture
++def transitions(monkeypatch):
++    monkeypatch.setenv(next_preview.FLAG, "1")
++    return Transitions()
++
++
++def test_only_the_command_id_may_differ_from_the_prepared_transition(transitions):
++    first = transitions.ask(command_id=next_preview.COMMAND_ID)
++    assert transitions.ask(command_id="click") is first and transitions.ask(command_id="again") is first
++    for number, changes in enumerate((
++            {"seed": 232}, {"operator_label": "Other"}, {"audit_reason": "Other"}, {"data": {"x": 1}},
++            {"expected_saved_head": "head9"}, {"state": object()}, {"ctx": (0, 0, 0, 0, object())}), start=2):
++        assert transitions.ask(**changes)[0]["number"] == number
++    transitions.head = "head2"
++    assert transitions.ask()[0]["number"] == 9
++
++
++def test_a_changed_or_failed_transition_is_never_used(transitions):
++    transitions.ask()[0]["ages"].append(21)
++    with pytest.raises(ValueError, match="changed before"):
++        transitions.ask()
++    assert transitions._prepared_transition is None and transitions.ask()[0]["number"] == 2
++
++
++@pytest.mark.parametrize("case", ("older kind", "older weeks", "unknown read", "private Preview"))
++def test_some_transitions_are_calculated_for_each_command(transitions, case):
++    transitions.native = case != "older kind"
++    transitions.unknown_read = case == "unknown read"
++    transitions.weeks = "native_weeks" if case == "older weeks" else "events"
++    transitions._public_preview = case != "private Preview"
++    assert [transitions.ask()[0]["number"] for _ in range(2)] == [1, 2] and transitions._prepared_transition is None
++
++
++@pytest.mark.parametrize("case", ("off", "replay", "round"))
++def test_the_service_stays_as_it_is(transitions, monkeypatch, case):
++    if case == "off":
++        monkeypatch.delenv(next_preview.FLAG)
++    transitions._replay = case == "replay"
++    command = _command(action="next-slot" if case == "round" else "transition")
++    assert next_preview.share_transition(transitions, transitions, command) is transitions
++
++
++def test_the_prepared_transition_keeps_no_career(monkeypatch):
++    monkeypatch.setenv(next_preview.FLAG, "1")
++    gc.disable()  # the frozen heap of a career finds no cycle either
++    try:
++        left = Transitions()
++        left.ask()
++        gone = weakref.ref(left)
++        del left
++        assert gone() is None
++    finally:
++        gc.enable()
 +
 +
 +def test_an_entry_of_the_older_kind_is_left_to_the_click():
@@ -354,6 +584,137 @@ index 000000000..ed03b14e8
 +    from tests.experiment_gen2.test_gen2_hybrid_handoff import _migrate
 +
 +    return _migrate(tmp_path_factory.mktemp("ahead"))
++
++
++def _small_career(folder):
++    from beta_engine.application.run_calendar_initial_pool_preview_service import RunCalendarInitialPoolPreviewRequest
++    from beta_engine.domain.calendar.run_calendar import RunCalendar
++    from beta_engine.domain.run_packages import CanonicalPackageDocument
++    from beta_engine.experiment_gen2.native_creation import create
++    from tests.support.gen2_native import NativeScenario, RankedMain
++
++    scenario = NativeScenario(name="Legacy Native Cup", width=WEEKS, seed=803, population=24)
++    package = CanonicalPackageDocument.model_validate_json(json.dumps(RankedMain().document(scenario.calendar)))
++    inputs = dict(
++        name=scenario.name, clock=RunCalendar(WEEKS, 1, 2030, 2), edition_package=package, weekly_rng=None,
++        generation=RunCalendarInitialPoolPreviewRequest(
++            world_package_id="official_fax_world", seed=scenario.seed, target_pool_size=scenario.population))
++    preview = create(path := folder / "small.sqlite", **inputs)
++    created = create(path, **inputs, confirmation=preview["preview_fingerprint"])
++    return path, created["run_id"], created["branch_id"]
++
++
++@pytest.fixture(scope="module")
++def small(tmp_path_factory):
++    return _small_career(tmp_path_factory.mktemp("small"))
++
++
++@contextmanager
++def _opened(small, folder, name="copy"):
++    from beta_engine.experiment_gen2.l5store import L5Store
++    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
++
++    path, run, branch = small
++    (copied := folder / f"{name}.sqlite").write_bytes(path.read_bytes())
++    with closing(L5Store(copied, run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as rt:
++        yield rt
++
++
++def _ask(rt, name=next_preview.COMMAND_ID, **changes):
++    from tests.support.gen2_legacy_rng import command
++
++    action = "season-transition" if rt.cp.week.week == WEEKS else "transition"
++    asked = command(rt, action, name).model_copy(update=changes)
++    return asked, rt.preview_payload(asked)
++
++
++def _confirm(rt, asked, review):
++    rt.execute({"command": asked.model_dump(mode="json"), "explicit_confirmation": True,
++                "expected_preview_fingerprint": review["preview_fingerprint"]})
++
++
++@pytest.fixture
++def calculated(monkeypatch):
++    from beta_engine.application.calendar_tour_service import CalendarTourService
++
++    names, original = [], CalendarTourService._transition_candidate
++
++    def counted(self, session, ctx, state, cmd):
++        names.append(cmd.command_id)
++        return original(self, session, ctx, state, cmd)
++
++    monkeypatch.setattr(CalendarTourService, "_transition_candidate", counted)
++    return names
++
++
++def test_a_small_career_saves_the_same_weeks_from_prepared_transitions(small, tmp_path, monkeypatch, calculated):
++    ends = []
++    for ahead in ("0", "1"):
++        monkeypatch.setenv(next_preview.FLAG, ahead)
++        with _opened(small, tmp_path, ahead) as rt:
++            answers = []
++            for number in range(WEEKS + 1):  # also into the second season
++                calculated.clear()
++                _ask(rt)
++                try:  # an ID that is taken, at the same position
++                    number and _ask(rt, "open-0")
++                except ValueError as refused:
++                    answers.append(("refused", str(refused)))
++                asked, review = _ask(rt, f"open-{number}")
++                _confirm(rt, asked, review)
++                assert calculated.count(asked.command_id) == (ahead == "0")
++                assert rt._prepared_transition is None
++                rt.save(f"week-{number}")
++                answers.append((asked.action, review))
++            assert {action for action, _ in answers} == {"transition", "season-transition", "refused"}
++            ends.append((answers, rt.head_root, rt.cp_fp, rt.tour_fingerprint))
++    assert ends[0] == ends[1]
++
++
++def test_a_changed_week_is_refused_before_it_is_reviewed(small, tmp_path, monkeypatch):
++    monkeypatch.setenv(next_preview.FLAG, "1")
++    with _opened(small, tmp_path) as rt:
++        _ask(rt)
++        player = rt._prepared_transition[3][1].events[-1].advance.recovered_players[0]
++        object.__setattr__(player, "current_form", player.current_form - 7)
++        with pytest.raises(ValueError, match="changed before"):
++            _ask(rt, "click")
++        assert rt._prepared_transition is None
++
++
++def test_what_the_transition_has_read_is_authenticated_again(small, tmp_path, monkeypatch):
++    from beta_engine.experiment_gen2.ledger import G2IntegrityError
++
++    monkeypatch.setenv(next_preview.FLAG, "1")
++    with _opened(small, tmp_path) as rt:
++        for number in range(2):
++            _confirm(rt, *_ask(rt, f"open-{number}"))
++            rt.save(f"week-{number}")
++        _ask(rt)
++        reads, original = rt._prepared_transition[4], rt.store._read_blob_body
++        assert reads
++        for damaged in reads:  # on the disk, which no counter of SQLite tells
++            kept = rt._prepared_transition
++            with monkeypatch.context() as disk:
++                disk.setattr(rt.store, "_read_blob_body",
++                             lambda digest: original(digest)[::-1] if digest == damaged else original(digest))
++                with pytest.raises(G2IntegrityError):
++                    _ask(rt, "click")
++            assert rt._prepared_transition is None
++            rt._prepared_transition = kept
++        _ask(rt, "click")
++
++
++def test_a_private_preview_and_a_closed_career_keep_no_transition(small, tmp_path, monkeypatch):
++    monkeypatch.setenv(next_preview.FLAG, "1")
++    with _opened(small, tmp_path) as rt:
++        asked, _ = _ask(rt)
++        assert rt._prepared_transition is not None
++        rt.preview(asked)
++        assert rt._prepared_transition is None
++        _ask(rt)
++        assert rt._prepared_transition is not None
++    assert rt._prepared_transition is None
 +
 +
 +def _child(database, ahead):

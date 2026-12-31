@@ -59,7 +59,8 @@ from beta_engine.experiment_gen2.native_encoding import active_writer, configure
 
 FLAG = "SQUASH_GEN2_MATCH_WORKERS"
 MAX_CHILDREN = 4
-CHILD_MIB = 192  # such a child held up to 65 MiB, shared pages included, before large slots of long careers
+CHILD_MIB = 128  # such a child held up to 65 MiB, shared pages included
+FREE_MIB = 512  # to leave free. From season 3 on the simulating process holds 3 GiB and hardly grows any more
 PARENT_MIB = 1536  # what the simulating process may still grow
 TREE_MIB = 8192
 MATCH_SECONDS = 60.0  # a match takes about a tenth of a second
@@ -351,7 +352,7 @@ def _count():
     if held is None:
         return 0
     room = (TREE_MIB - PARENT_MIB - held) // CHILD_MIB
-    count = min(MAX_CHILDREN, room, reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB))
+    count = min(MAX_CHILDREN, room, reader_limit(worker_mib=CHILD_MIB, reserve_mib=FREE_MIB))
     return count if count >= 2 else 0  # one child would only take turns with this process
 
 
@@ -375,7 +376,8 @@ def prepare(rt):
                 return  # their memory is not known, a later slot asks again
             if _WORKERS is not None:
                 _WORKERS.close()
-            _WORKERS = MatchWorkers(_count(), _settings())
+            count = _count()
+            _WORKERS = MatchWorkers(count, _settings()) if count else None  # a later slot asks again
         except Exception as failure:
             _WORKERS = None
             logging.getLogger(__name__).warning(

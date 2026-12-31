@@ -15,7 +15,7 @@ import pytest
 
 from beta_engine.domain.matches.models import MatchResult
 from beta_engine.domain.tournaments.calendar_global_slots import slot_match_source
-from beta_engine.experiment_gen2 import match_workers
+from beta_engine.experiment_gen2 import inspection_budget, match_workers
 from beta_engine.experiment_gen2.graph_codec import graph_codec
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
@@ -276,7 +276,7 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
     class Store:
         pass
 
-    started = []
+    started, room = [], [0]
 
     class Workers:
         def __init__(self, count, settings):
@@ -291,6 +291,7 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
             return items, verify
 
     monkeypatch.setattr(match_workers, "MatchWorkers", Workers)
+    monkeypatch.setattr(match_workers, "_count", lambda: room[0])
     monkeypatch.setattr(match_workers, "_WORKERS", None)
     monkeypatch.setattr(match_workers, "_OWNER", None)
     first, second = (SimpleNamespace(store=Store(), world=None, _replay=False, _field_sets=None) for _ in range(2))
@@ -299,7 +300,9 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
     match_workers.prepare(first)
     monkeypatch.setenv(match_workers.FLAG, "1")
     match_workers.prepare(replay)
-    assert not started
+    match_workers.prepare(first)  # no room now, a later slot asks again
+    assert not started and match_workers._WORKERS is None
+    room[0] = 2
     match_workers.prepare(first)
     match_workers.prepare(first)
     match_workers.prepare(second)
@@ -349,10 +352,21 @@ def test_a_child_never_loads_the_database_layer():
 
 
 @pytest.mark.parametrize("held, readers, expected", [
-    (None, 4, 0), (500, 4, 4), (500, 3, 3), (500, 1, 0), (6400, 4, 0), (6200, 4, 2)])
+    (None, 4, 0), (500, 4, 4), (500, 3, 3), (500, 1, 0), (6500, 4, 0), (6400, 4, 2)])
 def test_the_number_of_children_respects_memory_and_cores(monkeypatch, held, readers, expected):
     monkeypatch.setattr(match_workers, "held_mib", lambda: held)
     monkeypatch.setattr(match_workers, "reader_limit", lambda **_: readers)
+    assert match_workers._count() == expected
+
+
+@pytest.mark.parametrize("free, expected", [(700, 0), (768, 2), (1024, 4), (1700, 4)])
+def test_children_start_beside_a_full_parent_of_a_long_career(monkeypatch, free, expected):
+    """It holds 3.3 GiB, on a computer with 8 GiB only 1 to 2 GiB are free then."""
+    monkeypatch.delenv("SQUASH_GEN2_MAX_READERS", raising=False)
+    monkeypatch.setattr(inspection_budget, "_stalled", False)
+    monkeypatch.setattr(inspection_budget, "_cpu_budget", lambda: 4)
+    monkeypatch.setattr(inspection_budget, "_available", lambda: free * 1024 * 1024)
+    monkeypatch.setattr(match_workers, "held_mib", lambda: 3300)
     assert match_workers._count() == expected
 
 

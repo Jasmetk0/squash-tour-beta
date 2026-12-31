@@ -12,18 +12,27 @@ had opened and closed it, so it can change nothing that a Preview cannot.
 * The client chooses a new command ID for each round. That Preview is calculated
   again, but from the round that is already prepared, and the match helpers have
   been playing it meanwhile (``match_workers``).
+* A week or season transition reads nothing but the action and the seed of its
+  command. Its calculation is kept without the command ID (``share_transition``).
+  Every check of the command and the position runs again for the click.
 * A failure stays silent. The click repeats it and tells the reason.
 
 ``SQUASH_GEN2_PREVIEW_AHEAD=1`` enables it (experimental, off).
 """
 
 import asyncio
+import copy
+import functools
 import os
 import weakref
 
+from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.experiment_gen2.ledger import G2ConflictError
+
 FLAG = "SQUASH_GEN2_PREVIEW_AHEAD"
 DELAY = 0.05  # s, what the page asks for right after its overview comes first
-COMMAND_ID = "preview-ahead"  # of a round, never confirmed
+COMMAND_ID = "preview-ahead"  # of a round or a transition, never confirmed
+TRANSITIONS = frozenset({"transition", "season-transition"})
 
 
 def enabled():
@@ -39,7 +48,41 @@ def expected(view):
     slot = view.get("next_slot")
     if slot and any(not match["completed"] for match in slot["matches"]):
         return {"action": "next-slot", "command_id": COMMAND_ID}
+    if view.get("saved"):  # a transition starts from a Save, and no blocker means nothing else is open
+        for action, blockers in (("transition", "transition_blockers"),
+                                 ("season-transition", "season_transition_blockers")):
+            if view.get(blockers) == []:
+                return {"action": action, "command_id": COMMAND_ID}
     return None
+
+
+def _without_id(rt, command):
+    return rt._preview_cache_key(command.model_copy(update={"command_id": COMMAND_ID}))
+
+
+def _candidate(rt, original, session, ctx, state, command):
+    """The calculated transition, kept for another Preview of the same one at the same position."""
+    key, kept = _without_id(rt, command), rt._prepared_transition
+    rt._prepared_transition = None
+    if kept is not None and kept[0] == key and kept[1] is state and kept[2] is ctx[4]:
+        if canonical_hash(kept[3][0]) != kept[4]:
+            raise G2ConflictError("The prepared transition changed before its Preview")
+        rt._prepared_transition = kept
+        return kept[3]
+    result = original(session, ctx, state, command)
+    # Only the native calculation is known to read nothing else of the command.
+    if result[0].get("native_transition") is True and key == _without_id(rt, command):
+        rt._prepared_transition = key, state, ctx[4], result, canonical_hash(result[0])
+    return result
+
+
+def share_transition(rt, service, command):
+    """This service with the kept calculation in front of its own, or the service itself."""
+    if not enabled() or command.action not in TRANSITIONS or getattr(rt, "_replay", False):
+        return service
+    shared = copy.copy(service)  # bound to itself it would be a cycle that refers to the runtime
+    shared._transition_candidate = functools.partial(_candidate, rt, service._transition_candidate)
+    return shared
 
 
 def _free(runtime):

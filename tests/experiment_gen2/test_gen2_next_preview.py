@@ -1,10 +1,12 @@
 """The Preview prepared while the user reads: the same answers and Saves, never in the way of a click."""
 
 import asyncio
+import gc
 import json
 import os
 import subprocess
 import sys
+import weakref
 from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
@@ -67,6 +69,87 @@ def test_the_guess_is_exactly_the_request_of_the_client(monkeypatch):
     ([{"completed": True}, {"completed": False}], "next-slot"), ([{"completed": True}], None), ([], None)))
 def test_only_a_round_with_open_matches_is_expected(matches, action):
     assert (next_preview.expected(_view(next_slot={"matches": matches})) or {}).get("action") == action
+
+
+@pytest.mark.parametrize("changes, action", (
+    ({"saved": True, "transition_blockers": []}, "transition"),
+    ({"saved": True, "transition_blockers": ["season"], "season_transition_blockers": []}, "season-transition"),
+    ({"saved": True, "transition_blockers": ["open"], "season_transition_blockers": ["open"]}, None),
+    ({"saved": False, "transition_blockers": []}, None), ({"saved": True}, None)))
+def test_a_transition_is_expected_only_after_a_save_and_without_a_blocker(changes, action):
+    assert (next_preview.expected(_view(**changes)) or {}).get("action") == action
+
+
+class Transitions:
+    """A runtime and its service with nothing but the calculation of a transition."""
+
+    def __init__(self, native=True):
+        self._prepared_transition, self.head, self.native = None, "head1", native
+        self.state, self.ctx, self.calculated = object(), (0, 0, 0, 0, object()), []
+
+    def _preview_cache_key(self, command):
+        return self.head, command.model_dump_json()
+
+    def _transition_candidate(self, session, ctx, state, command):
+        self.calculated.append(command.command_id)
+        return {"native_transition": self.native, "number": len(self.calculated), "ages": [20]}, object()
+
+    def ask(self, *, state=None, ctx=None, **changes):
+        command = _command(action="transition", **changes)
+        service = next_preview.share_transition(self, self, command)
+        return service._transition_candidate(None, ctx or self.ctx, state or self.state, command)
+
+
+@pytest.fixture
+def transitions(monkeypatch):
+    monkeypatch.setenv(next_preview.FLAG, "1")
+    return Transitions()
+
+
+def test_only_the_command_id_may_differ_from_the_prepared_transition(transitions):
+    first = transitions.ask(command_id=next_preview.COMMAND_ID)
+    assert transitions.ask(command_id="click") is first and transitions.ask(command_id="again") is first
+    for number, changes in enumerate((
+            {"seed": 232}, {"operator_label": "Other"}, {"audit_reason": "Other"}, {"data": {"x": 1}},
+            {"expected_saved_head": "head9"}, {"state": object()}, {"ctx": (0, 0, 0, 0, object())}), start=2):
+        assert transitions.ask(**changes)[0]["number"] == number
+    transitions.head = "head2"
+    assert transitions.ask()[0]["number"] == 9
+
+
+def test_a_changed_or_failed_transition_is_never_used(transitions):
+    transitions.ask()[0]["ages"].append(21)
+    with pytest.raises(ValueError, match="changed before"):
+        transitions.ask()
+    assert transitions._prepared_transition is None and transitions.ask()[0]["number"] == 2
+
+
+def test_a_transition_of_the_older_kind_is_calculated_for_each_command(monkeypatch):
+    monkeypatch.setenv(next_preview.FLAG, "1")
+    older = Transitions(native=False)
+    assert [older.ask()[0]["number"] for _ in range(2)] == [1, 2] and older._prepared_transition is None
+
+
+@pytest.mark.parametrize("case", ("off", "replay", "round"))
+def test_the_service_stays_as_it_is(transitions, monkeypatch, case):
+    if case == "off":
+        monkeypatch.delenv(next_preview.FLAG)
+    transitions._replay = case == "replay"
+    command = _command(action="next-slot" if case == "round" else "transition")
+    assert next_preview.share_transition(transitions, transitions, command) is transitions
+
+
+def test_the_prepared_transition_keeps_no_career(monkeypatch):
+    monkeypatch.setenv(next_preview.FLAG, "1")
+    gc.disable()  # the frozen heap of a career finds no cycle either
+    try:
+        left = Transitions()
+        left.ask()
+        gone = weakref.ref(left)
+        del left
+        assert gone() is None
+    finally:
+        gc.enable()
 
 
 def test_an_entry_of_the_older_kind_is_left_to_the_click():
@@ -144,6 +227,62 @@ def career(tmp_path_factory):
     from tests.experiment_gen2.test_gen2_hybrid_handoff import _migrate
 
     return _migrate(tmp_path_factory.mktemp("ahead"))
+
+
+def _small_career(folder):
+    from beta_engine.application.run_calendar_initial_pool_preview_service import RunCalendarInitialPoolPreviewRequest
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.domain.run_packages import CanonicalPackageDocument
+    from beta_engine.experiment_gen2.native_creation import create
+    from tests.support.gen2_native import NativeScenario, RankedMain
+
+    scenario = NativeScenario(name="Legacy Native Cup", width=52, seed=803, population=24)
+    package = CanonicalPackageDocument.model_validate_json(json.dumps(RankedMain().document(scenario.calendar)))
+    inputs = dict(
+        name=scenario.name, clock=RunCalendar(52, 1, 2030, 2), edition_package=package, weekly_rng=None,
+        generation=RunCalendarInitialPoolPreviewRequest(
+            world_package_id="official_fax_world", seed=scenario.seed, target_pool_size=scenario.population))
+    preview = create(path := folder / "small.sqlite", **inputs)
+    created = create(path, **inputs, confirmation=preview["preview_fingerprint"])
+    return path, created["run_id"], created["branch_id"]
+
+
+def test_a_small_career_advances_to_the_same_week(tmp_path, monkeypatch):
+    """The real calculation: equal for every command ID, and the Execute saves the same week from it."""
+    from contextlib import closing
+
+    from beta_engine.application.calendar_tour_service import CalendarTourService
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+    from tests.support.gen2_legacy_rng import command, step
+
+    path, run, branch = _small_career(tmp_path)
+    calculated, original = [], CalendarTourService._transition_candidate
+
+    def counted(self, session, ctx, state, cmd):
+        calculated.append(cmd.command_id)
+        return original(self, session, ctx, state, cmd)
+
+    monkeypatch.setattr(CalendarTourService, "_transition_candidate", counted)
+    ends = []
+    for ahead in ("0", "1"):
+        monkeypatch.setenv(next_preview.FLAG, ahead)
+        copied = tmp_path / f"ahead{ahead}.sqlite"
+        copied.write_bytes(path.read_bytes())
+        with closing(L5Store(copied, run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as rt:
+            answers = []
+            for week in (2, 3):
+                calculated.clear()
+                rt.preview_payload(command(rt, "transition", next_preview.COMMAND_ID))
+                answers.append(rt.preview_payload(command(rt, "transition", f"open-{week}")))
+                assert calculated == [next_preview.COMMAND_ID, f"open-{week}"][:1 if ahead == "1" else 2]
+                with pytest.raises(ValueError):  # every check of the command still runs
+                    rt.preview_payload(command(rt, "transition", "x").model_copy(update={"expected_tour_fingerprint": "0" * 64}))
+                step(rt, "transition", f"open-{week}")
+                assert rt._prepared_transition is None
+                rt.save(f"week-{week}")
+            ends.append((answers, rt.head_root, rt.cp_fp, rt.tour_fingerprint))
+    assert ends[0] == ends[1]
 
 
 def _child(database, ahead):

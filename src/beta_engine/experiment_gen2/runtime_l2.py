@@ -62,6 +62,7 @@ from beta_engine.experiment_gen2.ledger import (
     u_text,
 )
 from beta_engine.experiment_gen2.private_copy import private_json_copy
+from beta_engine.experiment_gen2.next_preview import share_transition
 from beta_engine.experiment_gen2.prepared_application import share_application
 
 SUBMISSIONS_KEY = "tournament_application_submissions"
@@ -474,6 +475,7 @@ def _repoint_prefix_chains(projections, events):
 
 class L2Runtime:
     _prepared_application = None  # see prepared_application.py
+    _prepared_transition = None  # see next_preview.py
 
     def __init__(self, store: L2Store, run_id: str, branch_id: str, *, pointer=None):
         # ``branch_id`` is the SPORTING identity bound inside the authenticated
@@ -977,7 +979,8 @@ class L2Runtime:
             raise G2Unsupported(f"Gen II-L2 does not implement {command.action}")
         captured = {}
         with self._patches(captured), (self._incremental() if INCR else contextlib.nullcontext()):
-            prepared = share_application(self, CalendarTourService(None), command)._prepare_from_context(
+            service = share_transition(self, share_application(self, CalendarTourService(None), command), command)
+            prepared = service._prepare_from_context(
                 self.mirror.session, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed)
         if captured:
             raise G2Unsupported("Preview attempted a write")
@@ -1148,7 +1151,7 @@ class L2Runtime:
             return found.result
         captured = {}
         cached = getattr(self, "_preview_cache", None)
-        self._preview_cache = None
+        self._preview_cache = self._prepared_transition = None
         use_cached = (
             cached is not None
             and not getattr(self, "_replay", False)
@@ -1163,6 +1166,7 @@ class L2Runtime:
                     preview, ctx, state, authority, transition_successor = (
                         cached[1] if use_cached else self._preview_general(command)
                     )
+                self._prepared_transition = None  # calculated here, no Preview can use it
             if preview["preview_fingerprint"] != request.expected_preview_fingerprint:
                 raise ValueError("Confirmation is stale; review the current inputs again")
             with self._timed("apply"):

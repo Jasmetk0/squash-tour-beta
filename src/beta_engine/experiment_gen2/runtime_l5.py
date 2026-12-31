@@ -616,7 +616,7 @@ class L5Runtime(L2Runtime):
 
     def _load_head(self, *, semantic, head=None):
         self._discard_retained_terminal_projections()
-        self._preview_cache = None  # of the head that is left, its memory belongs to the load
+        self._preview_cache = self._prepared_transition = None  # of the head that is left, its memory belongs to the load
         self._half_adopted = False  # Everything below is decoded again from the store.
         # Lent events are the same objects as before a Restore, so what was derived from them would be found again.
         self._persist = None
@@ -2680,7 +2680,7 @@ class L5Runtime(L2Runtime):
 
             saved_reader.drop(self)
         super().close()
-        self._preview_cache = None
+        self._preview_cache = self._prepared_transition = None
         # They refer back to this runtime. Without them it goes when its owner drops
         # it, and the collection before the next load does not walk its history.
         self.cp_hash = self.receipt_ids = None

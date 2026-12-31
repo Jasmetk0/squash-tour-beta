@@ -23,6 +23,7 @@ had opened and closed it, so it can change nothing that a Preview cannot.
 import asyncio
 import copy
 import functools
+import hashlib
 import os
 import weakref
 
@@ -60,25 +61,63 @@ def _without_id(rt, command):
     return rt._preview_cache_key(command.model_copy(update={"command_id": COMMAND_ID}))
 
 
+def _digest(result):
+    """Of the review and of the new week that an Execute would save."""
+    impact, successor = result
+    content = hashlib.sha256(canonical_hash(impact).encode())
+    content.update(successor.events[-1].model_dump_json().encode())
+    return content.digest()
+
+
+def _recorded(store, calculate):
+    """The result and the digest of every stored text it has read, None if one is not known."""
+    reads, before, inflate = [], store.counters.blobs_read, store._inflate_bytes
+
+    def recorded(digest, body):
+        reads.append(digest)
+        return inflate(digest, body)
+
+    store._inflate_bytes = recorded
+    try:
+        result = calculate()
+    finally:
+        del store._inflate_bytes
+    return result, tuple(dict.fromkeys(reads)) if store.counters.blobs_read - before == len(reads) else None
+
+
 def _candidate(rt, original, session, ctx, state, command):
-    """The calculated transition, kept for another Preview of the same one at the same position."""
+    """The calculated transition, kept for another Preview of the same one at the same position.
+
+    A second use refuses what a new calculation would: it reads and authenticates
+    the same stored texts again and compares the complete new week and its review.
+    """
     key, kept = _without_id(rt, command), rt._prepared_transition
     rt._prepared_transition = None
     if kept is not None and kept[0] == key and kept[1] is state and kept[2] is ctx[4]:
-        if canonical_hash(kept[3][0]) != kept[4]:
+        for digest in kept[4]:
+            rt.store.get_utf8_bytes(digest)
+        if _digest(kept[3]) != kept[5]:
             raise G2ConflictError("The prepared transition changed before its Preview")
         rt._prepared_transition = kept
         return kept[3]
-    result = original(session, ctx, state, command)
+    kept = None  # its memory belongs to the calculation
+    result, reads = _recorded(rt.store, lambda: original(session, ctx, state, command))
     # Only the native calculation is known to read nothing else of the command.
-    if result[0].get("native_transition") is True and key == _without_id(rt, command):
-        rt._prepared_transition = key, state, ctx[4], result, canonical_hash(result[0])
+    if (result[0].get("native_transition") is True and getattr(result[1], "events", None)
+            and reads is not None and key == _without_id(rt, command)):
+        rt._prepared_transition = key, state, ctx[4], result, reads, _digest(result)
     return result
 
 
 def share_transition(rt, service, command):
-    """This service with the kept calculation in front of its own, or the service itself."""
+    """This service with the kept calculation in front of its own, or the service itself.
+
+    Only a Preview for the public keeps one: the others hand out their own objects.
+    """
     if not enabled() or command.action not in TRANSITIONS or getattr(rt, "_replay", False):
+        return service
+    if not rt._public_preview:
+        rt._prepared_transition = None
         return service
     shared = copy.copy(service)  # bound to itself it would be a cycle that refers to the runtime
     shared._transition_candidate = functools.partial(_candidate, rt, service._transition_candidate)

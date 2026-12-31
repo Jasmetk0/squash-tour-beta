@@ -476,6 +476,7 @@ def _repoint_prefix_chains(projections, events):
 class L2Runtime:
     _prepared_application = None  # see prepared_application.py
     _prepared_transition = None  # see next_preview.py
+    _public_preview = False
 
     def __init__(self, store: L2Store, run_id: str, branch_id: str, *, pointer=None):
         # ``branch_id`` is the SPORTING identity bound inside the authenticated
@@ -966,7 +967,11 @@ class L2Runtime:
         if getattr(self, "_replay", False) or getattr(self, "_finals_execution", None) is not None:
             return private_json_copy(self.preview(command)[0])
         key = self._preview_cache_key(command)
-        prepared = self.preview(command)
+        self._public_preview = True
+        try:
+            prepared = self.preview(command)
+        finally:
+            self._public_preview = False
         payload = private_json_copy(prepared[0])
         if key == self._preview_cache_key(command):
             self._preview_cache = (key, prepared)
@@ -1166,7 +1171,6 @@ class L2Runtime:
                     preview, ctx, state, authority, transition_successor = (
                         cached[1] if use_cached else self._preview_general(command)
                     )
-                self._prepared_transition = None  # calculated here, no Preview can use it
             if preview["preview_fingerprint"] != request.expected_preview_fingerprint:
                 raise ValueError("Confirmation is stale; review the current inputs again")
             with self._timed("apply"):

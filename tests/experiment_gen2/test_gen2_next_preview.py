@@ -7,7 +7,7 @@ import os
 import subprocess
 import sys
 import weakref
-from contextlib import nullcontext
+from contextlib import closing, contextmanager, nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -17,6 +17,7 @@ from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
 from beta_engine.experiment_gen2 import next_preview
 
 RUN, BRANCH = "run", "branch"
+WEEKS = 6  # a season of the small career
 ENTRY = {"command_id": "entry:1", "stage": "decide", "data": {"stage": "decide", "ordinal": 7}}
 
 
@@ -80,11 +81,21 @@ def test_a_transition_is_expected_only_after_a_save_and_without_a_blocker(change
     assert (next_preview.expected(_view(**changes)) or {}).get("action") == action
 
 
+class Store:
+    def __init__(self):
+        self.counters = SimpleNamespace(blobs_read=0)
+
+    def _inflate_bytes(self, digest, body):
+        raise AssertionError("nothing is stored")
+
+
 class Transitions:
     """A runtime and its service with nothing but the calculation of a transition."""
 
     def __init__(self, native=True):
         self._prepared_transition, self.head, self.native = None, "head1", native
+        self._public_preview, self.unknown_read, self.weeks = True, False, "events"
+        self.store = Store()
         self.state, self.ctx, self.calculated = object(), (0, 0, 0, 0, object()), []
 
     def _preview_cache_key(self, command):
@@ -92,7 +103,10 @@ class Transitions:
 
     def _transition_candidate(self, session, ctx, state, command):
         self.calculated.append(command.command_id)
-        return {"native_transition": self.native, "number": len(self.calculated), "ages": [20]}, object()
+        self.store.counters.blobs_read += self.unknown_read
+        events = (SimpleNamespace(model_dump_json=lambda: "week"),)
+        week = SimpleNamespace(**{self.weeks: events})
+        return {"native_transition": self.native, "number": len(self.calculated), "ages": [20]}, week
 
     def ask(self, *, state=None, ctx=None, **changes):
         command = _command(action="transition", **changes)
@@ -124,10 +138,13 @@ def test_a_changed_or_failed_transition_is_never_used(transitions):
     assert transitions._prepared_transition is None and transitions.ask()[0]["number"] == 2
 
 
-def test_a_transition_of_the_older_kind_is_calculated_for_each_command(monkeypatch):
-    monkeypatch.setenv(next_preview.FLAG, "1")
-    older = Transitions(native=False)
-    assert [older.ask()[0]["number"] for _ in range(2)] == [1, 2] and older._prepared_transition is None
+@pytest.mark.parametrize("case", ("older kind", "older weeks", "unknown read", "private Preview"))
+def test_some_transitions_are_calculated_for_each_command(transitions, case):
+    transitions.native = case != "older kind"
+    transitions.unknown_read = case == "unknown read"
+    transitions.weeks = "native_weeks" if case == "older weeks" else "events"
+    transitions._public_preview = case != "private Preview"
+    assert [transitions.ask()[0]["number"] for _ in range(2)] == [1, 2] and transitions._prepared_transition is None
 
 
 @pytest.mark.parametrize("case", ("off", "replay", "round"))
@@ -236,10 +253,10 @@ def _small_career(folder):
     from beta_engine.experiment_gen2.native_creation import create
     from tests.support.gen2_native import NativeScenario, RankedMain
 
-    scenario = NativeScenario(name="Legacy Native Cup", width=52, seed=803, population=24)
+    scenario = NativeScenario(name="Legacy Native Cup", width=WEEKS, seed=803, population=24)
     package = CanonicalPackageDocument.model_validate_json(json.dumps(RankedMain().document(scenario.calendar)))
     inputs = dict(
-        name=scenario.name, clock=RunCalendar(52, 1, 2030, 2), edition_package=package, weekly_rng=None,
+        name=scenario.name, clock=RunCalendar(WEEKS, 1, 2030, 2), edition_package=package, weekly_rng=None,
         generation=RunCalendarInitialPoolPreviewRequest(
             world_package_id="official_fax_world", seed=scenario.seed, target_pool_size=scenario.population))
     preview = create(path := folder / "small.sqlite", **inputs)
@@ -247,42 +264,117 @@ def _small_career(folder):
     return path, created["run_id"], created["branch_id"]
 
 
-def test_a_small_career_advances_to_the_same_week(tmp_path, monkeypatch):
-    """The real calculation: equal for every command ID, and the Execute saves the same week from it."""
-    from contextlib import closing
+@pytest.fixture(scope="module")
+def small(tmp_path_factory):
+    return _small_career(tmp_path_factory.mktemp("small"))
 
-    from beta_engine.application.calendar_tour_service import CalendarTourService
+
+@contextmanager
+def _opened(small, folder, name="copy"):
     from beta_engine.experiment_gen2.l5store import L5Store
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
-    from tests.support.gen2_legacy_rng import command, step
 
-    path, run, branch = _small_career(tmp_path)
-    calculated, original = [], CalendarTourService._transition_candidate
+    path, run, branch = small
+    (copied := folder / f"{name}.sqlite").write_bytes(path.read_bytes())
+    with closing(L5Store(copied, run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as rt:
+        yield rt
+
+
+def _ask(rt, name=next_preview.COMMAND_ID, **changes):
+    from tests.support.gen2_legacy_rng import command
+
+    action = "season-transition" if rt.cp.week.week == WEEKS else "transition"
+    asked = command(rt, action, name).model_copy(update=changes)
+    return asked, rt.preview_payload(asked)
+
+
+def _confirm(rt, asked, review):
+    rt.execute({"command": asked.model_dump(mode="json"), "explicit_confirmation": True,
+                "expected_preview_fingerprint": review["preview_fingerprint"]})
+
+
+@pytest.fixture
+def calculated(monkeypatch):
+    from beta_engine.application.calendar_tour_service import CalendarTourService
+
+    names, original = [], CalendarTourService._transition_candidate
 
     def counted(self, session, ctx, state, cmd):
-        calculated.append(cmd.command_id)
+        names.append(cmd.command_id)
         return original(self, session, ctx, state, cmd)
 
     monkeypatch.setattr(CalendarTourService, "_transition_candidate", counted)
+    return names
+
+
+def test_a_small_career_saves_the_same_weeks_from_prepared_transitions(small, tmp_path, monkeypatch, calculated):
     ends = []
     for ahead in ("0", "1"):
         monkeypatch.setenv(next_preview.FLAG, ahead)
-        copied = tmp_path / f"ahead{ahead}.sqlite"
-        copied.write_bytes(path.read_bytes())
-        with closing(L5Store(copied, run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as rt:
+        with _opened(small, tmp_path, ahead) as rt:
             answers = []
-            for week in (2, 3):
+            for number in range(WEEKS + 1):  # also into the second season
                 calculated.clear()
-                rt.preview_payload(command(rt, "transition", next_preview.COMMAND_ID))
-                answers.append(rt.preview_payload(command(rt, "transition", f"open-{week}")))
-                assert calculated == [next_preview.COMMAND_ID, f"open-{week}"][:1 if ahead == "1" else 2]
-                with pytest.raises(ValueError):  # every check of the command still runs
-                    rt.preview_payload(command(rt, "transition", "x").model_copy(update={"expected_tour_fingerprint": "0" * 64}))
-                step(rt, "transition", f"open-{week}")
+                _ask(rt)
+                try:  # an ID that is taken, at the same position
+                    number and _ask(rt, "open-0")
+                except ValueError as refused:
+                    answers.append(("refused", str(refused)))
+                asked, review = _ask(rt, f"open-{number}")
+                _confirm(rt, asked, review)
+                assert calculated.count(asked.command_id) == (ahead == "0")
                 assert rt._prepared_transition is None
-                rt.save(f"week-{week}")
+                rt.save(f"week-{number}")
+                answers.append((asked.action, review))
+            assert {action for action, _ in answers} == {"transition", "season-transition", "refused"}
             ends.append((answers, rt.head_root, rt.cp_fp, rt.tour_fingerprint))
     assert ends[0] == ends[1]
+
+
+def test_a_changed_week_is_refused_before_it_is_reviewed(small, tmp_path, monkeypatch):
+    monkeypatch.setenv(next_preview.FLAG, "1")
+    with _opened(small, tmp_path) as rt:
+        _ask(rt)
+        player = rt._prepared_transition[3][1].events[-1].advance.recovered_players[0]
+        object.__setattr__(player, "current_form", player.current_form - 7)
+        with pytest.raises(ValueError, match="changed before"):
+            _ask(rt, "click")
+        assert rt._prepared_transition is None
+
+
+def test_what_the_transition_has_read_is_authenticated_again(small, tmp_path, monkeypatch):
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+    monkeypatch.setenv(next_preview.FLAG, "1")
+    with _opened(small, tmp_path) as rt:
+        for number in range(2):
+            _confirm(rt, *_ask(rt, f"open-{number}"))
+            rt.save(f"week-{number}")
+        _ask(rt)
+        reads, original = rt._prepared_transition[4], rt.store._read_blob_body
+        assert reads
+        for damaged in reads:  # on the disk, which no counter of SQLite tells
+            kept = rt._prepared_transition
+            with monkeypatch.context() as disk:
+                disk.setattr(rt.store, "_read_blob_body",
+                             lambda digest: original(digest)[::-1] if digest == damaged else original(digest))
+                with pytest.raises(G2IntegrityError):
+                    _ask(rt, "click")
+            assert rt._prepared_transition is None
+            rt._prepared_transition = kept
+        _ask(rt, "click")
+
+
+def test_a_private_preview_and_a_closed_career_keep_no_transition(small, tmp_path, monkeypatch):
+    monkeypatch.setenv(next_preview.FLAG, "1")
+    with _opened(small, tmp_path) as rt:
+        asked, _ = _ask(rt)
+        assert rt._prepared_transition is not None
+        rt.preview(asked)
+        assert rt._prepared_transition is None
+        _ask(rt)
+        assert rt._prepared_transition is not None
+    assert rt._prepared_transition is None
 
 
 def _child(database, ahead):

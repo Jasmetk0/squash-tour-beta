@@ -13,6 +13,7 @@ from beta_engine.experiment_gen2 import held_weeks
 from beta_engine.experiment_gen2.archive_facts import archive_facts
 from beta_engine.experiment_gen2.l5store import digest_text, packed_digest
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from beta_engine.experiment_gen2.slot_parts import match_ids as match_ids_by_parts
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
 # Opt-in ``1|verify``: a Replay audit uses the grouped Finals read and the Entry
@@ -644,8 +645,10 @@ def _fact_texts(rt, elements, remaining, select_model, facts, *, named_only):
         body = rt.store._read_blob_body(digest)
         with paused_cyclic_gc():
             text = rt.store._inflate(digest, body)
-            accepted = _accepted(rt, text, select_model)
-            return tuple(record.match_id for record in accepted), packed_digest(body), named_editions(text)
+            match_ids = match_ids_by_parts(rt, text, select_model)
+            if match_ids is None:  # no slot with matches, or it is not valid
+                match_ids = tuple(record.match_id for record in _accepted(rt, text, select_model))
+            return match_ids, packed_digest(body), named_editions(text)
 
     readers = rt.store.load_readers if select_model is _event_model else None
     wanted = frozenset(remaining)

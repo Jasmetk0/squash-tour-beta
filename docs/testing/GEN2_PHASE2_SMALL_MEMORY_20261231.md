@@ -1,0 +1,61 @@
+# A long career on a computer with 8 GiB (31 December 2026, CP-045)
+
+Issue #2480. Branch `claude/project-thread-326ldy`, commits after `d3a7d9d82`. Profile `fast`, Linux, 4 cores.
+
+## What was slow
+
+All earlier times of the first open are from a machine with 16 GiB. The number of read-only children that check past
+Finals beside the loading process depends on the free memory. Each reserved 1,280 MiB, the loading process 2,048 MiB.
+Where 5 GiB are left for the program, as on a computer with 8 GiB and Windows, only one child started instead of three.
+A career after ten seasons then opened in 229 s.
+
+## Change
+
+A child only answers which matches a valid slot contains, but it built the models of all matches of the slot at once.
+`slot_parts.py` validates one match after the other:
+
+1. The text is cut into the matches and the rest. Each match is validated by its own strict model, two levels deep as
+   inside its slot, because the parser limits the nesting. Only its five identity fields are kept.
+2. The rest, with an empty list of matches, is validated by the strict slot model.
+3. The checks of the slot over its matches (order, no duplicate, scheduled, owner, frozen snapshot) run in the slot's own
+   `canonical_evidence` on the five fields.
+
+If all pieces are complete JSON values and the rest is a complete document, the whole text is exactly this document with
+these matches, wherever it was cut. A rest that could repeat the member `accepted` is not decided this way. Everything
+not decided, also every invalid slot, is validated as a whole as before, so failures are reported by the same code.
+
+| Largest slots of ten seasons, one child | Whole slot | In parts |
+|---|---:|---:|
+| 80 matches: peak memory, time | 742 MiB, 1.66 s | 251 MiB, 1.43 s |
+| 60 matches: peak memory, time | 752 MiB, 1.39 s | 271 MiB, 1.02 s |
+
+A child held at most 381 MiB in the open of ten seasons, 429 MiB in a separate run over 70 of the largest slots. The three
+kinds of children that use this now reserve 640 MiB: those of a load, of Finals admission and the one working ahead of it.
+
+## Result with 5 GiB for the program
+
+| | Before | After |
+|---|---:|---:|
+| First open after ten seasons (one run before, two after) | 229 s | 138 and 141 s |
+| Finals admission in season 2, one run each | 42.7 s | 6.4 s |
+| Season 2 from W19 to W56 with the Finals, one run each | 385 s | 338 s |
+@@RESTORE@@
+| All processes together during that open | 2.3 GiB | 2.3 GiB |
+
+The opened state and the digests of the played career are the same. Admission gains because the child that works ahead of
+it never started before: it needed 4.5 GiB of free memory beside the career, now 2.8 GiB. One core was busy with tests
+during these runs. On a machine with enough memory three children started before as well, only their memory shrinks.
+
+## How 8 GiB were simulated
+
+A control group limits the program and its file cache to 5 GiB, and the free memory the program sees is this limit minus
+the resident memory of its processes. There is no swap. It is not a real computer with 8 GiB, and not Windows.
+
+## Review and tests
+
+An independent review by a separate agent tried to have an invalid slot accepted, with 45 crafted texts and 916 random
+changes of real slots. It found one way: the parser limits the nesting, and a match alone was two levels less deep. A
+deliberately built record with a correct digest could use that. It is closed and tested for both sides of the limit.
+
+`tests/experiment_gen2/test_slot_parts.py` compares both ways for every slot of a small real career and for more than a
+hundred single changes, the checks over all matches, broken cuts, repeated members and the nesting.

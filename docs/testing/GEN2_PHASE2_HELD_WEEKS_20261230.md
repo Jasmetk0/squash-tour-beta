@@ -59,19 +59,24 @@ the same code, so no difference in slot time is claimed.
 ## A long session with 5 GiB (31 December 2026, CP-051)
 
 `tools/gen2_phase2/session_switch.py` with a limit of 5 GiB for the program, `fast`, one run each on the
-code of CP-050: opened at S2 W18, 22 weeks played, Fork, four changes of the Branch, Restore, then played
-on to the end of the season with Finals. The fingerprints after all 360 actions are equal.
+final composed tree and an otherwise idle machine: opened at S2 W18, 22 weeks played, Fork, four changes
+of the Branch, Restore, then played on to the end of the season with Finals. The fingerprints after all 360
+actions are equal, and every career that was left was freed.
 
 | Seconds | Without | With held weeks |
 |---|---:|---:|
-| First open | 53.6 | 17.0 |
-| Create the first Fork | 53.9 | 17.9 |
-| Open the Fork, back, again, back again | 8.8, 13.2, 8.3, 8.9 | 6.6, 11.8, 6.3, 6.8 |
-| Restore | 16.3 | 13.6 |
-| 216 actions before, 144 after | 282, 211 | 264, 193 |
-| Finals admission | 6.7 | 6.8 |
-| Peak of the main process | 4.4 GiB | 2.2 GiB |
+| First open | 47.5 | 15.5 |
+| Create the first Fork | 42.3 | 13.1 |
+| Open the Fork, back, again, back again | 7.0, 10.7, 6.6, 6.7 | 5.7, 9.6, 5.6, 6.0 |
+| Restore | 13.2 | 10.9 |
+| 216 actions before, 144 after | 208, 168 | 209, 165 |
+| Finals admission | 6.3 | 6.0 |
+| Peak of the main process | 4.3 GiB | 2.3 GiB |
 | Peak of all processes | 4.7 GiB | 2.9 GiB |
+
+A Branch from the middle of the tenth season, 69 events in the stored window, 56 of them held, opened in the
+order with, without, without, with: 121.9, 163.1, 151.7, 123.4 s, peak of the main process 1.6 instead of
+2.9 GiB, equal fingerprints and equal Save parts. The rest of that time is the check of all past seasons.
 
 An independent review of the combination compared all stored tables and several hundred pages with and
 without the switch, all equal. It found one fault: an import, whose strict load is what refuses a crafted
@@ -95,4 +100,4 @@ Switching this on is therefore Radim's decision.
   read a closed Edition across both parts. Without that fix its page of such an
   Edition fails with an error, now also for existing careers. The patch with a test is
   part of the option above, not of this branch.
-* Windows and a career of ten seasons were not run.
+* Windows and a real computer with 8 GiB were not run.

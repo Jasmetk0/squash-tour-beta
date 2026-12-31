@@ -463,9 +463,10 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
                 view = _consistent_inspection(runtime, app.state.edition_history, inspection)
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
+        response = _inspection_response(view)
         if next_preview.enabled():
-            ahead.after(runtime, view)
-        return _inspection_response(view)
+            ahead.after(runtime, view)  # counts its delay from here, the page goes first
+        return response
 
     if on_demand:
         @app.get(prefix + "/closed-history")

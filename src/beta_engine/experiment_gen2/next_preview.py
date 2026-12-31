@@ -42,6 +42,14 @@ def expected(view):
     return None
 
 
+def _free(runtime):
+    """Nothing else needs the memory or the step lock, for example an import."""
+    from beta_engine.experiment_gen2.runtime_l5 import _idle_step
+
+    with _idle_step() as idle:
+        return idle and getattr(runtime, "kept_reader", None) is None
+
+
 def _position(command):
     return (command["expected_saved_head"], command["expected_checkpoint_fingerprint"],
             command["expected_tour_fingerprint"])
@@ -83,7 +91,7 @@ class NextPreview:
         from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
 
         self.timer, runtime = None, runtime()
-        if runtime is None or runtime is not self.current():
+        if runtime is None or runtime is not self.current() or not _free(runtime):
             return
         try:
             runtime.preview_payload(CalendarTourCommand.model_validate(command))

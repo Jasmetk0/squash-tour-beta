@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -107,6 +108,33 @@ def test_a_career_that_was_left_is_not_touched(monkeypatch):
     assert _guesses(monkeypatch, _ordinary, current=False) == []
 
 
+@pytest.mark.parametrize("busy", ("reader", "step"))
+def test_no_guess_beside_other_heavy_work(monkeypatch, busy):
+    from beta_engine.experiment_gen2 import runtime_l5
+
+    def play(ahead, runtime):
+        if busy == "reader":
+            runtime.kept_reader = object()
+        else:
+            monkeypatch.setattr(runtime_l5, "_idle_step", lambda: nullcontext(False))
+        _ordinary(ahead, runtime)
+
+    assert _guesses(monkeypatch, play) == []
+
+
+def test_a_retained_preview_never_hides_a_failed_check_of_the_past():
+    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+
+    def failed():
+        raise ValueError("A past season did not pass")
+
+    runtime = SimpleNamespace(_preview_cache=("key", ({"impact": {}},)), _preview_cache_key=lambda command: "key")
+    assert L2Runtime.retained_preview(runtime, _command()) == {"impact": {}}
+    runtime.settle_head_check = failed
+    with pytest.raises(ValueError, match="past season"):
+        L2Runtime.retained_preview(runtime, _command())
+
+
 def test_a_failed_guess_is_silent(monkeypatch):
     assert len(_guesses(monkeypatch, _ordinary, failure=ValueError("stale"))) == 1
 
@@ -191,8 +219,10 @@ def main(database):
                     assert time.monotonic() < deadline
                     time.sleep(0.01)
         runtime = app.state.gen2
+        assert not next_preview.enabled() or runtime._preview_cache is None or runtime._preview_cache[0][1] == runtime.head_id
         print(json.dumps({"steps": steps, "answers": answers, "calculated": [name for name, _ in calculated],
                           "root": [runtime.head_root, runtime.cp_fp, runtime.tour_fingerprint]}))
+    assert runtime._preview_cache is None  # a closed career keeps no Preview
 
 
 if __name__ == "__main__":

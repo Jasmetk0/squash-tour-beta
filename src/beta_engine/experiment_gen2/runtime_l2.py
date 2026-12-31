@@ -950,6 +950,9 @@ class L2Runtime:
 
     def retained_preview(self, command):
         """The Preview kept for the Execute of exactly this command and position, or None."""
+        settle = getattr(self, "settle_head_check", None)
+        if settle is not None:  # an ordinary Preview reports a failed check of the past too
+            settle()
         cached = getattr(self, "_preview_cache", None)
         if cached is None or cached[0] != self._preview_cache_key(command):
             return None

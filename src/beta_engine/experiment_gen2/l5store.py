@@ -994,8 +994,10 @@ class ClosedSeq:
     def contains(self, store, key, *, likely=()):
         """Exact, authenticated membership of ``key`` among the closed keys.
 
-        ``likely`` segments of a page are read first. That changes only the order:
-        no other segment counts, and an absent key still needs the whole page.
+        ``likely`` segments of a page are read first. No other segment counts, and an
+        absent key still needs the whole page. The search ends at the segment that holds
+        the key, so damage in the page's other segments may stay unseen here. The answer
+        itself always comes from an authenticated segment of this page.
         """
         if key in self.tail_keys:
             return True

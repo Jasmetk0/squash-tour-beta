@@ -203,12 +203,14 @@ def inspection_inputs(*, match_guard_budget=None, closed_groups=False, terminal_
     """``match_guard(match)`` may give a digest of its complete current content, or None.
 
     ``draws`` is how many distinct Draw plans and feeder sources the scope itself may keep.
+    ``checked_plans`` is a tuple with the ``CheckedPlans`` or None. Without it a nested scope
+    uses those of the scope around it.
     """
     outer, cache = _current(), {"active": True}
     if checked_plans is None and outer is not None:
-        checked_plans = outer.get("checked_plans")
-    if checked_plans is not None:
-        cache["checked_plans"] = checked_plans
+        checked_plans = (outer.get("checked_plans"),)
+    if checked_plans:
+        cache["checked_plans"] = checked_plans[0]
     if draws is not None:
         cache.update(plan_limit=draws, feeder_limit=draws)
     if draw_plans is not None:
@@ -281,7 +283,7 @@ def saved_load_inputs(*, draws=128, checked_plans=None):
 
     Keeps up to ``draws`` distinct Draw plans and feeder sources, no Match guards.
     """
-    with inspection_inputs(match_guard_budget=0, draws=draws, checked_plans=checked_plans):
+    with inspection_inputs(match_guard_budget=0, draws=draws, checked_plans=(checked_plans,)):
         yield
 
 

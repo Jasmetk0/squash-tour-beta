@@ -139,6 +139,19 @@ def test_a_known_content_is_checked_without_its_plan_also_in_a_later_load():
     assert source.builds == 301
 
 
+def test_a_load_without_the_memo_never_takes_it_from_a_load_around_it():
+    checked, source = inputs.CheckedPlans(), Source()
+    binding, draw = Binding(event={"q": [1.0]}), Draw(players=["1"])
+    with inputs.saved_load_inputs(checked_plans=checked):
+        inputs.check_plan(binding, draw, source.build)
+        with inputs.saved_load_inputs():  # as a Replay started inside an ordinary load
+            inputs.check_plan(binding, draw, source.build)
+        assert source.builds == 2 and (checked.hits, checked.misses) == (0, 1)
+        with inputs.inspection_inputs():  # a part of the same load
+            inputs.check_plan(binding, draw, source.build)
+    assert source.builds == 2 and checked.hits == 1
+
+
 @pytest.mark.parametrize("change", (
     lambda binding, draw: binding.event["q"].append(1.0),
     lambda binding, draw: binding.event["q"].__setitem__(0, float("nan")),

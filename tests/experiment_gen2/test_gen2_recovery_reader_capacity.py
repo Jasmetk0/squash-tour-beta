@@ -25,7 +25,8 @@ CASES = {
 
 @pytest.mark.parametrize("cpus,free_mib,others,limit,expected", [
     (4, 16384, 0, None, 3), (4, 8192, 0, None, 3), (2, 8192, 0, None, 1), (1, 8192, 0, None, 0),
-    (4, 4607, 0, None, 0), (4, 4608, 0, None, 1), (4, None, 0, None, 0), (4, 8192, 1, None, 0),
+    (4, 3327, 0, None, 0), (4, 3328, 0, None, 1), (4, 4607, 0, None, 2), (4, 4608, 0, None, 3), (4, None, 0, None, 0),
+    (4, 8192, 1, None, 0),
     (4, 8192, 0, "1", 0), (4, 8192, 0, "2", 1), (4, 8192, 0, "unknown", 0),
 ])
 def test_readers_start_only_with_room_beside_the_loading_process(monkeypatch, cpus, free_mib, others, limit, expected):

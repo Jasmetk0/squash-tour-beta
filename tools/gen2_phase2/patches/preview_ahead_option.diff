@@ -1,0 +1,375 @@
+diff --git a/src/beta_engine/api/gen2_admin.py b/src/beta_engine/api/gen2_admin.py
+index be1378054..0f1307e84 100644
+--- a/src/beta_engine/api/gen2_admin.py
++++ b/src/beta_engine/api/gen2_admin.py
+@@ -438,6 +438,10 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+         except (KeyError, ValueError, TypeError) as exc:
+             raise conflict(exc) from exc
+ 
++    from beta_engine.experiment_gen2 import next_preview
++
++    ahead = next_preview.NextPreview(lambda: getattr(app.state, "gen2", None))
++
+     def inspection_lock():
+         # A legacy reader and v2/verified share the same bounded worker budget.
+         return app.state.active_read.lock if experimental else nullcontext()
+@@ -452,12 +456,15 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+ 
+     @app.get(prefix)
+     async def inspect():
++        ahead.cancel()
+         try:
+             runtime = app.state.gen2
+             async with inspection_lock():
+                 view = _consistent_inspection(runtime, app.state.edition_history, inspection)
+         except (KeyError, ValueError, TypeError) as exc:
+             raise conflict(exc) from exc
++        if next_preview.enabled():
++            ahead.after(runtime, view)
+         return _inspection_response(view)
+ 
+     if on_demand:
+@@ -485,7 +492,10 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+             check_position(request)
+             if ranking_web:
+                 require_ranking_action(payload)
+-            reviewed = runtime.preview_payload(payload)
++            ahead.heard(payload)
++            reviewed = (runtime.retained_preview(payload) if next_preview.enabled() else None)
++            if reviewed is None:
++                reviewed = runtime.preview_payload(payload)
+             if reviewed.get("run_id") != run_id or reviewed.get("branch_id") not in (branch_id, runtime.branch_id):
+                 raise ValueError("Preview does not belong to the selected Run/Branch")
+             if reviewed["branch_id"] != branch_id:
+diff --git a/src/beta_engine/experiment_gen2/next_preview.py b/src/beta_engine/experiment_gen2/next_preview.py
+new file mode 100644
+index 000000000..ce3e844c7
+--- /dev/null
++++ b/src/beta_engine/experiment_gen2/next_preview.py
+@@ -0,0 +1,91 @@
++"""Opt-in: prepare the next Preview while the user still reads the page.
++
++After an overview the next action is nearly always the one the page offers. This
++asks the runtime for exactly the Preview a click would ask for, as if the user
++had opened and closed it, so it can change nothing that a Preview cannot.
++
++* It runs on the thread that serves the requests, shortly after the overview has
++  been sent. A request that comes first cancels it, one that comes later waits
++  for work it needs anyway, or once for a wrong guess.
++* An equal request at the same position gets the retained Preview, under the key
++  that already lets an Execute use it. Any other request is calculated as ever.
++* The client chooses a new command ID for each round. That Preview is calculated
++  again, but from the round that is already prepared, and the match helpers have
++  been playing it meanwhile (``match_workers``).
++* A failure stays silent. The click repeats it and tells the reason.
++
++``SQUASH_GEN2_PREVIEW_AHEAD=1`` enables it (experimental, off).
++"""
++
++import asyncio
++import os
++import weakref
++
++FLAG = "SQUASH_GEN2_PREVIEW_AHEAD"
++DELAY = 0.05  # s, what the page asks for right after its overview comes first
++COMMAND_ID = "preview-ahead"  # of a round, never confirmed
++
++
++def enabled():
++    return os.environ.get(FLAG) == "1"
++
++
++def expected(view):
++    """The action that this overview offers next, or None if that is not clear."""
++    if entry := view.get("pending_auto_entry"):
++        if not isinstance(entry.get("data"), dict):
++            return None
++        return {"action": "resolve-live-entry", "command_id": entry["command_id"], "data": entry["data"]}
++    slot = view.get("next_slot")
++    if slot and any(not match["completed"] for match in slot["matches"]):
++        return {"action": "next-slot", "command_id": COMMAND_ID}
++    return None
++
++
++def _position(command):
++    return (command["expected_saved_head"], command["expected_checkpoint_fingerprint"],
++            command["expected_tour_fingerprint"])
++
++
++class NextPreview:
++    """The guess of one open Admin."""
++
++    def __init__(self, current):
++        self.current = current  # () -> the open runtime or None
++        self.form = None  # what the client sends beside the action, known from its last Preview
++        self.reviewed = None  # the position of that Preview, which the user may still confirm
++        self.timer = None
++
++    def cancel(self):
++        timer, self.timer = self.timer, None
++        if timer is not None:
++            timer.cancel()
++
++    def heard(self, command):
++        """The client asks for a Preview itself."""
++        self.cancel()
++        value = command.model_dump()
++        self.form = {key: value[key] for key in ("seed", "operator_label", "audit_reason")}
++        self.reviewed = _position(value)
++
++    def after(self, runtime, view):
++        """An overview is on its way to the client."""
++        self.cancel()
++        if self.form is None or (action := expected(view)) is None:
++            return
++        command = {**self.form, **action, "expected_saved_head": view["saved_head_revision_id"],
++                   "expected_checkpoint_fingerprint": view["checkpoint_fingerprint"],
++                   "expected_tour_fingerprint": view["tour_fingerprint"]}
++        if _position(command) != self.reviewed:  # else it would replace a Preview that is being read
++            self.timer = asyncio.get_running_loop().call_later(DELAY, self._prepare, weakref.ref(runtime), command)
++
++    def _prepare(self, runtime, command):
++        from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
++
++        self.timer, runtime = None, runtime()
++        if runtime is None or runtime is not self.current():
++            return
++        try:
++            runtime.preview_payload(CalendarTourCommand.model_validate(command))
++        except Exception:
++            pass
+diff --git a/src/beta_engine/experiment_gen2/performance_profile.py b/src/beta_engine/experiment_gen2/performance_profile.py
+index 2332f4974..f0ad9d973 100644
+--- a/src/beta_engine/experiment_gen2/performance_profile.py
++++ b/src/beta_engine/experiment_gen2/performance_profile.py
+@@ -80,6 +80,7 @@ SWITCHES = {PREFIX + name: switch for name, switch in {
+     "COLUMN_BODIES": Switch(("0", "1")),  # another stored format, being prepared
+     "FINALS_DIRECT_EVENTS": Switch(_CHECKED),
+     "SEALED_MATCHES": Switch(_CHECKED),
++    "PREVIEW_AHEAD": Switch(("0", "1")),  # measured in issue 2480, not decided yet, see next_preview.py
+     "VERIFIED_HEADS_KEY": _SETTING,
+     "HELD_WEEKS": Switch(("0", "1")),  # measured in issue 2480, not decided yet, see held_weeks.py
+     "CLOSING": Switch(("v1", "v2")),  # read only when a career is created, see closing_rule.py
+diff --git a/src/beta_engine/experiment_gen2/runtime_l2.py b/src/beta_engine/experiment_gen2/runtime_l2.py
+index d2b4d7897..61177c5bc 100644
+--- a/src/beta_engine/experiment_gen2/runtime_l2.py
++++ b/src/beta_engine/experiment_gen2/runtime_l2.py
+@@ -948,6 +948,13 @@ class L2Runtime:
+                 return self._preview_slot(command)
+             return self._preview_general(command)
+ 
++    def retained_preview(self, command):
++        """The Preview kept for the Execute of exactly this command and position, or None."""
++        cached = getattr(self, "_preview_cache", None)
++        if cached is None or cached[0] != self._preview_cache_key(command):
++            return None
++        return private_json_copy(cached[1][0])
++
+     def preview_payload(self, command):
+         """Review the public JSON without exposing retained preparation objects."""
+         self._preview_cache = None
+diff --git a/tests/experiment_gen2/test_gen2_next_preview.py b/tests/experiment_gen2/test_gen2_next_preview.py
+new file mode 100644
+index 000000000..02d61edab
+--- /dev/null
++++ b/tests/experiment_gen2/test_gen2_next_preview.py
+@@ -0,0 +1,199 @@
++"""The Preview prepared while the user reads: the same answers and Saves, never in the way of a click."""
++
++import asyncio
++import json
++import os
++import subprocess
++import sys
++from pathlib import Path
++from types import SimpleNamespace
++
++import pytest
++
++from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
++from beta_engine.experiment_gen2 import next_preview
++
++RUN, BRANCH = "run", "branch"
++ENTRY = {"command_id": "entry:1", "stage": "decide", "data": {"stage": "decide", "ordinal": 7}}
++
++
++def _view(position="1", **changes):
++    return {"saved_head_revision_id": "head" + position, "checkpoint_fingerprint": "a" * 64,
++            "tour_fingerprint": "b" * 64, "next_slot": None, **changes}
++
++
++def _command(position="1", **changes):
++    return CalendarTourCommand(**{
++        "action": "next-slot", "command_id": "click", "expected_saved_head": "head" + position,
++        "expected_checkpoint_fingerprint": "a" * 64, "expected_tour_fingerprint": "b" * 64, "seed": 231,
++        "operator_label": "Admin", "audit_reason": "Reviewed", **changes})
++
++
++class Runtime:
++    def __init__(self, failure=None):
++        self.asked, self.failure = [], failure
++
++    def preview_payload(self, command):
++        self.asked.append(command)
++        if self.failure:
++            raise self.failure
++
++
++def _guesses(monkeypatch, play, *, current=True, failure=None):
++    """The Previews asked for by ``play(ahead, runtime)`` and the time after it."""
++    monkeypatch.setattr(next_preview, "DELAY", 0)
++    runtime = Runtime(failure)
++
++    async def main():
++        ahead = next_preview.NextPreview(lambda: runtime if current else None)
++        play(ahead, runtime)
++        await asyncio.sleep(0.02)
++
++    asyncio.run(main())
++    return runtime.asked
++
++
++def test_the_guess_is_exactly_the_request_of_the_client(monkeypatch):
++    def play(ahead, runtime):
++        ahead.heard(_command("0"))
++        ahead.after(runtime, _view(pending_auto_entry=ENTRY))
++
++    assert _guesses(monkeypatch, play) == [
++        _command(action="resolve-live-entry", command_id="entry:1", data=ENTRY["data"])]
++
++
++@pytest.mark.parametrize("matches, action", (
++    ([{"completed": True}, {"completed": False}], "next-slot"), ([{"completed": True}], None), ([], None)))
++def test_only_a_round_with_open_matches_is_expected(matches, action):
++    assert (next_preview.expected(_view(next_slot={"matches": matches})) or {}).get("action") == action
++
++
++def test_an_entry_of_the_older_kind_is_left_to_the_click():
++    assert next_preview.expected(_view(pending_auto_entry={"edition_id": "E", "stage": "draw", "command_id": "x"})) is None
++
++
++def _first_page(ahead, runtime):
++    ahead.after(runtime, _view(pending_auto_entry=ENTRY))
++
++
++def _page_during_a_review(ahead, runtime):
++    ahead.heard(_command("1"))
++    ahead.after(runtime, _view("1", pending_auto_entry=ENTRY))
++
++
++def _click_comes_first(ahead, runtime):
++    ahead.heard(_command("0"))
++    ahead.after(runtime, _view("1", pending_auto_entry=ENTRY))
++    ahead.heard(_command("1"))
++
++
++def _page_without_an_action(ahead, runtime):
++    ahead.heard(_command("0"))
++    ahead.after(runtime, _view("1", pending_auto_entry=ENTRY))
++    ahead.after(runtime, _view("2"))
++
++
++@pytest.mark.parametrize("play", (_first_page, _page_during_a_review, _click_comes_first, _page_without_an_action))
++def test_nothing_is_prepared_in_the_way_of_the_user(monkeypatch, play):
++    assert _guesses(monkeypatch, play) == []
++
++
++def _ordinary(ahead, runtime):
++    ahead.heard(_command("0"))
++    ahead.after(runtime, _view(pending_auto_entry=ENTRY))
++
++
++def test_a_career_that_was_left_is_not_touched(monkeypatch):
++    assert _guesses(monkeypatch, _ordinary, current=False) == []
++
++
++def test_a_failed_guess_is_silent(monkeypatch):
++    assert len(_guesses(monkeypatch, _ordinary, failure=ValueError("stale"))) == 1
++
++
++@pytest.fixture(scope="module")
++def career(tmp_path_factory):
++    from tests.experiment_gen2.test_gen2_hybrid_handoff import _migrate
++
++    return _migrate(tmp_path_factory.mktemp("ahead"))
++
++
++def _child(database, ahead):
++    env = {name: value for name, value in os.environ.items() if not name.startswith(("SQUASH_GEN2_", "G2_"))}
++    result = subprocess.run(
++        [sys.executable, str(Path(__file__).resolve()), str(database)], capture_output=True, text=True, timeout=180,
++        env=env | {next_preview.FLAG: ahead, "SQUASH_GEN2_MATCH_WORKERS": "1", "SQUASH_GEN2_MAX_READERS": "4"})
++    assert result.returncode == 0, (result.stderr, result.stdout)
++    return json.loads(result.stdout.splitlines()[-1])
++
++
++def test_the_admin_answers_and_saves_the_same(career, tmp_path):
++    from tests.experiment_gen2.test_gen2_hybrid_handoff import _copy
++
++    proofs = {}
++    for ahead in ("0", "1"):
++        _copy(career, target := tmp_path / f"{ahead}.sqlite")
++        proofs[ahead] = _child(target, ahead)
++    counted = {ahead: proof.pop("calculated") for ahead, proof in proofs.items()}
++    assert proofs["0"] == proofs["1"] and proofs["0"]["steps"] == 2
++    # Each step asks twice for its Preview. With the switch the second gets the retained one,
++    # and the pages before the second step have let its round be prepared.
++    assert counted["0"] == ["r0", "r0", "r1", "r1"]
++    first, *guesses, last = counted["1"]
++    assert (first, last) == ("r0", "r1") and set(guesses) == {next_preview.COMMAND_ID}
++
++
++def main(database):
++    import itertools
++    import time
++
++    from fastapi.testclient import TestClient
++
++    from beta_engine.api import gen2_admin
++    from beta_engine.experiment_gen2.internal import configure_internal_runtime
++    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
++
++    configure_internal_runtime()
++    names, calculated = itertools.count(1), []
++    gen2_admin.uuid4 = lambda: SimpleNamespace(hex=f"{next(names):032x}")
++    original = L5Runtime.preview_payload
++
++    def counted(self, command):
++        calculated.append((command.command_id, command.expected_saved_head))
++        return original(self, command)
++
++    L5Runtime.preview_payload = counted
++    app = gen2_admin.create_gen2_admin_app(database, RUN, BRANCH)
++    path, answers, steps = f"/admin/runs/{RUN}/branches/{BRANCH}/calendar-tour", [], 0
++    with TestClient(app) as client:
++        def call(tail="", body=None):
++            answer = client.post(path + tail, json=body) if body else client.get(path)
++            assert answer.status_code < 300, answer.text
++            answers.append(answer.text)
++            return answer.json()
++
++        view = call()
++        while steps < 2 and (next_preview.expected(view) or {}).get("action") == "next-slot":
++            command = _command(command_id=f"r{steps}").model_dump(mode="json") | {
++                "expected_saved_head": view["saved_head_revision_id"],
++                "expected_checkpoint_fingerprint": view["checkpoint_fingerprint"],
++                "expected_tour_fingerprint": view["tour_fingerprint"]}
++            review = call("/preview", command)
++            assert call("/preview", command) == review
++            call("/execute", {"command": command, "explicit_confirmation": True,
++                              "expected_preview_fingerprint": review["preview_fingerprint"]})
++            call("/save", {"expected_draft_version": view["draft_version"] + 1,
++                           "expected_calendar_tour_fingerprint": call()["tour_fingerprint"]})
++            view, steps = call(), steps + 1
++            if next_preview.enabled() and steps < 2:
++                deadline = time.monotonic() + 60
++                while calculated[-1] != (next_preview.COMMAND_ID, view["saved_head_revision_id"]):
++                    assert time.monotonic() < deadline
++                    time.sleep(0.01)
++        runtime = app.state.gen2
++        print(json.dumps({"steps": steps, "answers": answers, "calculated": [name for name, _ in calculated],
++                          "root": [runtime.head_root, runtime.cp_fp, runtime.tour_fingerprint]}))
++
++
++if __name__ == "__main__":
++    main(sys.argv[1])

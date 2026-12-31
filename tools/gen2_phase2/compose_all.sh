@@ -1,15 +1,18 @@
 #!/bin/sh
 # Compose every finished set of #2480 on the integration branch I1, in a new worktree.
 #
-#     sh tools/gen2_phase2/compose_all.sh NEW_FOLDER [held]
+#     sh tools/gen2_phase2/compose_all.sh NEW_FOLDER [held] [ahead]
 #
-# With "held" the switched-off option of CP-051 is added on top (SQUASH_GEN2_HELD_WEEKS).
+# Two options that stay switched off can be added on top:
+#   held   CP-051, SQUASH_GEN2_HELD_WEEKS
+#   ahead  CP-052, SQUASH_GEN2_PREVIEW_AHEAD
 # Needs both branches: git fetch origin coord/phase2-I-integration claude/project-thread-326ldy
 # It ends with an error if a set does not apply or if a tree differs from the tested one.
 # It changes no branch. Remove the result with: git worktree remove --force NEW_FOLDER
 set -eu
-[ $# -eq 1 ] || [ "${2:-}" = held ] || { sed -n '2,10p' "$0"; exit 2; }
-OPTION=${2:-}
+case "${2:-} ${3:-}" in " "|"held "|"ahead "|"held ahead") ;; *) sed -n '2,13p' "$0"; exit 2;; esac
+[ $# -ge 1 ] || { sed -n '2,13p' "$0"; exit 2; }
+OPTIONS=" ${2:-} ${3:-} "
 SETS=$(cd "$(dirname "$0")" && pwd)
 RUNTIME=src/beta_engine/experiment_gen2/runtime_l5.py
 git worktree add --quiet --detach "$1" 836e2281e
@@ -62,8 +65,15 @@ git apply --index --whitespace=error "$SETS/patches/test_s_recovery_child_budget
 git commit --quiet --no-verify -m "Compose: test of stream S with the child budget of CP-045"
 tree "test_s_recovery" cc947333733128a462915f24724d301e78b21e25
 add "CP-050 a long session" ed63b0f66935960570bbb5a50f0a8550b613aa4a 7d69e2f42 489eb44be src tests
-if [ "$OPTION" = held ]; then
-    git apply --index --whitespace=nowarn "$SETS/patches/held_weeks_option.diff"
-    git commit --quiet --no-verify -m "Compose: option CP-051, held weeks (off)"
-    tree "CP-051 option" a1f525b9900e080fb5717af0ec67d6c42e39e658
-fi
+add "CP-052 helpers between Preview and Execute" f93d86958820fbc51dcfc33db729a702ad26a108 d8aada13a edb7b01c2 src tests
+option() { # name, patch
+    git apply --index --whitespace=nowarn -C1 "$SETS/patches/$2"
+    git commit --quiet --no-verify -m "Compose: option $1 (off)"
+}
+case "$OPTIONS" in *" held "*) option "CP-051, held weeks" held_weeks_option.diff;; esac
+case "$OPTIONS" in *" ahead "*) option "CP-052, next Preview" preview_ahead_option.diff;; esac
+case "$OPTIONS" in
+    *held*ahead*) tree "both options" f8a4464dd9bce32a75509e0df59a9c2944c7b885 ;;
+    *held*) tree "option held" 377cd541d139172a359d038df86aeb72d211902f ;;
+    *ahead*) tree "option ahead" 66654050872e4eb043c17a1e7751f6e8d70f9dd8 ;;
+esac

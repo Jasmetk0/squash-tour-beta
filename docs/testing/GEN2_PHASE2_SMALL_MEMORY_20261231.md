@@ -66,3 +66,24 @@ deliberately built record with a correct digest could use that. It is closed and
 
 `tests/experiment_gen2/test_slot_parts.py` compares both ways for every slot of a small real career and for more than a
 hundred single changes, the checks over all matches, broken cuts, repeated members and the nesting.
+
+## CP-046: match helpers beside a full parent
+
+The children that play matches started only with 1.9 GiB of free memory: 1.5 GiB for later growth of the simulating process
+and 192 MiB for each of at least two children. The figures below show that both were too careful for a long session.
+
+- A simulating process in a long session holds 3.05 to 3.26 GiB from season 7 on and hardly grows any more.
+- A child holds about 65 MiB, in season 10 57 MiB, shared pages included.
+
+With 5 GiB for the program this leaves about 1.8 GiB, just below the limit, and all matches were played by one process. The
+children now need 512 MiB to stay free and 128 MiB each, that is 768 MiB for two and 1 GiB for four. A slot that finds no
+room is no longer the last one to ask. How matches are distributed is unchanged.
+
+| Four or three tournament weeks, order as measured | Before | After |
+|---|---:|---:|
+| Season 2, W19 to W22, limit 2,400 MiB, old new new old: 2 children before, 4 after | 36.3 and 36.3 s | 32.3 and 33.2 s |
+| Season 10, W20 to W22, 1.86 GiB free at the start, new old old new: 0 children before, 4 after | 38.1 and 36.0 s | 28.7 and 26.7 s |
+
+A freshly opened career in season 10 holds only 1.7 GiB. There the children started before this change too. The digests of
+the season 2 runs are the same. The season 10 runs begin with a Restore whose new revision has its own name, so their
+digests cannot be compared; the results of the children are compared by the tests of this module.

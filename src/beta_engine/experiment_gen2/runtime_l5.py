@@ -300,6 +300,19 @@ class _Receipts:
 
 
 _CHECKED_PLANS = CheckedPlans()
+
+
+def _checked_plans(rt):
+    """The Draws of past Editions this process has checked, or None. A Replay builds every plan."""
+    global _CHECKED_PLANS
+    mode = os.environ.get("SQUASH_GEN2_DRAW_PLAN_REUSE")
+    if mode not in {"1", "verify"} or rt._replay:
+        return None
+    if _CHECKED_PLANS.verify != (mode == "verify"):
+        _CHECKED_PLANS = CheckedPlans(verify=mode == "verify")
+    return _CHECKED_PLANS
+
+
 GLOBAL_SLOT_SCHEMAS = frozenset(f"calendar_global_slot.v{i}" for i in range(1, 5))
 NATIVE_WEEK_SCHEMA = "calendar_native_sporting_week.v1"
 
@@ -637,16 +650,6 @@ class L5Runtime(L2Runtime):
             self._historical_decode_anchor = None
             self._absent_matches = ()
 
-    def _checked_plans(self):
-        """The Draws of past Editions this process has checked, or None."""
-        global _CHECKED_PLANS
-        mode = None if self._replay else os.environ.get("SQUASH_GEN2_DRAW_PLAN_REUSE")
-        if mode not in {"1", "verify"}:
-            return None
-        if _CHECKED_PLANS.verify != (mode == "verify"):
-            _CHECKED_PLANS = CheckedPlans(verify=mode == "verify")
-        return _CHECKED_PLANS
-
     def _decode(self, rid, root, header, *, expected_head, fax_frame_inspection=False):
         from beta_engine.domain.tournaments.inspection_inputs import saved_load_inputs
 
@@ -654,7 +657,7 @@ class L5Runtime(L2Runtime):
         # once per distinct complete content, within this load only.
         # Archived Finals sources are strict event reads too, so the encoder is
         # scoped to the complete cold verification.
-        with (_loading_heap(borrowed=self.borrows_heap), saved_load_inputs(checked_plans=self._checked_plans()),
+        with (_loading_heap(borrowed=self.borrows_heap), saved_load_inputs(checked_plans=_checked_plans(self)),
               active_writer(self._native_writer)):
             self._decode_head(rid, root, header, expected_head=expected_head,
                               fax_frame_inspection=fax_frame_inspection)

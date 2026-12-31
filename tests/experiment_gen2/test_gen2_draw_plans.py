@@ -4,7 +4,7 @@ import pytest
 from pydantic import BaseModel
 
 from beta_engine.domain.tournaments import inspection_inputs as inputs
-from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, _checked_plans
 
 pytestmark = pytest.mark.pr_critical
 
@@ -193,15 +193,15 @@ def test_only_a_load_with_the_switch_knows_checked_contents(monkeypatch):
     rt = object.__new__(L5Runtime)
     rt._replay = False
     monkeypatch.delenv("SQUASH_GEN2_DRAW_PLAN_REUSE", raising=False)
-    assert rt._checked_plans() is None
+    assert _checked_plans(rt) is None
     for value in ("0", "yes"):
         monkeypatch.setenv("SQUASH_GEN2_DRAW_PLAN_REUSE", value)
-        assert rt._checked_plans() is None
+        assert _checked_plans(rt) is None
     monkeypatch.setenv("SQUASH_GEN2_DRAW_PLAN_REUSE", "1")
-    known, other = rt._checked_plans(), object.__new__(L5Runtime)
+    known, other = _checked_plans(rt), object.__new__(L5Runtime)
     other._replay = False
-    assert known is other._checked_plans() is rt._checked_plans() and not known.verify
+    assert known is _checked_plans(other) is _checked_plans(rt) and not known.verify
     rt._replay = True
-    assert rt._checked_plans() is None
+    assert _checked_plans(rt) is None
     monkeypatch.setenv("SQUASH_GEN2_DRAW_PLAN_REUSE", "verify")
-    assert other._checked_plans().verify and other._checked_plans() is not known
+    assert _checked_plans(other).verify and _checked_plans(other) is not known

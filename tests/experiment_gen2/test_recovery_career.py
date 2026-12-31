@@ -52,7 +52,9 @@ def _check_archive_children(rt):
             return archive_workers.validated_row(source, digest)
 
         answers = [readers.answer(digest, validate) for digest in digests]
-        assert answers == [validate(digest) for digest in digests] and None not in answers
+        assert [answer[:2] for answer in answers] == [validate(digest) for digest in digests]
+        for digest, answer in zip(digests, answers, strict=True):  # a child adds the Editions, this process does not
+            assert answer[2:] in ((), (history_lookup.slot_editions(history_lookup.read(rt.sink, digest)),))
         assert wanted in answers[-1][0] and readers.pool is not None
     finally:
         readers.stop()

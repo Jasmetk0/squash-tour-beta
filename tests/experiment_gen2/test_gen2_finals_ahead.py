@@ -463,6 +463,21 @@ def test_room_is_counted_only_without_other_helpers(monkeypatch):
     assert not finals_ahead._room()
 
 
+def test_the_child_starts_beside_a_full_parent_of_a_long_session(monkeypatch):
+    """5 GiB for the program, 2.7 GiB in the simulating process and four match workers: 2.1 GiB are free."""
+    free = [2150]
+    monkeypatch.setattr(inspection_budget, "resident_mib", lambda: 2700)
+    monkeypatch.setattr(inspection_budget, "_available", lambda: free[0] * 1024**2)
+    monkeypatch.setattr(inspection_budget, "_cpu_budget", lambda: 4)
+    monkeypatch.setattr(inspection_budget.multiprocessing, "active_children", lambda: [])
+    monkeypatch.delenv("SQUASH_GEN2_MAX_READERS", raising=False)
+    assert finals_ahead._room()
+    free[0] = finals_ahead.CHILD_MIB + finals_ahead.FREE_MIB
+    assert finals_ahead._room()
+    free[0] -= 1
+    assert not finals_ahead._room()
+
+
 @pytest.mark.parametrize("read", ["lookup", "prefix", "page"])
 def test_the_active_reads_also_ask_the_child_to_give_way(career, monkeypatch, read):
     import asyncio

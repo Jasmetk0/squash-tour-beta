@@ -45,14 +45,17 @@ from beta_engine.experiment_gen2.inspection_budget import (
 
 FLAG = "SQUASH_GEN2_FINALS_AHEAD"
 CHILD_MIB = archive_workers.CHILD_MIB
-PARENT_MIB = 1536  # what the simulating process may still grow meanwhile
+FREE_MIB = 768  # to leave free beside the child. After a season in one session the simulating process holds
+#                 3 GiB and hardly grows any more, but on a computer with 8 GiB little more than 2 GiB are free then
+PARENT_MIB = 1536  # what the simulating process may still grow meanwhile, against the limit of the whole tree
 TREE_MIB = 8192
 
 
 def _room():
     held = None if other_helpers() else held_mib()
     return (held is not None and held + PARENT_MIB + CHILD_MIB <= TREE_MIB
-            and reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB) >= 2)
+            # reader_limit() never answers less than 1, so ask it for two: one of them is part of what stays free
+            and reader_limit(worker_mib=CHILD_MIB, reserve_mib=FREE_MIB - CHILD_MIB) >= 2)
 
 
 def _validate(source, answers):

@@ -36,15 +36,22 @@ kinds of children that use this now reserve 640 MiB: those of a load, of Finals 
 
 | | Before | After |
 |---|---:|---:|
-| First open after ten seasons (one run before, two after) | 229 s | 138 and 141 s |
+| First open after ten seasons, quiet machine | 229 and 233 s | 132 s |
+| Peak of the loading process during that open | 1.5 GiB | 0.9 GiB |
+| All processes together during that open | 2.3 GiB | 1.8 GiB |
+| First Restore after it, one run each | 54.6 s | 49.3 s |
 | Finals admission in season 2, one run each | 42.7 s | 6.4 s |
 | Season 2 from W19 to W56 with the Finals, one run each | 385 s | 338 s |
-@@RESTORE@@
-| All processes together during that open | 2.3 GiB | 2.3 GiB |
+
+The rows from Restore on are from the first form, where only the children worked in parts. Its opens took 138, 141 and,
+from a cold file and beside tests, 198 s. Now the loading process validates its share of the past in the same way.
+
+The same open with 14 GiB, order new, old, old, new: 131.8, 141.6, 133.5 and 127.1 s, peak of the loading process 0.9 instead
+of 1.5 GiB. With enough memory the change saves mainly memory.
 
 The opened state and the digests of the played career are the same. Admission gains because the child that works ahead of
 it never started before: it needed 4.5 GiB of free memory beside the career, now 2.8 GiB. One core was busy with tests
-during these runs. On a machine with enough memory three children started before as well, only their memory shrinks.
+during the played season and the Restore.
 
 ## How 8 GiB were simulated
 

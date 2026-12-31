@@ -20,7 +20,7 @@ Platí jen pro přehrání, bez přepínače. Hrané kariéry se nemění.
 Při každém použití se znovu porovná celý současný obsah každého zápasu. Přehrání k tomu používá `content_guard`:
 modul C++ přečte všechny třídy, pole, hodnoty, pořadí a bity čísel, 0,7 ms na zápas. Hodnota, kterou její pole
 nedeklaruje, takový otisk nedostane a porovná se kanonický text. Bez modulu C++ se vždy porovnává kanonický text
-a body se počítají pokaždé. To je správné, ale pomalejší, asi 12 ms na zápas.
+a body se mezi použitími nepamatují. Tentýž objekt turnaje ale vrátí body, které už spočítal, stejně jako `buuk`. To je správné, ale pomalejší, asi 12 ms na zápas.
 
 Otisk se čte před kanonickým textem i po něm. Zápas, který se mezitím změnil, se odmítne a nezapamatuje. Převzaté body
 se vydají až po dalším porovnání všech zápasů, stejně jako při jejich výpočtu.

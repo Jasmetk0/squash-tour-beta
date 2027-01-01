@@ -146,16 +146,30 @@ def _tree(process):
     return ProcessTree(process)
 
 
+def _python():
+    """``(program, environment)`` that start this Python itself.
+
+    On Windows ``python.exe`` of a venv is a launcher that starts the real one. The observer could then join after
+    that start and see the launcher alone. ``multiprocessing`` starts its helpers in this same way.
+    """
+    base = getattr(sys, "_base_executable", sys.executable)
+    if sys.platform != "win32" or os.path.normcase(base) == os.path.normcase(sys.executable):
+        return sys.executable, {}
+    return base, {"__PYVENV_LAUNCHER__": sys.executable}
+
+
 def _run(args, job, *values, **options):
     """``(seconds, memory)`` of one process of the engine."""
     environment = {name: value for name, value in os.environ.items()
                    if not name.startswith(("SQUASH_GEN2_", "G2_", "PYTHON"))}
-    environment |= {"PYTHONPATH": os.pathsep.join((str(args.tree / "src"), str(args.tree))), "PYTHONHASHSEED": "0",
+    python, launched = _python()
+    environment |= launched | {
+                    "PYTHONPATH": os.pathsep.join((str(args.tree / "src"), str(args.tree))), "PYTHONHASHSEED": "0",
                     "PYTHONUTF8": "1", "SQUASH_GEN2_PROFILE": "fast",
                     "MEASURE_LIMIT_GIB": str(args.limit_gib), **options}
     with open(args.work / "last-run.log", "w", encoding="utf-8") as log:
         started = time.perf_counter()
-        process = subprocess.Popen([sys.executable, "-W", "ignore", str(Path(__file__).resolve()), "--child", job,
+        process = subprocess.Popen([python, "-W", "ignore", str(Path(__file__).resolve()), "--child", job,
                                     *map(str, values)], cwd=args.tree, env=environment, stdout=log,
                                    stderr=subprocess.STDOUT, start_new_session=sys.platform != "win32")
         tree = _tree(process)

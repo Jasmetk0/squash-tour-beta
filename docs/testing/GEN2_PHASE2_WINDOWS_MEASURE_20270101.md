@@ -34,6 +34,10 @@ s 8 GiB. Není to náhrada skutečného stroje s 8 GiB, paměť se tím nezastav
 
 Zveřejnit se smí jen `$W\work\summary.json` (systém, procesor, časy, paměť, otisky). Neobsahuje jména ani složky.
 
+Skript v připnutém commitu má chybu v měření paměti (viz Výsledek). Před spuštěním `option_measure.py` proto vezmi
+jeho opravenou podobu, sestavy se to netýká:
+`git checkout origin/claude/project-thread-326ldy -- tools/gen2_phase2/option_measure.py`.
+
 ## Co rozhoduje
 
 1. Uložený obsah je ve všech bězích stejný (`stored content equal`).
@@ -55,3 +59,31 @@ proto delší než na volném stroji a platí jen jako zkouška skriptu. Uložen
 | otevření Forku | 15,9 / 13,2 s | 13,5 / 8,3 s |
 | Restore | 31,0 / 33,0 s | 26,7 / 26,8 s |
 | špička paměti všech procesů | 2 545 / 2 562 MiB | 1 176 / 1 130 MiB |
+
+## Výsledek na Windows, 1. 1. 2027
+
+Notebook s Windows 10 (19045), i7-9750H, 15,85 GiB paměti, v síti. CPython 3.12.10, modul C++ sestavený přes
+`ziglang` prošel zkouškou projektu. Strom `9be92b816`, `--limit-gib 5`, na začátku volných 6,7 GiB, během měření
+nejméně 4,6 GiB. Jeden počítač, jedna zkušební kariéra (FAX, 17. týden druhé sezony), v obou případech dvě dvojice
+v pořadí vypnuto, zapnuto, zapnuto, vypnuto. **Uložený obsah byl ve všech bězích každého případu stejný.**
+
+| `HELD_WEEKS` | vypnuto | zapnuto | průměr |
+| --- | ---: | ---: | ---: |
+| první otevření | 62,5 / 62,0 s | 21,4 / 21,6 s | −65 % |
+| vytvoření prvního Forku | 14,6 / 14,8 s | 10,8 / 10,8 s | −26 % |
+| otevření Forku | 11,9 / 11,9 s | 8,1 / 8,2 s | −31 % |
+| Restore | 23,8 / 24,1 s | 16,3 / 16,2 s | −32 % |
+| špička paměti všech procesů | neplatné / 2 326 MiB | 951 / 959 MiB | −59 % |
+
+| `PREVIEW_AHEAD`, obojí s `HELD_WEEKS`, 34 kroků | vypnuto | zapnuto | průměr |
+| --- | ---: | ---: | ---: |
+| čekání celkem | 39,4 / 37,1 s | 25,4 / 24,4 s | −35 % |
+| nejdelší čekání | 4,6 / 4,6 s | 2,8 / 2,2 s | −46 % |
+| špička paměti všech procesů | 1 961 / 1 959 MiB | 2 050 / 2 081 MiB | +5 % |
+| vyhrazená paměť | 1 930 / 1 931 MiB | 2 140 / 2 139 MiB | +11 % |
+
+Všechna tři kritéria jsou splněná, třetí jen podle jednoho platného měření bez volby. V prvním běhu se měřič
+připojil až po spuštění skutečného Pythonu a viděl jen spouštěč z venv (4 MiB, jeden proces). Skript teď spouští
+Python přímo, stejně jako `multiprocessing`. Časů a obsahu se chyba netýkala.
+
+Neověřeno: skutečný počítač s 8 GiB, pozdější sezony na Windows, MSVC a ARM.

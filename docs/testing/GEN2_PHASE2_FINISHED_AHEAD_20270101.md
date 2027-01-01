@@ -33,7 +33,18 @@ Nic z toho se neukládá, jde jen o zobrazení a o místo, kde se zápas odehraj
 
 ## Měření
 
-MERENI
+34 akcí ve 3 týdnech, z toho 21 kol, pauza 1 s před náhledem a 2 s před potvrzením, pauzy v časech nejsou. Stejné
+otisky po každé akci ve všech bězích.
+
+| | CP-054 | CP-055 |
+|---|---:|---:|
+| první verze, ABBA, celá hra | 15,22 a 14,84 s | 14,03 a 13,53 s |
+| konečná verze, po jednom běhu, celá hra | 15,19 s | 14,02 s |
+| konečná verze, potvrzení kola, průměr | 0,110 s | 0,092 s |
+| konečná verze, stránka po potvrzení kola, průměr | 0,145 s | 0,106 s |
+
+S pauzou 0,7 s před potvrzením se stránka po velkém uzavření předem nestihne, finále ano. Čísla z CP-054 mají kratší
+pauzu, proto se s touto tabulkou nedají srovnávat.
 ## Nezávislá kontrola
 
 Stejná hra s volbou a bez ní přes HTTP (45 akcí ve 2. sezoně a 15 akcí přes přechod sezony): každé pole každé stránky,
@@ -49,7 +60,12 @@ Neověřila turnaje přes více týdnů, pořadí po úplné shodě ve skupině,
 
 ## Testy
 
-TESTY
+Na složené sestavě s oběma volbami 28 běhů souborů, s `PREVIEW_AHEAD` i bez něj. Jeden test pomocníků selhal, protože
+jeho náhrada neznala novou funkci, kód ji teď volá až při použití a soubor prošel znovu. Jen s `ahead` prošly testy této
+volby. Plná sada testů na tomto stromu neběžela.
+
+Sestava: `sh tools/gen2_phase2/compose_all.sh SLOZKA held ahead`, strom `9be92b816`, jen `ahead` `f6df5514f`. Bez voleb
+se nemění (`8cb9dee03`).
 ## Neověřeno
 
 Windows, 8 GiB, skutečný prohlížeč. Délka pauz hráče je předpoklad.

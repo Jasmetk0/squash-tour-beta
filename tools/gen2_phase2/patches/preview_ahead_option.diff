@@ -1,19 +1,20 @@
 diff --git a/src/beta_engine/api/gen2_admin.py b/src/beta_engine/api/gen2_admin.py
-index be1378054..ea4a07023 100644
+index be1378054..2257968a6 100644
 --- a/src/beta_engine/api/gen2_admin.py
 +++ b/src/beta_engine/api/gen2_admin.py
-@@ -438,6 +438,10 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+@@ -438,6 +438,11 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
          except (KeyError, ValueError, TypeError) as exc:
              raise conflict(exc) from exc
  
 +    from beta_engine.experiment_gen2 import next_preview
 +
-+    ahead = next_preview.NextPreview(lambda: getattr(app.state, "gen2", None))
++    ahead = next_preview.NextPreview(lambda: getattr(app.state, "gen2", None),
++                                     lambda: getattr(app.state, "live_evidence", None))
 +
      def inspection_lock():
          # A legacy reader and v2/verified share the same bounded worker budget.
          return app.state.active_read.lock if experimental else nullcontext()
-@@ -452,13 +456,17 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+@@ -452,13 +457,17 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
  
      @app.get(prefix)
      async def inspect():
@@ -32,7 +33,7 @@ index be1378054..ea4a07023 100644
  
      if on_demand:
          @app.get(prefix + "/closed-history")
-@@ -485,7 +493,12 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+@@ -485,7 +494,12 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
              check_position(request)
              if ranking_web:
                  require_ranking_action(payload)
@@ -46,7 +47,7 @@ index be1378054..ea4a07023 100644
              if reviewed.get("run_id") != run_id or reviewed.get("branch_id") not in (branch_id, runtime.branch_id):
                  raise ValueError("Preview does not belong to the selected Run/Branch")
              if reviewed["branch_id"] != branch_id:
-@@ -500,6 +513,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+@@ -500,6 +514,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
      @app.post(prefix + "/execute", status_code=201)
      async def execute(request: Request, payload: CalendarTourCommit, include_inspection: bool = Query(False)):
          try:
@@ -54,6 +55,86 @@ index be1378054..ea4a07023 100644
              runtime = app.state.gen2
              def commit():
                  check_position(request)
+diff --git a/src/beta_engine/application/calendar_tour_evidence.py b/src/beta_engine/application/calendar_tour_evidence.py
+index 5e61f0e17..5d30917f3 100644
+--- a/src/beta_engine/application/calendar_tour_evidence.py
++++ b/src/beta_engine/application/calendar_tour_evidence.py
+@@ -75,16 +75,40 @@ class LiveEvidence:
+ 
+     ``released`` is told the last authority and projection of each Edition that
+     an overview no longer shows, normally because its week has closed.
++
++    ``prepare`` projects what a step would finish before it is confirmed. The
++    next overview takes it over under the same conditions, or forgets it. That
++    one also compares the complete event with its played fingerprint again.
+     """
+ 
+     def __init__(self, released=None):
+         self._released = released
+         self._known = {}
+         self._seen = {}
++        self._prepared = {}
++
++    def prepare(self, state, checkpoint):
++        """``state`` and ``checkpoint`` are calculated, but nobody has confirmed them yet."""
++        slots = tuple(checkpoint.history_global_slots if hasattr(checkpoint, "history_global_slots")
++                      else checkpoint.events)
++        played = {row.edition.edition_id: row for row in state.editions
++                  if row.tournament_fingerprint and row.edition.edition_id not in self._known}
++        for event in checkpoint.tournaments_for(set(played)) if played else ():
++            authority = played.get(event.tournament_id)
++            if authority is not None:
++                self._prepared[event.tournament_id] = (
++                    authority, event, slots, project_edition(authority, event, slots))
++
++    def forget(self):
++        """Another step is reviewed instead."""
++        self._prepared = {}
+ 
+     def project(self, authority, event, slots):
+         eid, slots = authority.edition.edition_id, tuple(slots)
+         known = self._known.get(eid)
++        if known is None and (prepared := self._prepared.get(eid)) is not None:
++            # The first overview reads every match of a finished Edition, also when it was projected before.
++            known = prepared if event.fingerprint == authority.tournament_fingerprint else None
+         if not (known is not None and len(known[2]) <= len(slots) and all(a is b for a, b in zip(known[2], slots))
+                 and _unconfirmed(known[0]) == _unconfirmed(authority) and known[1] == event):
+             known = authority, event, slots, project_edition(authority, event, slots)
+@@ -97,7 +121,7 @@ class LiveEvidence:
+             for eid in self._known.keys() - self._seen.keys():
+                 authority, _, _, projection = self._known[eid]
+                 self._released(authority, projection)
+-        self._known, self._seen = self._seen, {}
++        self._known, self._seen, self._prepared = self._seen, {}, {}
+ 
+ 
+ def counted_sources(state):
+diff --git a/src/beta_engine/domain/tournaments/calendar_global_slots.py b/src/beta_engine/domain/tournaments/calendar_global_slots.py
+index 57944b39a..d2714f802 100644
+--- a/src/beta_engine/domain/tournaments/calendar_global_slots.py
++++ b/src/beta_engine/domain/tournaments/calendar_global_slots.py
+@@ -1720,6 +1720,12 @@ def _calculate_slot_matches_parallel(slot, playable, workers: int):
+     )
+ 
+ 
++def _already_played(slot, playable):
++    """Nobody waits for the source of a single match, but it may hold the result already."""
++    finished = getattr(slot_match_source.get(), "finished", None)
++    return bool(playable) and finished is not None and finished(slot, playable)
++
++
+ def _sourced_matches(slot, playable, roster):
+     """The matches played by the active source, or None to play them here."""
+     source, scope = slot_match_source.get(), _replay_projections.get()
+@@ -1805,7 +1811,7 @@ def accept_slot(checkpoint, slot, *, match_id=None, _observe_match=None):
+         and len(playable) >= 4
+     ):
+         played = _calculate_slot_matches_parallel(slot, playable, workers)
+-    elif len(playable) < 2:
++    elif len(playable) < 2 and not _already_played(slot, playable):
+         # Keep the ordinary full roster scan for isolated matches.
+         played = tuple(calculate_match(slot, item) for item in playable)
+     else:
 diff --git a/src/beta_engine/experiment_gen2/compact_history.py b/src/beta_engine/experiment_gen2/compact_history.py
 index 3a5e2cf74..9292aea34 100644
 --- a/src/beta_engine/experiment_gen2/compact_history.py
@@ -97,7 +178,7 @@ index bf40e28d7..99466c17a 100644
          for event in events[keep:]:
              separator = b"," if self.closed + len(chain) else b""
 diff --git a/src/beta_engine/experiment_gen2/match_workers.py b/src/beta_engine/experiment_gen2/match_workers.py
-index 95f6b89c7..3ff7f88a4 100644
+index 95f6b89c7..2933c06a5 100644
 --- a/src/beta_engine/experiment_gen2/match_workers.py
 +++ b/src/beta_engine/experiment_gen2/match_workers.py
 @@ -141,6 +141,7 @@ class _Turn:
@@ -118,7 +199,7 @@ index 95f6b89c7..3ff7f88a4 100644
          try:
              self._listen(answers=known is None)
              self._request(turn, AHEAD)
-@@ -239,6 +239,29 @@ class MatchWorkers:
+@@ -239,6 +239,36 @@ class MatchWorkers:
              turn = _Turn(_tasks(items, prepared, stream))
          return ((index, prepared[index], result) for index, result in self._run(turn, **options))
  
@@ -145,10 +226,17 @@ index 95f6b89c7..3ff7f88a4 100644
 +            raise
 +        return turn.missing == set(turn.replies) or (False if self.children else None)
 +
++    def finished(self, slot, items):
++        """Whether ``collect`` has brought every match of exactly this slot."""
++        begun = self._begun
++        return (begun is not None and begun[0] is slot and len(begun[1]) == len(items)
++                and all(known is item for known, item in zip(begun[1], items, strict=True))
++                and begun[3].missing == set(begun[3].replies))
++
      def _take_begun(self, slot, items, stream):
          """``(prepared inputs, turn)`` of the last Preview if it was exactly this slot. It counts once."""
          begun, self._begun = self._begun, None
-@@ -254,20 +277,24 @@ class MatchWorkers:
+@@ -254,20 +284,24 @@ class MatchWorkers:
          """
          # Equal numbers and texts become one object within this slot only.
          codec, finished = graph_codec(MatchResult, history), []
@@ -178,7 +266,7 @@ index 95f6b89c7..3ff7f88a4 100644
                      # No child is ready yet, or none is left.
                      index = turn.waiting.popleft() if turn.waiting else min(turn.missing)
                      result = _play(*turn.tasks[index])
-@@ -281,11 +308,23 @@ class MatchWorkers:
+@@ -281,11 +315,23 @@ class MatchWorkers:
          if isinstance(history, CompactHistory):
              history.finished(finished)
  
@@ -203,7 +291,23 @@ index 95f6b89c7..3ff7f88a4 100644
                  self._take(child, None)
  
      def _request(self, turn, depths=QUEUE):
-@@ -435,6 +474,21 @@ def begin(rt, slot):
+@@ -420,12 +466,14 @@ def begin(rt, slot):
+     whether the slot is executed. An unused result is dropped.
+     """
+     from beta_engine.domain.tournaments.calendar_global_slots import _prepare_match_inputs
++    from beta_engine.experiment_gen2 import next_preview
+ 
+     workers = _WORKERS
+     if _mode() is None or rt._replay or workers is None or workers.settings != _settings():
+         return
+     _own(rt.store)
+-    if len(slot.remaining) < 2 or any(
++    # A single match is only taken over when it has ended, so somebody must collect it meanwhile.
++    if len(slot.remaining) < (1 if next_preview.enabled() else 2) or any(
+             profile.numeric_calibration_required for item in slot.remaining for profile in item.health.player_profiles):
+         return
+     try:
+@@ -435,6 +483,21 @@ def begin(rt, slot):
              "Gen II matches not started ahead: %s", type(failure).__name__)
  
  
@@ -225,12 +329,29 @@ index 95f6b89c7..3ff7f88a4 100644
  def release(store):
      """Leave no child behind when the store that used them closes."""
      global _WORKERS, _OWNER
+@@ -466,9 +529,13 @@ def active_match_workers(rt):
+         return
+     _own(rt.store)  # another career may close meanwhile
+     fingerprints = {}
+-    token = slot_match_source.set(lambda slot, items, prepare: workers.play(
+-        slot, items, prepare, stream=world_stream(rt.world), verify=mode == "verify",
+-        history=rt._field_sets, fingerprints=fingerprints))
++
++    def source(slot, items, prepare):
++        return workers.play(slot, items, prepare, stream=world_stream(rt.world), verify=mode == "verify",
++                            history=rt._field_sets, fingerprints=fingerprints)
++
++    source.finished = lambda slot, items: workers.finished(slot, items)
++    token = slot_match_source.set(source)
+     known = played_fingerprints.set(fingerprints)
+     try:
+         yield True
 diff --git a/src/beta_engine/experiment_gen2/next_preview.py b/src/beta_engine/experiment_gen2/next_preview.py
 new file mode 100644
-index 000000000..e962e0d47
+index 000000000..4f9c010d1
 --- /dev/null
 +++ b/src/beta_engine/experiment_gen2/next_preview.py
-@@ -0,0 +1,270 @@
+@@ -0,0 +1,290 @@
 +"""Opt-in: prepare the next Preview while the user still reads the page.
 +
 +After an overview the next action is nearly always the one the page offers. This
@@ -251,6 +372,8 @@ index 000000000..e962e0d47
 +* While a round is reviewed, its Execute is calculated up to the point where it
 +  would write (``Applied``). The Execute of exactly this Preview continues there,
 +  with its own checks of the command, of the position and of the complete slot.
++* Then the results of the Editions that this round finishes are collected for the
++  overview after it (``LiveEvidence.prepare``).
 +* A failure stays silent. The click repeats it and tells the reason.
 +
 +``SQUASH_GEN2_PREVIEW_AHEAD=1`` enables it (experimental, off).
@@ -437,8 +560,9 @@ index 000000000..e962e0d47
 +class NextPreview:
 +    """The guess of one open Admin."""
 +
-+    def __init__(self, current):
++    def __init__(self, current, evidence=lambda: None):
 +        self.current = current  # () -> the open runtime or None
++        self.evidence = evidence  # () -> the ``LiveEvidence`` of its overviews or None
 +        self.form = None  # what the client sends beside the action, known from its last Preview
 +        self.reviewed = None  # the position of that Preview, which the user may still confirm
 +        self.timer = None
@@ -451,6 +575,8 @@ index 000000000..e962e0d47
 +    def heard(self, command):
 +        """The client asks for a Preview itself."""
 +        self.cancel()
++        if (evidence := self.evidence()) is not None:
++            evidence.forget()
 +        value = command.model_dump()
 +        self.form = {key: value[key] for key in ("seed", "operator_label", "audit_reason")}
 +        self.reviewed = _position(value)
@@ -499,6 +625,21 @@ index 000000000..e962e0d47
 +                        PAUSE, self._collect, runtime, command, rounds - 1)
 +            elif command is not None:
 +                known.apply_ahead(command)
++                # Its own turn, a click that waits already goes first.
++                self.timer = asyncio.get_running_loop().call_later(PAUSE, self._project, runtime)
++        except Exception:
++            pass
++
++    def _project(self, runtime):
++        """What the overview after the calculated slot shows of the Editions that it finishes."""
++        self.timer, known, evidence = None, runtime(), self.evidence()
++        if (known is None or known is not self.current() or evidence is None or not _free(known)
++                or known._applied is None):
++            return
++        planned, _result, successor = known._applied.values
++        try:
++            with known.inspection_scope():
++                evidence.prepare(planned, successor)
 +        except Exception:
 +            pass
 diff --git a/src/beta_engine/experiment_gen2/performance_profile.py b/src/beta_engine/experiment_gen2/performance_profile.py
@@ -745,17 +886,82 @@ index 7026ecabe..f78d806e7 100644
          # They refer back to this runtime. Without them it goes when its owner drops
          # it, and the collection before the next load does not walk its history.
          self.cp_hash = self.receipt_ids = None
+diff --git a/tests/api/test_gen2_closed_seasons.py b/tests/api/test_gen2_closed_seasons.py
+index bfba65506..9087e28a9 100644
+--- a/tests/api/test_gen2_closed_seasons.py
++++ b/tests/api/test_gen2_closed_seasons.py
+@@ -562,6 +562,59 @@ def test_live_evidence_is_projected_again_for_any_change_but_the_confirmation(mo
+     overview((other, event, slots))
+     assert released == [(confirmed, first[0])]
+ 
++    # What was prepared before the confirmation counts once, for the same content and the next overview only.
++    from types import SimpleNamespace
++
++    def ahead(authority=cup, played=event):
++        checkpoint = SimpleNamespace(events=slots, tournaments_for=lambda ids: [
++            named(played, eid) for eid in sorted(ids)])
++        live.prepare(SimpleNamespace(editions=[authority, other]), checkpoint)
++        prepared = list(projected)
++        projected.clear()
++        return prepared
++
++    fingerprints = {"cup": "a", "other": "b"}  # of the complete current events
++
++    class Named(Event, frozen=True):
++        tournament_id: str
++
++        @property
++        def fingerprint(self):
++            return fingerprints[self.tournament_id]
++
++    def named(played, eid):
++        return Named(matches=played.matches, tournament_id=eid)
++
++    def page(*shown):
++        rows = [live.project(*row) for row in shown]
++        live.finish()
++        calculated, projected[:] = list(projected), []
++        return rows, calculated
++
++    live, cup_event, other_event = tour_evidence.LiveEvidence(released.append), named(event, "cup"), named(event, "other")
++    projected.clear()
++    page((other, other_event, slots))
++    assert ahead() == ["cup"]  # the other one has been shown already
++    assert page((confirmed, cup_event, (*slots, object())), (other, other_event, slots)) == (first, [])
++    assert page((confirmed, cup_event, slots), (other, other_event, slots))[1] == []  # and is now known
++    for changed in ((cup.model_copy(update={"tournament_fingerprint": "c"}), cup_event, slots),
++                    (cup, named(Event(matches=("m1", "m3")), "cup"), slots), (cup, cup_event, [object(), slots[1]])):
++        live = tour_evidence.LiveEvidence(lambda *closed: released.append(closed))
++        released.clear()
++        assert ahead() == ["cup", "other"] and page(changed)[1] == ["cup"]
++        assert page(changed, (other, other_event, slots))[1] == ["other"]  # forgotten, as nobody confirmed it
++        assert not released
++
++    # The first overview still notices a match that changed in memory, and another review forgets it all.
++    live = tour_evidence.LiveEvidence()
++    ahead()
++    fingerprints["cup"] = "changed"
++    assert page((cup, cup_event, slots), (other, other_event, slots))[1] == ["cup"]
++    fingerprints["cup"], live = "a", tour_evidence.LiveEvidence()
++    ahead()
++    live.forget()
++    assert page((cup, cup_event, slots), (other, other_event, slots))[1] == ["cup", "other"]
++
+ 
+ @pytest.mark.pr_critical
+ def test_segment_keys_select_and_never_replace_the_complete_check(monkeypatch):
 diff --git a/tests/experiment_gen2/test_gen2_applied_ahead.py b/tests/experiment_gen2/test_gen2_applied_ahead.py
 new file mode 100644
-index 000000000..94c9818bc
+index 000000000..42a8caece
 --- /dev/null
 +++ b/tests/experiment_gen2/test_gen2_applied_ahead.py
-@@ -0,0 +1,339 @@
+@@ -0,0 +1,477 @@
 +"""The slot calculated while its Preview is read: only for that very Preview, and only unchanged."""
 +
 +import asyncio
 +import gc
 +import sqlite3
++import time
 +import weakref
 +from contextlib import closing, contextmanager
 +
@@ -1088,13 +1294,174 @@ index 000000000..94c9818bc
 +    assert runtime.applied == []
 +
 +
++def _turns(monkeypatch, runtime, evidence, during, unexpected):
++    monkeypatch.setattr(next_preview, "PAUSE", 0.01)
++    monkeypatch.setattr(match_workers, "collect", lambda rt: True)
++
++    async def main():
++        asyncio.get_running_loop().set_exception_handler(lambda loop, context: unexpected.append(context))
++        ahead = next_preview.NextPreview(lambda: runtime, lambda: evidence)
++        ahead.collect(runtime, "reviewed")
++        while not runtime.applied:
++            await asyncio.sleep(0)
++        during(ahead)
++        await asyncio.sleep(0.05)
++
++    asyncio.run(main())
++
++
++def _left(ahead):
++    ahead.current = lambda: None
++
++
++@pytest.mark.parametrize("applied, during, prepared", (
++    (True, lambda ahead: None, 1), (None, lambda ahead: None, 0), (True, lambda ahead: ahead.cancel(), 0),
++    (True, _left, 0), (True, "busy", 0), (True, "failure", 0)))
++def test_the_finished_editions_are_collected_in_their_own_turn(monkeypatch, applied, during, prepared):
++    from types import SimpleNamespace
++
++    runtime, seen = Runtime(), []
++    runtime._applied = applied and SimpleNamespace(values=("planned", "result", "successor"))
++    scope = SimpleNamespace(open=False)
++
++    @contextmanager
++    def inspection_scope():
++        scope.open = True
++        yield
++        scope.open = False
++
++    def prepare(*values):
++        assert scope.open
++        if during == "failure":
++            raise ValueError("The overview will tell it")
++        seen.append(values)
++
++    runtime.inspection_scope = inspection_scope
++    unexpected = []
++    play = during if callable(during) else lambda ahead: (
++        monkeypatch.setattr(next_preview, "_free", lambda known: False) if during == "busy" else None)
++    _turns(monkeypatch, runtime, SimpleNamespace(prepare=prepare), play, unexpected)
++    assert runtime.applied == ["reviewed"] and seen == [("planned", "successor")] * prepared and not unexpected
++
++
++@pytest.mark.parametrize("changed", (False, True))
++def test_the_overview_after_the_last_round_is_the_same_and_not_calculated_again(career, tmp_path, monkeypatch, changed):
++    from beta_engine.application import calendar_tour_evidence as tour_evidence
++
++    projected, original = [], tour_evidence.project_edition
++    monkeypatch.setattr(tour_evidence, "project_edition",
++                        lambda *values: projected.append(values[0].edition.edition_id) or original(*values))
++
++    def overview(rt, live):
++        slots = rt.cp.events
++        with rt.inspection_scope():
++            played = {row.edition.edition_id: row for row in rt.state.editions if row.tournament_fingerprint}
++            shown = [live.project(played[event.tournament_id], event, slots)
++                     for event in rt.cp.tournaments_for(set(played))]
++        live.finish()
++        return shown
++
++    with _opened(career, tmp_path) as rt:
++        live, number, prepared = tour_evidence.LiveEvidence(), 0, []
++        while not any(edition.tournament_fingerprint for edition in rt.state.editions):
++            overview(rt, live)
++            command = _command(rt, f"round-{number}")
++            review = rt.preview_payload(command)
++            rt.apply_ahead(command)
++            planned, _result, successor = rt._applied.values
++            projected.clear()
++            with rt.inspection_scope():
++                live.prepare(planned, successor)
++            prepared = list(projected)
++            _execute(rt, command, review)
++            number += 1
++        projected.clear()
++        if changed:  # in memory, after it was projected
++            result = rt.cp.events[-1].accepted[0].result
++            object.__setattr__(result, "winner_player_id", "nobody")
++            with pytest.raises(ValueError):
++                overview(rt, live)
++            return
++        shown = overview(rt, live)
++        assert prepared and projected == []
++        assert shown == overview(rt, tour_evidence.LiveEvidence()) and len(projected) == len(prepared) == len(shown)
++
++
++@pytest.mark.parametrize("flag, matches, begun", (("0", 1, False), ("1", 1, True), ("0", 2, True), ("1", 0, False)))
++def test_a_single_match_is_played_ahead_only_where_the_admin_collects_it(monkeypatch, flag, matches, begun):
++    from types import SimpleNamespace
++
++    started = []
++    workers = SimpleNamespace(settings="s", begin=lambda *values, **options: started.append(values[0]))
++    monkeypatch.setenv(next_preview.FLAG, flag)
++    for name, value in (("_WORKERS", workers), ("_mode", lambda: "1"), ("_settings", lambda: "s"),
++                        ("_own", lambda store: None), ("world_stream", lambda world: None)):
++        monkeypatch.setattr(match_workers, name, value)
++    item = SimpleNamespace(health=SimpleNamespace(player_profiles=()))
++    slot = SimpleNamespace(remaining=(item,) * matches)
++    match_workers.begin(SimpleNamespace(_replay=False, store=None, world=None), slot)
++    assert started == [slot] * begun
++
++
++def test_a_single_match_comes_from_its_helper_or_is_played_as_ever(monkeypatch, career, tmp_path):
++    from beta_engine.domain.tournaments import calendar_global_slots as slots
++
++    ends, original, here = [], slots.calculate_match, []
++    monkeypatch.setattr(slots, "calculate_match", lambda *values, **options: here.append(1) or original(*values, **options))
++    monkeypatch.setenv(next_preview.FLAG, "1")
++    monkeypatch.setenv("SQUASH_GEN2_MATCH_WORKERS", "1")
++    monkeypatch.setattr(match_workers, "_count", lambda: 1)
++    for waits in (False, True):
++        with _opened(career, tmp_path, str(waits)) as rt:
++            for number, action in enumerate(("next-slot", "next-match", "next-slot")):  # leaves one of two finals
++                command = _command(rt, f"round-{number}", action=action)
++                review = rt.preview_payload(command)
++                single = action == "next-slot" and len(rt._preview_cache[1][1].remaining) == 1
++                if single:
++                    deadline = time.monotonic() + 60
++                    while waits and not match_workers.collect(rt):
++                        assert time.monotonic() < deadline
++                        time.sleep(0.01)
++                    here.clear()
++                    if not waits:
++                        match_workers._WORKERS._begun = None
++                _execute(rt, command, review)
++            assert single and here == ([] if waits else [1])
++            ends.append((rt.cp_fp, rt.tour_fingerprint))
++    assert ends[0] == ends[1]
++
++
 +def test_the_page_waits_for_no_helper_without_a_preview(rt):
 +    assert match_workers.collect(rt) is None
 diff --git a/tests/experiment_gen2/test_gen2_match_workers.py b/tests/experiment_gen2/test_gen2_match_workers.py
-index 68452653f..9c9db27c1 100644
+index 68452653f..346ccefcf 100644
 --- a/tests/experiment_gen2/test_gen2_match_workers.py
 +++ b/tests/experiment_gen2/test_gen2_match_workers.py
-@@ -292,6 +292,80 @@ def test_reading_a_preview_for_long_ends_no_child(workers, monkeypatch):
+@@ -213,6 +213,23 @@ def test_a_previewed_slot_starts_early_and_is_taken_over_once(workers):
+     assert _collect(workers.play(slot, slot.remaining, prepare)) == expected and len(prepared) == 12
+ 
+ 
++def test_a_slot_is_finished_only_when_all_of_exactly_it_has_been_collected(workers):
++    slot, prepare, _, expected = _slot(1)
++    _wait(workers)
++    assert not workers.finished(slot, slot.remaining)
++    workers.begin(slot, slot.remaining, prepare)
++    assert not workers.finished(slot, slot.remaining)  # nobody waits for it
++    while not workers.collect(slot):
++        time.sleep(0.01)
++    other = _slot(1)[0]
++    assert workers.finished(slot, slot.remaining)
++    assert not (workers.finished(other, slot.remaining) or workers.finished(slot, other.remaining)
++                or workers.finished(slot, ()))
++    before = workers.played
++    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected and workers.played == before + 1
++    assert not workers.finished(slot, slot.remaining)
++
++
+ @pytest.mark.parametrize("change", ("slot", "items", "results"))
+ def test_an_abandoned_preview_never_answers_for_another_slot(workers, change):
+     old, prepare_old, _, _ = _slot(5)
+@@ -292,6 +309,80 @@ def test_reading_a_preview_for_long_ends_no_child(workers, monkeypatch):
      assert _collect(workers.play(slot, slot.remaining, prepare)) == expected and len(workers.children) == 2
  
  
@@ -1177,10 +1544,10 @@ index 68452653f..9c9db27c1 100644
      """A child as a thread of this process: its pipe and the matches it has begun."""
 diff --git a/tests/experiment_gen2/test_gen2_next_preview.py b/tests/experiment_gen2/test_gen2_next_preview.py
 new file mode 100644
-index 000000000..973a510bc
+index 000000000..db1b03978
 --- /dev/null
 +++ b/tests/experiment_gen2/test_gen2_next_preview.py
-@@ -0,0 +1,480 @@
+@@ -0,0 +1,495 @@
 +"""The Preview prepared while the user reads: the same answers and Saves, never in the way of a click."""
 +
 +import asyncio
@@ -1579,6 +1946,9 @@ index 000000000..973a510bc
 +            _copy(career, target := tmp_path / f"{profile}{ahead}.sqlite")
 +            proofs[profile, ahead] = _child(target, ahead, SQUASH_GEN2_PROFILE=profile)
 +    counted = {key: proof.pop("calculated") for key, proof in proofs.items()}
++    for (_, ahead), proof in proofs.items():  # the Admin shows a finished Edition from one projection
++        ends = proof.pop("projected")
++        assert ends == [[edition, ahead == "1"] for edition in ("parallel-a", "parallel-b")]
 +    for profile in ("off", "fast"):  # a page may say more with the profile
 +        assert proofs[profile, "0"] == proofs[profile, "1"] and proofs[profile, "0"]["steps"] == 2
 +    assert proofs["off", "0"]["root"] == proofs["fast", "1"]["root"]
@@ -1625,6 +1995,15 @@ index 000000000..973a510bc
 +        return apply_slot(self, command, preview, slot)
 +
 +    L5Runtime._apply_slot = noted
++    from beta_engine.application import calendar_tour_evidence
++
++    project, projected = calendar_tour_evidence.project_edition, []  # (Edition, before its Execute)
++
++    def project_noted(authority, *values):
++        projected.append((authority.edition.edition_id, app.state.gen2._applied is not None))
++        return project(authority, *values)
++
++    calendar_tour_evidence.project_edition = project_noted
 +    app = gen2_admin.create_gen2_admin_app(database, RUN, BRANCH)
 +    path, answers, steps = f"/admin/runs/{RUN}/branches/{BRANCH}/calendar-tour", [], 0
 +    with TestClient(app) as client:
@@ -1644,6 +2023,9 @@ index 000000000..973a510bc
 +            assert call("/preview", command) == review
 +            if next_preview.enabled():  # the helpers play and the slot is calculated while the review is read
 +                _until(lambda: app.state.gen2._applied is not None)
++                ends = [edition for edition in app.state.gen2._applied.values[0].editions
++                        if edition.tournament_fingerprint]
++                _until(lambda: len(projected) == len(ends))
 +            call("/execute", {"command": command, "explicit_confirmation": True,
 +                              "expected_preview_fingerprint": review["preview_fingerprint"]})
 +            call("/save", {"expected_draft_version": view["draft_version"] + 1,
@@ -1654,7 +2036,7 @@ index 000000000..973a510bc
 +        runtime = app.state.gen2
 +        assert not next_preview.enabled() or runtime._preview_cache is None or runtime._preview_cache[0][1] == runtime.head_id
 +        assert applied == [(f"r{step}", True) for step in range(steps)]  # once for each, never for a guess
-+        print(json.dumps({"steps": steps, "answers": answers, "calculated": [name for name, _ in calculated],
++        print(json.dumps({"projected": projected, "steps": steps, "answers": answers, "calculated": [name for name, _ in calculated],
 +                          "root": [runtime.head_root, runtime.cp_fp, runtime.tour_fingerprint]}))
 +    assert runtime._preview_cache is None  # a closed career keeps no Preview
 +

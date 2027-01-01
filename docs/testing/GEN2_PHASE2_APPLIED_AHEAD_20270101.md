@@ -71,7 +71,8 @@ Na složené sestavě s oběma volbami 26 běhů souborů, s `PREVIEW_AHEAD` i b
 novém testu pomocníků na zatíženém stroji, opravená a zopakovaná čtyřikrát. Jen s `ahead` prošly tři hlavní soubory.
 Plná sada testů na tomto stromu neběžela.
 
-Sestava: `sh tools/gen2_phase2/compose_all.sh SLOZKA held ahead`, strom `540de411a`, jen `ahead` `319564917`. Bez voleb
+Sestava: `sh tools/gen2_phase2/compose_all.sh SLOZKA held ahead`, strom tehdy `540de411a`, jen `ahead` `319564917` (dnešní viz
+CP-055). Bez voleb
 se nemění (`8cb9dee03`).
 
 ## Neověřeno

@@ -141,6 +141,7 @@ class _Turn:
         self.tasks = tasks
         self.waiting = deque(range(len(tasks)))  # not handed out
         self.missing = set(self.waiting)  # without a result
+        self.replies = {}  # answers read before the Execute, still as they came
 
 
 class _Child:
@@ -239,6 +240,27 @@ class MatchWorkers:
             turn = _Turn(_tasks(items, prepared, stream))
         return ((index, prepared[index], result) for index, result in self._run(turn, **options))
 
+    def collect(self):
+        """Read what the children have answered to the last Preview and hand out more. Never waits.
+
+        True once every match of it is here, so that an Execute only takes them over.
+        None if there is nothing to wait for.
+        """
+        if self._begun is None or not self.children:
+            return None
+        turn = self._begun[3]
+        try:
+            for child in tuple(self.children):
+                while child in self.children and child.connection.poll():
+                    child.since = time.monotonic()  # it is not late, only nobody has listened
+                    index, reply = self._take(child, turn)
+                    if reply is not None:
+                        turn.replies[index] = reply
+        except BaseException:
+            self.close()  # an answer may be half read
+            raise
+        return turn.missing == set(turn.replies) or (False if self.children else None)
+
     def _take_begun(self, slot, items, stream):
         """``(prepared inputs, turn)`` of the last Preview if it was exactly this slot. It counts once."""
         begun, self._begun = self._begun, None
@@ -259,15 +281,15 @@ class MatchWorkers:
         try:
             while turn.missing:
                 self._request(turn)
-                for child in self._answering():
-                    index, reply = self._take(child, turn)
+                for child in (None,) if turn.replies else self._answering():
+                    index, reply = turn.replies.popitem() if child is None else self._take(child, turn)
                     if reply is not None and index in turn.missing:
                         result = self._result(turn.tasks[index], reply, verify, codec, finished)
                         if fingerprints is not None:
                             fingerprints[id(result)] = result, reply[:32].hex()
                         turn.missing.discard(index)
                         yield index, result
-                if turn.missing and not any(child.queue for child in self.children):
+                if turn.missing and not turn.replies and not any(child.queue for child in self.children):
                     # No child is ready yet, or none is left.
                     index = turn.waiting.popleft() if turn.waiting else min(turn.missing)
                     result = _play(*turn.tasks[index])
@@ -433,6 +455,14 @@ def begin(rt, slot):
     except Exception as failure:  # Execute prepares and plays the slot itself
         logging.getLogger(__name__).warning(
             "Gen II matches not started ahead: %s", type(failure).__name__)
+
+
+def collect(rt):
+    """Between two requests: have the children played the whole slot of the last Preview of ``rt``?"""
+    workers = _WORKERS
+    if _mode() is None or workers is None or workers.settings != _settings() or _OWNER is None or _OWNER() is not rt.store:
+        return None
+    return workers.collect()
 
 
 def release(store):

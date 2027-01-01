@@ -68,7 +68,7 @@ from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.domain.tournaments.inspection_inputs import CheckedPlans, DrawPlans, TerminalDigests, inspection_inputs
 from beta_engine.experiment_gen2 import (
-    archive_facts, closed_ranking, closing_rule, finals_ahead, held_weeks, history_lookup, k27, match_workers, strict_events, verified_heads,
+    archive_facts, closed_ranking, closing_rule, finals_ahead, held_weeks, history_lookup, k27, match_workers, next_preview, strict_events, verified_heads,
 )
 from beta_engine.experiment_gen2.compact_history import (
     CompactHistory, configured_history, live_slot_results, share_result_names,
@@ -616,7 +616,7 @@ class L5Runtime(L2Runtime):
 
     def _load_head(self, *, semantic, head=None):
         self._discard_retained_terminal_projections()
-        self._preview_cache = self._prepared_transition = None  # of the head that is left, its memory belongs to the load
+        self._preview_cache = self._prepared_transition = self._applied = None  # of the head that is left, its memory belongs to the load
         self._half_adopted = False  # Everything below is decoded again from the store.
         # Lent events are the same objects as before a Restore, so what was derived from them would be found again.
         self._persist = None
@@ -1804,10 +1804,7 @@ class L5Runtime(L2Runtime):
         # hash terminal results. Each Execute owns a fresh scope;
         # no match hash from Preview or another command is trusted here. The
         # opt-in terminal memo only answers for equal, freshly hashed content.
-        inputs = (inspection_inputs(match_guard_budget=64 * 1024 * 1024,
-                                    terminal_digests=self._terminal_digests(),
-                                    match_guard=self._match_guard(),
-                                    draw_plans=self._draw_plans())
+        inputs = (self._execute_inputs()
                   if action in ("next-slot", "next-match", "transition", "season-transition", "confirm-result")
                   else contextlib.nullcontext())
         with _STEP_LOCK, inputs:
@@ -1818,6 +1815,46 @@ class L5Runtime(L2Runtime):
                 current, self._slot_encoding = self._slot_encoding, previous
                 if current is not None:
                     self._release_slot_encoding(current)
+
+    @_sport_scope
+    def apply_ahead(self, command):
+        """Calculate the slot of the retained Preview, which its Execute would do first. Writes nothing."""
+        cached, applied = self._preview_cache, self._applied
+        if cached is None or cached[0] != self._preview_cache_key(command) or self._replay:
+            return
+        if applied is not None and applied.prepared is cached[1]:
+            return  # the same Preview, opened once more
+        self._applied = None
+        preview, slot = cached[1]
+        history = self._ready_field_sets()
+        with _STEP_LOCK, self._execute_inputs(), self._step_scope():
+            previous, self._slot_encoding = self._slot_encoding, None
+            try:
+                values, reads = next_preview.recorded(
+                    self.store, lambda: self._apply_slot(command, preview, slot))
+                if reads is not None:
+                    finished = history.take_finished() if isinstance(history, CompactHistory) else ()
+                    self._applied = next_preview.Applied(
+                        cached[1], self.state, self.cp, values, next_preview.Applied.digest(values, self.state),
+                        reads, self._slot_encoding, history, finished)
+            finally:
+                current, self._slot_encoding = self._slot_encoding, previous
+                if self._applied is None and current is not None:
+                    self._release_slot_encoding(current)
+
+    def _take_applied(self, applied, prepared):
+        if applied is None or not applied.fits(self, prepared):
+            return None
+        self._slot_encoding = applied.encoding
+        if isinstance(self._field_sets, CompactHistory) and self._field_sets is applied.history:
+            self._field_sets.finished(applied.finished)
+        return applied.values
+
+    def _execute_inputs(self):
+        return inspection_inputs(match_guard_budget=64 * 1024 * 1024,
+                                 terminal_digests=self._terminal_digests(),
+                                 match_guard=self._match_guard(),
+                                 draw_plans=self._draw_plans())
 
     def _release_slot_encoding(self, encoding):
         # Keep a verified partial slot only while it owns the live tail.
@@ -2680,7 +2717,7 @@ class L5Runtime(L2Runtime):
 
             saved_reader.drop(self)
         super().close()
-        self._preview_cache = self._prepared_transition = None
+        self._preview_cache = self._prepared_transition = self._applied = None
         # They refer back to this runtime. Without them it goes when its owner drops
         # it, and the collection before the next load does not walk its history.
         self.cp_hash = self.receipt_ids = None

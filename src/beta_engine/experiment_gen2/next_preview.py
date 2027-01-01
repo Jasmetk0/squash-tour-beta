@@ -15,6 +15,9 @@ had opened and closed it, so it can change nothing that a Preview cannot.
 * A week or season transition reads nothing but the action and the seed of its
   command. Its calculation is kept without the command ID (``share_transition``).
   Every check of the command and the position runs again for the click.
+* While a round is reviewed, its Execute is calculated up to the point where it
+  would write (``Applied``). The Execute of exactly this Preview continues there,
+  with its own checks of the command, of the position and of the complete slot.
 * A failure stays silent. The click repeats it and tells the reason.
 
 ``SQUASH_GEN2_PREVIEW_AHEAD=1`` enables it (experimental, off).
@@ -26,12 +29,14 @@ import functools
 import hashlib
 import os
 import weakref
+from typing import NamedTuple
 
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.ledger import G2ConflictError
 
 FLAG = "SQUASH_GEN2_PREVIEW_AHEAD"
 DELAY = 0.05  # s, what the page asks for right after its overview comes first
+PAUSE, ROUNDS = 0.02, 1500  # s between two looks at the helpers, and how many of them
 COMMAND_ID = "preview-ahead"  # of a round or a transition, never confirmed
 TRANSITIONS = frozenset({"transition", "season-transition"})
 
@@ -69,7 +74,7 @@ def _digest(result):
     return content.digest()
 
 
-def _recorded(store, calculate):
+def recorded(store, calculate):
     """The result and the digest of every stored text it has read, None if one is not known."""
     reads, before, inflate = [], store.counters.blobs_read, store._inflate_bytes
 
@@ -101,7 +106,7 @@ def _candidate(rt, original, session, ctx, state, command):
         rt._prepared_transition = kept
         return kept[3]
     kept = None  # its memory belongs to the calculation
-    result, reads = _recorded(rt.store, lambda: original(session, ctx, state, command))
+    result, reads = recorded(rt.store, lambda: original(session, ctx, state, command))
     # Only the native calculation is known to read nothing else of the command.
     if (result[0].get("native_transition") is True and getattr(result[1], "events", None)
             and reads is not None and key == _without_id(rt, command)):
@@ -122,6 +127,42 @@ def share_transition(rt, service, command):
     shared = copy.copy(service)  # bound to itself it would be a cycle that refers to the runtime
     shared._transition_candidate = functools.partial(_candidate, rt, service._transition_candidate)
     return shared
+
+
+class Applied(NamedTuple):
+    """The slot of a retained Preview, calculated while the user reads it."""
+
+    prepared: object
+    state: object
+    checkpoint: object
+    values: tuple  # as ``_apply_slot`` returns them
+    content: bytes
+    reads: tuple
+    encoding: object
+    history: object
+    finished: tuple
+
+    @staticmethod
+    def digest(values, state):
+        """Of all that is new besides the slot itself, whose text the Execute compares anyway."""
+        planned, result, _successor = values
+        known = {id(edition) for edition in state.editions}
+        content = hashlib.sha256(canonical_hash(result).encode())
+        for edition in planned.editions:
+            if id(edition) not in known:
+                content.update(edition.model_dump_json().encode())
+        content.update(f"{planned.checkpoint_fingerprint}:{planned.slot_cursor}".encode())
+        return content.digest()
+
+    def fits(self, rt, prepared):
+        """For this Execute only. What it has read is authenticated again."""
+        if self.prepared is not prepared or self.state is not rt.state or self.checkpoint is not rt.cp:
+            return False
+        for digest in self.reads:
+            rt.store.get_utf8_bytes(digest)
+        if self.digest(self.values, rt.state) != self.content:
+            raise G2ConflictError("The prepared slot changed before its Execute")
+        return True
 
 
 def _free(runtime):
@@ -177,5 +218,30 @@ class NextPreview:
             return
         try:
             runtime.preview_payload(CalendarTourCommand.model_validate(command))
+        except Exception:
+            return
+        if command["action"] == "next-slot":
+            self.collect(runtime)
+
+    def collect(self, runtime, command=None):
+        """Take over what the helpers play, and with the reviewed ``command`` calculate its slot."""
+        self.cancel()
+        self.timer = asyncio.get_running_loop().call_later(
+            PAUSE, self._collect, weakref.ref(runtime), command, ROUNDS)
+
+    def _collect(self, runtime, command, rounds):
+        from beta_engine.experiment_gen2 import match_workers
+
+        self.timer, known = None, runtime()
+        if known is None or known is not self.current() or not _free(known):
+            return
+        try:
+            played = match_workers.collect(known)
+            if not played:
+                if played is False and rounds:
+                    self.timer = asyncio.get_running_loop().call_later(
+                        PAUSE, self._collect, runtime, command, rounds - 1)
+            elif command is not None:
+                known.apply_ahead(command)
         except Exception:
             pass

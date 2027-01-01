@@ -292,6 +292,48 @@ def test_reading_a_preview_for_long_ends_no_child(workers, monkeypatch):
     assert _collect(workers.play(slot, slot.remaining, prepare)) == expected and len(workers.children) == 2
 
 
+def _collected(workers):
+    deadline = time.monotonic() + 60
+    while (played := workers.collect()) is False:
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+    return played
+
+
+def test_all_matches_of_a_preview_are_played_while_somebody_collects(workers):
+    count = 2 * match_workers.AHEAD + 3
+    slot, prepare, prepared, expected = _slot(count)
+    _wait(workers)
+    assert workers.collect() is None
+    workers.begin(slot, slot.remaining, prepare)
+    assert _collected(workers) is True
+    workers.begin(slot, slot.remaining, prepare)  # the Preview of the click
+    assert workers.collect() is True and not any(child.queue for child in workers.children)
+    before = workers.played
+    with pytest.MonkeyPatch.context() as here:
+        here.setattr(match_workers, "_play", lambda *_: pytest.fail("played once more"))
+        assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
+    assert len(prepared) == count and workers.played == before + count and workers.collect() is None
+
+
+def test_matches_collected_only_in_part_are_completed(workers):
+    slot, prepare, _, expected = _slot(7)
+    _wait(workers)
+    workers.begin(slot, slot.remaining, prepare)
+    while not workers._begun[3].replies:
+        workers.collect()
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
+
+
+def test_a_child_lost_while_collecting_costs_no_match(workers, caplog):
+    slot, prepare, _, expected = _slot(6)
+    _wait(workers)
+    workers.begin(slot, slot.remaining, prepare)
+    workers.children[0].process.kill()
+    assert _collected(workers) is True and len(workers.children) == 1
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
+
+
 @pytest.fixture
 def serving(monkeypatch):
     """A child as a thread of this process: its pipe and the matches it has begun."""

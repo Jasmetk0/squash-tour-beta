@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import weakref
 from contextlib import closing, contextmanager, nullcontext
 from pathlib import Path
@@ -402,13 +403,20 @@ def test_the_admin_answers_and_saves_the_same(career, tmp_path):
     assert (first, last) == ("r0", "r1") and set(guesses) == {next_preview.COMMAND_ID}
 
 
+def _until(reached):
+    deadline = time.monotonic() + 60
+    while not reached():
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+
+
 def main(database):
     import itertools
-    import time
 
     from fastapi.testclient import TestClient
 
     from beta_engine.api import gen2_admin
+    from beta_engine.experiment_gen2 import match_workers
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
@@ -422,6 +430,14 @@ def main(database):
         return original(self, command)
 
     L5Runtime.preview_payload = counted
+    match_workers._count = lambda: 2  # also on a machine with little free memory
+    applied, apply_slot = [], L5Runtime._apply_slot
+
+    def noted(self, command, preview, slot):
+        applied.append((command.command_id, self._applied is None))
+        return apply_slot(self, command, preview, slot)
+
+    L5Runtime._apply_slot = noted
     app = gen2_admin.create_gen2_admin_app(database, RUN, BRANCH)
     path, answers, steps = f"/admin/runs/{RUN}/branches/{BRANCH}/calendar-tour", [], 0
     with TestClient(app) as client:
@@ -439,18 +455,18 @@ def main(database):
                 "expected_tour_fingerprint": view["tour_fingerprint"]}
             review = call("/preview", command)
             assert call("/preview", command) == review
+            if next_preview.enabled():  # the helpers play and the slot is calculated while the review is read
+                _until(lambda: app.state.gen2._applied is not None)
             call("/execute", {"command": command, "explicit_confirmation": True,
                               "expected_preview_fingerprint": review["preview_fingerprint"]})
             call("/save", {"expected_draft_version": view["draft_version"] + 1,
                            "expected_calendar_tour_fingerprint": call()["tour_fingerprint"]})
             view, steps = call(), steps + 1
             if next_preview.enabled() and steps < 2:
-                deadline = time.monotonic() + 60
-                while calculated[-1] != (next_preview.COMMAND_ID, view["saved_head_revision_id"]):
-                    assert time.monotonic() < deadline
-                    time.sleep(0.01)
+                _until(lambda: calculated[-1] == (next_preview.COMMAND_ID, view["saved_head_revision_id"]))
         runtime = app.state.gen2
         assert not next_preview.enabled() or runtime._preview_cache is None or runtime._preview_cache[0][1] == runtime.head_id
+        assert applied == [(f"r{step}", True) for step in range(steps)]  # once for each, never for a guess
         print(json.dumps({"steps": steps, "answers": answers, "calculated": [name for name, _ in calculated],
                           "root": [runtime.head_root, runtime.cp_fp, runtime.tour_fingerprint]}))
     assert runtime._preview_cache is None  # a closed career keeps no Preview

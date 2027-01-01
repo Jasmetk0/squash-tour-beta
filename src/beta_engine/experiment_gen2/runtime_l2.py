@@ -475,7 +475,7 @@ def _repoint_prefix_chains(projections, events):
 
 class L2Runtime:
     _prepared_application = None  # see prepared_application.py
-    _prepared_transition = None  # see next_preview.py
+    _prepared_transition = _applied = None  # see next_preview.py
     _public_preview = False
 
     def __init__(self, store: L2Store, run_id: str, branch_id: str, *, pointer=None):
@@ -945,7 +945,7 @@ class L2Runtime:
     def preview(self, command):
         # The internal tuple exposes preparation objects to trusted tooling.
         # Never retain these objects for a later Execute after exposing them.
-        self._preview_cache = self._prepared_application = None
+        self._preview_cache = self._prepared_application = self._applied = None
         with self._step_scope():
             if command.action in {"next-slot", "next-match"}:
                 return self._preview_slot(command)
@@ -963,7 +963,7 @@ class L2Runtime:
 
     def preview_payload(self, command):
         """Review the public JSON without exposing retained preparation objects."""
-        self._preview_cache = None
+        self._preview_cache = self._applied = None
         if getattr(self, "_replay", False) or getattr(self, "_finals_execution", None) is not None:
             return private_json_copy(self.preview(command)[0])
         key = self._preview_cache_key(command)
@@ -1156,6 +1156,7 @@ class L2Runtime:
             return found.result
         captured = {}
         cached = getattr(self, "_preview_cache", None)
+        applied, self._applied = self._applied, None
         self._preview_cache = self._prepared_transition = None
         use_cached = (
             cached is not None
@@ -1175,7 +1176,8 @@ class L2Runtime:
                 raise ValueError("Confirmation is stale; review the current inputs again")
             with self._timed("apply"):
                 if command.action in {"next-slot", "next-match"}:
-                    planned, result, successor = self._apply_slot(command, preview, slot)
+                    planned, result, successor = (self._take_applied(applied, cached[1]) if use_cached else None) or (
+                        self._apply_slot(command, preview, slot))
                     captured["checkpoint"] = [successor]
                 else:
                     try:
@@ -1233,6 +1235,10 @@ class L2Runtime:
         except BaseException:
             self.mirror.session.rollback()
             raise
+
+    def _take_applied(self, applied, prepared):
+        """The slot already calculated for exactly this Preview, or None."""
+        return None
 
     def _apply_slot(self, command, preview, slot, *, observe_match=None):
         from beta_engine.application.calendar_global_slot_service import apply_global_slot

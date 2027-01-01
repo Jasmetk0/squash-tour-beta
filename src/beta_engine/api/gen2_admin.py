@@ -497,6 +497,8 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
             reviewed = (runtime.retained_preview(payload) if next_preview.enabled() else None)
             if reviewed is None:
                 reviewed = runtime.preview_payload(payload)
+            if next_preview.enabled() and payload.action == "next-slot":
+                ahead.collect(runtime, payload)
             if reviewed.get("run_id") != run_id or reviewed.get("branch_id") not in (branch_id, runtime.branch_id):
                 raise ValueError("Preview does not belong to the selected Run/Branch")
             if reviewed["branch_id"] != branch_id:
@@ -511,6 +513,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
     @app.post(prefix + "/execute", status_code=201)
     async def execute(request: Request, payload: CalendarTourCommit, include_inspection: bool = Query(False)):
         try:
+            ahead.cancel()
             runtime = app.state.gen2
             def commit():
                 check_position(request)

@@ -118,6 +118,11 @@ class CompactHistory:
         """Results already compacted in a worker or a local batch of this event."""
         self._finished = tuple(models)
 
+    def take_finished(self):
+        """The same for a slot that is accepted later, see ``L5Runtime.apply_ahead``."""
+        finished, self._finished = self._finished, ()
+        return finished
+
     def named(self, model, names):
         return self._field_sets.named(model, names)
 

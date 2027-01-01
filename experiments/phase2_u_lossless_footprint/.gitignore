@@ -1,0 +1,4 @@
+__pycache__/
+*.sqlite*
+*.ulab*
+.pytest_cache/

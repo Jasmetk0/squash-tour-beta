@@ -1,0 +1,249 @@
+{
+  "schema": "u.fax.v1",
+  "engine": "836e2281ea38ac667b2d9be35febacff4c8d0d9d",
+  "wrapper": "FAIL",
+  "process_returncode": null,
+  "workflow_head": "b4b75efc2269622960ed8e90624b6e6f9135d9fb",
+  "run": 52846958979,
+  "artifact": 18282813937,
+  "sha256": "55cc76eada2b0c484d81d68b1d7d87d9343dadf6fe7d5d9e086a1de64057496a",
+  "matches": 26290,
+  "editions": 380,
+  "sqlite": {
+    "db_bytes_after_checkpoint": 4014288896,
+    "db_bytes_before_checkpoint": 4011352064,
+    "db_mb_after_checkpoint": 3828.32,
+    "wal_bytes_after_checkpoint": 0,
+    "wal_bytes_before_checkpoint": 11033392
+  },
+  "growth_bytes": 3159597056,
+  "blob_family_growth_bytes": 3141697536,
+  "observed_deltas_bytes": [
+    786268160,
+    791035904,
+    788226048,
+    794066944
+  ],
+  "linear_sensitivity_gib": {
+    "10": [
+      7.397209167480469,
+      7.414117813110352,
+      7.433525085449219
+    ],
+    "25": [
+      18.381248474121094,
+      18.448883056640625,
+      18.526512145996094
+    ],
+    "50": [
+      36.68798065185547,
+      36.840158462524414,
+      37.01482391357422
+    ],
+    "100": [
+      73.30144500732422,
+      73.62270927429199,
+      73.99144744873047
+    ]
+  },
+  "rows": [
+    {
+      "season": 0,
+      "complete": false,
+      "db_bytes": 97832960,
+      "wal_peak_bytes": 5257152,
+      "tables": {
+        "l5_blobs": {
+          "bytes": 99586048,
+          "rows": 3016
+        },
+        "l5_branches": {
+          "bytes": 8192,
+          "rows": 1
+        },
+        "l5_drafts": {
+          "bytes": 8192,
+          "rows": 0
+        },
+        "l5_index": {
+          "bytes": 24576,
+          "rows": 66
+        },
+        "l5_meta": {
+          "bytes": 8192,
+          "rows": 2
+        },
+        "l5_revisions": {
+          "bytes": 389120,
+          "rows": 68
+        }
+      },
+      "signed_main_minus_dbstat": -2191360
+    },
+    {
+      "season": 1,
+      "complete": true,
+      "db_bytes": 851755008,
+      "wal_peak_bytes": 9216472,
+      "tables": {
+        "l5_blobs": {
+          "bytes": 849850368,
+          "rows": 6478
+        },
+        "l5_branches": {
+          "bytes": 8192,
+          "rows": 1
+        },
+        "l5_drafts": {
+          "bytes": 8192,
+          "rows": 0
+        },
+        "l5_index": {
+          "bytes": 3235840,
+          "rows": 11225
+        },
+        "l5_meta": {
+          "bytes": 8192,
+          "rows": 2
+        },
+        "l5_revisions": {
+          "bytes": 1597440,
+          "rows": 635
+        }
+      },
+      "signed_main_minus_dbstat": -2953216
+    },
+    {
+      "season": 2,
+      "complete": true,
+      "db_bytes": 1638023168,
+      "wal_peak_bytes": 10481312,
+      "tables": {
+        "l5_blobs": {
+          "bytes": 1628753920,
+          "rows": 9941
+        },
+        "l5_branches": {
+          "bytes": 8192,
+          "rows": 1
+        },
+        "l5_drafts": {
+          "bytes": 8192,
+          "rows": 0
+        },
+        "l5_index": {
+          "bytes": 6422528,
+          "rows": 22384
+        },
+        "l5_meta": {
+          "bytes": 8192,
+          "rows": 2
+        },
+        "l5_revisions": {
+          "bytes": 2813952,
+          "rows": 1202
+        }
+      },
+      "signed_main_minus_dbstat": 8192
+    },
+    {
+      "season": 3,
+      "complete": true,
+      "db_bytes": 2429059072,
+      "wal_peak_bytes": 10481312,
+      "tables": {
+        "l5_blobs": {
+          "bytes": 2415349760,
+          "rows": 13404
+        },
+        "l5_branches": {
+          "bytes": 8192,
+          "rows": 1
+        },
+        "l5_drafts": {
+          "bytes": 8192,
+          "rows": 0
+        },
+        "l5_index": {
+          "bytes": 9658368,
+          "rows": 33543
+        },
+        "l5_meta": {
+          "bytes": 8192,
+          "rows": 2
+        },
+        "l5_revisions": {
+          "bytes": 4018176,
+          "rows": 1769
+        }
+      },
+      "signed_main_minus_dbstat": 8192
+    },
+    {
+      "season": 4,
+      "complete": true,
+      "db_bytes": 3217285120,
+      "wal_peak_bytes": 10481312,
+      "tables": {
+        "l5_blobs": {
+          "bytes": 3201998848,
+          "rows": 16866
+        },
+        "l5_branches": {
+          "bytes": 8192,
+          "rows": 1
+        },
+        "l5_drafts": {
+          "bytes": 8192,
+          "rows": 0
+        },
+        "l5_index": {
+          "bytes": 12967936,
+          "rows": 44702
+        },
+        "l5_meta": {
+          "bytes": 8192,
+          "rows": 2
+        },
+        "l5_revisions": {
+          "bytes": 5226496,
+          "rows": 2336
+        }
+      },
+      "signed_main_minus_dbstat": -2932736
+    },
+    {
+      "season": 5,
+      "complete": true,
+      "db_bytes": 4011352064,
+      "wal_peak_bytes": 11033392,
+      "tables": {
+        "l5_blobs": {
+          "bytes": 3991547904,
+          "rows": 20329
+        },
+        "l5_branches": {
+          "bytes": 8192,
+          "rows": 1
+        },
+        "l5_drafts": {
+          "bytes": 8192,
+          "rows": 0
+        },
+        "l5_index": {
+          "bytes": 16277504,
+          "rows": 55861
+        },
+        "l5_meta": {
+          "bytes": 8192,
+          "rows": 2
+        },
+        "l5_revisions": {
+          "bytes": 6430720,
+          "rows": 2903
+        }
+      },
+      "signed_main_minus_dbstat": -2928640
+    }
+  ]
+}

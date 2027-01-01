@@ -1,0 +1,2065 @@
+diff --git a/src/beta_engine/api/gen2_admin.py b/src/beta_engine/api/gen2_admin.py
+index 235b35895..fea6f1059 100644
+--- a/src/beta_engine/api/gen2_admin.py
++++ b/src/beta_engine/api/gen2_admin.py
+@@ -248,6 +248,9 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+     if on_demand and experimental:
+         raise ValueError(f"{closed_seasons.FLAG} belongs to normal Admin reads; disable SQUASH_GEN2_READ_V2")
+     edition_history = closed_seasons.ClosedSeasons if on_demand else EditionInspection
++
++    def live_evidence():
++        return LiveEvidence((lambda *closed: app.state.edition_history.offer(*closed)) if on_demand else None)
+     path = Path(database).resolve(strict=True)
+     selected_header = check_store(path, run_id, branch_id)
+     from beta_engine.experiment_gen2.l5store import (
+@@ -277,6 +280,8 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+ 
+     @asynccontextmanager
+     async def lifespan(app):
++        # Events another Branch of this career has just left behind, see strict_events.py.
++        decoded, app.state.decoded = getattr(app.state, "decoded", None), None
+         with closing(L5Store(path, run_id=run_id)) as store:
+             head = store.branch_head(run_id, branch_id)
+             header = store.read_header(run_id, *head)
+@@ -286,18 +291,19 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+             if sporting != branch_id:
+                 store.authenticated_lineage(run_id, branch_id, expected_head=head)
+             runtime_source = (
+-                L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True)
++                L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True, decoded=decoded)
+                 if fax_w3_review is None
+                 else fax_w3_review.open(store, expected_head=head)
+             )
++            del decoded
+             with closing(runtime_source) as runtime:
+                 if (runtime.head_id, runtime.head_root) != head:
+                     raise ValueError("Saved Branch HEAD changed during Admin startup")
+-                app.state.gen2 = runtime
+-                app.state.edition_history = edition_history()
+-                app.state.live_evidence = LiveEvidence()
+-                _open_admin_readers(app, runtime, ranking_web=ranking_web, experimental=experimental)
+                 try:
++                    app.state.gen2 = runtime
++                    app.state.edition_history = edition_history()
++                    app.state.live_evidence = live_evidence()
++                    _open_admin_readers(app, runtime, ranking_web=ranking_web, experimental=experimental)
+                     yield
+                 finally:
+                     # FastAPI keeps the routes of a closed app in caches of the
+@@ -314,7 +320,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+ 
+     def inspection(runtime):
+         runtime._check_head()
+-        with runtime._step_scope(), runtime._patches({}):
++        with runtime.inspection_scope():
+             view = CalendarTourService(None)._inspection_from_context(
+                 runtime.mirror.session, run_id, runtime.branch_id, runtime._ctx(), runtime.state,
+                 runtime.signed, {id(runtime.cp): (runtime.cp, runtime.cp_fp)},
+@@ -645,6 +651,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+                 # writer subsequently wins. Keep the existing reader lock and
+                 # external data_version guard; never acknowledge external writes.
+                 app.state.edition_history = edition_history()
++                app.state.live_evidence = live_evidence()
+                 if experimental:
+                     session = app.state.active_read
+                     session.token = None
+diff --git a/src/beta_engine/api/gen2_managed_admin.py b/src/beta_engine/api/gen2_managed_admin.py
+index 6d92b90de..85b467a7a 100644
+--- a/src/beta_engine/api/gen2_managed_admin.py
++++ b/src/beta_engine/api/gen2_managed_admin.py
+@@ -58,7 +58,7 @@ from beta_engine.api.gen2_manual_admin import manual_branch_verified, manual_dir
+ from beta_engine.domain.run_containers import RUN_DISPLAY_NAME_MAX_LENGTH
+ from beta_engine.domain.run_packages import canonical_hash
+ from beta_engine.experiment_gen2 import managed_profiles as profiles
+-from beta_engine.experiment_gen2 import saved_reader
++from beta_engine.experiment_gen2 import saved_reader, strict_events
+ from beta_engine.experiment_gen2.ledger import G2ConflictError
+ from beta_engine.experiment_gen2.managed_registry import (
+     ManagedConflictError,
+@@ -226,6 +226,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
+                     await _activate(opened, opened.run.run_id, opened.run.branch_id, tour=True)
+                 yield
+             finally:
++                strict_events.forget()
+                 # Import workers may be awaiting a replacement lease on this loop.
+                 await anyio.to_thread.run_sync(job_manager.close)
+ 
+@@ -236,6 +237,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
+     async def isolate(request, next_handler):
+         if not allowed(request, host, origin):
+             return Response(status_code=403)
++        if request.method == "POST":
++            strict_events.forget()  # a command, for example an import, gets the memory
+         response = await next_handler(request)
+         response.headers.update({
+             "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+@@ -382,6 +385,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
+         except ValueError as exc:
+             raise HTTPException(422, "Invalid Viewer publication page") from exc
+         async with app.state.lock:
++            published = False
+             try:
+                 with coordinator.read_lease(run_id, f"viewer-{uuid4().hex[:12]}"):
+                     opened = _open_primary(run_id)
+@@ -391,13 +395,17 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
+                     if not profiles.is_imported_key(pkg_key) and not profiles.resolve_profile(pkg_key).entry_portfolio:
+                         raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
+                     active = app.state.active
+-                    if active is not None and active[0] == (run_id, opened.run.branch_id, opened.file_identity):
+-                        career = getattr(active[1].state, "gen2", None)
+-                        if career is not None and saved_reader.vouch(career, active[2]):
+-                            opened = replace(opened, career=career)
+-                    return project_local_run_envelope(
++                    career = getattr(active[1].state, "gen2", None) if active and active[0][0] == run_id else None
++                    if (career is not None and active[0][1:] == (opened.run.branch_id, opened.file_identity)
++                            and saved_reader.vouch(career, active[2])):
++                        opened = replace(opened, career=career)
++                    elif career is not None:  # another Branch, it only lends its events
++                        strict_events.lend(strict_events.career_of(opened, opened.sporting_run_id), career)
++                    result = project_local_run_envelope(
+                         presenter(opened, **options), local_run_id=run_id, sporting_run_id=opened.sporting_run_id
+                     )
++                published = True
++                return result
+             except CareerBusyError as exc:
+                 raise HTTPException(409, {"code": exc.code, "message": CAREER_BUSY_PUBLIC_MESSAGE}) from exc
+             except ViewerContinuationExpired as exc:
+@@ -406,6 +414,9 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
+                 raise HTTPException(404, "Saved Viewer publication is unavailable") from exc
+             except (OSError, sqlite3.DatabaseError, KeyError, ValueError, ManagedRegistryError) as exc:
+                 raise HTTPException(409, "Verified Viewer publication is unavailable") from exc
++            finally:
++                if not published or app.state.active is not None:
++                    strict_events.forget()
+ 
+     @app.get(BASE + "/runs/{run_id}/branches")
+     async def branches(run_id: str):
+@@ -457,7 +468,13 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
+                     and current_child.state.gen2.pending):
+                 raise _ReviewedFaxDraftPending
+         if active is None or active[0] != key:
+-            app.state.active = None
++            decoded = None
++            if tour and active is not None and active[0][0] == run_id and hasattr(active[1].state, "gen2"):
++                decoded = strict_events.handed_over(active[1].state.gen2)  # another Branch of the same career
++            elif tour:
++                decoded = strict_events.kept(strict_events.career_of(opened, opened.sporting_run_id))  # the Viewer
++            strict_events.forget()
++            active = app.state.active = None
+             await app.state.lifespan.aclose()
+             ledger_run_id = opened.sporting_run_id
+             if opened.run.package_key == _REVIEWED_FAX:
+@@ -466,6 +483,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
+                 )
+             else:
+                 child = create_gen2_admin_app(opened.path, ledger_run_id, branch_id)
++                child.state.decoded = decoded
++            del decoded
+             await app.state.lifespan.enter_async_context(child.router.lifespan_context(child))
+             runtime = child.state.gen2 if tour else child.state.manual
+             if runtime.store.file_identity != opened.file_identity:
+diff --git a/src/beta_engine/api/gen2_managed_viewer.py b/src/beta_engine/api/gen2_managed_viewer.py
+index 670d3acea..84ec75ab9 100644
+--- a/src/beta_engine/api/gen2_managed_viewer.py
++++ b/src/beta_engine/api/gen2_managed_viewer.py
+@@ -18,6 +18,7 @@ from beta_engine.api.gen2_saved_entries import (
+ from beta_engine.domain.rankings.calendar_official import (
+     CalendarOfficialRankingSnapshot,
+ )
++from beta_engine.experiment_gen2 import strict_events
+ from beta_engine.experiment_gen2.l2 import TOUR_KEY
+ from beta_engine.experiment_gen2.l5store import COMPACT_SNAPSHOT_BASE, L5Store
+ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
+@@ -160,7 +161,9 @@ def viewer_publication(probe, edition_id):
+ 
+ def _entry_page(probe, edition_id, offset, limit):
+     if edition_id is None and enabled():
+-        rows, publication = ShownEditions(probe), None
++        # Only the open Admin tracks external writes between requests. A fresh
++        # inspection connection must authenticate its own page of decisions.
++        rows, publication = ShownEditions(probe, reuse=probe.store.writable), None
+     else:
+         rows, publication = viewer_publication(probe, edition_id)
+     if edition_id is not None:
+@@ -236,12 +239,19 @@ def _viewer_probe(opened, store, head, target, *, compact_owner=None):
+         return
+     pointer = {"pointer": branch} if compact_owner is not None else {}
+     with closing(L5Runtime(store, run, sporting_branch, **pointer)) as current:
++        # Every page is a new load. The last one, or the open Admin, has decoded nearly the same events.
++        owner = strict_events.career_of(opened, run)
++        current.decoded_before = strict_events.kept(owner)
++        strict_events.forget()  # a load that fails leaves nothing to the next page
+         load_shown(current, head)
++        strict_events.keep(owner, current)
+         designated(current)
+         if target == head:
+             yield current
+             return
+         with closing(L5Runtime(store, run, sporting_branch, **pointer)) as historical:
++            historical.decoded_before = strict_events.kept(owner)
++            historical.borrows_heap = current.borrows_heap  # its close leaves the kept events alone
+             load_shown(historical, target, ancestor=True)
+             yield historical
+ 
+diff --git a/src/beta_engine/api/gen2_saved_entries.py b/src/beta_engine/api/gen2_saved_entries.py
+index ec55511be..771b31794 100644
+--- a/src/beta_engine/api/gen2_saved_entries.py
++++ b/src/beta_engine/api/gen2_saved_entries.py
+@@ -4,6 +4,7 @@ from beta_engine.experiment_gen2 import (
+     entry_evidence,
+     native_entry_portfolio,
+     native_qmain,
++    saved_reader,
+ )
+ from beta_engine.experiment_gen2.ledger import G2IntegrityError
+ 
+@@ -112,25 +113,45 @@ def shown_entries(probe, edition_id):
+ 
+ 
+ class ShownEditions:
+-    """The list of ``published_entries`` whose rows are read and proven only when a page shows them."""
++    """The list of ``published_entries`` whose rows are read and proven only when a page shows them.
+ 
+-    def __init__(self, probe):
++    The proof reads a complete Saved decision for every listed Edition, so the
++    kept reader of this exact Saved position does it once for the same page.
++    """
++
++    def __init__(self, probe, *, reuse=True):
+         self.probe = probe
++        self.reuse = reuse
++        self.editions = self._shown("listed-entry-editions", self._listed)
++
++    def _shown(self, key, build):
++        return saved_reader.shown(self.probe, key, build) if self.reuse else build()
++
++    def _listed(self):
++        probe = self.probe
+         first = native_entry_portfolio.inspect_saved_entries(probe, include_applications=False, editions=())
+-        self.saved_slot = first.public["saved_slot"] if first is not None else None
+-        self.editions = [
++        saved_slot = first.public["saved_slot"] if first is not None else None
++        if saved_slot is None:
++            return ()
++        return tuple(
+             spec for spec in probe.native_qmain.editions
+             if isinstance(spec, native_entry_portfolio.PortfolioEdition)
+             and native_entry_portfolio.is_public(probe, spec, opening_ids=first.opening_ids)
+-            and _edition_position(spec, self.saved_slot) is not None
+-        ] if self.saved_slot is not None else []
++            and _edition_position(spec, saved_slot) is not None
++        )
+ 
+     def __len__(self):
+         return len(self.editions)
+ 
+     def __getitem__(self, part):
+-        shown = tuple(self.editions[part])
+-        rows = published_entries(self.probe, editions=shown)[0] if shown else []
++        shown = self.editions[part]
++        if not shown:
++            return []
++        key = "entry-editions", tuple(spec.edition_id for spec in shown)
++        return [dict(row) for row in self._shown(key, lambda: self._read(shown))]
++
++    def _read(self, shown):
++        rows = published_entries(self.probe, editions=shown)[0]
+         if [row["edition_id"] for row in rows] != [spec.edition_id for spec in shown]:
+             raise G2IntegrityError("A listed Entry publication has no exact Saved history")
+         return rows
+diff --git a/src/beta_engine/application/calendar_tour_evidence.py b/src/beta_engine/application/calendar_tour_evidence.py
+index d1a4db44e..3ba20149e 100644
+--- a/src/beta_engine/application/calendar_tour_evidence.py
++++ b/src/beta_engine/application/calendar_tour_evidence.py
+@@ -70,9 +70,13 @@ class LiveEvidence:
+     Edition. It is used only for an equal authority and event, whose frozen
+     matches are normally the very same objects, and for the same slots, to
+     which later ones may have been added.
++
++    ``released`` is told the last authority and projection of each Edition that
++    an overview no longer shows, normally because its week has closed.
+     """
+ 
+-    def __init__(self):
++    def __init__(self, released=None):
++        self._released = released
+         self._known = {}
+         self._seen = {}
+ 
+@@ -82,11 +86,15 @@ class LiveEvidence:
+         if not (known is not None and len(known[2]) <= len(slots) and all(a is b for a, b in zip(known[2], slots))
+                 and _unconfirmed(known[0]) == _unconfirmed(authority) and known[1] == event):
+             known = authority, event, slots, project_edition(authority, event, slots)
+-        self._seen[eid] = known
++        self._seen[eid] = authority, *known[1:]
+         return known[3]
+ 
+     def finish(self):
+         """End one overview. Editions it did not show are released."""
++        if self._released is not None:
++            for eid in self._known.keys() - self._seen.keys():
++                authority, _, _, projection = self._known[eid]
++                self._released(authority, projection)
+         self._known, self._seen = self._seen, {}
+ 
+ 
+diff --git a/src/beta_engine/domain/tournaments/inspection_inputs.py b/src/beta_engine/domain/tournaments/inspection_inputs.py
+index 843388a45..7e7013245 100644
+--- a/src/beta_engine/domain/tournaments/inspection_inputs.py
++++ b/src/beta_engine/domain/tournaments/inspection_inputs.py
+@@ -139,9 +139,14 @@ class DrawPlans:
+ 
+ @contextmanager
+ def inspection_inputs(*, match_guard_budget=None, closed_groups=False, terminal_digests=None,
+-                      match_guard=None, draw_plans=None):
+-    """``match_guard(match)`` may give a digest of its complete current content, or None."""
++                      match_guard=None, draw_plans=None, draws=None):
++    """``match_guard(match)`` may give a digest of its complete current content, or None.
++
++    ``draws`` is how many distinct Draw plans and feeder sources the scope itself may keep.
++    """
+     cache = {"active": True}
++    if draws is not None:
++        cache.update(plan_limit=draws, feeder_limit=draws)
+     if draw_plans is not None:
+         cache["draw_plans"] = draw_plans
+     if match_guard is not None:
+@@ -212,8 +217,7 @@ def saved_load_inputs(*, draws=128):
+ 
+     Keeps up to ``draws`` distinct Draw plans and feeder sources, no Match guards.
+     """
+-    with inspection_inputs(match_guard_budget=0):
+-        _inputs.get().update(plan_limit=draws, feeder_limit=draws)
++    with inspection_inputs(match_guard_budget=0, draws=draws):
+         yield
+ 
+ 
+diff --git a/src/beta_engine/experiment_gen2/archive_facts.py b/src/beta_engine/experiment_gen2/archive_facts.py
+index 888ada08b..4556fde72 100644
+--- a/src/beta_engine/experiment_gen2/archive_facts.py
++++ b/src/beta_engine/experiment_gen2/archive_facts.py
+@@ -170,7 +170,9 @@ def archive_facts(rt):
+     mode = os.environ.get(FLAG)
+     if mode not in {"1", "verify"} or rt._replay or rt.sink.pending:
+         return None
+-    store = rt.store
++    store = getattr(rt, "store", None)
++    if store is None:  # a runtime without a saved career, in tests only
++        return None
+     if store.archive_facts is None:
+         store.archive_facts = ArchiveFacts()
+     store.archive_facts.verify = mode == "verify"
+diff --git a/src/beta_engine/experiment_gen2/closed_seasons.py b/src/beta_engine/experiment_gen2/closed_seasons.py
+index 68f32b7a3..dc5aa8eaf 100644
+--- a/src/beta_engine/experiment_gen2/closed_seasons.py
++++ b/src/beta_engine/experiment_gen2/closed_seasons.py
+@@ -10,6 +10,7 @@ of it, and nothing here is persisted.
+ 
+ import json
+ import os
++import weakref
+ from contextlib import closing, contextmanager, nullcontext
+ 
+ from beta_engine.application.calendar_tour_evidence import (
+@@ -29,6 +30,7 @@ from beta_engine.experiment_gen2.edition_inspection import (
+     _project_tail,
+     _Projection,
+     _read,
++    _row,
+     _scan,
+ )
+ from beta_engine.experiment_gen2.history_lookup import read_all, without_other_matches
+@@ -242,7 +244,17 @@ def saved_part(runtime, name, build, source):
+ 
+ 
+ def closed_edition(runtime, edition_id):
+-    """Strict evidence of one closed Edition of any opened Saved revision."""
++    """Strict evidence of one closed Edition of any opened Saved revision.
++
++    The open career asks its own cache first, which survives a Save but no other
++    write. A reader of an older revision has no such cache.
++    """
++    history = getattr(runtime, "closed_history", None)
++    history = history() if history is not None else None
++    if history is not None:
++        text = history.evidence(runtime, edition_id)
++        if text is not None:
++            return json.loads(text)
+     segment = runtime._segment_element("tour.editions", "ed:" + edition_id)
+     for digest in segment["elements"] if segment is not None else ():
+         if json.loads(_read(runtime, digest))["edition"]["edition_id"] == edition_id:
+@@ -256,6 +268,26 @@ class ClosedSeasons(EditionInspection):
+     def __init__(self):
+         super().__init__()
+         self.catalog = {}  # edition ID: (authority digest, public row), in closing order
++        self.offered = []  # (authority, projection) of Editions that just left the live Tour
++
++    def offer(self, authority, projection):
++        """The projection that the last overview made from the live objects of one Edition."""
++        self.offered.append((authority, projection))
++
++    def _adopt(self, runtime, catalog):
++        """Rows of offered Editions that this very career has just closed.
++
++        The closed authority names the exact fingerprint of the matches, which
++        the projection was checked against. So an equal digest means an equal
++        row, and the Edition is not decoded from the archive once more.
++        """
++        rows = {}
++        for authority, (evidence, results) in self.offered:
++            eid = authority.edition.edition_id
++            if (authority.result_confirmed and eid in catalog and eid not in self.catalog
++                    and runtime.digest_of(authority) == catalog[eid][0]):
++                rows[eid] = _row(evidence, results)
++        return rows
+ 
+     def _read_catalog(self, runtime, editions, known):
+         catalog = dict(known)
+@@ -269,6 +301,12 @@ class ClosedSeasons(EditionInspection):
+ 
+     def _synchronize(self, runtime, version):
+         """Follow the closed directories. Rows survive only an append by this Admin."""
++        try:
++            self._follow(runtime, version)
++        finally:
++            self.offered = []  # only the overview that no longer showed them may adopt them
++
++    def _follow(self, runtime, version):
+         same = self._same_source(runtime, version)
+         if (same and runtime.closed["tour.editions"].base == len(self.editions)
+                 and runtime.closed["cp.events"].base == len(self.events)):
+@@ -277,7 +315,8 @@ class ClosedSeasons(EditionInspection):
+         events = _directory(runtime, "cp.events")
+         extends = same and self._extends(editions, events)
+         catalog = self._read_catalog(runtime, editions, self.catalog if extends else {})
+-        self.install(runtime, version, editions, events, self.rows if extends else {})
++        rows = {**self.rows, **self._adopt(runtime, catalog)} if extends else {}
++        self.install(runtime, version, editions, events, rows)
+         self.catalog = catalog
+ 
+     def _season(self, season_index):
+@@ -289,6 +328,22 @@ class ClosedSeasons(EditionInspection):
+ 
+     def _refresh(self, runtime, version):
+         self._synchronize(runtime, version)
++        runtime.closed_history = weakref.ref(self)  # the Admin owns it and frees it before a Restore
++
++    def evidence(self, runtime, edition_id):
++        """Verified evidence text of one closed Edition, or ``None`` when this cache cannot answer.
++
++        After any write but an append of this Admin only the next overview
++        reads the catalogue again. Until then a page depends on its own Edition alone.
++        """
++        with self._unchanged(runtime) as version:
++            if not self._same_source(runtime, version):
++                return None
++            self._synchronize(runtime, version)
++            if edition_id not in self.catalog:
++                return None
++            self._load(runtime, [edition_id])
++            return self.rows[edition_id][0]
+ 
+     def _compact(self, runtime, wanted):
+         counted = counted_sources(runtime.state)
+diff --git a/src/beta_engine/experiment_gen2/edition_inspection.py b/src/beta_engine/experiment_gen2/edition_inspection.py
+index a85d2beba..5f245baf9 100644
+--- a/src/beta_engine/experiment_gen2/edition_inspection.py
++++ b/src/beta_engine/experiment_gen2/edition_inspection.py
+@@ -171,6 +171,10 @@ def _identities(runtime, authorities):
+     return ids
+ 
+ 
++def _row(evidence, results):
++    return json.dumps(evidence, separators=(",", ":"), ensure_ascii=False), results
++
++
+ class _Projection:
+     """Collect only compact evidence. Leave the slot and match models in their week."""
+ 
+@@ -192,7 +196,7 @@ class _Projection:
+         if not authority.result_confirmed or authority.edition.edition_id != eid:
+             raise G2IntegrityError("Closed Edition is not confirmed or has a different identity")
+         evidence, results = project_edition(authority, event, slots)
+-        self.rows[eid] = (json.dumps(evidence, separators=(",", ":"), ensure_ascii=False), results)
++        self.rows[eid] = _row(evidence, results)
+ 
+     def finish(self):
+         # The last open Edition may keep already confirmed matches in the active window.
+@@ -331,13 +335,16 @@ class EditionInspection:
+         trusted = not db.in_transaction and self._same_source(runtime, self.version)
+         scan, self.scanning = self.scanning, None
+         observed = scan is not None and scan.matches(runtime)
+-        completed = False
++        seasons = self.saved_seasons
++        completed, held = False, not db.in_transaction and seasons.holds(runtime)
+         try:
+             yield
+             completed = True
+         finally:
+             # Failed appends must not restore a scan or acknowledge local writes.
+             if completed and not db.in_transaction:
++                if held:
++                    seasons.carry(runtime)
+                 if observed:
+                     scan.changes = db.total_changes
+                     self.scanning = scan
+diff --git a/src/beta_engine/experiment_gen2/runtime_l5.py b/src/beta_engine/experiment_gen2/runtime_l5.py
+index 472bf8f9d..e83bae282 100644
+--- a/src/beta_engine/experiment_gen2/runtime_l5.py
++++ b/src/beta_engine/experiment_gen2/runtime_l5.py
+@@ -67,7 +67,7 @@ from beta_engine.domain.canonical_records import model_bytes
+ from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+ from beta_engine.domain.tournaments.inspection_inputs import DrawPlans, TerminalDigests, inspection_inputs
+ from beta_engine.experiment_gen2 import (
+-    archive_facts, closed_ranking, finals_ahead, history_lookup, k27, match_workers, verified_heads,
++    archive_facts, closed_ranking, finals_ahead, history_lookup, k27, match_workers, strict_events, verified_heads,
+ )
+ from beta_engine.experiment_gen2.compact_history import (
+     CompactHistory, configured_history, live_slot_results, share_result_names,
+@@ -252,10 +252,11 @@ class Window:
+ 
+ 
+ @contextlib.contextmanager
+-def historical_reader(runtime, sporting, pointer, head, *, semantic):
++def historical_reader(runtime, sporting, pointer, head, *, semantic, decoded=None):
+     """Own a single disposable reader over the caller's authenticated ancestor."""
+     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
+     probe.borrows_heap = True
++    probe.decoded_before = decoded
+     try:
+         probe._load_head(semantic=semantic, head=head)
+         yield probe
+@@ -421,7 +422,8 @@ class L5Runtime(L2Runtime):
+     kept_reader = None  # (key, reader) of saved_reader.py
+     shown_facts = shown_at = None  # values of its pages and the position they belong to
+     saved_parts = None  # (source, parts) of closed_seasons.saved_part
+-    _decoded_before = None  # events a Restore has just decoded, see restore()
++    decoded_before = None  # events for the next load, see strict_events.py
++    strictly_decoded = None  # of the last load
+ 
+     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
+         from beta_engine.experiment_gen2 import runtime_l2
+@@ -451,8 +453,9 @@ class L5Runtime(L2Runtime):
+ 
+     # ================================================================ open
+     @classmethod
+-    def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None):
++    def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None, decoded=None):
+         self = cls(store, run_id, branch_id, pointer=pointer)
++        self.decoded_before = decoded
+         self._semantic = semantic
+         started = time.perf_counter()
+         self._load_head(semantic=semantic)
+@@ -530,6 +533,8 @@ class L5Runtime(L2Runtime):
+     def _load_head(self, *, semantic, head=None):
+         self._discard_retained_terminal_projections()
+         self._half_adopted = False  # Everything below is decoded again from the store.
++        # Lent events are the same objects as before a Restore, so what was derived from them would be found again.
++        self._persist = None
+         with self._adopting(durable=True):
+             self._load_saved_head(semantic=semantic, head=head)
+ 
+@@ -787,13 +792,20 @@ class L5Runtime(L2Runtime):
+ 
+         cls = GlobalCompetitionCheckpoint
+         root = self._strict(self.store.get_blob(manifest["root_cp"]), cls.model_fields["competition_root"].annotation)
+-        decoded, sets = self._decoded_before or ({}, None)
++        (decoded, sets), self.decoded_before = self.decoded_before or ({}, None), None
+         if sets is not None:
+             self._field_sets = sets  # it owns the name sets which these events share
++        for digest in decoded.keys() - part["window"]:  # its lender has closed or holds them itself
++            del decoded[digest]
+         field_sets = self._ready_field_sets()
+         events = []
+         for digest, raw in self.store.iter_utf8_bytes(part["window"]):
+-            event = decoded.get(digest)
++            event, encoded = decoded.get(digest), None
++            if event is not None:
++                encoded = (utf8(self._canonical_text(event)) if self._native_writer is None
++                           else self._decoded_event_bytes(event))
++                if encoded != raw:
++                    event = encoded = None
+             # Most of this graph stays live until the next closing. Avoid
+             # repeatedly scanning it as the window grows. Re-enter the shared
+             # pause at each event so long loads service its collection budget.
+@@ -813,7 +825,8 @@ class L5Runtime(L2Runtime):
+             if self._native_writer is not None:
+                 # Re-encode the validated event while it is still in the CPU
+                 # caches. The opening fingerprint continues the same chain.
+-                self.cp_hash.extend(events, encode=self._decoded_event_bytes)
++                self.cp_hash.extend(events, encode=self._decoded_event_bytes if encoded is None
++                                    else lambda _, encoded=encoded: encoded)
+         frame = manifest["frame"]
+         cp = cls.model_construct(**{k: frame[k] for k in ("schema_version", "run_id", "branch_id")},
+                                  competition_root=root, events=tuple(events))
+@@ -821,6 +834,7 @@ class L5Runtime(L2Runtime):
+             validator.func(cp)
+         self._remember(root, manifest["root_cp"])
+         self.windows["cp.events"] = Window(part["base"], part["closed_acc"], events, part["window"])
++        strict_events.decoded(self, events, part["window"])
+         return cp
+ 
+     def _decode_tour(self, manifest, parts):
+@@ -1013,6 +1027,22 @@ class L5Runtime(L2Runtime):
+               super()._step_scope(), self._l5_patches()):
+             yield
+ 
++    @contextlib.contextmanager
++    def inspection_scope(self):
++        """The scope of one page read: like a command, it derives each Draw plan of an open Edition once.
++
++        A page asks for the next slot and for both kinds of transition blockers,
++        and each of them needs the plans, sources and terminal digests again.
++        Every use still digests its complete current input. What outlives the
++        read are the opt-in memos of the commands, under their own switches.
++        """
++        with (inspection_inputs(draws=128, match_guard_budget=64 * 1024 * 1024,
++                                terminal_digests=self._terminal_digests(),
++                                match_guard=self._match_guard(),
++                                draw_plans=self._draw_plans()),
++              self._step_scope(), self._patches({})):
++            yield
++
+     @contextlib.contextmanager
+     def _l5_patches(self):
+         import beta_engine.application.calendar_official_ranking_preview as ranking_preview
+@@ -2107,7 +2137,7 @@ class L5Runtime(L2Runtime):
+         return {"status": "recovered", "entries": len(rows)}
+ 
+     def _repeat_draft(self, requests):
+-        """Execute the journaled requests again; on a failure return it and keep only the Saved HEAD."""
++        """Execute the journaled requests again; on a failure return its text and keep only the Saved HEAD."""
+         self._replaying_draft = True
+         try:
+             for request in requests:
+@@ -2115,7 +2145,7 @@ class L5Runtime(L2Runtime):
+                     self.execute(request, journal=False)
+                 except Exception as exc:  # noqa: BLE001 - recovery reports, never trusts
+                     self._load_head(semantic=self._semantic)
+-                    return exc
++                    return str(exc)  # the exception refers to frames which refer to this runtime
+             return None
+         finally:
+             self._replaying_draft = False
+@@ -2362,6 +2392,7 @@ class L5Runtime(L2Runtime):
+         """
+         with historical_reader(
+             self, self.branch_id, self.pointer_id, found, semantic=semantic,
++            decoded=strict_events.events_of(self),
+         ) as probe:
+             if "k27" in probe.summary:
+                 k27.audit_history(probe)
+@@ -2397,14 +2428,12 @@ class L5Runtime(L2Runtime):
+             root = store.put_revision(header)
+             store.move_branch(self.run_id, self.pointer_id, revision_id, root, expected=(self.head_id, self.head_root))
+             store.read_header(self.run_id, revision_id, root)
+-        # The committed content is read and proven again. An event whose stored
+-        # text has not changed since the reader above validated it is not parsed
+-        # twice. The checkpoint fingerprint still encodes and hashes each one.
+-        self._decoded_before = decoded
++        # The committed content is read and proven again, see strict_events.py.
++        self.decoded_before = decoded
+         try:
+             self._load_head(semantic=semantic)
+         finally:
+-            self._decoded_before = None
++            self.decoded_before = None
+         return {"revision_id": revision_id, "root": root, "sequence": header["sequence"]}
+ 
+     # ================================================================ history (lazy, bounded)
+@@ -2552,6 +2581,9 @@ class L5Runtime(L2Runtime):
+ 
+             saved_reader.drop(self)
+         super().close()
++        # They refer back to this runtime. Without them it goes when its owner drops
++        # it, and the collection before the next load does not walk its history.
++        self.cp_hash = self.receipt_ids = None
+         self._digests = {}
+         self._ranking_results = {}
+         self.public_admissions = {}  # command -> (portfolio, row digest, public part)
+diff --git a/src/beta_engine/experiment_gen2/saved_reader.py b/src/beta_engine/experiment_gen2/saved_reader.py
+index de6ea437e..dd45f0b6d 100644
+--- a/src/beta_engine/experiment_gen2/saved_reader.py
++++ b/src/beta_engine/experiment_gen2/saved_reader.py
+@@ -25,6 +25,7 @@ matches. ``shown`` keeps a few such values under the same binding.
+ import os
+ from contextlib import contextmanager
+ 
++from beta_engine.experiment_gen2 import strict_events
+ from beta_engine.experiment_gen2.ledger import G2ConflictError
+ 
+ FLAG = "SQUASH_GEN2_SAVED_READER"
+@@ -133,6 +134,7 @@ def _open(runtime, sporting, pointer, saved):
+     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
+     probe.borrows_heap = probe.display_only = True
+     probe.shown_facts = {}
++    probe.decoded_before = strict_events.events_of(runtime)
+     try:
+         probe._load_head(semantic=True, head=saved)
+     except BaseException:
+diff --git a/src/beta_engine/experiment_gen2/saved_seasons.py b/src/beta_engine/experiment_gen2/saved_seasons.py
+index 3967b2e15..3f4e6c143 100644
+--- a/src/beta_engine/experiment_gen2/saved_seasons.py
++++ b/src/beta_engine/experiment_gen2/saved_seasons.py
+@@ -1,5 +1,6 @@
+ """Completed seasons for the dedicated L5 Admin, independent of draft retention."""
+ 
++import sqlite3
+ from types import SimpleNamespace
+ 
+ from beta_engine.application.calendar_tour_season_summary import (
+@@ -65,23 +66,48 @@ def _saved_directory(runtime):
+     return prefix
+ 
+ 
+-def _closed_indices(runtime):
+-    prefix = _saved_directory(runtime)
+-    rows = (
+-        CalendarTourTransition.model_validate_json(runtime.store.get_blob(d))
+-        for d in prefix
+-    )
+-    return completed_season_indices(
+-        SimpleNamespace(week=runtime.signed.week, transitions=rows)
+-    )
++def _closed_indices(runtime, known):
++    """``(indices, what each closed transition adds to them)``. ``known`` ones are not read again."""
++    rows = {}
++    for digest in _saved_directory(runtime):
++        rows[digest] = known[digest] if digest in known else completed_season_indices(
++            SimpleNamespace(week=runtime.signed.week, transitions=(
++                CalendarTourTransition.model_validate_json(runtime.store.get_blob(digest)),)))
++    return tuple(index for added in rows.values() for index in added), rows
+ 
+ 
+ class SavedSeasons:
+-    """One immutable prefix result per Admin connection. Never cache draft data."""
++    """One immutable prefix result per Admin connection. Never cache draft data.
++
++    There is one transition for every past week. Each Execute and Save ends the
++    result, but ``carry`` keeps what the single transitions said across the
++    successful append of this Admin. The directory is proven again every time.
++    """
+ 
+     def __init__(self):
+         self.key = None
+         self.indices = ()
++        self.source, self.rows = None, {}
++
++    @staticmethod
++    def _source(runtime):
++        db = runtime.store.db
++        return (db, runtime.run_id, runtime.branch_id, runtime.signed.week.calendar,
++                db.execute("PRAGMA data_version").fetchone()[0], db.total_changes)
++
++    def holds(self, runtime):
++        """Whether nothing was written since the last read."""
++        return self.source is not None and self.source == self._source(runtime)
++
++    def carry(self, runtime):
++        """After a successful append on a source that ``holds``. Any other writer still ends it."""
++        before, self.source = self.source, None
++        try:
++            source = self._source(runtime)
++        except sqlite3.Error:
++            return  # the append is already committed; only the kept rows are lost
++        if source[:-1] == before[:-1]:
++            self.source = source
+ 
+     def project(self, runtime, visible):
+         db = runtime.store.db
+@@ -97,9 +123,13 @@ class SavedSeasons:
+             db.total_changes,
+         )
+         if key != self.key or db.in_transaction:
+-            indices = _closed_indices(runtime)
++            # Taken before the read: a write of another connection during it must end the rows.
++            source = self._source(runtime)
++            known = self.rows if self.source == source else {}
++            indices, rows = _closed_indices(runtime, known)
+             if not db.in_transaction:
+                 self.indices, self.key = indices, key
++                self.source, self.rows = source, rows
+         else:
+             indices = self.indices
+         # The shared projection already includes signed window and final closure.
+diff --git a/src/beta_engine/experiment_gen2/strict_events.py b/src/beta_engine/experiment_gen2/strict_events.py
+new file mode 100644
+index 000000000..bf09fc245
+--- /dev/null
++++ b/src/beta_engine/experiment_gen2/strict_events.py
+@@ -0,0 +1,94 @@
++"""An event this process has strictly decoded once is not decoded again from the same text.
++
++A Restore, a Fork, a page of an older revision and a change to another Branch all
++load a Saved revision whose open window is mostly the one already in memory. In
++the middle of a season decoding it is nearly the complete time of such a load, and
++a second copy of its models is most of the memory.
++
++``events_of`` lends the events of a loaded career to the next load. Only an event
++that was itself built by a strict decode of its stored text counts, never one that a
++command of this session has built. The next load still
++
++* reads and authenticates the stored text of every event,
++* encodes the lent event and takes it only if that gives exactly this text,
++  otherwise it decodes the text as without a loan,
++* validates the window and compares both fingerprints with the revision.
++
++It drops the events outside its own window before it decodes anything. Otherwise
++the window of a Branch that has played on would stay beside the new one.
++
++It belongs to the proofs of one process (``verified_heads``): with these off, and
++with ``verify``, every load decodes everything. A Replay never uses it.
++"""
++
++from beta_engine.experiment_gen2 import verified_heads
++
++_kept = None  # (career, loan) of the last reader of a public page, at most one
++_handed, _COLLECT_EVERY = 0, 32
++
++
++def decoded(rt, events, digests):
++    """Note the events a load of ``rt`` has just built, or taken over from such a load."""
++    rt.strictly_decoded = {digest: id(event) for digest, event in zip(digests, events, strict=True)}
++
++
++def events_of(rt):
++    """``({digest: event}, field sets)`` of the open window for another load, or None."""
++    noted = getattr(rt, "strictly_decoded", None)
++    if (not noted or rt._replay or rt._half_adopted or rt._native_writer is None
++            or verified_heads.mode() not in ("process", "stored")):
++        return None
++    window = rt.windows["cp.events"]
++    events = {digest: event for digest, event in zip(window.digests, window.objs, strict=True)
++              if noted.get(digest) == id(event)}
++    return (events, rt._field_sets) if events else None
++
++
++def handed_over(rt):
++    """``events_of`` a career that closes next, for the load that follows."""
++    global _handed
++    loan = events_of(rt)
++    if loan is not None:
++        # Its close would return the frozen heap to the collector, and the load
++        # would walk every lent model for nothing: they are acyclic. A load that
++        # fails still unfreezes. What little is cyclic, 1 to 2 MiB for each career,
++        # waits for one of the next closes.
++        _handed += 1
++        rt.borrows_heap = _handed % _COLLECT_EVERY != 0
++    return loan
++
++
++def career_of(opened, run_id):
++    return str(opened.path), run_id
++
++
++def keep(career, rt):
++    """Keep the events of ``rt`` after its close, for the next page of the same career or for its Admin.
++
++    Nobody else may hold them. The managed app forgets them with the next command
++    and while an Admin career is open, so they never add to its memory.
++    """
++    global _kept
++    loan = handed_over(rt)
++    _kept = None if loan is None else (career, loan)
++
++
++def lend(career, rt):
++    """``keep`` for a career that stays open."""
++    global _kept
++    loan = events_of(rt)
++    _kept = None if loan is None else (career, loan)
++
++
++def kept(career):
++    owner, loan = _kept or (career, None)
++    if owner != career:
++        forget()  # before another career is loaded
++        return None
++    # A load empties its loan of what it cannot use, the kept one stays complete for the next page.
++    return loan and (dict(loan[0]), loan[1])
++
++
++def forget():
++    global _kept
++    _kept = None
+diff --git a/tests/api/test_gen2_admin_failed_start.py b/tests/api/test_gen2_admin_failed_start.py
+new file mode 100644
+index 000000000..5f76363b4
+--- /dev/null
++++ b/tests/api/test_gen2_admin_failed_start.py
+@@ -0,0 +1,33 @@
++"""Refusing an incompatible ranking window must leave the career free to reopen."""
++import asyncio
++from hashlib import sha256
++
++import pytest
++
++from beta_engine.api.gen2_admin import create_gen2_admin_app
++from beta_engine.experiment_gen2.portable.runtime_env import configured_l5_verification_env
++from tests.support.gen2_native import NativeScenario, RankedMain
++
++
++def test_rejected_ranking_reader_releases_the_opened_career(tmp_path):
++    career = NativeScenario(main=RankedMain()).create(tmp_path / "main.sqlite")
++    path = career.database
++    initial = sha256(path.read_bytes()).digest()
++
++    async def restart():
++        refused = create_gen2_admin_app(path, career.run, career.source, ranking_web=True)
++        with pytest.raises(ValueError, match="RANKING_AMENDMENT_REQUIRES_ENTRY_PORTFOLIO"):
++            async with refused.router.lifespan_context(refused):
++                pytest.fail("A plain Main cannot start a ranking panel")
++        assert refused.state.gen2 is None
++        assert refused.state.edition_history is None
++        assert refused.state.live_evidence is None
++
++        normal = create_gen2_admin_app(path, career.run, career.source)
++        async with normal.router.lifespan_context(normal):
++            assert normal.state.gen2.head_id == career.root
++        assert normal.state.gen2 is None
++
++    with configured_l5_verification_env():
++        asyncio.run(restart())
++    assert sha256(path.read_bytes()).digest() == initial
+diff --git a/tests/api/test_gen2_closed_seasons.py b/tests/api/test_gen2_closed_seasons.py
+index e1e964168..0d8ae0b2e 100644
+--- a/tests/api/test_gen2_closed_seasons.py
++++ b/tests/api/test_gen2_closed_seasons.py
+@@ -1,5 +1,6 @@
+ """Closed Editions on demand: the same evidence as a full inspection, read only when opened."""
+ 
++import gc
+ import json
+ import sqlite3
+ from contextlib import closing
+@@ -79,6 +80,47 @@ def _damage(database, run, branch, chosen):
+     return len(damaged)
+ 
+ 
++def _close_week_in_this_process(career, monkeypatch):
++    """Close and save the week with the switch on, and compare each adopted row with its strict decoding."""
++    from beta_engine.api.gen2_admin import create_gen2_admin_app
++    from beta_engine.experiment_gen2.internal import configure_internal_runtime
++    from tests.support.gen2_admin_loopback import serve_admin
++
++    configure_internal_runtime()
++    with monkeypatch.context() as patch:
++        patch.setenv(closed_seasons.FLAG, "1")
++        app = create_gen2_admin_app(career.database, career.run, career.source)
++        url = f"/admin/runs/{career.run}/branches/{career.source}/calendar-tour"
++        with serve_admin(app) as (client, portal):
++            def send(method, path="", *, json=None):
++                response = client.request(method, url + path, json_data=json)
++                assert 200 <= response.status_code < 300, response.text
++                return response.json()
++
++            before = send("GET")
++            runtime, history = app.state.gen2, app.state.edition_history
++            assert before["edition_evidence"] and not history.rows
++            command = {
++                "action": "transition", "command_id": "close-in-process", "operator_label": "test",
++                "audit_reason": "test", "expected_saved_head": runtime.head_id,
++                "expected_checkpoint_fingerprint": runtime.cp_fp,
++                "expected_tour_fingerprint": runtime.tour_fingerprint,
++            }
++            preview = send("POST", "/preview", json=command)
++            send("POST", "/execute", json={"command": command, "explicit_confirmation": True,
++                                           "expected_preview_fingerprint": preview["preview_fingerprint"]})
++            send("GET")
++            rows = dict(history.rows)
++            assert rows.keys() == before["edition_evidence"].keys()  # nobody opened them
++            send("POST", "/save", json={"expected_draft_version": runtime.draft_version,
++                                        "expected_calendar_tour_fingerprint": runtime.tour_fingerprint})
++            send("GET")
++            assert history.rows == rows
++            ids = {eid: history.catalog[eid][0] for eid in rows}
++            assert portal.call(closed_seasons._project, runtime, ids, history.events) == rows
++    return {eid: json.loads(text) for eid, (text, _) in rows.items()}
++
++
+ @pytest.mark.smoke
+ def test_closed_editions_are_read_when_opened_and_equal_the_full_history(tmp_path, monkeypatch):
+     career = _campaign_root(tmp_path)
+@@ -91,9 +133,10 @@ def test_closed_editions_are_read_when_opened_and_equal_the_full_history(tmp_pat
+         fields = _approve_pair(tour, 1, _advance_to(tour, 1, 3))
+         _advance_to(tour, 1, 5)
+         _play_and_confirm_pair(tour, fields)
+-        _advance_to(tour, 1, 6)
++    adopted = _close_week_in_this_process(career, monkeypatch)
+     with career.serve() as tour:
+         full = tour.view()
++        assert _position(full) == (1, 6) and adopted == {eid: full["edition_evidence"][eid] for eid in recent}
+         assert "deferred_history" not in full
+         _history(tour, 404, season_index=0)
+ 
+@@ -279,6 +322,119 @@ def test_another_writer_and_a_failed_read_never_leave_old_rows(tmp_path, monkeyp
+             reader.detail(runtime, edition_id="cup")
+ 
+ 
++@pytest.mark.pr_critical
++def test_a_saved_history_page_shares_the_evidence_of_the_open_career_under_its_rules(tmp_path, monkeypatch):
++    path = tmp_path / "probe.db"
++    with closing(sqlite3.connect(path)) as db, closing(sqlite3.connect(path)) as other:
++        db.execute("CREATE TABLE probe (id INTEGER)")
++        db.commit()
++        part = SimpleNamespace(base=1, element_digests=lambda _: ["d"])
++        window = SimpleNamespace(base=1, acc=acc_fold(GENESIS, ["d"]))
++        career = SimpleNamespace(
++            store=SimpleNamespace(db=db), sink=object(), _check_head=lambda: None,
++            closed={"tour.editions": part, "cp.events": part}, windows={"tour.editions": window, "cp.events": window},
++            _segment_element=lambda name, key: {"elements": ["d"]} if key == "ed:cup" else None,
++        )
++        older = SimpleNamespace(**vars(career))
++        row = {"edition": {"edition_id": "cup", "name": "Cup", "week": {"season_index": 0, "week": 1}}}
++        monkeypatch.setattr(closed_seasons, "_read", lambda *_: json.dumps(row))
++        reads = []
++
++        def project(runtime, ids, events):
++            if ids:
++                reads.append("older" if runtime is older else "career")
++            return {eid: (json.dumps({"matches": [], "read": len(reads)}), ()) for eid in ids}
++
++        monkeypatch.setattr(closed_seasons, "_project", project)
++        read = lambda runtime=career: closed_seasons.closed_edition(runtime, "cup")["read"]
++        assert [read(), read()] == [1, 2]  # nothing is kept before the Admin has its own cache
++
++        reader = closed_seasons.ClosedSeasons()
++        reader._refresh(career, db.execute("PRAGMA data_version").fetchone()[0])
++        assert [read(), read()] == [3, 3]
++        assert reader.evidence(career, "unknown") is None
++        with pytest.raises(G2IntegrityError, match="no authenticated result"):
++            closed_seasons.closed_edition(career, "unknown")
++        with reader.append_scope(career), db:  # a Save of this Admin
++            db.execute("INSERT INTO probe VALUES (1)")
++        assert read() == 3
++        closed_seasons.closed_edition(career, "cup")["read"] = "changed by a page"
++        assert read() == 3
++        assert [read(older), read(older)] == [4, 5]  # an older revision reads its own archive
++
++        def refresh():
++            reader._refresh(career, db.execute("PRAGMA data_version").fetchone()[0])
++
++        with db:  # any other write of this process
++            db.execute("INSERT INTO probe VALUES (2)")
++        assert [read(), read()] == [6, 7]  # until the next overview each page reads its own Edition
++        refresh()
++        assert [read(), read()] == [8, 8]
++        with other:  # a write of another one
++            other.execute("INSERT INTO probe VALUES (3)")
++        assert [read(), read()] == [9, 10]
++        refresh()
++        assert [read(), read()] == [11, 11]
++        del reader, refresh  # a Restore replaces the cache of the Admin
++        gc.collect()
++        assert [read(), read()] == [12, 13]
++        assert set(reads) == {"older", "career"}
++
++
++@pytest.mark.pr_critical
++def test_an_edition_closed_by_this_career_keeps_the_projection_of_its_last_overview(monkeypatch):
++    from beta_engine.experiment_gen2 import edition_inspection as history
++
++    def authority(eid, *, confirmed=True, digest=None):
++        return SimpleNamespace(edition=SimpleNamespace(edition_id=eid), result_confirmed=confirmed,
++                               digest=digest or "digest-of-" + eid)
++
++    def row(eid):
++        return json.dumps({"edition": {"edition_id": eid, "name": eid, "week": {"season_index": 0, "week": 3}}})
++
++    monkeypatch.setattr(closed_seasons, "_read", lambda _, digest: row(digest.removeprefix("digest-of-")))
++    read = []
++
++    def project(_, ids, events):
++        read.extend(ids)
++        return {eid: (json.dumps({"from": "archive"}), ("archive",)) for eid in ids}
++
++    monkeypatch.setattr(closed_seasons, "_project", project)
++    runtime = SimpleNamespace(closed={}, windows={}, sink=object(), digest_of=lambda item: item.digest)
++
++    def close(*editions):
++        for name, digests in (("tour.editions", ["digest-of-" + eid for eid in editions]), ("cp.events", ["s"])):
++            runtime.closed[name] = SimpleNamespace(base=len(digests), element_digests=lambda _, d=digests: list(d))
++            runtime.windows[name] = SimpleNamespace(base=len(digests), acc=history.acc_fold(GENESIS, digests))
++
++    def shown(eid):
++        reader._load(runtime, [eid])
++        return json.loads(reader.rows[eid][0])["from"], reader.rows[eid][1]
++
++    live = {"from": "live"}, ("live",)
++    archive, reader = ("archive", ("archive",)), closed_seasons.ClosedSeasons()
++    close("one")
++    reader.offer(authority("one"), live)
++    reader._refresh(runtime, 7)
++    assert shown("one") == archive  # the first catalogue of a career trusts no earlier overview
++
++    close("one", "two", "three", "four", "five")
++    reader.offer(authority("two"), live)
++    reader.offer(authority("three", digest="another"), live)
++    reader.offer(authority("four", confirmed=False), live)
++    reader.offer(authority("deleted"), live)
++    reader.offer(authority("one"), live)
++    reader._refresh(runtime, 7)
++    assert shown("two") == ("live", ("live",)) and set(reader.rows) == {"one", "two"}
++    assert [shown(eid) for eid in ("one", "three", "four", "five")] == [archive] * 4
++    assert read == ["one", "three", "four", "five"] and not reader.offered
++
++    close("one", "two", "three", "four", "five", "six")
++    reader.offer(authority("six"), live)
++    reader._refresh(runtime, 8)  # another writer
++    assert not reader.rows and shown("six") == shown("two") == archive
++
++
+ @pytest.mark.pr_critical
+ def test_both_reading_modes_together_are_refused(tmp_path, monkeypatch):
+     from beta_engine.api.gen2_admin import create_gen2_admin_app
+@@ -388,6 +544,16 @@ def test_live_evidence_is_projected_again_for_any_change_but_the_confirmation(mo
+     overview((cup, event, slots))
+     assert overview((other, event, slots))[1] == ["other"] and overview((cup, event, slots))[1] == ["cup"]
+ 
++    # Its owner is told once, with the last authority that was shown.
++    released = []
++    live = tour_evidence.LiveEvidence(lambda *closed: released.append(closed))
++    overview((cup, event, slots), (other, event, slots))
++    overview((confirmed, event, slots), (other, event, slots))
++    assert not released
++    overview((other, event, slots))
++    overview((other, event, slots))
++    assert released == [(confirmed, first[0])]
++
+ 
+ @pytest.mark.pr_critical
+ def test_segment_keys_select_and_never_replace_the_complete_check(monkeypatch):
+diff --git a/tests/api/test_gen2_managed_branch_switch.py b/tests/api/test_gen2_managed_branch_switch.py
+new file mode 100644
+index 000000000..6c6247727
+--- /dev/null
++++ b/tests/api/test_gen2_managed_branch_switch.py
+@@ -0,0 +1,237 @@
++"""Another Branch of the open career takes over the events that both share."""
++
++import asyncio
++import gc
++import weakref
++
++import pytest
++
++from beta_engine.api import gen2_managed_viewer
++from beta_engine.api.gen2_managed_admin import BASE
++from beta_engine.experiment_gen2 import history_lookup, strict_events, verified_heads
++from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
++from tests.api.test_gen2_managed_auto_runner import invoke
++from tests.api.test_gen2_managed_fork import SNAPSHOT, _advance
++from tests.support.gen2_managed import call, create, route
++from tests.support.gen2_portable_support import serve_app_inprocess
++
++
++def _decodes(monkeypatch):
++    decoded, original = [], history_lookup.decode_checkpoint_event
++
++    def decode(text, model):
++        decoded.append(bytes(text))
++        return original(text, model)
++
++    monkeypatch.setattr(history_lookup, "decode_checkpoint_event", decode)
++    return decoded
++
++
++def _refused_in_a_repeat(execute):
++    def refuse(self, *args, **kwargs):
++        if self._replaying_draft:
++            raise ValueError("no longer possible")
++        return execute(self, *args, **kwargs)
++
++    return refuse
++
++
++def _fork(client, url, view):
++    command = {"command_id": "fork", "display_name": "Druhá",
++               "target_revision_id": view.json()["saved_head_revision_id"]}
++    proof = call(client, "POST", url + "/fork/preview", 200, data=command, snapshot=view.headers[SNAPSHOT]).json()
++    return call(client, "POST", url + "/fork/execute", 201, snapshot=view.headers[SNAPSHOT], data={
++        "command": proof["command"], "expected_preview_fingerprint": proof["preview_fingerprint"],
++        "explicit_confirmation": True}).json()
++
++
++def _views(client, urls):
++    return [call(client, "GET", url, 200).json() for url in urls]
++
++
++@pytest.mark.parametrize("mode", ["off", "process"])
++def test_a_switch_between_branches_decodes_no_shared_event_again(tmp_path, monkeypatch, mode):
++    monkeypatch.setenv(verified_heads.FLAG, mode)
++    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
++    decoded = _decodes(monkeypatch)
++    root = tmp_path / "owned"
++    pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
++    with serve_app_inprocess(root) as (app, client, __):
++        parent = create(client, "Dvě větve", "synthetic-w52-w4-v1", "create-switch")
++        url = route(parent, "calendar-tour")
++        _advance(client, url, "parent-w2")
++        view = _advance(client, url, "parent-w3")
++        child = _fork(client, url, view)
++        urls = [url, route(child, "calendar-tour")]
++        _views(client, urls)  # the events of the commands above are decoded once
++        decoded.clear()
++        warm = _views(client, urls)
++        assert bool(decoded) is (mode == "off")
++        _advance(client, urls[1], "child-w4")
++        _advance(client, urls[1], "child-w5", save=False)  # a Working Draft waits in the journal
++        left = weakref.ref(app.state.active[1].state.gen2)
++        moved = _views(client, urls)
++        assert left() is None  # the career that was left is not kept
++        assert moved[0] == warm[0] and moved[1]["state"]["week"]["week"] == 5 and moved[1]["draft_version"] == 1
++        with monkeypatch.context() as patch:
++            patch.setattr(L5Runtime, "execute", _refused_in_a_repeat(L5Runtime.execute))
++            _views(client, urls[:1])
++            call(client, "GET", urls[1], 409)
++            left = app.state.active[1].state.gen2
++            assert left.recovery["reason"] == "replay failed: no longer possible"
++            left = weakref.ref(left)
++            _views(client, urls[:1])
++            assert left() is None  # nor is one whose Working Draft was refused
++    with serve_app_inprocess(root) as (_, client, __):
++        assert _views(client, urls) == moved
++
++
++def test_a_failed_start_keeps_no_events(tmp_path):
++    from beta_engine.api import gen2_admin
++
++    run, branch = "run", "branch"
++    path = tmp_path / "career.sqlite"
++
++    class Loan:
++        pass
++
++    async def start(app):
++        async with app.router.lifespan_context(app):
++            raise AssertionError("must not start")
++
++    with pytest.MonkeyPatch.context() as patch:
++        path.touch()
++        patch.setattr(gen2_admin, "check_store", lambda *_: {})
++        patch.setattr("beta_engine.experiment_gen2.runtime_l5.L5Store", _refuses)
++        app = gen2_admin.create_gen2_admin_app(path, run, branch)
++        app.state.decoded = loan = Loan()
++        left = weakref.ref(loan)
++        del loan
++        with pytest.raises(OSError, match="locked"):
++            asyncio.run(start(app))
++    gc.collect()
++    assert left() is None and app.state.decoded is None
++
++
++def _refuses(*_, **__):
++    raise OSError("locked")
++
++
++@pytest.mark.parametrize("mode", ["off", "process"])
++def test_viewer_pages_decode_the_same_events_once(tmp_path, monkeypatch, mode):
++    pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
++    monkeypatch.setenv(verified_heads.FLAG, mode)
++    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
++    decoded = _decodes(monkeypatch)
++    root = tmp_path / "owned"
++    with serve_app_inprocess(root) as (_, client, __):
++        parent = create(client, "Veřejná", "synthetic-w52-entry-portfolio-v1", "create-viewer")
++        url = route(parent, "calendar-tour")
++        opening = call(client, "GET", url, 200).json()["saved_head_revision_id"]
++        invoke(str(client.base_url).rstrip("/"), parent, opening, budget=1, target=9, flags=("--execute-reviewed",))
++        view = _advance(client, url, "parent-w2")
++        child = _fork(client, url, view)
++    pages = [f"/viewer/gen2/runs/{parent['run_id']}/{kind}" for kind in ("players", "ranking")]
++    with serve_app_inprocess(root) as (app, client, __):
++        strict_events.forget()
++        shown = _views(client, pages[:1])
++        assert decoded
++        decoded.clear()
++        shown += _views(client, pages[1:])
++        assert bool(decoded) is (mode == "off")
++        assert (strict_events._kept is not None) is (mode == "process")
++        revision = shown[1]["revision_id"]
++        older = f"{pages[1]}?revision_id={opening}"
++        decoded.clear()
++        before = _views(client, [older])
++        assert before[0]["revision_id"] == opening != revision and bool(decoded) is (mode == "off")
++        assert _views(client, [*pages, older]) == [*shown, *before]
++        call(client, "POST", BASE + "/runs/preview", 422, data={})
++        assert strict_events._kept is None  # a command has its memory
++        _views(client, pages[:1])
++        with monkeypatch.context() as patch:
++            patch.setattr(gen2_managed_viewer, "load_shown", _refuses)
++            call(client, "GET", pages[0], 409)
++        assert strict_events._kept is None  # nor does a failed load leave them to the next page
++        _views(client, pages[:1])
++        # The Admin takes them over, then lends them to the Viewer for another Branch.
++        decoded.clear()
++        opened = _views(client, [url])
++        assert bool(decoded) is (mode == "off") and strict_events._kept is None
++        _views(client, [route(child, "calendar-tour")])
++        decoded.clear()
++        assert _views(client, pages) == shown
++        assert bool(decoded) is (mode == "off") and strict_events._kept is None
++        assert app.state.active[0][1] == child["branch_id"]
++        assert _views(client, [url]) == opened
++
++
++def test_viewer_releases_events_on_historical_failure_and_shutdown(tmp_path, monkeypatch):
++    pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
++    monkeypatch.setenv(verified_heads.FLAG, "process")
++    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
++    root = tmp_path / "owned"
++    with serve_app_inprocess(root) as (_, client, __):
++        parent = create(client, "Historie", "synthetic-w52-entry-portfolio-v1", "create-history")
++        url = route(parent, "calendar-tour")
++        opening = call(client, "GET", url, 200).json()["saved_head_revision_id"]
++        invoke(client.base_url, parent, opening, budget=1, target=9, flags=("--execute-reviewed",))
++        _advance(client, url, "parent-w2")
++
++    page = f"/viewer/gen2/runs/{parent['run_id']}/ranking"
++    older = f"{page}?revision_id={opening}"
++    load = gen2_managed_viewer.load_shown
++    attempts = []
++
++    def fail_ancestor(runtime, saved, *, ancestor=False):
++        attempts.append(ancestor)
++        if ancestor:
++            raise OSError("historical read failed")
++        return load(runtime, saved)
++
++    with serve_app_inprocess(root) as (app, client, _):
++        assert app.state.active is None
++        shown = _views(client, [page, older])
++        assert shown[1]["revision_id"] == opening != shown[0]["revision_id"]
++        assert strict_events._kept is not None
++        with monkeypatch.context() as patch:
++            patch.setattr(gen2_managed_viewer, "load_shown", fail_ancestor)
++            call(client, "GET", older, 409)
++        assert attempts == [False, True]
++        released = strict_events._kept is None
++        assert _views(client, [page, older]) == shown
++        assert app.state.active is None and strict_events._kept is not None
++    assert (released, strict_events._kept is None) == (True, True)
++
++
++def test_a_load_releases_the_events_outside_its_window_before_it_ends(tmp_path, monkeypatch):
++    """The Branch that is left has played on. Its own weeks must not stay beside the window of the other one."""
++    pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
++    monkeypatch.setenv(verified_heads.FLAG, "process")
++    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
++    with serve_app_inprocess(tmp_path / "owned") as (app, client, _):
++        parent = create(client, "Dvě různá okna", "synthetic-w52-w4-v1", "create-two-windows")
++        url = route(parent, "calendar-tour")
++        child = route(_fork(client, url, _advance(client, url, "parent-w2")), "calendar-tour")
++        _advance(client, url, "parent-on")
++        _views(client, [child, url])  # the parent is now read from the file, so it can lend
++        window = app.state.active[1].state.gen2.windows["cp.events"]
++        left = {digest: weakref.ref(event) for digest, event in zip(window.digests, window.objs, strict=True)}
++        del window
++        seen, recover = [], L5Runtime._recover_draft
++
++        def loaded(self):
++            foreign = left.keys() - self.windows["cp.events"].digests
++            seen.append((len(foreign), sum(left[digest]() is not None for digest in foreign)))
++            return recover(self)
++
++        monkeypatch.setattr(L5Runtime, "_recover_draft", loaded)
++        _views(client, [child])
++        assert seen == [(1, 0)]
++
++
++def test_a_kept_loan_stays_complete_when_a_load_empties_its_own(monkeypatch):
++    loan = {"a": object(), "b": object()}, None
++    monkeypatch.setattr(strict_events, "_kept", ("career", loan))
++    strict_events.kept("career")[0].clear()
++    assert len(strict_events.kept("career")[0]) == 2
+diff --git a/tests/api/test_gen2_page_read_scope.py b/tests/api/test_gen2_page_read_scope.py
+new file mode 100644
+index 000000000..464a48f4b
+--- /dev/null
++++ b/tests/api/test_gen2_page_read_scope.py
+@@ -0,0 +1,105 @@
++"""One Admin page read derives the Draw plan of an open Edition once, with the same page as before."""
++
++import json
++import os
++import shutil
++import subprocess
++import sys
++
++import pytest
++
++from tests.api.test_gen2_native_qmain_season_campaign import GROUPS, _advance_to, _approve_pair, _campaign_root
++
++# Runs the production route itself. The scope of every page read before inspection_scope() is the reference.
++_READ = """
++import asyncio, contextlib, json, sys
++from beta_engine.experiment_gen2.internal import configure_internal_runtime
++configure_internal_runtime()
++from beta_engine.api.gen2_admin import create_gen2_admin_app
++from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
++from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding as Binding
++from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
++
++builds, build, current = [], Binding._build_plan, L5Runtime.inspection_scope
++Binding._build_plan = lambda self, draw: builds.append(1) or build(self, draw)
++
++@contextlib.contextmanager
++def reference(runtime):
++    with runtime._step_scope(), runtime._patches({}):
++        yield
++
++path, run, branch, confirmed, reads = sys.argv[1:]
++app = create_gen2_admin_app(path, run, branch)
++inspect = next(r.endpoint for r in app.routes if r.path.endswith("/calendar-tour") and "GET" in r.methods)
++
++async def page(scope):
++    L5Runtime.inspection_scope, before = scope, len(builds)
++    response = await inspect()
++    return response.body, len(builds) - before
++
++async def main():
++    async with app.router.lifespan_context(app):
++        out, runtime = {}, app.state.gen2
++        if reads == "all":
++            (old, a), (new, b), (again, c), (last, d) = [
++                await page(scope) for scope in (reference, current, current, reference)]
++            assert old == new == again == last
++            view = json.loads(old)
++            out = {"old": a, "new": b, "again": c, "last": d, "due": len((view["next_slot"] or {}).get("matches", ())),
++                   "blockers": view["transition_blockers"]}
++        if confirmed != "-":
++            command = CalendarTourCommand(
++                action="confirm-result", command_id="confirm-after-page", edition_id=confirmed,
++                expected_saved_head=runtime.head_id, expected_checkpoint_fingerprint=runtime.cp_fp,
++                expected_tour_fingerprint=runtime.tour_fingerprint, operator_label="test", audit_reason="test")
++            preview = runtime.preview_payload(command)
++            result = runtime.execute({"command": command.model_dump(mode="json"), "explicit_confirmation": True,
++                                      "expected_preview_fingerprint": preview["preview_fingerprint"]})
++            out["command"] = [preview, result, runtime.cp_fp, runtime.tour_fingerprint]
++        print(json.dumps(out, default=lambda value: value.model_dump(mode="json")))
++
++asyncio.run(main())
++"""
++
++
++def _read(career, tmp_path, *, confirmed="-", reads="all", **switches):
++    env = {k: v for k, v in os.environ.items() if not k.startswith("SQUASH_GEN2_")} | switches
++    database = tmp_path / "read.sqlite"
++    for old in tmp_path.glob("read.sqlite*"):
++        old.unlink()
++    shutil.copyfile(career.database, database)
++    done = subprocess.run([sys.executable, "-c", _READ, str(database), career.run, career.source, confirmed, reads],
++                          env=env, text=True, capture_output=True, timeout=120)
++    assert done.returncode == 0, done.stderr[-2000:]
++    return json.loads(done.stdout)
++
++
++@pytest.mark.smoke
++def test_a_page_builds_each_open_draw_once_and_stays_equal(tmp_path):
++    career = _campaign_root(tmp_path)
++    with career.serve() as tour:
++        _approve_pair(tour, 0, _advance_to(tour, 0, 2))
++        _advance_to(tour, 0, 4)
++        tour.step("next-slot", "page-first-slot")
++        tour.save()
++    plain = _read(career, tmp_path)
++    assert plain["due"] and plain["blockers"]
++    # Without switches nothing outlives one read, and one read needs one plan for each Draw.
++    assert plain["new"] == plain["again"] == len(GROUPS[0]) < plain["old"] == plain["last"]
++    # The opt-in memo of the commands also serves the next page.
++    kept = _read(career, tmp_path, SQUASH_GEN2_DRAW_PLAN_REUSE="1")
++    assert kept["new"] <= plain["new"] and kept["again"] == 0 and kept["last"] == plain["old"]
++    # The verifying mode builds again, compares, and agrees.
++    assert _read(career, tmp_path, SQUASH_GEN2_DRAW_PLAN_REUSE="verify")["again"] > 0
++
++    # A finished Edition is hashed and awarded by the page. Reading it changes nothing for the next command.
++    with career.serve() as tour:
++        for slot in (2, 3, 4):
++            tour.step("next-slot", f"page-slot-{slot}")
++        tour.save()
++    edition = GROUPS[0][0]
++    expected = _read(career, tmp_path, confirmed=edition, reads="none")["command"]
++    for switches in ({}, {"SQUASH_GEN2_PROFILE": "fast"}):
++        finished = _read(career, tmp_path, confirmed=edition, **switches)
++        assert not finished["due"] and finished["new"] <= len(GROUPS[0]) < finished["old"]
++        assert finished["command"] == expected
+diff --git a/tests/api/test_gen2_saved_entries_lookup_reuse.py b/tests/api/test_gen2_saved_entries_lookup_reuse.py
+index b6a20a946..920b272a3 100644
+--- a/tests/api/test_gen2_saved_entries_lookup_reuse.py
++++ b/tests/api/test_gen2_saved_entries_lookup_reuse.py
+@@ -4,7 +4,11 @@ from types import SimpleNamespace
+ 
+ import pytest
+ 
+-from beta_engine.api.gen2_saved_entries import _edition_position, published_entries
++from beta_engine.api.gen2_saved_entries import (
++    ShownEditions,
++    _edition_position,
++    published_entries,
++)
+ from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
+ from beta_engine.experiment_gen2.ledger import G2IntegrityError
+ from tests.experiment_gen2.test_portfolio_inspection_lookups import _case
+@@ -106,3 +110,33 @@ def test_a_published_slot_without_its_saved_decision_is_refused(monkeypatch):
+         published_entries(probe)
+     rows, _ = published_entries(probe, latest.edition_id)  # that Edition does not depend on the lost one
+     assert [row["player_id"] for row in rows] == ["latest-published-applicant"]
++
++
++def test_a_kept_position_proves_the_listed_publications_once_and_any_other_position_again(monkeypatch):
++    probe, earlier, latest, stored, calls, _, a, b, _ = _public_case(monkeypatch)
++    probe.has_history_receipt = stored.__contains__
++    probe.shown_facts = None  # no kept reader: every page proves its rows
++    expected = published_entries(probe)[0]
++    listed = ShownEditions(probe)
++    calls.clear()
++    assert listed[:] == listed[:] == expected
++    assert calls[a] == 2
++
++    probe.shown_facts = {}
++    first = ShownEditions(probe)[:]
++    assert first == expected
++    first[0]["name"] = "changed by a page"
++    calls.clear()
++    assert ShownEditions(probe)[:] == expected
++    assert a not in calls  # the older decision is not read again
++
++    assert ShownEditions(probe)[:1] == expected[:1]  # another page proves its own rows
++    assert calls[a] == 1
++    assert ShownEditions(probe)[2:] == []
++
++    del stored[a]
++    assert ShownEditions(probe)[:] == expected
++    probe.shown_facts = {}  # another revision, or in the Admin any write, ends what the reader keeps
++    for _ in range(2):  # and a refusal is never kept
++        with pytest.raises(G2IntegrityError, match="no exact Saved history"):
++            ShownEditions(probe)[:]
+diff --git a/tests/api/test_gen2_saved_reader.py b/tests/api/test_gen2_saved_reader.py
+index 4ab1e9e23..831f249d9 100644
+--- a/tests/api/test_gen2_saved_reader.py
++++ b/tests/api/test_gen2_saved_reader.py
+@@ -71,7 +71,7 @@ def test_kept_reader_serves_equal_pages_and_never_outlives_a_write(tmp_path, mon
+         monkeypatch.setenv(saved_reader.FLAG, "1")
+         proofs.clear()
+         assert _pages(runtime, head, second_group[0]) == expected[head]
+-        assert set(runtime.shown_facts) == {("played", second_group[0])}
++        assert set(runtime.shown_facts) == {"listed-entry-editions", ("played", second_group[0])}
+         assert runtime.kept_reader is None  # the open career itself answered
+         assert _pages(runtime, old, first_group[1]) == expected[old]
+         reader = runtime.kept_reader[1]
+@@ -299,6 +299,8 @@ def test_a_viewer_page_uses_the_open_career_only_for_its_own_saved_head(monkeypa
+     payload = {"run": {"viewer_branch_id": "main"}}
+ 
+     class Loaded:
++        borrows_heap = False
++
+         def __init__(self, store, run, branch):
+             assert (store, run, branch) == ("reader", "run", "main")
+             self.payload = payload
+@@ -324,7 +326,8 @@ def test_a_viewer_page_uses_the_open_career_only_for_its_own_saved_head(monkeypa
+     def page(open_career, target=head):
+         loaded.clear()
+         kept.clear()
+-        opened = SimpleNamespace(run=SimpleNamespace(run_id="run", branch_id="main"), career=open_career)
++        opened = SimpleNamespace(run=SimpleNamespace(run_id="run", branch_id="main"), career=open_career,
++                                 path="career.sqlite")
+         with viewer._viewer_probe(opened, "reader", head, target) as probe:
+             return probe
+ 
+diff --git a/tests/api/test_gen2_saved_seasons.py b/tests/api/test_gen2_saved_seasons.py
+index d5ee6c349..434ccbf8f 100644
+--- a/tests/api/test_gen2_saved_seasons.py
++++ b/tests/api/test_gen2_saved_seasons.py
+@@ -12,6 +12,7 @@ from beta_engine.application.calendar_tour_season_summary import (
+ from beta_engine.domain.calendar.run_calendar import RunCalendar
+ from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+ from beta_engine.domain.tournaments.calendar_tour import CalendarTourTransition
++from beta_engine.experiment_gen2 import saved_seasons
+ from beta_engine.experiment_gen2.edition_inspection import EditionInspection
+ from beta_engine.experiment_gen2.l2 import TOUR_KEY
+ from beta_engine.experiment_gen2.l5store import (
+@@ -171,6 +172,108 @@ def test_invalid_saved_prefix_is_rejected_even_with_rehashed_header(store, damag
+         SavedSeasons().project(_head(store, "broken", 3, damage=damage), ())
+ 
+ 
++def _appended(reader, before, after, *, write=None):
++    """One successful append of the Admin, as ``EditionInspection.append_scope`` sees it."""
++    inspection = EditionInspection()
++    inspection.saved_seasons = reader
++    with inspection.append_scope(before):
++        head = after()
++        before.__dict__.update(head.__dict__)
++        if write is not None:
++            write()
++
++
++def test_an_append_reads_only_the_new_transitions(store):
++    rt = _head(store, "saved", 5)
++    reader = SavedSeasons()
++    assert reader.project(rt, ()) == (0, 1)
++    fresh = SavedSeasons()
++    _appended(reader, rt, lambda: _head(store, "next", 7))
++    reads = store.counters.blobs_read
++    assert reader.project(rt, ()) == (0, 1, 2)
++    carried = store.counters.blobs_read - reads
++    assert fresh.project(rt, ()) == (0, 1, 2)
++    assert store.counters.blobs_read - reads - carried == carried + 4  # the four known closed rows
++
++
++@pytest.mark.parametrize("case", ("before", "failed", "external", "restored"))
++def test_only_the_own_successful_append_is_carried(store, case):
++    rt = _head(store, "saved", 5)
++    reader = SavedSeasons()
++    assert reader.project(rt, ()) == (0, 1)
++    digest = rt.closed[NAME].element_digests(store)[0]
++
++    def damage(db=store.db):
++        with db:
++            db.execute("UPDATE l5_blobs SET body=zeroblob(4) WHERE digest=?", (digest,))
++
++    if case == "before":  # an unexpected write of this connection is not acknowledged by a later append
++        damage()
++        _appended(reader, rt, lambda: _head(store, "next", 7))
++    elif case == "failed":
++        with pytest.raises(RuntimeError):
++            _appended(reader, rt, lambda: _head(store, "next", 7),
++                      write=lambda: (damage(), (_ for _ in ()).throw(RuntimeError("lost")))[0])
++    elif case == "external":
++        with closing(sqlite3.connect(store.path)) as other:
++            _appended(reader, rt, lambda: _head(store, "next", 7), write=lambda: damage(other))
++    else:
++        rt.__dict__.update(_head(store, "older", 3).__dict__)  # a Restore is no append
++        damage()
++    with pytest.raises(G2IntegrityError):
++        reader.project(rt, ())
++
++
++@pytest.mark.parametrize("carried", (False, True))
++def test_a_write_during_the_read_ends_the_kept_rows(store, monkeypatch, carried):
++    rt = _head(store, "saved", 5)
++    reader = SavedSeasons()
++    if carried:
++        reader.project(rt, ())
++        _appended(reader, rt, lambda: _head(store, "next", 7))
++    digest = rt.closed[NAME].element_digests(store)[0]
++    read = saved_seasons._closed_indices
++
++    def read_then_damage(*args):
++        result = read(*args)
++        with closing(sqlite3.connect(store.path)) as other, other:
++            other.execute("UPDATE l5_blobs SET body=zeroblob(4) WHERE digest=?", (digest,))
++        return result
++
++    monkeypatch.setattr(saved_seasons, "_closed_indices", read_then_damage)
++    reader.project(rt, ())  # ``attach`` rejects this result by its own data_version check
++    monkeypatch.setattr(saved_seasons, "_closed_indices", read)
++    with pytest.raises(G2IntegrityError):
++        reader.project(rt, ())
++
++
++@pytest.mark.parametrize("field", ("run_id", "branch_id", "calendar"))
++def test_the_kept_rows_belong_to_one_career_and_calendar(store, field):
++    rt = _head(store, "saved", 5)
++    reader = SavedSeasons()
++    reader.project(rt, ())
++    assert reader.holds(rt)
++    other = SimpleNamespace(**rt.__dict__)
++    if field == "calendar":
++        other.signed = SimpleNamespace(week=SimpleNamespace(calendar="other"))
++    else:
++        setattr(other, field, "other")
++    assert not reader.holds(other)
++
++
++def test_a_failed_check_after_the_commit_only_drops_the_rows(store, monkeypatch):
++    rt = _head(store, "saved", 5)
++    reader = SavedSeasons()
++    reader.project(rt, ())
++
++    def broken(runtime):
++        raise sqlite3.OperationalError("disk I/O error")
++
++    monkeypatch.setattr(reader, "_source", broken)
++    reader.carry(rt)
++    assert reader.source is None
++
++
+ @pytest.mark.parametrize("external", [False, True])
+ def test_warm_reads_skip_history_until_sqlite_changes(store, external):
+     rt = _head(store, "saved", 3)
+diff --git a/tests/api/test_gen2_viewer_entry_integrity.py b/tests/api/test_gen2_viewer_entry_integrity.py
+new file mode 100644
+index 000000000..db8e6731f
+--- /dev/null
++++ b/tests/api/test_gen2_viewer_entry_integrity.py
+@@ -0,0 +1,63 @@
++"""A public Entry page must keep checking its archived receipt under an unchanged HEAD."""
++
++from contextlib import closing
++
++import pytest
++
++from beta_engine.experiment_gen2 import saved_reader
++from beta_engine.experiment_gen2.l5store import ClosedSeq, L5Store
++from beta_engine.experiment_gen2.ledger import G2IntegrityError
++from tests.api.test_gen2_managed_auto_runner import invoke
++from tests.support.gen2_managed import call, create, route, serve_managed
++from tests.support.gen2_portable_support import serve_app_inprocess
++
++
++def test_repeated_public_entry_page_rejects_a_damaged_closed_decision(tmp_path, monkeypatch):
++    monkeypatch.setenv(saved_reader.FLAG, "1")
++    root = tmp_path / "owned"
++    with serve_app_inprocess(root) as (_, client, _):
++        career = create(client, "Archived public proof", "synthetic-w52-entry-portfolio-v1", "create-proof")
++        initial = call(client, "GET", route(career, "calendar-tour"), 200).json()
++        report = invoke(client.base_url, career, initial["saved_head_revision_id"],
++                        budget=12, target=3, flags=("--execute-reviewed",))
++        assert report["reason"] == "target_reached"
++        # W4 starts with W3's second decision already archived and public.
++        decision = "native-portfolio:decide:2:2"
++        assert decision in [step["command_id"] for step in report["steps"]]
++
++    run, branch = career["run_id"], career["branch_id"]
++    revision = report["saved_head"]
++    url = f"/viewer/gen2/runs/{run}/entries?revision_id={revision}"
++    (path,) = root.rglob("career.sqlite")
++    with serve_app_inprocess(root) as (app, client, _):
++        assert app.state.active is None and saved_reader.enabled()
++        first = call(client, "GET", url, 200).json()
++        assert first["revision_id"] == revision
++        assert [(row["edition_id"], row["week"], row["slot"]) for row in first["rows"]] == [
++            ("synthetic-portfolio-a", 3, 2)]
++        assert call(client, "GET", url, 200).json() == first
++
++        with closing(L5Store(path, run_id=run)) as store:
++            head = store.branch_head(run, branch)
++            assert head[0] == revision
++            header = store.read_header(run, *head)
++            prefix = store.get_json(header["summary"])["closed"]["tour.receipts"]
++            receipts = ClosedSeq("tour.receipts", **prefix).element_digests(store)
++            (digest,) = [d for d in receipts if store.get_json(d)["command_id"] == decision]
++            with store.db:
++                assert store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?",
++                                        (b"damaged", digest)).rowcount == 1
++            with pytest.raises(G2IntegrityError):
++                store.get_blob(digest)
++            assert store.branch_head(run, branch) == head
++            store.assert_same_file()
++
++        repeat = client.get(url)
++        assert app.state.active is None
++        # The exact Edition still requires the same W3 slot on the same connection to this server.
++        detail = client.get(url + "&edition_id=synthetic-portfolio-a")
++
++    # A new server process has no earlier proof. It must refuse this same list as well.
++    with serve_managed(root) as (fresh, _, _):
++        cold = fresh.get(url)
++    assert (repeat.status_code, detail.status_code, cold.status_code) == (409, 409, 409)
+diff --git a/tests/experiment_gen2/test_gen2_strict_events.py b/tests/experiment_gen2/test_gen2_strict_events.py
+new file mode 100644
+index 000000000..8131f149c
+--- /dev/null
++++ b/tests/experiment_gen2/test_gen2_strict_events.py
+@@ -0,0 +1,246 @@
++"""An event decoded once by this process may only spare the next load that work."""
++
++import json
++import os
++import sqlite3
++from contextlib import closing
++from functools import partial
++from types import SimpleNamespace
++
++import pytest
++
++from beta_engine.application.calendar_global_slot_service import slot_inspection
++from beta_engine.domain.matches.models import MatchResult
++from beta_engine.experiment_gen2 import graph_codec, history_lookup, runtime_l5, strict_events, verified_heads
++from beta_engine.experiment_gen2.compact_history import _content
++from beta_engine.experiment_gen2.l5store import L5Store
++from beta_engine.experiment_gen2.ledger import G2IntegrityError
++
++SWITCHES = {"G2_L5": "1", "G2_INCR": "1", "G2_K27": "1", "SQUASH_GEN2_CPP_CANONICAL": "on", "G2_CPP_CANONICAL": "on",
++            "SQUASH_GEN2_COMPACT_HISTORY": "1", "SQUASH_GEN2_SHARED_FIELD_SETS": "1"}
++
++
++def _identity(path):
++    with closing(sqlite3.connect(path)) as db:
++        (header,) = db.execute("SELECT header FROM l5_revisions ORDER BY sequence DESC LIMIT 1").fetchone()
++    header = json.loads(header)
++    return header["run_id"], header["branch_id"]
++
++
++def _play_open_week(path):
++    """Every match of the current week, without the transition that would close its events."""
++    from tools import bench_fax_v03_full_season as bench
++
++    run, branch = _identity(path)
++    with (closing(L5Store(path, run_id=run)) as store,
++          closing(runtime_l5.L5Runtime.open(store, run, branch)) as rt):
++        number = 1000
++
++        def step(action, command, **kwargs):
++            nonlocal number
++            number += 1
++            return bench._exec_and_save(rt, action, command, save_id=f"rev-{number:06d}", timers={}, **kwargs)
++
++        while due := bench.native_entry_portfolio.pending(rt):
++            step("resolve-live-entry", due["command_id"], data=due["data"])
++        while (slot := slot_inspection(rt.state, rt.cp)) and slot.get("remaining"):
++            step("next-slot", f"open-slot-{number}")
++
++
++@pytest.fixture(scope="module")
++def source(tmp_path_factory):
++    """A real career in the middle of a season, with its own random numbers and arithmetic."""
++    if graph_codec.graph_codec(MatchResult) is None:
++        pytest.skip("needs the compiled extension")
++    from beta_engine.experiment_gen2 import native_creation
++    from tools.make_gen2_recovery_depth import generate
++
++    folder = tmp_path_factory.mktemp("window") / "career"
++    path = folder / "source.sqlite"
++    with pytest.MonkeyPatch.context() as patch:
++        for name in ("SQUASH_GEN2_CPP_CANONICAL", "SQUASH_GEN2_COMPACT_HISTORY"):
++            patch.setenv(name, SWITCHES[name])
++        patch.setattr(native_creation, "create", partial(
++            native_creation.create, weekly_rng="sport-rng.v3", numerics="sport-math.v3.candidate.1"))
++        before = dict(os.environ)
++        try:
++            generate(folder, last=7)
++            _play_open_week(path)
++        finally:
++            os.environ.clear()
++            os.environ.update(before)
++    return path
++
++
++@pytest.fixture
++def career(source, tmp_path, monkeypatch):
++    path = tmp_path / "career.sqlite"
++    with closing(sqlite3.connect(source)) as db, closing(sqlite3.connect(path)) as copy:
++        db.backup(copy)
++    run, branch = _identity(path)
++    for name, value in SWITCHES.items():
++        monkeypatch.setenv(name, value)
++    return SimpleNamespace(path=path, run=run, branch=branch)
++
++
++def _names(value):
++    if isinstance(value, (tuple, list)):
++        return [_names(item) for item in value]
++    if hasattr(value, "model_fields_set"):
++        return type(value), sorted(value.model_fields_set), [_names(item) for item in value.__dict__.values()]
++    return type(value)
++
++
++@pytest.fixture
++def decodes(career, monkeypatch):
++    """The texts that were strictly decoded, in this process alone."""
++    monkeypatch.setenv(verified_heads.FLAG, "process")
++    texts, original = [], history_lookup.decode_checkpoint_event
++
++    def decode(text, model):
++        texts.append(bytes(text))
++        return original(text, model)
++
++    monkeypatch.setattr(history_lookup, "decode_checkpoint_event", decode)
++    return texts
++
++
++def _opened(career, store, **kwargs):
++    return closing(runtime_l5.L5Runtime.open(store, career.run, career.branch, **kwargs))
++
++
++def _ancestor(rt, back):
++    return rt.ancestors()[back]
++
++
++def _window(rt):
++    window = rt.windows["cp.events"]
++    contents = [_content([m.result for m in getattr(event, "accepted", ())]) for event in window.objs]
++    return (rt.head_root, rt.cp_fp, rt.tour_fingerprint, list(window.digests), contents,
++            [rt._canonical_text(event) for event in window.objs], [_names(event) for event in window.objs])
++
++
++def test_restore_decodes_nothing_again_and_gives_the_same_career(career, decodes, monkeypatch, tmp_path):
++    results = []
++    for mode in ("off", "process"):
++        monkeypatch.setenv(verified_heads.FLAG, mode)
++        path = tmp_path / f"restored-{mode}.sqlite"
++        with closing(sqlite3.connect(career.path)) as db, closing(sqlite3.connect(path)) as copy:
++            db.backup(copy)
++        with closing(L5Store(path, run_id=career.run)) as store, _opened(career, store) as rt:
++            target, _ = _ancestor(rt, 2)
++            decodes.clear()
++            receipt = rt.restore(target, "rev-restored")
++            assert bool(decodes) is (mode == "off")
++            results.append((receipt, _window(rt)))
++    assert results[0] == results[1]
++
++
++def test_a_fork_from_an_older_revision_decodes_nothing_again(career, decodes):
++    with closing(L5Store(career.path, run_id=career.run)) as store, _opened(career, store) as rt:
++        decodes.clear()
++        version = store.db.execute("PRAGMA data_version").fetchone()[0]
++        rt.fork("other", "rev-other", target_saved=_ancestor(rt, 2), reviewed_version=version)
++        assert decodes == []
++
++
++def test_an_event_of_a_command_is_decoded_before_it_is_lent(career, decodes):
++    from tools import bench_fax_v03_full_season as bench
++
++    with closing(L5Store(career.path, run_id=career.run)) as store, _opened(career, store) as rt:
++        rt.restore(_ancestor(rt, 1)[0], "rev-restored")
++        read = set(strict_events.events_of(rt)[0])
++        assert read == set(rt.windows["cp.events"].digests)
++        assert slot_inspection(rt.state, rt.cp)["remaining"]
++        bench._exec_and_save(rt, "next-slot", "again", save_id="rev-again", timers={})
++        played = [d for d in rt.windows["cp.events"].digests if d not in read]
++        lent = strict_events.events_of(rt)[0]
++        assert played and not lent.keys() & set(played)
++        # The next load decodes exactly these, and may then lend them as well.
++        decodes.clear()
++        with _opened(career, store, decoded=strict_events.events_of(rt)) as other:
++            assert len(decodes) == len(played)
++            assert set(strict_events.events_of(other)[0]) == set(other.windows["cp.events"].digests)
++            with _opened(career, store) as strict:
++                assert _window(other) == _window(strict)
++
++
++def test_a_changed_event_is_decoded_from_its_text(career, decodes):
++    with closing(L5Store(career.path, run_id=career.run)) as store:
++        with _opened(career, store) as rt:
++            expected = _window(rt)
++            events, sets = strict_events.events_of(rt)
++        event = next(e for e in events.values() if getattr(e, "accepted", ()))
++        object.__setattr__(event, "accepted", event.accepted[:-1])
++        decodes.clear()
++        with _opened(career, store, decoded=(events, sets)) as rt:
++            assert len(decodes) == 1
++            assert _window(rt) == expected
++
++
++def test_an_equal_event_built_again_is_not_lent(career, decodes):
++    with closing(L5Store(career.path, run_id=career.run)) as store, _opened(career, store) as rt:
++        window = rt.windows["cp.events"]
++        window.objs[-1] = window.objs[-1].model_copy()
++        assert set(strict_events.events_of(rt)[0]) == set(window.digests[:-1])
++
++
++def test_nothing_derived_before_a_load_outlives_it(career, decodes):
++    with closing(L5Store(career.path, run_id=career.run)) as store, _opened(career, store) as rt:
++        rt.tour_view()
++        with rt._step_scope():
++            rt._persist[0]["tournaments"]["derived"] = ((), "before")
++        kept = rt._persist
++        rt.restore(_ancestor(rt, 1)[0], "rev-restored")
++        assert rt._persist is not kept and "derived" not in (rt._persist or ({"tournaments": {}},))[0]["tournaments"]
++
++
++def test_a_page_of_an_older_revision_decodes_nothing_again(career, decodes, monkeypatch):
++    from beta_engine.experiment_gen2 import saved_reader
++
++    monkeypatch.setenv(saved_reader.FLAG, "1")
++    with closing(L5Store(career.path, run_id=career.run)) as store, _opened(career, store) as rt:
++        target = _ancestor(rt, 2)
++        decodes.clear()
++        with saved_reader.saved_reader(rt, rt.branch_id, rt.pointer_id, target) as reader:
++            shown = _window(reader)
++        assert decodes == []
++        saved_reader.drop(rt)
++        with runtime_l5.historical_reader(rt, rt.branch_id, rt.pointer_id, target, semantic=True) as strict:
++            assert decodes and shown == _window(strict)
++
++
++@pytest.mark.parametrize("damage", ["UPDATE l5_blobs SET body=x'00' WHERE digest=?", "DELETE FROM l5_blobs WHERE digest=?"])
++def test_a_lent_event_never_hides_damage(career, decodes, damage):
++    with closing(L5Store(career.path, run_id=career.run)) as store:
++        with _opened(career, store) as rt:
++            lent = strict_events.events_of(rt)
++        store.db.execute(damage, (next(iter(lent[0])),))
++        with pytest.raises(G2IntegrityError):
++            _opened(career, store, decoded=lent)
++
++
++@pytest.mark.parametrize("change", ["off", "verify", "replay", "half", "python"])
++def test_nothing_is_lent_without_its_conditions(career, decodes, monkeypatch, change):
++    with closing(L5Store(career.path, run_id=career.run)) as store, _opened(career, store) as rt:
++        assert strict_events.events_of(rt)
++        if change in ("off", "verify"):
++            monkeypatch.setenv(verified_heads.FLAG, change)
++        elif change == "replay":
++            monkeypatch.setattr(rt, "_replay", True)
++        elif change == "half":
++            monkeypatch.setattr(rt, "_half_adopted", True)
++        else:
++            monkeypatch.setattr(rt, "_native_writer", None)
++        assert strict_events.events_of(rt) is None
++
++
++def test_what_is_cyclic_is_collected_now_and_then(career, decodes, monkeypatch):
++    monkeypatch.setattr(strict_events, "_handed", 0)
++    with closing(L5Store(career.path, run_id=career.run)) as store, _opened(career, store) as rt:
++        borrowed = []
++        for _ in range(2 * strict_events._COLLECT_EVERY):
++            assert strict_events.handed_over(rt)
++            borrowed.append(rt.borrows_heap)
++        assert borrowed.count(False) == 2 and not borrowed[-1]
++        monkeypatch.undo()
+diff --git a/tests/support/gen2_admin_loopback.py b/tests/support/gen2_admin_loopback.py
+new file mode 100644
+index 000000000..d40c49d0b
+--- /dev/null
++++ b/tests/support/gen2_admin_loopback.py
+@@ -0,0 +1,36 @@
++"""Drive the real Admin in process without adding httpx to the native test lock."""
++from contextlib import contextmanager
++import socket
++import time
++
++from anyio.from_thread import start_blocking_portal
++import uvicorn
++
++from tests.support.gen2_managed import LoopbackClient
++
++
++class _AdminClient(LoopbackClient):
++    def post(self, path, *, json):
++        """Accept Player.step's JSON keyword."""
++        return self.request("POST", path, json_data=json)
++
++
++@contextmanager
++def serve_admin(app):
++    """Keep the server and any direct SQLite assertions on the same thread."""
++    with socket.socket() as sock, start_blocking_portal() as portal:
++        sock.bind(("127.0.0.1", 0))
++        port = sock.getsockname()[1]
++        config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error", lifespan="on")
++        server = uvicorn.Server(config)
++        task = portal.start_task_soon(server.serve, [sock])
++        try:
++            deadline = time.monotonic() + 20
++            while not server.started:
++                if task.done() or time.monotonic() >= deadline:
++                    raise RuntimeError("In-process Admin failed to start")
++                time.sleep(0.05)
++            yield _AdminClient(f"http://127.0.0.1:{port}"), portal
++        finally:
++            server.should_exit = True
++            task.result(timeout=10)
+diff --git a/tools/gen2_controlled_bench/segment.py b/tools/gen2_controlled_bench/segment.py
+index 5b0682fd2..47310aaac 100644
+--- a/tools/gen2_controlled_bench/segment.py
++++ b/tools/gen2_controlled_bench/segment.py
+@@ -112,7 +112,7 @@ class Driver(_Driver):
+ 
+         rt = self.rt
+         rt._check_head()
+-        with rt._step_scope(), rt._patches({}):
++        with rt.inspection_scope():
+             view = CalendarTourService(None)._inspection_from_context(
+                 rt.mirror.session, "run", "branch", rt._ctx(), rt.state,
+                 rt.signed, {id(rt.cp): (rt.cp, rt.cp_fp)},

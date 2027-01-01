@@ -14,6 +14,9 @@ command of this session has built. The next load still
   otherwise it decodes the text as without a loan,
 * validates the window and compares both fingerprints with the revision.
 
+It drops the events outside its own window before it decodes anything. Otherwise
+the window of a Branch that has played on would stay beside the new one.
+
 It belongs to the proofs of one process (``verified_heads``): with these off, and
 with ``verify``, every load decodes everything. A Replay never uses it.
 """
@@ -115,7 +118,8 @@ def kept(career):
     if owner != career:
         forget()  # before another career is loaded
         return None
-    return loan
+    # A load empties its loan of what it cannot use, the kept one stays complete for the next page.
+    return loan and (dict(loan[0]), loan[1])
 
 
 def forget():

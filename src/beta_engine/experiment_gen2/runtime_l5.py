@@ -902,6 +902,8 @@ class L5Runtime(L2Runtime):
         (decoded, sets), self.decoded_before = self.decoded_before or ({}, None), None
         if sets is not None:
             self._field_sets = sets  # it owns the name sets which these events share
+        for digest in decoded.keys() - part["window"]:  # its lender has closed or holds them itself
+            del decoded[digest]
         field_sets = self._ready_field_sets()
         events = []
 

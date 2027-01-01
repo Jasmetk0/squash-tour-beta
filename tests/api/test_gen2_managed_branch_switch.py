@@ -260,3 +260,36 @@ def test_viewer_releases_events_on_historical_failure_and_shutdown(tmp_path, mon
         assert _views(client, [page, older]) == shown
         assert app.state.active is None and strict_events._kept is not None
     assert (released, strict_events._kept is None) == (True, True)
+
+
+def test_a_load_releases_the_events_outside_its_window_before_it_ends(tmp_path, monkeypatch):
+    """The Branch that is left has played on. Its own weeks must not stay beside the window of the other one."""
+    pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
+    monkeypatch.setenv(verified_heads.FLAG, "process")
+    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
+    with serve_app_inprocess(tmp_path / "owned") as (app, client, _):
+        parent = create(client, "Dvě různá okna", "synthetic-w52-w4-v1", "create-two-windows")
+        url = route(parent, "calendar-tour")
+        child = route(_fork(client, url, _advance(client, url, "parent-w2")), "calendar-tour")
+        _advance(client, url, "parent-on")
+        _views(client, [child, url])  # the parent is now read from the file, so it can lend
+        window = app.state.active[1].state.gen2.windows["cp.events"]
+        left = {digest: weakref.ref(event) for digest, event in zip(window.digests, window.objs, strict=True)}
+        del window
+        seen, recover = [], L5Runtime._recover_draft
+
+        def loaded(self):
+            foreign = left.keys() - self.windows["cp.events"].digests
+            seen.append((len(foreign), sum(left[digest]() is not None for digest in foreign)))
+            return recover(self)
+
+        monkeypatch.setattr(L5Runtime, "_recover_draft", loaded)
+        _views(client, [child])
+        assert seen == [(1, 0)]
+
+
+def test_a_kept_loan_stays_complete_when_a_load_empties_its_own(monkeypatch):
+    loan = {"a": object(), "b": object()}, None
+    monkeypatch.setattr(strict_events, "_kept", ("career", loan))
+    strict_events.kept("career")[0].clear()
+    assert len(strict_events.kept("career")[0]) == 2

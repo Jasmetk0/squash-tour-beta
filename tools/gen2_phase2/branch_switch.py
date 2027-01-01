@@ -32,7 +32,9 @@ class App:
             value = json.loads(answer.read())
             self.position[branch] = answer.headers.get(SNAPSHOT) or self.position.get(branch)
         if label:
-            print(f"{label:24s} {time.perf_counter() - started:7.2f}", flush=True)
+            seconds = time.perf_counter() - started
+            shown = value.get("tour_fingerprint") or ""  # equal on both sides of a comparison
+            print(f"{label:24s} {seconds:7.2f} {shown}".rstrip(), flush=True)
         return value
 
 

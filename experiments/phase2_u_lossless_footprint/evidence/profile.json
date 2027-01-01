@@ -1,0 +1,134 @@
+{
+  "sha256": "90b526e6d5a7c56ccc0a36ed444b8146ae1b4072be910a7d20f173c9292168ee",
+  "slot_bytes": 3159225,
+  "encode": {
+    "total_s": 0.19065656299999997,
+    "top_self": [
+      {
+        "function": "extract",
+        "calls": 96476,
+        "self_s": 0.049504715000000005,
+        "inclusive_s": 0.07130981800000001
+      },
+      {
+        "function": "<method 'sub' of 're.Pattern' objects>",
+        "calls": 4,
+        "self_s": 0.048773978,
+        "inclusive_s": 0.120083796
+      },
+      {
+        "function": "<genexpr>",
+        "calls": 96480,
+        "self_s": 0.029630699000000003,
+        "inclusive_s": 0.029630699000000003
+      },
+      {
+        "function": "<built-in method zlib.compress>",
+        "calls": 4,
+        "self_s": 0.024486260000000003,
+        "inclusive_s": 0.024486260000000003
+      },
+      {
+        "function": "<built-in method _collections._count_elements>",
+        "calls": 4,
+        "self_s": 0.012735413000000001,
+        "inclusive_s": 0.042366112000000004
+      },
+      {
+        "function": "<method 'get' of 'dict' objects>",
+        "calls": 96476,
+        "self_s": 0.009371132,
+        "inclusive_s": 0.009371132
+      },
+      {
+        "function": "<method 'extend' of 'bytearray' objects>",
+        "calls": 96199,
+        "self_s": 0.007880446000000001,
+        "inclusive_s": 0.007880446000000001
+      },
+      {
+        "function": "<method 'append' of 'bytearray' objects>",
+        "calls": 96191,
+        "self_s": 0.004602537,
+        "inclusive_s": 0.004602537
+      },
+      {
+        "function": "encode",
+        "calls": 1,
+        "self_s": 0.000553841,
+        "inclusive_s": 0.190655712
+      },
+      {
+        "function": "_separate",
+        "calls": 4,
+        "self_s": 0.00046730100000000004,
+        "inclusive_s": 0.165522297
+      }
+    ]
+  },
+  "decode": {
+    "total_s": 0.2762118920000002,
+    "top_self": [
+      {
+        "function": "_restore",
+        "calls": 4,
+        "self_s": 0.194578622,
+        "inclusive_s": 0.27195505600000003
+      },
+      {
+        "function": "<method 'extend' of 'bytearray' objects>",
+        "calls": 288581,
+        "self_s": 0.020451193000000003,
+        "inclusive_s": 0.020451193000000003
+      },
+      {
+        "function": "_require",
+        "calls": 291688,
+        "self_s": 0.015503038,
+        "inclusive_s": 0.015503038
+      },
+      {
+        "function": "<method 'find' of 'bytes' objects>",
+        "calls": 96191,
+        "self_s": 0.011984982,
+        "inclusive_s": 0.011984982
+      },
+      {
+        "function": "<built-in method builtins.len>",
+        "calls": 197027,
+        "self_s": 0.010835052000000001,
+        "inclusive_s": 0.010835052000000001
+      },
+      {
+        "function": "<method 'start' of 're.Match' objects>",
+        "calls": 192382,
+        "self_s": 0.010114248000000001,
+        "inclusive_s": 0.010114248000000001
+      },
+      {
+        "function": "<method 'end' of 're.Match' objects>",
+        "calls": 96191,
+        "self_s": 0.005430794,
+        "inclusive_s": 0.005430794
+      },
+      {
+        "function": "<method 'decompress' of 'zlib.Decompress' objects>",
+        "calls": 4,
+        "self_s": 0.003012892,
+        "inclusive_s": 0.003012892
+      },
+      {
+        "function": "take",
+        "calls": 3080,
+        "self_s": 0.0015342510000000001,
+        "inclusive_s": 0.0018479940000000002
+      },
+      {
+        "function": "decode",
+        "calls": 1,
+        "self_s": 0.000774631,
+        "inclusive_s": 0.27621136100000004
+      }
+    ]
+  }
+}

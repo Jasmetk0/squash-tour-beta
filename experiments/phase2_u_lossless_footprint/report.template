@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Squash Engine · Velikost historie</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:4vw;background:#f6f6f1;color:#132f35;font:16px/1.5 system-ui}
+header,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1,h2,p{margin:0 0 .55em}h1{font-size:clamp(2rem,4vw,3.8rem);letter-spacing:-.05em;line-height:1.04}
+h2{font-size:1.4rem;letter-spacing:-.025em}small,p{color:#455c60}small{font-size:.87rem}
+header{margin-bottom:26px}header b{letter-spacing:.13em;font-size:13px}strong{color:#923e1a}
+button,input,select{font:inherit;border:1px solid #809694;border-radius:6px;padding:7px 12px;background:white;color:inherit;max-width:100%}
+button,select{cursor:pointer}button{background:#15444a;color:white}button:hover{background:#06695f}
+section{background:white;border:1px solid #d5dedb;border-radius:14px;padding:clamp(14px,3vw,30px);margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:26px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}
+th,td{text-align:right;white-space:nowrap;padding:.55rem;border-bottom:1px solid #e0e8e5}
+th{color:#455c60;font-weight:600}th:first-child,td:first-child{text-align:left}tr:hover{background:#f1f8f6}
+.growth{display:grid;grid-template-columns:28px 1fr 100px;gap:9px;align-items:center;font-size:.88rem;font-variant-numeric:tabular-nums}
+.bar{background:#04786e;border-radius:3px;height:20px}.growth span{text-align:right}
+#balance{margin:15px 0;color:#035e54;font-weight:600}label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+footer{padding-bottom:20px}#breakdown{margin-top:16px}output{color:#234b49}
+</style>
+<header><b>SQUASH ENGINE　 /　 LAB U　 /　 I1</b><button id="export">Stáhnout agregáty JSON</button></header>
+<h1>Kolik místa zabírá historie?</h1>
+<p>Fyzická velikost souborů a obsah krátkých kariér. Všechny údaje jsou součástí tohoto dokumentu.</p>
+<section class="grid">
+<div><h2>FAX5 · hlavní soubor</h2><div id="growth" class="growth"></div>
+<p><small>S1–S5 před finálním checkpointem. Po něm 3 828,32 MiB a prázdný WAL.</small></p></div>
+<div><h2>26 290 zápasů · 380 edic</h2>
+<p>Mezi S1 a S5 přibylo v průměru 753,3 MiB za sezonu. Přibližně 99,43 % přírůstku připadá na tabulku l5_blobs včetně indexu. ZIP neobsahuje jednotlivé logy.</p>
+<p><strong>Celkový běh FAIL</strong> · S0 má neúplný měřicí interval. Sportovní report pokrývá pět sezon.</p>
+<small>GitHub #2493 · 52846958979 · I1 836e2281e</small></div></section>
+<section>
+<div class="row"><h2>Krátké syntetické kariéry</h2><label>Kalendář<select id="width"><option>W52</option><option>W61</option></select></label></div>
+<p id="sample"></p><div class="scroll"><table id="modes"></table></div>
+<p><small>Celá uzavřená kopie včetně indexů. Každý režim zachoval všechny bajty po obnově. Změnu formátu zatím nedoporučujeme.</small></p>
+<div id="balance"></div>
+<div class="row"><label>Přehled<select id="view"><option value="logical">Třídy záznamů</option><option value="physical">Tabulky a indexy</option><option value="logs">Obsah slotů</option></select></label>
+<label>Filtr<input type="search" id="filter" placeholder="např. slot" size="16"></label><button id="csv">Tabulka CSV</button></div>
+<div class="scroll" id="breakdown"><table id="classes"></table></div>
+<output id="found"></output><p><small id="note"></small></p>
+</section>
+<section><h2>Kolik stojí načtení zápasu?</h2>
+<p>W52 · medián ze čtyř běhů na rameno v ms. Známý slot, ověření, sestavení doménového modelu a výpis detailů do paměti. Bez vyhledávání ve službě Saved.</p>
+<div class="scroll"><table id="timing"></table></div>
+<small>Linux · C++17 pro složení sloupců a tokenů. Samostatné procesy ABBA a BAAB. Rozptyl a A/A jsou v exportu.</small></section>
+<footer><small>Experiment #2495 · Integrace pozastavena. Měření na krátkých kariérách neprokazuje úsporu na FAX5 ani na Windows s 8 GiB.</small></footer>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id), num=(x,p=0)=>x.toLocaleString("cs-CZ",{minimumFractionDigits:p,maximumFractionDigits:p});
+function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
+function table(id,headers,rows){
+ const t=el(id);t.replaceChildren();
+ const h=t.createTHead().insertRow();headers.forEach(x=>h.append(node("th",x)));
+ const b=t.createTBody();rows.forEach(row=>{const tr=b.insertRow();row.forEach(x=>tr.append(node("td",typeof x==="number"?num(x):x)))})
+}
+for(const row of data.fax.rows.slice(1)){
+ const bar=node("div","");bar.className="bar";bar.style.width=100*row.db_bytes/data.fax.rows[5].db_bytes+"%";
+ el("growth").append(node("b","S"+row.season),bar,node("span",num(row.db_bytes/1048576,1)+" MiB"))
+}
+const timings=[];
+for(const [mode,pair] of Object.entries(data.query.modes)){
+ for(const label of ["A","B"]){const s=pair.summary[label];timings.push([mode,label==="A"?"stock":mode,...["one","four","encode"].map(k=>num(s[k].median,2))])}
+}
+table("timing",["Pár","Varianta","1 zápas","4 zápasy","Kódování slotu"],timings);
+function update(){
+ const w=el("width").value.slice(1),a=data["w"+w],b=data["proof"+w],p=a.physical,l=a.logical;
+ el("sample").textContent=l.revisions+" revizí · "+l.branches+" větví · "+l.slots+" různých slotů · "+l.matches+" zápasů · "+num(l.rallies)+" výměn včetně alternativních větví";
+ table("modes",["Varianta","Celkem B","Změněná tělesa","Úspora B","Úspora %"],b.controls.map(x=>[x.mode,x.bytes,x.transformed,p.total_bytes-x.bytes,num(100*(1-x.bytes/p.total_bytes),2)]));
+ el("balance").textContent="Soubor "+num(p.main_bytes)+" B　·　volné stránky "+num(p.freelist_bytes)+" B　·　WAL "+num(p.wal_bytes)+" B　·　zbytek "+num(p.remainder_bytes)+" B";
+ let h,rows,n;
+ switch(el("view").value){
+ case "physical":
+  h=["Objekt","Celkem B","Obsah B","Nevyužito B","Režie B","Overflow B"];rows=p.tables.map(x=>[x.name,x.bytes,x.payload_bytes,x.unused_bytes,x.overhead_bytes,x.overflow_bytes]);n="Overflow je součást celku. Součet objektů, volných stránek a zbytku odpovídá hlavnímu souboru.";break;
+ case "logs":
+  h=["Část slotu","Kanonické B","Podíl %"];const z=data["anatomy"+w];rows=Object.entries(z.by_log_bytes).map(([k,v])=>[k,v,num(100*v/z.raw_bytes,2)]);n="Hodnoty tří logů po rozbalení. Komprese využívá sousední pole. Z těchto podílů nelze odvodit velikost na disku.";break;
+ default:
+  h=["Třída","Počet","Uloženo B","Rozbaleno B","Poměr","Sdílené","P50 B","P95 B"];rows=l.classes.map(x=>[x.name,x.count,x.stored_bytes,x.raw_bytes,num(x.factor,2),x.shared_count,x.stored.p50,x.stored.p95??"—"]);n="Po jednom výskytu každého otisku. Sdílené znamená odkaz z více revizí. P95 zobrazujeme od 20 objektů. Nezařazené objekty zůstávají zachovány."
+ }
+ const q=el("filter").value.trim().toLowerCase(),visible=rows.filter(r=>r[0].toLowerCase().includes(q));
+ table("classes",h,visible);el("note").textContent=n;el("found").textContent=visible.length+" / "+rows.length;
+ el("csv").onclick=()=>save("u-"+w+".csv","text/csv","\ufeff"+[h,...visible].map(r=>r.join(";")).join("\r\n"))
+}
+function save(name,type,body){const a=node("a","");a.download=name;a.href=URL.createObjectURL(new Blob([body],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+el("export").onclick=()=>save("u.json","application/json",JSON.stringify(data,null,2));
+for(const id of ["width","filter","view"])el(id).oninput=update;
+update()
+</script></html>

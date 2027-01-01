@@ -1,0 +1,22 @@
+[
+  {
+    "source_sha256": "90b526e6d5a7c56ccc0a36ed444b8146ae1b4072be910a7d20f173c9292168ee",
+    "slot_count": 3,
+    "stock_slot_bytes": 548759,
+    "slot_bytes_by_block_kib": {
+      "256": 459889,
+      "1024": 383133,
+      "4096": 354100
+    }
+  },
+  {
+    "source_sha256": "8985b3a6ed9d2257ea9be31e099b129a233e16f48ca9e263e1d586f5b65022db",
+    "slot_count": 7,
+    "stock_slot_bytes": 4244017,
+    "slot_bytes_by_block_kib": {
+      "256": 3568243,
+      "1024": 2968204,
+      "4096": 2685052
+    }
+  }
+]

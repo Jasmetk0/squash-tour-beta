@@ -1,0 +1,83 @@
+{
+  "schema": "u.anatomy.v1",
+  "source_sha256": "8985b3a6ed9d2257ea9be31e099b129a233e16f48ca9e263e1d586f5b65022db",
+  "weeks_with_slots": 1,
+  "seasons_with_slots": 1,
+  "slots": [
+    {
+      "matches": 8,
+      "stored": 725924,
+      "raw": 6959752
+    },
+    {
+      "matches": 8,
+      "stored": 733642,
+      "raw": 7047570
+    },
+    {
+      "matches": 10,
+      "stored": 873638,
+      "raw": 8313328
+    },
+    {
+      "matches": 8,
+      "stored": 613696,
+      "raw": 5710048
+    },
+    {
+      "matches": 4,
+      "stored": 394886,
+      "raw": 3678859
+    },
+    {
+      "matches": 2,
+      "stored": 262729,
+      "raw": 2433729
+    },
+    {
+      "matches": 8,
+      "stored": 639502,
+      "raw": 6013849
+    }
+  ],
+  "raw_bytes": 40157135,
+  "by_token_bytes": {
+    "key": 21278781,
+    "string": 5697667,
+    "id": 3005869,
+    "integer": 373561,
+    "decimal": 3896696,
+    "hex64": 2305116,
+    "literal": 129747,
+    "punctuation": 3469698
+  },
+  "token_counts": {
+    "key": 1337467,
+    "string": 379530,
+    "id": 151727,
+    "integer": 215177,
+    "decimal": 529650,
+    "hex64": 34926,
+    "literal": 27504
+  },
+  "unique_counts": {
+    "key": 561,
+    "string": 8323,
+    "id": 251,
+    "integer": 299,
+    "decimal": 164777,
+    "hex64": 12959,
+    "literal": 3
+  },
+  "by_log_bytes": {
+    "rally_log": 25514850,
+    "stamina_log": 8487705,
+    "timeline_log": 3486567,
+    "outside_log_values": 2668013
+  },
+  "lexical_occurrences_bytes": {
+    "first_in_sample": 2808691,
+    "inside_slot": 33091235,
+    "first_in_slot_seen_earlier": 787511
+  }
+}

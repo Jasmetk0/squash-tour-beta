@@ -292,6 +292,13 @@ def test_reading_a_preview_for_long_ends_no_child(workers, monkeypatch):
     assert _collect(workers.play(slot, slot.remaining, prepare)) == expected and len(workers.children) == 2
 
 
+def _until_answered(children):
+    deadline = time.monotonic() + 60
+    while not all(child.connection.poll() for child in children):
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+
+
 def _collected(workers, slot):
     deadline = time.monotonic() + 60
     while (played := workers.collect(slot)) is False:
@@ -326,15 +333,15 @@ def test_matches_collected_only_in_part_are_completed(workers):
 
 
 def test_collecting_is_for_the_very_slot_and_reading_it_late_ends_no_child(workers, monkeypatch):
-    slot, prepare, _, expected = _slot(6)
+    slot, prepare, _, expected = _slot(12)
     _wait(workers)
     workers.begin(slot, slot.remaining, prepare)
-    assert workers.collect(_slot(6)[0]) is None
+    assert workers.collect(_slot(12)[0]) is None
     while len(workers._begun[3].replies) < 2:
         workers.collect(slot)
     played = workers.play(slot, slot.remaining, prepare)
     rows, clock = [next(played)], time.monotonic
-    _all_answered(workers, 2)
+    _until_answered([child for child in workers.children if child.queue])
     monkeypatch.setattr(time, "monotonic", lambda: clock() + 2 * match_workers.MATCH_SECONDS)  # the first took long
     assert _collect([*rows, *played]) == expected and len(workers.children) == 2
 

@@ -56,7 +56,7 @@ Zbývá: mezi náhledem a potvrzením se připravená data znovu neověřují. T
 
 Na složené sestavě se zapnutou volbou i bez ní, 20 běhů souborů, žádná chyba.
 
-Sestava: `sh tools/gen2_phase2/compose_all.sh SLOZKA held ahead`, strom `6a23ada2b`, jen `ahead` `ad7b05ac2`.
+Sestava: `sh tools/gen2_phase2/compose_all.sh SLOZKA held ahead`, strom tehdy `6a23ada2b`, jen `ahead` `ad7b05ac2` (dnešní viz CP-054).
 
 ## Neověřeno
 

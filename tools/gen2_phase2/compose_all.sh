@@ -74,7 +74,7 @@ option() { # name, patch
 case "$OPTIONS" in *" held "*) option "CP-051, held weeks" held_weeks_option.diff;; esac
 case "$OPTIONS" in *" ahead "*) option "CP-052 to CP-054, next Preview" preview_ahead_option.diff;; esac
 case "$OPTIONS" in
-    *held*ahead*) tree "both options" cc3512b81f442dfa92cfc59dd401bdd87eb7b719 ;;
+    *held*ahead*) tree "both options" 540de411a8149aea572d0942646088fa35b026a2 ;;
     *held*) tree "option held" b556c7edf76c56c6eb1bfd6e58335fa6781d5c13 ;;
-    *ahead*) tree "option ahead" 6256c52b0b3fb405d0c4d2ab6719a9a87566aa76 ;;
+    *ahead*) tree "option ahead" 319564917917677041a039894baa0949e08cda4f ;;
 esac

@@ -139,9 +139,7 @@ def test_a_second_step_without_a_save_drops_what_it_replaces(copy, small_parts):
         _round(rt, "round-0")
         first = set(rt.sink.ahead._bodies)
         _round(rt, "round-1")
-        staged = {digest for digest in rt.sink.pending} | {
-            entry[1] for entry in rt._digests.values() if entry[2] is not None}
-        assert first and set(rt.sink.ahead._bodies) <= staged
+        assert first and set(rt.sink.ahead._bodies) <= set(rt.sink.pending)
         rt.save("both")
         assert any(small_parts) and not rt.sink.ahead._bodies
 
@@ -162,6 +160,19 @@ def test_a_failed_save_can_be_repeated(copy, monkeypatch, small_parts):
 
 def _raise(error):
     raise error
+
+
+def test_a_reload_and_a_close_end_the_work(copy, small_parts):
+    with _opened(copy("closed")) as rt:
+        _round(rt, "round-0")
+        left = rt.sink.ahead
+        assert left._bodies
+        rt._load_head()
+        assert not left._bodies and not rt.sink.ahead._bodies
+    with _opened(copy("left")) as rt:
+        _round(rt, "round-0")
+        left = rt.sink.ahead
+    assert not left._bodies
 
 
 def test_a_recovered_draft_prepares_nothing(copy, small_parts):

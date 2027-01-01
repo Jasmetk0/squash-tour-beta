@@ -378,11 +378,11 @@ def test_a_private_preview_and_a_closed_career_keep_no_transition(small, tmp_pat
     assert rt._prepared_transition is None
 
 
-def _child(database, ahead):
+def _child(database, ahead, **more):
     env = {name: value for name, value in os.environ.items() if not name.startswith(("SQUASH_GEN2_", "G2_"))}
     result = subprocess.run(
         [sys.executable, str(Path(__file__).resolve()), str(database)], capture_output=True, text=True, timeout=180,
-        env=env | {next_preview.FLAG: ahead, "SQUASH_GEN2_MATCH_WORKERS": "1", "SQUASH_GEN2_MAX_READERS": "4"})
+        env=env | {next_preview.FLAG: ahead, "SQUASH_GEN2_MATCH_WORKERS": "1", "SQUASH_GEN2_MAX_READERS": "4", **more})
     assert result.returncode == 0, (result.stderr, result.stdout)
     return json.loads(result.stdout.splitlines()[-1])
 
@@ -391,16 +391,20 @@ def test_the_admin_answers_and_saves_the_same(career, tmp_path):
     from tests.experiment_gen2.test_gen2_hybrid_handoff import _copy
 
     proofs = {}
-    for ahead in ("0", "1"):
-        _copy(career, target := tmp_path / f"{ahead}.sqlite")
-        proofs[ahead] = _child(target, ahead)
-    counted = {ahead: proof.pop("calculated") for ahead, proof in proofs.items()}
-    assert proofs["0"] == proofs["1"] and proofs["0"]["steps"] == 2
+    for profile in ("off", "fast"):
+        for ahead in ("0", "1"):
+            _copy(career, target := tmp_path / f"{profile}{ahead}.sqlite")
+            proofs[profile, ahead] = _child(target, ahead, SQUASH_GEN2_PROFILE=profile)
+    counted = {key: proof.pop("calculated") for key, proof in proofs.items()}
+    for profile in ("off", "fast"):  # a page may say more with the profile
+        assert proofs[profile, "0"] == proofs[profile, "1"] and proofs[profile, "0"]["steps"] == 2
+    assert proofs["off", "0"]["root"] == proofs["fast", "1"]["root"]
     # Each step asks twice for its Preview. With the switch the second gets the retained one,
     # and the pages before the second step have let its round be prepared.
-    assert counted["0"] == ["r0", "r0", "r1", "r1"]
-    first, *guesses, last = counted["1"]
-    assert (first, last) == ("r0", "r1") and set(guesses) == {next_preview.COMMAND_ID}
+    for profile in ("off", "fast"):
+        assert counted[profile, "0"] == ["r0", "r0", "r1", "r1"]
+        first, *guesses, last = counted[profile, "1"]
+        assert (first, last) == ("r0", "r1") and set(guesses) == {next_preview.COMMAND_ID}
 
 
 def _until(reached):

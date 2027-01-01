@@ -616,7 +616,9 @@ class L5Runtime(L2Runtime):
 
     def _load_head(self, *, semantic, head=None):
         self._discard_retained_terminal_projections()
-        self._preview_cache = self._prepared_transition = self._applied = None  # of the head that is left, its memory belongs to the load
+        self._preview_cache = self._prepared_transition = None  # of the head that is left, its memory belongs to the load
+        self._drop_applied()
+        match_workers.abandon(self.store)
         self._half_adopted = False  # Everything below is decoded again from the store.
         # Lent events are the same objects as before a Restore, so what was derived from them would be found again.
         self._persist = None
@@ -1749,6 +1751,7 @@ class L5Runtime(L2Runtime):
         if command.action in {"next-slot", "next-match"}:
             with inspection_inputs(match_guard_budget=0, draw_plans=self._draw_plans()):
                 return super().preview(command)
+        match_workers.abandon(self.store)
         if command.action in {"transition", "season-transition", "confirm-result"}:
             # Publication or explicit confirmation verifies the complete
             # canonical tournament and derives ranking awards from its matches.
@@ -1775,6 +1778,7 @@ class L5Runtime(L2Runtime):
         if isinstance(request_json, dict) and request_json.get("schema_version") == "native_edition_draft_commit.v1":
             from beta_engine.experiment_gen2.edition_drafts import DraftCommit, execute
 
+            self._drop_applied()
             with _STEP_LOCK:
                 return execute(self, DraftCommit.model_validate_json(u_text(request_json)), journal=journal)
         from beta_engine.experiment_gen2.native_entry_portfolio import COMMAND_SCHEMAS
@@ -1824,7 +1828,7 @@ class L5Runtime(L2Runtime):
             return
         if applied is not None and applied.prepared is cached[1]:
             return  # the same Preview, opened once more
-        self._applied = None
+        self._drop_applied()
         preview, slot = cached[1]
         history = self._ready_field_sets()
         with _STEP_LOCK, self._execute_inputs(), self._step_scope():
@@ -1834,17 +1838,28 @@ class L5Runtime(L2Runtime):
                     self.store, lambda: self._apply_slot(command, preview, slot))
                 if reads is not None:
                     finished = history.take_finished() if isinstance(history, CompactHistory) else ()
-                    self._applied = next_preview.Applied(
-                        cached[1], self.state, self.cp, values, next_preview.Applied.digest(values, self.state),
-                        reads, self._slot_encoding, history, finished)
+                    self._applied = next_preview.Applied.of(
+                        cached[1], self.state, self.cp, values, reads, (self._slot_encoding, history, finished))
             finally:
                 current, self._slot_encoding = self._slot_encoding, previous
-                if self._applied is None and current is not None:
-                    self._release_slot_encoding(current)
+                if self._applied is None:
+                    self.cp_hash.keep(self.cp.events)
+                    if current is not None:
+                        self._release_slot_encoding(current)
 
-    def _take_applied(self, applied, prepared):
-        if applied is None or not applied.fits(self, prepared):
-            return None
+    def _drop_applied(self):
+        if self._applied is not None:
+            self._applied = None
+            self.cp_hash.keep(self.cp.events)  # it has gone on over the calculated slot
+
+    def _take_applied(self, prepared):
+        applied = self._applied
+        try:
+            if applied is None or not applied.fits(self, prepared):
+                return None
+            self._applied = None
+        finally:
+            self._drop_applied()
         self._slot_encoding = applied.encoding
         if isinstance(self._field_sets, CompactHistory) and self._field_sets is applied.history:
             self._field_sets.finished(applied.finished)
@@ -2314,6 +2329,7 @@ class L5Runtime(L2Runtime):
         if self.native_fax_reference is not None and kind != "calendar_tour_authority":
             self._require_executable_reference()
         self._reject_unverified_draft_writes()
+        self._drop_applied()
         if not self.pending:
             raise ValueError("Nothing to Save")
         if self._replay:

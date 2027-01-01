@@ -130,13 +130,19 @@ class CheckpointHash:
     def start(cls, cp, text_of):
         return cls(Sha256State().update(checkpoint_prefix(cp)), 0, text_of)
 
-    def extend(self, events, *, encode=None):
-        """Continue the state over ``events``; unchanged leading objects are kept."""
+    def keep(self, events):
+        """Forget the states behind the leading objects that ``events`` shares."""
         chain = self.chain
         keep = 0
         while keep < len(chain) and keep < len(events) and chain[keep][0] is events[keep]:
             keep += 1
         del chain[keep:]
+        return keep
+
+    def extend(self, events, *, encode=None):
+        """Continue the state over ``events``; unchanged leading objects are kept."""
+        chain = self.chain
+        keep = self.keep(events)
         state = chain[-1][1] if chain else self.base
         for event in events[keep:]:
             separator = b"," if self.closed + len(chain) else b""

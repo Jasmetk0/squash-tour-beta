@@ -129,38 +129,61 @@ def share_transition(rt, service, command):
     return shared
 
 
+def _attributes(model):
+    """The very values of a model. They cannot change in place, or they belong to the open career."""
+    return model, dict(model.__dict__)
+
+
+def _same(known):
+    model, attributes = known
+    return all(model.__dict__.get(name, known) is value for name, value in attributes.items())
+
+
+_PLANNED = {"editions", "slot_cursor", "checkpoint_fingerprint"}  # what a slot changes in the Tour
+
+
 class Applied(NamedTuple):
     """The slot of a retained Preview, calculated while the user reads it."""
 
     prepared: object
-    state: object
-    checkpoint: object
+    inputs: tuple  # the Tour and the checkpoint it started from
     values: tuple  # as ``_apply_slot`` returns them
+    outputs: tuple  # the planned Tour and the new checkpoint among them
     content: bytes
     reads: tuple
     encoding: object
     history: object
     finished: tuple
 
+    @classmethod
+    def of(cls, prepared, state, checkpoint, values, reads, evidence):
+        planned, _result, successor = values
+        if (any(getattr(planned, name) is not value for name, value in state if name not in _PLANNED)
+                or any(getattr(successor, name) is not value for name, value in checkpoint if name != "events")):
+            return None  # not the change of an ordinary slot
+        return cls(prepared, (_attributes(state), _attributes(checkpoint)), values,
+                   (_attributes(planned), _attributes(successor)), cls.digest(values, state), reads, *evidence)
+
     @staticmethod
     def digest(values, state):
-        """Of all that is new besides the slot itself, whose text the Execute compares anyway."""
+        """Of the new models besides the slot itself, whose text the Execute compares anyway."""
         planned, result, _successor = values
         known = {id(edition) for edition in state.editions}
         content = hashlib.sha256(canonical_hash(result).encode())
         for edition in planned.editions:
             if id(edition) not in known:
                 content.update(edition.model_dump_json().encode())
-        content.update(f"{planned.checkpoint_fingerprint}:{planned.slot_cursor}".encode())
         return content.digest()
 
     def fits(self, rt, prepared):
         """For this Execute only. What it has read is authenticated again."""
-        if self.prepared is not prepared or self.state is not rt.state or self.checkpoint is not rt.cp:
+        state, checkpoint = self.inputs
+        if (self.prepared is not prepared or state[0] is not rt.state or checkpoint[0] is not rt.cp
+                or not (_same(state) and _same(checkpoint))):
             return False
         for digest in self.reads:
             rt.store.get_utf8_bytes(digest)
-        if self.digest(self.values, rt.state) != self.content:
+        if not all(map(_same, self.outputs)) or self.digest(self.values, rt.state) != self.content:
             raise G2ConflictError("The prepared slot changed before its Execute")
         return True
 

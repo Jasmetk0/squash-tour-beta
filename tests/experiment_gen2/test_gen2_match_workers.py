@@ -292,9 +292,9 @@ def test_reading_a_preview_for_long_ends_no_child(workers, monkeypatch):
     assert _collect(workers.play(slot, slot.remaining, prepare)) == expected and len(workers.children) == 2
 
 
-def _collected(workers):
+def _collected(workers, slot):
     deadline = time.monotonic() + 60
-    while (played := workers.collect()) is False:
+    while (played := workers.collect(slot)) is False:
         assert time.monotonic() < deadline
         time.sleep(0.01)
     return played
@@ -304,16 +304,16 @@ def test_all_matches_of_a_preview_are_played_while_somebody_collects(workers):
     count = 2 * match_workers.AHEAD + 3
     slot, prepare, prepared, expected = _slot(count)
     _wait(workers)
-    assert workers.collect() is None
+    assert workers.collect(slot) is None
     workers.begin(slot, slot.remaining, prepare)
-    assert _collected(workers) is True
+    assert _collected(workers, slot) is True
     workers.begin(slot, slot.remaining, prepare)  # the Preview of the click
-    assert workers.collect() is True and not any(child.queue for child in workers.children)
+    assert workers.collect(slot) is True and not any(child.queue for child in workers.children)
     before = workers.played
     with pytest.MonkeyPatch.context() as here:
         here.setattr(match_workers, "_play", lambda *_: pytest.fail("played once more"))
         assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
-    assert len(prepared) == count and workers.played == before + count and workers.collect() is None
+    assert len(prepared) == count and workers.played == before + count and workers.collect(slot) is None
 
 
 def test_matches_collected_only_in_part_are_completed(workers):
@@ -321,7 +321,32 @@ def test_matches_collected_only_in_part_are_completed(workers):
     _wait(workers)
     workers.begin(slot, slot.remaining, prepare)
     while not workers._begun[3].replies:
-        workers.collect()
+        workers.collect(slot)
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
+
+
+def test_collecting_is_for_the_very_slot_and_reading_it_late_ends_no_child(workers, monkeypatch):
+    slot, prepare, _, expected = _slot(6)
+    _wait(workers)
+    workers.begin(slot, slot.remaining, prepare)
+    assert workers.collect(_slot(6)[0]) is None
+    while len(workers._begun[3].replies) < 2:
+        workers.collect(slot)
+    played = workers.play(slot, slot.remaining, prepare)
+    rows, clock = [next(played)], time.monotonic
+    _all_answered(workers, 2)
+    monkeypatch.setattr(time, "monotonic", lambda: clock() + 2 * match_workers.MATCH_SECONDS)  # the first took long
+    assert _collect([*rows, *played]) == expected and len(workers.children) == 2
+
+
+def test_a_pipe_that_fails_when_it_is_asked_ends_only_its_child(workers, monkeypatch, caplog):
+    slot, prepare, _, expected = _slot(6)
+    _wait(workers)
+    workers.begin(slot, slot.remaining, prepare)
+    broken, other = workers.children
+    connection = SimpleNamespace(poll=lambda: (_ for _ in ()).throw(BrokenPipeError()), close=broken.connection.close)
+    monkeypatch.setattr(broken, "connection", connection)  # as Windows does for a child that is gone
+    assert _collected(workers, slot) is True and workers.children == [other]
     assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
 
 
@@ -330,7 +355,7 @@ def test_a_child_lost_while_collecting_costs_no_match(workers, caplog):
     _wait(workers)
     workers.begin(slot, slot.remaining, prepare)
     workers.children[0].process.kill()
-    assert _collected(workers) is True and len(workers.children) == 1
+    assert _collected(workers, slot) is True and len(workers.children) == 1
     assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
 
 

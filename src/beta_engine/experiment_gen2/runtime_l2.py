@@ -945,7 +945,8 @@ class L2Runtime:
     def preview(self, command):
         # The internal tuple exposes preparation objects to trusted tooling.
         # Never retain these objects for a later Execute after exposing them.
-        self._preview_cache = self._prepared_application = self._applied = None
+        self._preview_cache = self._prepared_application = None
+        self._drop_applied()
         with self._step_scope():
             if command.action in {"next-slot", "next-match"}:
                 return self._preview_slot(command)
@@ -963,7 +964,7 @@ class L2Runtime:
 
     def preview_payload(self, command):
         """Review the public JSON without exposing retained preparation objects."""
-        self._preview_cache = self._applied = None
+        self._preview_cache = None
         if getattr(self, "_replay", False) or getattr(self, "_finals_execution", None) is not None:
             return private_json_copy(self.preview(command)[0])
         key = self._preview_cache_key(command)
@@ -1156,7 +1157,6 @@ class L2Runtime:
             return found.result
         captured = {}
         cached = getattr(self, "_preview_cache", None)
-        applied, self._applied = self._applied, None
         self._preview_cache = self._prepared_transition = None
         use_cached = (
             cached is not None
@@ -1164,6 +1164,8 @@ class L2Runtime:
             and getattr(self, "_finals_execution", None) is None
             and cached[0] == self._preview_cache_key(command)
         )
+        if not use_cached:
+            self._drop_applied()
         with self._step_scope():
             with self._timed("preview"):
                 if command.action in {"next-slot", "next-match"}:
@@ -1176,7 +1178,7 @@ class L2Runtime:
                 raise ValueError("Confirmation is stale; review the current inputs again")
             with self._timed("apply"):
                 if command.action in {"next-slot", "next-match"}:
-                    planned, result, successor = (self._take_applied(applied, cached[1]) if use_cached else None) or (
+                    planned, result, successor = (self._take_applied(cached[1]) if use_cached else None) or (
                         self._apply_slot(command, preview, slot))
                     captured["checkpoint"] = [successor]
                 else:
@@ -1236,9 +1238,13 @@ class L2Runtime:
             self.mirror.session.rollback()
             raise
 
-    def _take_applied(self, applied, prepared):
+    def _take_applied(self, prepared):
         """The slot already calculated for exactly this Preview, or None."""
         return None
+
+    def _drop_applied(self):
+        """Nobody will execute it any more."""
+        self._applied = None
 
     def _apply_slot(self, command, preview, slot, *, observe_match=None):
         from beta_engine.application.calendar_global_slot_service import apply_global_slot

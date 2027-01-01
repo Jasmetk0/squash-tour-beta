@@ -218,8 +218,7 @@ class MatchWorkers:
         else:
             prepared = [prepare(slot, item) for item in items]
             turn = _Turn(_tasks(items, prepared, stream))
-        for child in self.children:
-            child.since = time.monotonic()  # nobody listened since the last Preview
+        self._heard()  # nobody listened since the last Preview
         try:
             self._listen(answers=known is None)
             self._request(turn, AHEAD)
@@ -240,18 +239,20 @@ class MatchWorkers:
             turn = _Turn(_tasks(items, prepared, stream))
         return ((index, prepared[index], result) for index, result in self._run(turn, **options))
 
-    def collect(self):
-        """Read what the children have answered to the last Preview and hand out more. Never waits.
+    def collect(self, slot):
+        """Read what the children have answered to the last Preview and hand out more.
+
+        Waits for no match, only for the rest of an answer that has begun to arrive.
 
         True once every match of it is here, so that an Execute only takes them over.
         None if there is nothing to wait for.
         """
-        if self._begun is None or not self.children:
+        if self._begun is None or self._begun[0] is not slot or not self.children:
             return None
         turn = self._begun[3]
         try:
             for child in tuple(self.children):
-                while child in self.children and child.connection.poll():
+                while child in self.children and self._answered(child, turn):
                     child.since = time.monotonic()  # it is not late, only nobody has listened
                     index, reply = self._take(child, turn)
                     if reply is not None:
@@ -276,13 +277,17 @@ class MatchWorkers:
         """
         # Equal numbers and texts become one object within this slot only.
         codec, finished = graph_codec(MatchResult, history), []
-        for child in self.children:
-            child.since = time.monotonic()  # nobody listened between Preview and Execute
+        self._heard()  # nobody listened between Preview and Execute
         try:
             while turn.missing:
                 self._request(turn)
                 for child in (None,) if turn.replies else self._answering():
-                    index, reply = turn.replies.popitem() if child is None else self._take(child, turn)
+                    if child is None:
+                        index, reply = turn.replies.popitem()
+                        if not turn.replies:
+                            self._heard()
+                    else:
+                        index, reply = self._take(child, turn)
                     if reply is not None and index in turn.missing:
                         result = self._result(turn.tasks[index], reply, verify, codec, finished)
                         if fingerprints is not None:
@@ -303,11 +308,23 @@ class MatchWorkers:
         if isinstance(history, CompactHistory):
             history.finished(finished)
 
+    def _heard(self):
+        """The children were not late so far, only nobody has listened."""
+        for child in self.children:
+            child.since = time.monotonic()
+
+    def _answered(self, child, turn):
+        try:
+            return child.connection.poll()
+        except (EOFError, OSError) as failure:  # Windows tells here that the child is gone
+            self._failed(child, turn, failure)
+            return False
+
     def _listen(self, *, answers):
         """Take the greetings of new children and, if asked, the answers that nobody wants any more."""
         for child in tuple(self.children):
             while (child in self.children and (not child.ready or answers and child.queue)
-                    and child.connection.poll()):
+                    and self._answered(child, None)):
                 self._take(child, None)
 
     def _request(self, turn, depths=QUEUE):
@@ -458,11 +475,18 @@ def begin(rt, slot):
 
 
 def collect(rt):
-    """Between two requests: have the children played the whole slot of the last Preview of ``rt``?"""
-    workers = _WORKERS
-    if _mode() is None or workers is None or workers.settings != _settings() or _OWNER is None or _OWNER() is not rt.store:
+    """Between two requests: have the children played the whole slot of the retained Preview of ``rt``?"""
+    workers, cached = _WORKERS, rt._preview_cache
+    if (_mode() is None or workers is None or workers.settings != _settings() or cached is None
+            or _OWNER is None or _OWNER() is not rt.store):
         return None
-    return workers.collect()
+    return workers.collect(cached[1][1])
+
+
+def abandon(store):
+    """Nobody will execute the last Preview of this store. What was played for it is dropped."""
+    if _WORKERS is not None and _OWNER is not None and _OWNER() is store:
+        _WORKERS._begun = None
 
 
 def release(store):

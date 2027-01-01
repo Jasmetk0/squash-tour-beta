@@ -293,13 +293,16 @@ class L5Store:
         packed = body is not None
         if not packed:
             body = threaded_deflate.compress(raw, self._compression_level)
+        if self._put_body(digest, body) and self.dense is not None and not packed:
+            self.dense.offer(digest, raw, len(body))
+        return digest
+
+    def _put_body(self, digest, body):
         cur = self.db.execute("INSERT OR IGNORE INTO l5_blobs VALUES (?, ?)", (digest, body))
         if cur.rowcount:
-            if self.dense is not None and not packed:
-                self.dense.offer(digest, raw, len(body))
             self.counters.blobs_written += 1
             self.counters.bytes_written += len(body)
-        return digest
+        return bool(cur.rowcount)
 
     def has_blob(self, digest):
         return self.db.execute("SELECT 1 FROM l5_blobs WHERE digest=?", (digest,)).fetchone() is not None

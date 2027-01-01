@@ -68,7 +68,8 @@ from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.domain.tournaments.inspection_inputs import CheckedPlans, DrawPlans, TerminalDigests, inspection_inputs
 from beta_engine.experiment_gen2 import (
-    archive_facts, closed_ranking, closing_rule, finals_ahead, held_weeks, history_lookup, k27, match_workers, strict_events, verified_heads,
+    archive_facts, closed_ranking, closing_rule, finals_ahead, held_weeks, history_lookup, k27, match_workers, strict_events,
+    threaded_deflate, verified_heads,
 )
 from beta_engine.experiment_gen2.compact_history import (
     CompactHistory, configured_history, live_slot_results, share_result_names,
@@ -212,6 +213,7 @@ class _Sink:
         self.store, self.pending = store, {}
         self.overlay = {}  # directories of held weeks, never stored
         self.counters = store.counters
+        self.ahead = threaded_deflate.Ahead()
 
     def put_blob(self, text, digest=None):
         digest = digest or hashlib.sha256(utf8(text)).hexdigest()
@@ -237,13 +239,22 @@ class _Sink:
             out.update(self.store.get_blobs(rest))
         return out
 
+    def deflate_ahead(self, more):
+        """A Save will store what is staged and ``more``: compress it while the page is made and read."""
+        if self.store.dense is None:  # that format has bodies of its own
+            self.ahead.start({**self.pending, **more}, self.store._compression_level)
+
     def flush(self):
         for digest, text in self.pending.items():
-            if type(text) is bytes:
+            body = self.ahead.take(digest, text, self.store._compression_level)
+            if body is not None:
+                self.store._put_body(digest, body)
+            elif type(text) is bytes:
                 self.store._put_utf8(text, digest)
             else:
                 self.store.put_blob(text, digest)
         self.pending = {}
+        self.ahead.clear()
 
 
 class Window:
@@ -1996,6 +2007,9 @@ class L5Runtime(L2Runtime):
         if self.state.checkpoint_fingerprint != self.cp_fp:
             raise G2IntegrityError("Tour does not bind the accepted checkpoint (K-21 split invariance broken)")
         self._prune_digests()
+        if not self._replay and not self._replaying_draft:
+            _, digest, text = self._digests.get(id(self.cp.events[-1]), (None, None, None))
+            self.sink.deflate_ahead({} if text is None else {digest: text})  # staged by the Save, see _set_window
 
     def _sync_lists(self):
         """Window objects of every sequence after a step (lifecycle/Health: last weeks)."""

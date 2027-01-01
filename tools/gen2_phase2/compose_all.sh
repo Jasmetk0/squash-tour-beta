@@ -67,7 +67,7 @@ tree "test_s_recovery" cc947333733128a462915f24724d301e78b21e25
 add "CP-050 a long session" ed63b0f66935960570bbb5a50f0a8550b613aa4a 7d69e2f42 489eb44be src tests
 add "CP-052 helpers between Preview and Execute" f93d86958820fbc51dcfc33db729a702ad26a108 d8aada13a edb7b01c2 src tests
 add "CP-052 after its review" 8cb9dee03b6150b294063f563653f24458c8cb99 4fa9ab611^ 4fa9ab611 src tests
-add "CP-057 Save" 4f036616d471eab371ae1683d13d524717eefa49 6c7334f72^ c881b7cd9 src tests
+add "CP-057 Save" 075597d386dfeaca76f9215f19eac9d3cd307e51 6c7334f72^ 64d1a4282 src tests
 option() { # name, patch
     git apply --index --whitespace=nowarn -C1 "$SETS/patches/$2"
     git commit --quiet --no-verify -m "Compose: option $1 (off)"
@@ -75,7 +75,7 @@ option() { # name, patch
 case "$OPTIONS" in *" held "*) option "CP-051, held weeks" held_weeks_option.diff;; esac
 case "$OPTIONS" in *" ahead "*) option "CP-052 to CP-056, next Preview" preview_ahead_option.diff;; esac
 case "$OPTIONS" in
-    *held*ahead*) tree "both options" 4d99b2a9784098279382cd7cff97fcab42346fa7 ;;
-    *held*) tree "option held" 91c9976a2c190c6af0d4574eda8199a982a6acf2 ;;
-    *ahead*) tree "option ahead" 516f65cfb5c19bf137bf3838339329111e986d49 ;;
+    *held*ahead*) tree "both options" 3e42708c79aefb78476bfc89428ff7798a3baded ;;
+    *held*) tree "option held" 3660153a62ffd47dd25804309cd49704a7432430 ;;
+    *ahead*) tree "option ahead" a8469734988011c95fd8e106ca0a12ea18299101 ;;
 esac

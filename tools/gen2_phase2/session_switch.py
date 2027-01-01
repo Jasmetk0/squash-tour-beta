@@ -12,7 +12,6 @@ import json
 import sys
 import time
 import types
-import uuid
 import weakref
 from pathlib import Path
 
@@ -92,7 +91,7 @@ def main():
         listing, _ = call(parent, "/saved-revisions")
         rows = sorted(next(v for v in listing.values() if isinstance(v, list)), key=lambda row: row["sequence"])
         target = rows[-4]["revision_id"]
-        command = {"command_id": f"c{uuid.uuid4().hex[:12]}", "display_name": "Measured", "target_revision_id": target}
+        command = {"command_id": f"measured-{rows[-1]['sequence']}", "display_name": "Measured", "target_revision_id": target}
         proof, _ = call(parent, "/fork/preview", command, label="review the Fork")
         child = call(parent, "/fork/execute", {
             "command": command, "expected_preview_fingerprint": proof["preview_fingerprint"],

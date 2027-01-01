@@ -120,6 +120,8 @@ def test_os_lock_prevents_second_writer_and_can_be_reacquired(tmp_path):
 def test_occupied_ports_reject_before_creating_data(bundle, tmp_path, port):
     root, _ = bundle
     with socket.socket() as foreign:
+        if os.name != "nt":
+            foreign.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # Previous TCP sessions in TIME_WAIT.
         foreign.bind(("127.0.0.1", port))
         foreign.listen(1)
         data = tmp_path / "untouched"
@@ -483,20 +485,69 @@ def test_gen2_host_serves_the_fax_season_and_page_on_one_port(bundle, tmp_path):
     assert not (tmp_path / "gen2.zip").exists()
 
 
-@pytest.mark.parametrize("profile, hosted", [("fast", True), (None, True), ("fast", False)])
-def test_a_profile_belongs_to_gen2_careers_only(bundle, monkeypatch, tmp_path, capsys, profile, hosted):
-    root, _ = bundle
-    environ, seen = {"SQUASH_GEN2_PROFILE": "off"}, []
+@pytest.mark.parametrize("platform, frozen", [
+    ("win32", True), ("win32", False), ("linux", True), ("linux", False),
+])
+@pytest.mark.parametrize("option, environment, chosen", [
+    (None, None, "fast"),
+    (None, "", "fast"),
+    (None, "off", "off"),
+    (None, "fast-verify", "fast-verify"),
+    ("off", None, "off"),
+    ("off", "fast", "off"),
+    ("fast", "off", "fast"),
+    ("fast-verify", "off", "fast-verify"),
+    ("off", "quick", "off"),
+    (None, "quick", "quick"),
+])
+def test_only_packaged_windows_defaults_to_fast(
+        bundle, monkeypatch, tmp_path, platform, frozen, option, environment, chosen):
+    monkeypatch.setattr(launcher.sys, "platform", platform)
+    monkeypatch.setattr(launcher.sys, "frozen", frozen, raising=False)
+    if not option and not environment and not (platform == "win32" and frozen):
+        chosen = environment
+    environ, seen = _started_with(bundle, monkeypatch, environment)
+    assert launcher.main(["--gen2", "--data-dir", str(tmp_path / "data"),
+                          *(["--profile", option] if option else [])]) == 0
+    assert seen == [("host_gen2", chosen)]
+    # One switch named by the user stays as it is, the engine lets it win over the profile.
+    assert environ["SQUASH_GEN2_MATCH_WORKERS"] == "0"
+
+
+@pytest.mark.parametrize("requested, fallback", [
+    (None, None), ("off", "off"), ("fast", "fast"), ("fast-verify", "fast"),
+])
+def test_gen2_acceptance_without_module_preserves_supported_modes(requested, fallback):
+    from tools.desktop.acceptance_gen2 import without_module_profile
+
+    assert without_module_profile(requested) == fallback
+
+
+def test_a_profile_belongs_to_gen2_careers_only(bundle, monkeypatch, tmp_path, capsys):
+    environ, seen = _started_with(bundle, monkeypatch, None)
+    data = ["--data-dir", str(tmp_path / "data")]
+    assert launcher.main([*data, "--profile", "off"]) == 1
+    assert "--profile requires --gen2" in capsys.readouterr().err
+    with pytest.raises(SystemExit) as wrong:
+        launcher.main([*data, "--gen2", "--profile", "quick"])
+    assert wrong.value.code == 2
+    assert launcher.main(data) == 0
+    assert seen == [("host", None)] and "SQUASH_GEN2_PROFILE" not in environ
+
+
+def _started_with(bundle, monkeypatch, profile):
+    """Replace the environment and both hosts; return what they would have started with."""
+    environ, seen = {"SQUASH_GEN2_MATCH_WORKERS": "0"}, []
+    if profile is not None:
+        environ["SQUASH_GEN2_PROFILE"] = profile
     monkeypatch.setattr(launcher.os, "environ", environ)
-    monkeypatch.setattr(launcher, "resource_root", lambda: root)
+    monkeypatch.setattr(launcher, "resource_root", lambda: bundle[0])
     monkeypatch.setattr(launcher, "stop_on_enter", lambda stop: None)
     monkeypatch.setattr(launcher.signal, "signal", lambda *_: None)
-    monkeypatch.setattr(launcher, "host_gen2", lambda *_, **__: seen.append(environ["SQUASH_GEN2_PROFILE"]))
-    arguments = ["--data-dir", str(tmp_path / "data"), *(["--gen2"] if hosted else []),
-                 *(["--profile", profile] if profile else [])]
-    assert launcher.main(arguments) == (0 if hosted else 1)
-    assert seen == ([profile or "off"] if hosted else [])
-    assert ("--profile requires --gen2" in capsys.readouterr().err) == (not hosted)
+    for name in ("host", "host_gen2"):
+        monkeypatch.setattr(launcher, name, lambda *_, name=name, **__: seen.append(
+            (name, environ.get("SQUASH_GEN2_PROFILE"))))
+    return environ, seen
 
 
 def test_a_wrong_gen2_setting_stops_the_start_with_an_explanation(bundle, tmp_path):
@@ -512,3 +563,392 @@ def test_a_wrong_gen2_setting_stops_the_start_with_an_explanation(bundle, tmp_pa
                             env={**os.environ, "SQUASH_GEN2_PROFILE": "quick",
                                  "PYTHONPATH": os.pathsep.join([str(REPO / "src"), str(REPO)])})
     assert "Wrong Gen II settings: SQUASH_GEN2_PROFILE must be one of" in result.stdout
+    assert "start with --profile off" in result.stdout
+
+
+@pytest.mark.parametrize("history, reader", [("0", "0"), ("0", "1"), ("1", "0"), ("1", "1")])
+def test_acceptance_preserves_history_inputs_except_legacy_clean_fast(monkeypatch, history, reader):
+    from tools.desktop.acceptance_gen2 import parse_args, start_environment
+
+    monkeypatch.setenv("SYSTEMROOT", "C:/Windows")
+    monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", history)
+    monkeypatch.setenv("SQUASH_GEN2_SAVED_READER", reader)
+    base = ["--package", "pkg", "--evidence", "logs"]
+    normal = parse_args(base)
+    assert normal.profile is None and not normal.fast_profile
+    original = dict(os.environ)
+    env = start_environment(normal.fast_profile)
+    assert (env["SQUASH_GEN2_HISTORY_ON_DEMAND"], env["SQUASH_GEN2_SAVED_READER"]) == (history, reader)
+    legacy = parse_args([*base, "--fast-profile"])
+    assert legacy.profile == "fast" and legacy.fast_profile
+    assert not any(key.startswith("SQUASH_GEN2_") for key in start_environment(legacy.fast_profile))
+    assert dict(os.environ) == original
+    with pytest.raises(SystemExit) as conflict:
+        parse_args([*base, "--fast-profile", "--profile", "off"])
+    assert conflict.value.code == 2
+
+
+@pytest.mark.parametrize("profile, switch, value, reason", [
+    ("fast", "MATCH_WORKERS", "2", "MATCH_WORKERS must be"),
+    ("fast", "READ_V2", "1", "disable SQUASH_GEN2_READ_V2"),
+    ("fast", "TYPO", "1", "not a Gen II setting"),
+    ("fast-verify", "NATIVE", "0", "native module"),
+    ("off", "CPP_CANONICAL", "verify", "native module"),
+    ("fast", "NATIVE_MATCH_RNG", "verify", "native module"),
+])
+def test_refuse_before_opening_managed_careers(bundle, tmp_path, profile, switch, value, reason):
+    root, _ = bundle
+    data = tmp_path / "data"
+    env = {k: v for k, v in os.environ.items() if not k.startswith("SQUASH_GEN2_")}
+    env.update(PYTHONPATH=os.pathsep.join([str(REPO / "src"), str(REPO)]),
+               SQUASH_GEN2_NATIVE="0", SQUASH_GEN2_PROFILE=profile)
+    env["SQUASH_GEN2_" + switch] = value
+    code = ("import pathlib, sys, threading\n"
+            "from tools.desktop import launcher\n"
+            "stop = threading.Event()\n"
+            "stop.set()\n"
+            "try:\n"
+            "    launcher.host_gen2(*map(pathlib.Path, sys.argv[1:]), stop, open_browser=False)\n"
+            "except launcher.LaunchError as error:\n"
+            "    sys.exit(str(error))\n")
+    result = subprocess.run([sys.executable, "-c", code, str(root), str(data)], cwd=REPO,
+                            capture_output=True, text=True, timeout=120, env=env, check=False)
+    assert result.returncode == 1 and reason in result.stderr, result
+    assert "READY " not in result.stdout and not (data / launcher.GEN2_CAREERS).exists()
+
+
+def test_reject_stale_launcher_evidence(tmp_path):
+    from tools.desktop.acceptance_gen2 import start_record
+
+    log, output = tmp_path / "launcher.log", tmp_path / "first.log"
+    log.write_text("Gen II performance profile: off\nGen II: Python only. Disabled\n", encoding="utf-8")
+    output.write_text(log.read_text(encoding="utf-8") +
+                      'Gen II switches: {"SQUASH_GEN2_PROFILE": "off", "G2_CPP_CANONICAL": null}\n'
+                      'Gen II PID: 131\n'
+                      'READY http://127.0.0.1:8000/admin/runs/new\n', encoding="utf-8")
+    record = start_record(tmp_path, 0, output, {}, "off")
+    assert record["native"] == "Python only. Disabled" and record["pid"] == 131
+    original = output.read_bytes()
+    for replacement in (b"", b"Gen II PID: 0", b"Gen II PID: 1\nGen II PID: 2"):
+        output.write_bytes(original.replace(b"Gen II PID: 131", replacement))
+        with pytest.raises((AssertionError, ValueError)):
+            start_record(tmp_path, 0, output, {}, "off")
+    output.write_bytes(original)
+    with pytest.raises(AssertionError):
+        start_record(tmp_path, log.stat().st_size, output, {}, "off")
+    output.write_bytes(b"")
+    with pytest.raises(AssertionError):
+        start_record(tmp_path, 0, output, {}, "off")
+
+
+def test_closed_careers_trace_revisions_to_their_own_run_and_branch(tmp_path):
+    import sqlite3
+
+    from tools.desktop.acceptance_gen2 import closed_career
+
+    known = {}
+    for run in ("one", "two"):
+        path = tmp_path / "gen2-careers" / run / "career.sqlite"
+        path.parent.mkdir(parents=True)
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            db.executescript("""
+                CREATE TABLE l5_meta(key, value);
+                CREATE TABLE l5_revisions(revision_id, branch_id, root);
+                CREATE TABLE l5_branches(branch_id, head_revision_id, head_root);
+                INSERT INTO l5_revisions VALUES ('r', 'b', 'original'), ('new', 'b', 'next');
+                INSERT INTO l5_branches VALUES ('b', 'r', 'original');
+            """)
+            db.execute("INSERT INTO l5_meta VALUES ('run_id', ?)", (run,))
+            db.commit()
+    assert set(closed_career(tmp_path, known)) == {"one", "two"}
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        db.execute("UPDATE l5_branches SET head_revision_id='new', head_root='next'")
+        db.commit()
+        closed_career(tmp_path, known)
+        db.execute("UPDATE l5_revisions SET branch_id='foreign' WHERE revision_id='r'")
+        db.commit()
+    with pytest.raises(AssertionError, match="Lost or changed"):
+        closed_career(tmp_path, known)
+    path.with_name("career.sqlite-wal").touch()
+    with pytest.raises(AssertionError, match="wal"):
+        closed_career(tmp_path, known)
+
+
+# A separate opt-in run after the build exercises the binary as well as the source.
+_packages = [pytest.param(None, id="source")]
+if os.environ.get("SQUASH_PREVIEW_PACKAGE"):
+    _packages.append(pytest.param(Path(os.environ["SQUASH_PREVIEW_PACKAGE"]).resolve(), id="packaged"))
+
+
+@contextlib.contextmanager
+def _preview_run(package, data, profile, *, native, kill=False, batch=False, reject=None, **settings):
+    """Run only the copied preview, in an isolated environment, without a browser."""
+    from tools.desktop.acceptance_gen2 import (
+        start_environment,
+        start_record,
+        wait_ready,
+    )
+    from tools.desktop.process_tree import ProcessTree
+
+    log = data / "launcher.log"
+    offset = log.stat().st_size if log.exists() else 0
+    output = data.parent / "preview.log"
+    if os.name == "nt":
+        env = start_environment(True)
+    else:
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("SQUASH_GEN2_", "PYTHON"))}
+    env.update({"SQUASH_GEN2_" + k: v for k, v in settings.items()})
+    if os.name == "nt":
+        proc, tree = acceptance.launch(package, data, data.parent, "preview", data.parent, gen2=True,
+                                       profile=profile, batch=batch, env=env, measured_spawn=ProcessTree.spawn)
+    else:
+        tree = None
+        args = [package / "SquashEnginePreview", "--gen2", "--no-browser", "--data-dir", data]
+        with output.open("wb") as stream:
+            proc = subprocess.Popen([*args, *(["--profile", profile] if profile else [])],
+                                    env=env, cwd=data.parent, stdin=subprocess.PIPE,
+                                    stdout=stream, stderr=subprocess.STDOUT)
+    with contextlib.nullcontext() if tree else proc:
+        try:
+            if reject:
+                assert proc.wait(timeout=60) == 1
+                text = output.read_text(encoding="utf-8", errors="replace")
+                assert reject in text and "READY " not in text, text
+                yield
+                return
+            wait_ready(proc, output=output)
+            record = start_record(data, offset, output, env, profile)
+            if tree:
+                tree.observe_ready(record["pid"])
+            assert record["native"].startswith("native module in use:" if native else "Python only."), record
+            if profile == "fast-verify":
+                assert not record["profile_overrides"], record
+            print(json.dumps(record))
+            yield
+            assert proc.poll() is None
+            if kill:
+                if tree:
+                    tree.terminate()
+                else:
+                    proc.kill()
+                assert proc.wait(timeout=60) != 0
+            else:
+                acceptance.stop(proc)
+        finally:
+            if tree:
+                prior = sys.exception()
+                try:
+                    peak = tree.finish_process(proc)
+                    print(json.dumps(peak))
+                    assert peak["coverage"] == "root assigned before resume"
+                    if batch:
+                        assert peak["processes_total"] >= 2
+                    assert peak["working_sets_mib"] < 8192
+                except (OSError, RuntimeError, AssertionError, subprocess.TimeoutExpired) as error:
+                    if prior is None:
+                        raise
+                    prior.add_note(f"Preview cleanup failed: {error}")
+            elif proc.poll() is None:
+                proc.kill()
+
+
+@contextlib.contextmanager
+def _source_run(root, data, env, profile, *, kill=False):
+    import time
+
+    code = (
+        "from tools.desktop import launcher\n"
+        "import sys, threading, pathlib\n"
+        "stop = threading.Event()\n"
+        "launcher.stop_on_enter(stop)\n"
+        "launcher.host_gen2(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), stop, open_browser=False)\n"
+    )
+    python = sys.executable
+    child = dict(env, SQUASH_GEN2_PROFILE=profile)
+    if sys.platform == "win32" and sys._base_executable != python:
+        # Own Uvicorn directly even when python.exe is a Windows venv launcher.
+        child["__PYVENV_LAUNCHER__"], python = python, sys._base_executable
+    log = data.parent / (profile + ".log")
+    with log.open("wb") as stream, subprocess.Popen(
+            [python, "-c", code, root, data], cwd=REPO, env=child, stdin=subprocess.PIPE,
+            stdout=stream, stderr=subprocess.STDOUT) as process:
+        try:
+            deadline = time.monotonic() + 120
+            while process.poll() is None and time.monotonic() < deadline:
+                output = log.read_bytes()
+                if b"READY http://127.0.0.1:8000/" in output:
+                    break
+                time.sleep(0.1)
+            else:
+                pytest.fail(str(log.read_bytes()))
+            assert f"Gen II performance profile: {profile}".encode() in output
+            yield
+            assert process.poll() is None, log.read_bytes()
+            if kill:
+                process.kill()
+                assert process.wait(timeout=60) != 0
+            else:
+                process.communicate(b"\n", timeout=60)
+                assert process.returncode == 0, log.read_bytes()
+        finally:
+            if process.poll() is None:
+                process.kill()
+
+
+@pytest.mark.parametrize("packaged", _packages)
+def test_gen2_desktop_recovers_two_runs_and_replays_every_branch(bundle, tmp_path, packaged):
+    """Desktop, two real HTTP processes, a copy of the killed store and independent Replay."""
+    import hashlib
+    import shutil
+    import sqlite3
+
+    from tests.api.test_gen2_managed_fork import SNAPSHOT, _advance
+    from tests.support.gen2_http import invoke, save_request
+    from tests.support.gen2_managed import LoopbackClient, call, create, route
+    from tools.desktop.acceptance_gen2 import closed_career
+    from tools.desktop.build_preview import stage_preview_config
+
+    root, _ = bundle
+    stage_preview_config(REPO, tmp_path)
+    shutil.copytree(tmp_path / "config", root / "config", dirs_exist_ok=True)
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("SQUASH_GEN2_", "G2_"))}
+    env["PYTHONPATH"] = os.pathsep.join([str(REPO / "src"), str(REPO)])
+    client = LoopbackClient("http://127.0.0.1:8000")
+
+    def desktop(data, profile, *, kill=False):
+        if packaged:
+            # Exercise the actual default on Windows, explicit fast on other hosts.
+            return _preview_run(packaged, data, None if os.name == "nt" and profile == "fast" else profile,
+                                kill=kill, native=True)
+        return _source_run(root, data, env, profile, kill=kill)
+
+    if packaged:
+        build = launcher.read_build(packaged)
+        checkout = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
+        assert build["source_commit"] == checkout
+    original, copy = tmp_path / "original", tmp_path / "copy"
+    with desktop(original, "off", kill=True):
+        first = create(client, "První", "synthetic-w52-w4-v1", "first")
+        second = create(client, "Druhá", "synthetic-w52-w4-v1", "second")
+        assert first["run_id"] != second["run_id"]
+        url, other = (route(run, "calendar-tour") for run in (first, second))
+        unchanged = call(client, "GET", other, 200).json()
+        saved = _advance(client, url, "week-two").json()
+        draft = _advance(client, url, "week-three", save=False).json()
+        assert not draft["saved"] and saved["saved"]
+
+    shutil.copytree(original, copy)
+    with desktop(copy, "fast"):
+        recovered = call(client, "GET", url, 200)
+        for key in ("saved", "saved_head_revision_id", "checkpoint_fingerprint", "tour_fingerprint"):
+            assert recovered.json()[key] == draft[key]
+        # fast defers receipts and all but the last ranking.
+        state = dict(draft["state"])
+        state.pop("receipts")
+        assert recovered.json()["state"] == {**state, "rankings": state["rankings"][-1:]}
+        call(client, "POST", url + "/save", 201, data=save_request(recovered.json()),
+             snapshot=recovered.headers[SNAPSHOT])
+        prior = call(client, "GET", url, 200)
+        target = saved["saved_head_revision_id"]
+        path = url + "/saved-revisions/" + target
+        review = call(client, "GET", path + "/restore-preflight", 200).json()["review"]
+        call(client, "POST", path + "/restore", 201, snapshot=prior.headers[SNAPSHOT],
+             data={**review, "explicit_confirmation": True})
+        restored = call(client, "GET", url, 200)
+        assert restored.json()["checkpoint_fingerprint"] == saved["checkpoint_fingerprint"]
+        command = {"command_id": "fork", "display_name": "Fork",
+                   "target_revision_id": prior.json()["saved_head_revision_id"]}
+        proof = call(client, "POST", url + "/fork/preview", 200, data=command, snapshot=restored.headers[SNAPSHOT]).json()
+        fork = call(client, "POST", url + "/fork/execute", 201, snapshot=restored.headers[SNAPSHOT], data={
+            "command": proof["command"], "expected_preview_fingerprint": proof["preview_fingerprint"],
+            "explicit_confirmation": True}).json()
+        forked = call(client, "GET", route(fork, "calendar-tour"), 200).json()
+        assert forked["state"]["week"] == draft["state"]["week"]
+        for address, expected in [(other, unchanged), (url, restored.json()), (other, unchanged)]:
+            reopened = call(client, "GET", address, 200).json()
+            for key in ("saved_head_revision_id", "checkpoint_fingerprint", "tour_fingerprint"):
+                assert reopened[key] == expected[key]
+
+    def contents():
+        return {p: hashlib.sha256(p.read_bytes()).digest() for p in copy.rglob("*") if p.is_file()}
+
+    before = contents()
+    heads = closed_career(copy, {})
+    assert set(heads) == {first["run_id"], second["run_id"]}
+    assert set(heads[first["run_id"]]) == {first["branch_id"], fork["branch_id"]}
+    assert set(heads[second["run_id"]]) == {second["branch_id"]}
+    for run, view in ((first, restored.json()), (second, unchanged), (fork, forked)):
+        assert heads[run["run_id"]][run["branch_id"]]["revision_id"] == view["saved_head_revision_id"]
+    for index, db in enumerate(copy.rglob("career.sqlite")):
+        with contextlib.closing(sqlite3.connect(db.as_uri() + "?immutable=1", uri=True)) as connection:
+            run = connection.execute("SELECT value FROM l5_meta WHERE key='run_id'").fetchone()[0]
+        # A WAL-mode reader can create an empty WAL and a shared-memory index.
+        # Audit a closed copy so even those files cannot reach the managed directory.
+        folder = tmp_path / f"audit-{index}"
+        folder.mkdir()
+        staged = folder / "career.sqlite"
+        shutil.copyfile(db, staged)
+        for branch, head in heads[run].items():
+            args = invoke("audit", staged, "--run", run, "--branch", branch, "--workers", 1)
+            audit = json.loads(subprocess.check_output(args, cwd=REPO, env=env, timeout=120))
+            assert audit["anchor"] == "not-used" and audit["head"] == head["revision_id"]
+            assert hashlib.sha256(staged.read_bytes()).digest() == before[db]
+            assert {p.name for p in folder.iterdir()} <= {"career.sqlite", "career.sqlite-shm", "career.sqlite-wal"}
+            wal = folder / "career.sqlite-wal"
+            assert not wal.exists() or wal.stat().st_size == 0
+    assert contents() == before
+
+    if packaged:
+        def check_reopened():
+            view = call(client, "GET", url, 200).json()
+            for key in ("saved_head_revision_id", "checkpoint_fingerprint", "tour_fingerprint"):
+                assert view[key] == restored.json()[key]
+
+        _check_packaged_starts(packaged, copy, tmp_path, check_reopened)
+
+
+def _check_packaged_starts(package, data, tmp_path, check_reopened):
+    """A missing or rejected module must never turn a verification run into ordinary play."""
+    import hashlib
+    import shutil
+
+    from tools.desktop.acceptance_gen2 import closed_career
+
+    def saved_bytes():
+        store = data / launcher.GEN2_CAREERS
+        return {p: hashlib.sha256(p.read_bytes()).digest() for p in store.rglob("*") if p.is_file()}
+
+    known = {}
+    heads = closed_career(data, known)
+    with _preview_run(package, data, None, native=True, batch=os.name == "nt"):
+        pass
+    with _preview_run(package, data, "off", native=True, PROFILE="fast-verify"):
+        pass
+    with _preview_run(package, data, "fast-verify", native=True, PROFILE="off"):
+        check_reopened()
+    with _preview_run(package, data, None, native=True, PROFILE="off"):
+        check_reopened()
+    with _preview_run(package, data, "fast", native=True, MATCH_WORKERS="0"):
+        pass
+    before = saved_bytes()
+    with _preview_run(package, data, None, native=False, reject="Wrong Gen II settings", PROFILE="quick"):
+        pass
+    assert saved_bytes() == before
+    scratch = tmp_path / "Kopie programu"
+    shutil.copytree(package, scratch)
+    [module] = scratch.rglob("_g2_canonical*.pyd" if os.name == "nt" else "_g2_canonical*.so")
+    for mode in ("disabled", "damaged", "missing"):
+        settings = {"NATIVE": "0"} if mode == "disabled" else {}
+        if mode == "damaged":
+            module.write_bytes(b"damaged")
+        if mode == "missing":
+            module.unlink()
+        for profile in ("off", "fast"):
+            with _preview_run(scratch, data, profile, native=False, **settings):
+                check_reopened()
+        before = saved_bytes()
+        with _preview_run(scratch, data, "fast-verify", native=False,
+                          reject="verification requires the native module", **settings):
+            pass
+        assert saved_bytes() == before
+        assert closed_career(data, known) == heads

@@ -94,10 +94,24 @@ that is valid but not canonical, and the roster of a week, are reported only by 
 Damage on the disk is still found at once, by the digests.
 Switching this on is therefore Radim's decision.
 
+## A known price: the first page of an old Saved position
+
+Measured on 1 January 2027, FAX season 2 in week 27, Linux, `fast`, one run each, 4 free cores. The first
+ranking of a position so many Saves before the HEAD, in seconds:
+
+| Saves back | 10 | 30 | 45 | 46 | 70 | 90 | 110 | 150 | mean |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| off | 6.1 | 5.8 | 4.8 | 4.7 | 4.1 | 3.4 | 2.0 | 9.6 | 5.0 |
+| `HELD_WEEKS=1` | 4.7 | 8.3 | 6.8 | 6.0 | 6.9 | 11.7 | 5.6 | 9.6 | 7.5 |
+
+Without the switch the open career lends its models of the same weeks (`strict_events.py`). With it these weeks are
+held, so the reader decodes the ones that its position needs. The opening of the career itself is about 30 s
+shorter, every further page of the same position takes below 0.3 s in both cases.
+
 ## Before it could be used
 
 * The history of a Saved position (`gen2_managed_history.py`, owned by #2484) must
   read a closed Edition across both parts. Without that fix its page of such an
   Edition fails with an error, now also for existing careers. The patch with a test is
-  part of the option above, not of this branch.
+  part of the option above, and since CP-058 also of this branch.
 * Windows and a real computer with 8 GiB were not run.

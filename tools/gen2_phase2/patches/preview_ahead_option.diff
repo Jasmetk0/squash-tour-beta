@@ -1,8 +1,8 @@
 diff --git a/src/beta_engine/api/gen2_admin.py b/src/beta_engine/api/gen2_admin.py
-index be1378054..2257968a6 100644
+index fea6f1059..08ee0b96c 100644
 --- a/src/beta_engine/api/gen2_admin.py
 +++ b/src/beta_engine/api/gen2_admin.py
-@@ -438,6 +438,11 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+@@ -437,6 +437,11 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
          except (KeyError, ValueError, TypeError) as exc:
              raise conflict(exc) from exc
  
@@ -14,7 +14,7 @@ index be1378054..2257968a6 100644
      def inspection_lock():
          # A legacy reader and v2/verified share the same bounded worker budget.
          return app.state.active_read.lock if experimental else nullcontext()
-@@ -452,13 +457,17 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+@@ -451,13 +456,17 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
  
      @app.get(prefix)
      async def inspect():
@@ -33,7 +33,7 @@ index be1378054..2257968a6 100644
  
      if on_demand:
          @app.get(prefix + "/closed-history")
-@@ -485,7 +494,12 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+@@ -484,7 +493,12 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
              check_position(request)
              if ranking_web:
                  require_ranking_action(payload)
@@ -47,7 +47,7 @@ index be1378054..2257968a6 100644
              if reviewed.get("run_id") != run_id or reviewed.get("branch_id") not in (branch_id, runtime.branch_id):
                  raise ValueError("Preview does not belong to the selected Run/Branch")
              if reviewed["branch_id"] != branch_id:
-@@ -500,6 +514,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+@@ -499,6 +513,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
      @app.post(prefix + "/execute", status_code=201)
      async def execute(request: Request, payload: CalendarTourCommit, include_inspection: bool = Query(False)):
          try:
@@ -55,6 +55,14 @@ index be1378054..2257968a6 100644
              runtime = app.state.gen2
              def commit():
                  check_position(request)
+@@ -522,6 +537,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+     @app.post(prefix + "/save", status_code=201)
+     async def save(request: Request, payload: TourSaveRequest):
+         try:
++            ahead.saving()
+             runtime = app.state.gen2
+             runtime._check_head()
+             check_position(request)
 diff --git a/src/beta_engine/application/calendar_tour_evidence.py b/src/beta_engine/application/calendar_tour_evidence.py
 index 5e61f0e17..5d30917f3 100644
 --- a/src/beta_engine/application/calendar_tour_evidence.py
@@ -110,10 +118,10 @@ index 5e61f0e17..5d30917f3 100644
  
  def counted_sources(state):
 diff --git a/src/beta_engine/domain/tournaments/calendar_global_slots.py b/src/beta_engine/domain/tournaments/calendar_global_slots.py
-index 57944b39a..d2714f802 100644
+index 73ffe16db..86ebcffb5 100644
 --- a/src/beta_engine/domain/tournaments/calendar_global_slots.py
 +++ b/src/beta_engine/domain/tournaments/calendar_global_slots.py
-@@ -1720,6 +1720,12 @@ def _calculate_slot_matches_parallel(slot, playable, workers: int):
+@@ -1697,6 +1697,12 @@ def _calculate_slot_matches_parallel(slot, playable, workers: int):
      )
  
  
@@ -126,7 +134,7 @@ index 57944b39a..d2714f802 100644
  def _sourced_matches(slot, playable, roster):
      """The matches played by the active source, or None to play them here."""
      source, scope = slot_match_source.get(), _replay_projections.get()
-@@ -1805,7 +1811,7 @@ def accept_slot(checkpoint, slot, *, match_id=None, _observe_match=None):
+@@ -1782,7 +1788,7 @@ def accept_slot(checkpoint, slot, *, match_id=None, _observe_match=None):
          and len(playable) >= 4
      ):
          played = _calculate_slot_matches_parallel(slot, playable, workers)
@@ -348,10 +356,10 @@ index 95f6b89c7..2933c06a5 100644
          yield True
 diff --git a/src/beta_engine/experiment_gen2/next_preview.py b/src/beta_engine/experiment_gen2/next_preview.py
 new file mode 100644
-index 000000000..4f9c010d1
+index 000000000..6901a4c41
 --- /dev/null
 +++ b/src/beta_engine/experiment_gen2/next_preview.py
-@@ -0,0 +1,290 @@
+@@ -0,0 +1,301 @@
 +"""Opt-in: prepare the next Preview while the user still reads the page.
 +
 +After an overview the next action is nearly always the one the page offers. This
@@ -565,6 +573,8 @@ index 000000000..4f9c010d1
 +        self.evidence = evidence  # () -> the ``LiveEvidence`` of its overviews or None
 +        self.form = None  # what the client sends beside the action, known from its last Preview
 +        self.reviewed = None  # the position of that Preview, which the user may still confirm
++        self.draft = None  # the position of the last overview that is not Saved
++        self.saves = True  # the user Saves every step: a Preview before it is lost and holds the Save up
 +        self.timer = None
 +
 +    def cancel(self):
@@ -580,11 +590,20 @@ index 000000000..4f9c010d1
 +        value = command.model_dump()
 +        self.form = {key: value[key] for key in ("seed", "operator_label", "audit_reason")}
 +        self.reviewed = _position(value)
++        if self.reviewed == self.draft:
++            self.saves = False
++
++    def saving(self):
++        """The client asks for a Save, which ends every guess."""
++        self.cancel()
++        self.saves = True
 +
 +    def after(self, runtime, view):
 +        """An overview is on its way to the client."""
 +        self.cancel()
-+        if self.form is None or (action := expected(view)) is None:
++        self.draft = None if view.get("saved", True) else (
++            view["saved_head_revision_id"], view["checkpoint_fingerprint"], view["tour_fingerprint"])
++        if self.form is None or (self.draft and self.saves) or (action := expected(view)) is None:
 +            return
 +        command = {**self.form, **action, "expected_saved_head": view["saved_head_revision_id"],
 +                   "expected_checkpoint_fingerprint": view["checkpoint_fingerprint"],
@@ -643,7 +662,7 @@ index 000000000..4f9c010d1
 +        except Exception:
 +            pass
 diff --git a/src/beta_engine/experiment_gen2/performance_profile.py b/src/beta_engine/experiment_gen2/performance_profile.py
-index 2332f4974..f0ad9d973 100644
+index 3aa39fc9c..6bb997d02 100644
 --- a/src/beta_engine/experiment_gen2/performance_profile.py
 +++ b/src/beta_engine/experiment_gen2/performance_profile.py
 @@ -80,6 +80,7 @@ SWITCHES = {PREFIX + name: switch for name, switch in {
@@ -652,8 +671,8 @@ index 2332f4974..f0ad9d973 100644
      "SEALED_MATCHES": Switch(_CHECKED),
 +    "PREVIEW_AHEAD": Switch(("0", "1")),  # measured in issue 2480, not decided yet, see next_preview.py
      "VERIFIED_HEADS_KEY": _SETTING,
-     "HELD_WEEKS": Switch(("0", "1")),  # measured in issue 2480, not decided yet, see held_weeks.py
-     "CLOSING": Switch(("v1", "v2")),  # read only when a career is created, see closing_rule.py
+     "INSPECTION_FINE_PARTS": Switch(("0", "1")),
+     "REPLAY_READ_REUSE": Switch(_CHECKED),
 diff --git a/src/beta_engine/experiment_gen2/runtime_l2.py b/src/beta_engine/experiment_gen2/runtime_l2.py
 index d2b4d7897..9273d7ed4 100644
 --- a/src/beta_engine/experiment_gen2/runtime_l2.py
@@ -763,7 +782,7 @@ index d2b4d7897..9273d7ed4 100644
          from beta_engine.application.calendar_global_slot_service import apply_global_slot
          from beta_engine.domain.tournaments.calendar_global_slots import accept_slot
 diff --git a/src/beta_engine/experiment_gen2/runtime_l5.py b/src/beta_engine/experiment_gen2/runtime_l5.py
-index 7026ecabe..f78d806e7 100644
+index babb69252..60ba6020f 100644
 --- a/src/beta_engine/experiment_gen2/runtime_l5.py
 +++ b/src/beta_engine/experiment_gen2/runtime_l5.py
 @@ -80,6 +80,7 @@ from beta_engine.experiment_gen2.l5hash import CheckpointHash, utf8
@@ -774,7 +793,7 @@ index 7026ecabe..f78d806e7 100644
  from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
  from beta_engine.experiment_gen2.l5store import (
      COMPACT_SNAPSHOT_BASE,
-@@ -574,6 +575,9 @@ class L5Runtime(L2Runtime):
+@@ -568,6 +569,9 @@ class L5Runtime(L2Runtime):
  
      def _load_head(self, *, semantic, head=None):
          self._discard_retained_terminal_projections()
@@ -784,7 +803,7 @@ index 7026ecabe..f78d806e7 100644
          self._half_adopted = False  # Everything below is decoded again from the store.
          # Lent events are the same objects as before a Restore, so what was derived from them would be found again.
          self._persist = None
-@@ -1703,6 +1707,7 @@ class L5Runtime(L2Runtime):
+@@ -1682,6 +1686,7 @@ class L5Runtime(L2Runtime):
          if command.action in {"next-slot", "next-match"}:
              with inspection_inputs(match_guard_budget=0, draw_plans=self._draw_plans()):
                  return super().preview(command)
@@ -792,7 +811,7 @@ index 7026ecabe..f78d806e7 100644
          if command.action in {"transition", "season-transition", "confirm-result"}:
              # Publication or explicit confirmation verifies the complete
              # canonical tournament and derives ranking awards from its matches.
-@@ -1728,6 +1733,7 @@ class L5Runtime(L2Runtime):
+@@ -1707,6 +1712,7 @@ class L5Runtime(L2Runtime):
          if isinstance(request_json, dict) and request_json.get("schema_version") == "native_edition_draft_commit.v1":
              from beta_engine.experiment_gen2.edition_drafts import DraftCommit, execute
  
@@ -800,7 +819,7 @@ index 7026ecabe..f78d806e7 100644
              with _STEP_LOCK:
                  return execute(self, DraftCommit.model_validate_json(u_text(request_json)), journal=journal)
          from beta_engine.experiment_gen2.native_entry_portfolio import COMMAND_SCHEMAS
-@@ -1757,10 +1763,7 @@ class L5Runtime(L2Runtime):
+@@ -1736,10 +1742,7 @@ class L5Runtime(L2Runtime):
          # hash terminal results. Each Execute owns a fresh scope;
          # no match hash from Preview or another command is trusted here. The
          # opt-in terminal memo only answers for equal, freshly hashed content.
@@ -812,7 +831,7 @@ index 7026ecabe..f78d806e7 100644
                    if action in ("next-slot", "next-match", "transition", "season-transition", "confirm-result")
                    else contextlib.nullcontext())
          with _STEP_LOCK, inputs:
-@@ -1772,6 +1775,57 @@ class L5Runtime(L2Runtime):
+@@ -1751,6 +1754,57 @@ class L5Runtime(L2Runtime):
                  if current is not None:
                      self._release_slot_encoding(current)
  
@@ -870,7 +889,7 @@ index 7026ecabe..f78d806e7 100644
      def _release_slot_encoding(self, encoding):
          # Keep a verified partial slot only while it owns the live tail.
          # A rejected Execute never installed its successor there.
-@@ -2229,6 +2283,7 @@ class L5Runtime(L2Runtime):
+@@ -2235,6 +2289,7 @@ class L5Runtime(L2Runtime):
          if self.native_fax_reference is not None and kind != "calendar_tour_authority":
              self._require_executable_reference()
          self._reject_unverified_draft_writes()
@@ -878,7 +897,7 @@ index 7026ecabe..f78d806e7 100644
          if not self.pending:
              raise ValueError("Nothing to Save")
          if self._replay:
-@@ -2628,6 +2683,7 @@ class L5Runtime(L2Runtime):
+@@ -2634,6 +2689,7 @@ class L5Runtime(L2Runtime):
  
              saved_reader.drop(self)
          super().close()
@@ -887,7 +906,7 @@ index 7026ecabe..f78d806e7 100644
          # it, and the collection before the next load does not walk its history.
          self.cp_hash = self.receipt_ids = None
 diff --git a/tests/api/test_gen2_closed_seasons.py b/tests/api/test_gen2_closed_seasons.py
-index bfba65506..9087e28a9 100644
+index 97e05e82c..1356eea29 100644
 --- a/tests/api/test_gen2_closed_seasons.py
 +++ b/tests/api/test_gen2_closed_seasons.py
 @@ -562,6 +562,59 @@ def test_live_evidence_is_projected_again_for_any_change_but_the_confirmation(mo
@@ -1544,10 +1563,10 @@ index 68452653f..346ccefcf 100644
      """A child as a thread of this process: its pipe and the matches it has begun."""
 diff --git a/tests/experiment_gen2/test_gen2_next_preview.py b/tests/experiment_gen2/test_gen2_next_preview.py
 new file mode 100644
-index 000000000..db1b03978
+index 000000000..446265dff
 --- /dev/null
 +++ b/tests/experiment_gen2/test_gen2_next_preview.py
-@@ -0,0 +1,495 @@
+@@ -0,0 +1,524 @@
 +"""The Preview prepared while the user reads: the same answers and Saves, never in the way of a click."""
 +
 +import asyncio
@@ -1748,6 +1767,32 @@ index 000000000..db1b03978
 +@pytest.mark.parametrize("play", (_first_page, _page_during_a_review, _click_comes_first, _page_without_an_action))
 +def test_nothing_is_prepared_in_the_way_of_the_user(monkeypatch, play):
 +    assert _guesses(monkeypatch, play) == []
++
++
++def test_a_draft_is_prepared_only_for_a_user_who_goes_on_without_a_save(monkeypatch):
++    slot = {"matches": [{"completed": False}]}
++
++    def saves_each_step(ahead, runtime):
++        ahead.heard(_command("0"))
++        ahead.after(runtime, _view(saved=False, next_slot=slot))
++
++    def goes_on(ahead, runtime):
++        saves_each_step(ahead, runtime)
++        ahead.heard(_command("1"))
++        ahead.after(runtime, _view("2", saved=False, next_slot=slot))
++
++    def goes_on_and_saves(ahead, runtime):
++        goes_on(ahead, runtime)
++        ahead.saving()
++
++    def saves_again(ahead, runtime):
++        goes_on_and_saves(ahead, runtime)
++        ahead.after(runtime, _view("3", saved=False, next_slot=slot))
++
++    assert not _guesses(monkeypatch, saves_each_step)
++    assert [row.expected_saved_head for row in _guesses(monkeypatch, goes_on)] == ["head2"]
++    assert not _guesses(monkeypatch, goes_on_and_saves)
++    assert not _guesses(monkeypatch, saves_again)
 +
 +
 +def _ordinary(ahead, runtime):
@@ -2028,8 +2073,11 @@ index 000000000..db1b03978
 +                _until(lambda: len(projected) == len(ends))
 +            call("/execute", {"command": command, "explicit_confirmation": True,
 +                              "expected_preview_fingerprint": review["preview_fingerprint"]})
++            draft, known = call(), len(calculated)
++            time.sleep(4 * next_preview.DELAY)
++            assert len(calculated) == known  # nothing is prepared in the way of the Save
 +            call("/save", {"expected_draft_version": view["draft_version"] + 1,
-+                           "expected_calendar_tour_fingerprint": call()["tour_fingerprint"]})
++                           "expected_calendar_tour_fingerprint": draft["tour_fingerprint"]})
 +            view, steps = call(), steps + 1
 +            if next_preview.enabled() and steps < 2:
 +                _until(lambda: calculated[-1] == (next_preview.COMMAND_ID, view["saved_head_revision_id"]))

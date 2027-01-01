@@ -200,6 +200,32 @@ def test_nothing_is_prepared_in_the_way_of_the_user(monkeypatch, play):
     assert _guesses(monkeypatch, play) == []
 
 
+def test_a_draft_is_prepared_only_for_a_user_who_goes_on_without_a_save(monkeypatch):
+    slot = {"matches": [{"completed": False}]}
+
+    def saves_each_step(ahead, runtime):
+        ahead.heard(_command("0"))
+        ahead.after(runtime, _view(saved=False, next_slot=slot))
+
+    def goes_on(ahead, runtime):
+        saves_each_step(ahead, runtime)
+        ahead.heard(_command("1"))
+        ahead.after(runtime, _view("2", saved=False, next_slot=slot))
+
+    def goes_on_and_saves(ahead, runtime):
+        goes_on(ahead, runtime)
+        ahead.saving()
+
+    def saves_again(ahead, runtime):
+        goes_on_and_saves(ahead, runtime)
+        ahead.after(runtime, _view("3", saved=False, next_slot=slot))
+
+    assert not _guesses(monkeypatch, saves_each_step)
+    assert [row.expected_saved_head for row in _guesses(monkeypatch, goes_on)] == ["head2"]
+    assert not _guesses(monkeypatch, goes_on_and_saves)
+    assert not _guesses(monkeypatch, saves_again)
+
+
 def _ordinary(ahead, runtime):
     ahead.heard(_command("0"))
     ahead.after(runtime, _view(pending_auto_entry=ENTRY))
@@ -478,8 +504,11 @@ def main(database):
                 _until(lambda: len(projected) == len(ends))
             call("/execute", {"command": command, "explicit_confirmation": True,
                               "expected_preview_fingerprint": review["preview_fingerprint"]})
+            draft, known = call(), len(calculated)
+            time.sleep(4 * next_preview.DELAY)
+            assert len(calculated) == known  # nothing is prepared in the way of the Save
             call("/save", {"expected_draft_version": view["draft_version"] + 1,
-                           "expected_calendar_tour_fingerprint": call()["tour_fingerprint"]})
+                           "expected_calendar_tour_fingerprint": draft["tour_fingerprint"]})
             view, steps = call(), steps + 1
             if next_preview.enabled() and steps < 2:
                 _until(lambda: calculated[-1] == (next_preview.COMMAND_ID, view["saved_head_revision_id"]))

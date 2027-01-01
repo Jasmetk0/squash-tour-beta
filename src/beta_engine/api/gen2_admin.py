@@ -538,6 +538,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
     @app.post(prefix + "/save", status_code=201)
     async def save(request: Request, payload: TourSaveRequest):
         try:
+            ahead.saving()
             runtime = app.state.gen2
             await head_check.answered(runtime)
             runtime._check_head()

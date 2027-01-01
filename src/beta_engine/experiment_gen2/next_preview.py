@@ -211,6 +211,8 @@ class NextPreview:
         self.evidence = evidence  # () -> the ``LiveEvidence`` of its overviews or None
         self.form = None  # what the client sends beside the action, known from its last Preview
         self.reviewed = None  # the position of that Preview, which the user may still confirm
+        self.draft = None  # the position of the last overview that is not Saved
+        self.saves = True  # the user Saves every step: a Preview before it is lost and holds the Save up
         self.timer = None
 
     def cancel(self):
@@ -226,11 +228,20 @@ class NextPreview:
         value = command.model_dump()
         self.form = {key: value[key] for key in ("seed", "operator_label", "audit_reason")}
         self.reviewed = _position(value)
+        if self.reviewed == self.draft:
+            self.saves = False
+
+    def saving(self):
+        """The client asks for a Save, which ends every guess."""
+        self.cancel()
+        self.saves = True
 
     def after(self, runtime, view):
         """An overview is on its way to the client."""
         self.cancel()
-        if self.form is None or (action := expected(view)) is None:
+        self.draft = None if view.get("saved", True) else (
+            view["saved_head_revision_id"], view["checkpoint_fingerprint"], view["tour_fingerprint"])
+        if self.form is None or (self.draft and self.saves) or (action := expected(view)) is None:
             return
         command = {**self.form, **action, "expected_saved_head": view["saved_head_revision_id"],
                    "expected_checkpoint_fingerprint": view["checkpoint_fingerprint"],

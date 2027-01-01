@@ -18,7 +18,7 @@ V PowerShellu, `$W` je nová prázdná složka mimo projekt:
 git clone --no-checkout https://github.com/Jasmetk0/squash-tour-beta.git $W\repo
 cd $W\repo
 git fetch origin coord/phase2-I-integration claude/project-thread-326ldy
-git -c core.autocrlf=false checkout --detach origin/claude/project-thread-326ldy
+git -c core.autocrlf=false checkout --detach 0f3c9939e
 git config core.autocrlf false
 git config user.name measure ; git config user.email measure@localhost
 & "$env:ProgramFiles\Git\bin\sh.exe" tools/gen2_phase2/compose_all.sh ../tree held ahead
@@ -27,7 +27,7 @@ py -3.12 -m venv $W\venv
 & $W\venv\Scripts\python tools\gen2_phase2\option_measure.py $W\tree $W\work --zig --limit-gib 5
 ```
 
-Skládání musí skončit řádkem `both options: 9be92b816a84b0610df4721b7ef04cb9cb1617fe`, jinak se neměří. `--zig`
+Postup je záměrně připnutý na `0f3c9939e`, pozdější změny větve měření nemění. Skládání musí skončit řádkem `both options: 9be92b816a84b0610df4721b7ef04cb9cb1617fe`, jinak se neměří. `--zig`
 sestaví modul C++ bez Visual Studia a ověří ho zkouškou projektu. Při opakování už `--zig` není potřeba a hotová
 kariéra se použije znovu. `--limit-gib 5` řekne enginu, že má pro všechny své procesy jen 5 GiB, jako na počítači
 s 8 GiB. Není to náhrada skutečného stroje s 8 GiB, paměť se tím nezastaví, jen se změří špička.

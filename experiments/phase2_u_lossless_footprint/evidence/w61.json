@@ -1,0 +1,753 @@
+{
+  "bytes_per": {
+    "matches": 128146.28571428571,
+    "players": 37376.0,
+    "rallies": 2734.829268292683,
+    "revisions": 89702.4,
+    "weeks": 224256.0
+  },
+  "complete": true,
+  "errors": [],
+  "logical": {
+    "blobs": 114,
+    "branches": 1,
+    "classes": [
+      {
+        "count": 3,
+        "factor": 9.3003431378802,
+        "name": "cp.slot",
+        "overflow_bytes": 544768,
+        "payload_bytes": 548969,
+        "raw": {
+          "max": 3159225,
+          "mean": 1701215.6666666667,
+          "p50": 1197177,
+          "p95": null
+        },
+        "raw_bytes": 5103647,
+        "reference_bytes": 2444601,
+        "shared_count": 3,
+        "stored": {
+          "max": 333341,
+          "mean": 182919.66666666666,
+          "p50": 131642,
+          "p95": null
+        },
+        "stored_bytes": 548759
+      },
+      {
+        "count": 3,
+        "factor": 5.862434382127929,
+        "name": "cp.events",
+        "overflow_bytes": 86016,
+        "payload_bytes": 91839,
+        "raw": {
+          "max": 179079,
+          "mean": 179056.33333333334,
+          "p50": 179059,
+          "p95": null
+        },
+        "raw_bytes": 537169,
+        "reference_bytes": 487841,
+        "shared_count": 2,
+        "stored": {
+          "max": 30674,
+          "mean": 30543.0,
+          "p50": 30482,
+          "p95": null
+        },
+        "stored_bytes": 91629
+      },
+      {
+        "count": 11,
+        "factor": 4.2559680039995005,
+        "name": "tour.receipts",
+        "overflow_bytes": 12288,
+        "payload_bytes": 24762,
+        "raw": {
+          "max": 29758,
+          "mean": 9286.90909090909,
+          "p50": 3451,
+          "p95": null
+        },
+        "raw_bytes": 102156,
+        "reference_bytes": 122266,
+        "shared_count": 10,
+        "stored": {
+          "max": 6302,
+          "mean": 2182.090909090909,
+          "p50": 917,
+          "p95": null
+        },
+        "stored_bytes": 24003
+      },
+      {
+        "count": 10,
+        "factor": 2.1756266205704407,
+        "name": "manifest.calendar_tour_authority",
+        "overflow_bytes": 0,
+        "payload_bytes": 18045,
+        "raw": {
+          "max": 4178,
+          "mean": 3775.8,
+          "p50": 3708,
+          "p95": null
+        },
+        "raw_bytes": 37758,
+        "reference_bytes": 17355,
+        "shared_count": 0,
+        "stored": {
+          "max": 1996,
+          "mean": 1735.5,
+          "p50": 1712,
+          "p95": null
+        },
+        "stored_bytes": 17355
+      },
+      {
+        "count": 4,
+        "factor": 4.316832604447753,
+        "name": "lifecycle.states",
+        "overflow_bytes": 0,
+        "payload_bytes": 11023,
+        "raw": {
+          "max": 11836,
+          "mean": 11598.25,
+          "p50": 11836,
+          "p95": null
+        },
+        "raw_bytes": 46393,
+        "reference_bytes": 69671,
+        "shared_count": 3,
+        "stored": {
+          "max": 2702,
+          "mean": 2686.75,
+          "p50": 2699,
+          "p95": null
+        },
+        "stored_bytes": 10747
+      },
+      {
+        "count": 5,
+        "factor": 5.9165064264750535,
+        "name": "tour.editions",
+        "overflow_bytes": 0,
+        "payload_bytes": 10226,
+        "raw": {
+          "max": 14408,
+          "mean": 11692.2,
+          "p50": 14346,
+          "p95": null
+        },
+        "raw_bytes": 58461,
+        "reference_bytes": 15487,
+        "shared_count": 3,
+        "stored": {
+          "max": 2382,
+          "mean": 1976.2,
+          "p50": 2340,
+          "p95": null
+        },
+        "stored_bytes": 9881
+      },
+      {
+        "count": 1,
+        "factor": 5.309000708717222,
+        "name": "root_cp",
+        "overflow_bytes": 8192,
+        "payload_bytes": 8536,
+        "raw": {
+          "max": 44946,
+          "mean": 44946.0,
+          "p50": 44946,
+          "p95": null
+        },
+        "raw_bytes": 44946,
+        "reference_bytes": 84660,
+        "shared_count": 1,
+        "stored": {
+          "max": 8466,
+          "mean": 8466.0,
+          "p50": 8466,
+          "p95": null
+        },
+        "stored_bytes": 8466
+      },
+      {
+        "count": 4,
+        "factor": 2.2877388333544224,
+        "name": "summary",
+        "overflow_bytes": 0,
+        "payload_bytes": 8179,
+        "raw": {
+          "max": 7607,
+          "mean": 4520.0,
+          "p50": 3654,
+          "p95": null
+        },
+        "raw_bytes": 18080,
+        "reference_bytes": 18718,
+        "shared_count": 2,
+        "stored": {
+          "max": 2912,
+          "mean": 1975.75,
+          "p50": 1720,
+          "p95": null
+        },
+        "stored_bytes": 7903
+      },
+      {
+        "count": 1,
+        "factor": 6.791103907797587,
+        "name": "component.initial_world",
+        "overflow_bytes": 4096,
+        "payload_bytes": 5622,
+        "raw": {
+          "max": 37711,
+          "mean": 37711.0,
+          "p50": 37711,
+          "p95": null
+        },
+        "raw_bytes": 37711,
+        "reference_bytes": 55530,
+        "shared_count": 1,
+        "stored": {
+          "max": 5553,
+          "mean": 5553.0,
+          "p50": 5553,
+          "p95": null
+        },
+        "stored_bytes": 5553
+      },
+      {
+        "count": 11,
+        "factor": 1.6342118106393362,
+        "name": "command",
+        "overflow_bytes": 0,
+        "payload_bytes": 4857,
+        "raw": {
+          "max": 1191,
+          "mean": 608.8181818181819,
+          "p50": 534,
+          "p95": null
+        },
+        "raw_bytes": 6697,
+        "reference_bytes": 4098,
+        "shared_count": 0,
+        "stored": {
+          "max": 592,
+          "mean": 372.54545454545456,
+          "p50": 345,
+          "p95": null
+        },
+        "stored_bytes": 4098
+      },
+      {
+        "count": 8,
+        "factor": 1.7656208098685975,
+        "name": "tour.submissions",
+        "overflow_bytes": 0,
+        "payload_bytes": 4281,
+        "raw": {
+          "max": 823,
+          "mean": 823.0,
+          "p50": 823,
+          "p95": null
+        },
+        "raw_bytes": 6584,
+        "reference_bytes": 3729,
+        "shared_count": 0,
+        "stored": {
+          "max": 467,
+          "mean": 466.125,
+          "p50": 466,
+          "p95": null
+        },
+        "stored_bytes": 3729
+      },
+      {
+        "count": 16,
+        "factor": 1.42320819112628,
+        "name": "segment",
+        "overflow_bytes": 0,
+        "payload_bytes": 4327,
+        "raw": {
+          "max": 1096,
+          "mean": 286.6875,
+          "p50": 152,
+          "p95": null
+        },
+        "raw_bytes": 4587,
+        "reference_bytes": 9186,
+        "shared_count": 7,
+        "stored": {
+          "max": 565,
+          "mean": 201.4375,
+          "p50": 130,
+          "p95": null
+        },
+        "stored_bytes": 3223
+      },
+      {
+        "count": 3,
+        "factor": 2.570926517571885,
+        "name": "tour.transitions",
+        "overflow_bytes": 0,
+        "payload_bytes": 3337,
+        "raw": {
+          "max": 2687,
+          "mean": 2682.3333333333335,
+          "p50": 2685,
+          "p95": null
+        },
+        "raw_bytes": 8047,
+        "reference_bytes": 16708,
+        "shared_count": 2,
+        "stored": {
+          "max": 1050,
+          "mean": 1043.3333333333333,
+          "p50": 1042,
+          "p95": null
+        },
+        "stored_bytes": 3130
+      },
+      {
+        "count": 2,
+        "factor": 6.338201128443412,
+        "name": "unclassified",
+        "overflow_bytes": 0,
+        "payload_bytes": 3151,
+        "raw": {
+          "max": 11548,
+          "mean": 9548.5,
+          "p50": 7549,
+          "p95": null
+        },
+        "raw_bytes": 19097,
+        "reference_bytes": 0,
+        "shared_count": 0,
+        "stored": {
+          "max": 1876,
+          "mean": 1506.5,
+          "p50": 1137,
+          "p95": null
+        },
+        "stored_bytes": 3013
+      },
+      {
+        "count": 7,
+        "factor": 1.6574430823117339,
+        "name": "manifest.calendar_player_sporting_checkpoint",
+        "overflow_bytes": 0,
+        "payload_bytes": 3338,
+        "raw": {
+          "max": 829,
+          "mean": 676.0,
+          "p50": 628,
+          "p95": null
+        },
+        "raw_bytes": 4732,
+        "reference_bytes": 4046,
+        "shared_count": 3,
+        "stored": {
+          "max": 509,
+          "mean": 407.85714285714283,
+          "p50": 397,
+          "p95": null
+        },
+        "stored_bytes": 2855
+      },
+      {
+        "count": 4,
+        "factor": 3.870084269662921,
+        "name": "health.states",
+        "overflow_bytes": 0,
+        "payload_bytes": 3124,
+        "raw": {
+          "max": 2853,
+          "mean": 2755.5,
+          "p50": 2853,
+          "p95": null
+        },
+        "raw_bytes": 11022,
+        "reference_bytes": 17695,
+        "shared_count": 3,
+        "stored": {
+          "max": 777,
+          "mean": 712.0,
+          "p50": 732,
+          "p95": null
+        },
+        "stored_bytes": 2848
+      },
+      {
+        "count": 1,
+        "factor": 3.998473864937047,
+        "name": "component.run_package_state",
+        "overflow_bytes": 0,
+        "payload_bytes": 2690,
+        "raw": {
+          "max": 10480,
+          "mean": 10480.0,
+          "p50": 10480,
+          "p95": null
+        },
+        "raw_bytes": 10480,
+        "reference_bytes": 26210,
+        "shared_count": 1,
+        "stored": {
+          "max": 2621,
+          "mean": 2621.0,
+          "p50": 2621,
+          "p95": null
+        },
+        "stored_bytes": 2621
+      },
+      {
+        "count": 4,
+        "factor": 4.376722817764166,
+        "name": "tour.rankings",
+        "overflow_bytes": 0,
+        "payload_bytes": 2888,
+        "raw": {
+          "max": 5487,
+          "mean": 2858.0,
+          "p50": 2685,
+          "p95": null
+        },
+        "raw_bytes": 11432,
+        "reference_bytes": 13160,
+        "shared_count": 3,
+        "stored": {
+          "max": 1115,
+          "mean": 653.0,
+          "p50": 585,
+          "p95": null
+        },
+        "stored_bytes": 2612
+      },
+      {
+        "count": 4,
+        "factor": 1.4957507082152974,
+        "name": "manifest.player_health_state",
+        "overflow_bytes": 0,
+        "payload_bytes": 1335,
+        "raw": {
+          "max": 396,
+          "mean": 396.0,
+          "p50": 396,
+          "p95": null
+        },
+        "raw_bytes": 1584,
+        "reference_bytes": 2665,
+        "shared_count": 2,
+        "stored": {
+          "max": 273,
+          "mean": 264.75,
+          "p50": 272,
+          "p95": null
+        },
+        "stored_bytes": 1059
+      },
+      {
+        "count": 4,
+        "factor": 1.5198487712665407,
+        "name": "manifest.player_lifecycle",
+        "overflow_bytes": 0,
+        "payload_bytes": 1334,
+        "raw": {
+          "max": 402,
+          "mean": 402.0,
+          "p50": 402,
+          "p95": null
+        },
+        "raw_bytes": 1608,
+        "reference_bytes": 2658,
+        "shared_count": 2,
+        "stored": {
+          "max": 273,
+          "mean": 264.5,
+          "p50": 272,
+          "p95": null
+        },
+        "stored_bytes": 1058
+      },
+      {
+        "count": 2,
+        "factor": 6.695266272189349,
+        "name": "component.tournament_application_submissions",
+        "overflow_bytes": 0,
+        "payload_bytes": 1152,
+        "raw": {
+          "max": 6690,
+          "mean": 3394.5,
+          "p50": 99,
+          "p95": null
+        },
+        "raw_bytes": 6789,
+        "reference_bytes": 5793,
+        "shared_count": 2,
+        "stored": {
+          "max": 917,
+          "mean": 507.0,
+          "p50": 97,
+          "p95": null
+        },
+        "stored_bytes": 1014
+      },
+      {
+        "count": 1,
+        "factor": 2.584521384928717,
+        "name": "root_tour",
+        "overflow_bytes": 0,
+        "payload_bytes": 1051,
+        "raw": {
+          "max": 2538,
+          "mean": 2538.0,
+          "p50": 2538,
+          "p95": null
+        },
+        "raw_bytes": 2538,
+        "reference_bytes": 9820,
+        "shared_count": 1,
+        "stored": {
+          "max": 982,
+          "mean": 982.0,
+          "p50": 982,
+          "p95": null
+        },
+        "stored_bytes": 982
+      },
+      {
+        "count": 2,
+        "factor": 6.176470588235294,
+        "name": "component.player_tour_entry_triggers",
+        "overflow_bytes": 0,
+        "payload_bytes": 1073,
+        "raw": {
+          "max": 5679,
+          "mean": 2887.5,
+          "p50": 96,
+          "p95": null
+        },
+        "raw_bytes": 5775,
+        "reference_bytes": 5331,
+        "shared_count": 2,
+        "stored": {
+          "max": 842,
+          "mean": 467.5,
+          "p50": 93,
+          "p95": null
+        },
+        "stored_bytes": 935
+      },
+      {
+        "count": 1,
+        "factor": 4.434328358208956,
+        "name": "tour.results",
+        "overflow_bytes": 0,
+        "payload_bytes": 739,
+        "raw": {
+          "max": 2971,
+          "mean": 2971.0,
+          "p50": 2971,
+          "p95": null
+        },
+        "raw_bytes": 2971,
+        "reference_bytes": 670,
+        "shared_count": 0,
+        "stored": {
+          "max": 670,
+          "mean": 670.0,
+          "p50": 670,
+          "p95": null
+        },
+        "stored_bytes": 670
+      },
+      {
+        "count": 2,
+        "factor": 1.5483870967741935,
+        "name": "top",
+        "overflow_bytes": 0,
+        "payload_bytes": 479,
+        "raw": {
+          "max": 361,
+          "mean": 264.0,
+          "p50": 167,
+          "p95": null
+        },
+        "raw_bytes": 528,
+        "reference_bytes": 3410,
+        "shared_count": 2,
+        "stored": {
+          "max": 213,
+          "mean": 170.5,
+          "p50": 128,
+          "p95": null
+        },
+        "stored_bytes": 341
+      }
+    ],
+    "codecs": {
+      "zlib": 114
+    },
+    "drafts": 0,
+    "format": "g2.ledger.l5.v1",
+    "locator_rows": 25,
+    "matches": 7,
+    "rallies": 328,
+    "raw_bytes": 6090792,
+    "reference_bytes": 3441308,
+    "revisions": 10,
+    "slots": 3,
+    "stored_bytes": 758484
+  },
+  "main_sha256": "90b526e6d5a7c56ccc0a36ed444b8146ae1b4072be910a7d20f173c9292168ee",
+  "normalizers": {
+    "matches": 7,
+    "players": 24,
+    "rallies": 328,
+    "revisions": 10,
+    "weeks": 4
+  },
+  "physical": {
+    "freelist_bytes": 0,
+    "journal_bytes": 0,
+    "main_bytes": 897024,
+    "page_size": 4096,
+    "remainder_bytes": 0,
+    "shm_bytes": 0,
+    "tables": [
+      {
+        "bytes": 802816,
+        "kind": "table",
+        "name": "l5_blobs",
+        "overflow_bytes": 655360,
+        "overhead_bytes": 1790,
+        "payload_bytes": 766357,
+        "unused_bytes": 34669
+      },
+      {
+        "bytes": 4096,
+        "kind": "table",
+        "name": "l5_branches",
+        "overflow_bytes": 0,
+        "overhead_bytes": 12,
+        "payload_bytes": 119,
+        "unused_bytes": 3965
+      },
+      {
+        "bytes": 4096,
+        "kind": "table",
+        "name": "l5_drafts",
+        "overflow_bytes": 0,
+        "overhead_bytes": 8,
+        "payload_bytes": 0,
+        "unused_bytes": 4088
+      },
+      {
+        "bytes": 4096,
+        "kind": "table",
+        "name": "l5_index",
+        "overflow_bytes": 0,
+        "overhead_bytes": 115,
+        "payload_bytes": 2604,
+        "unused_bytes": 1377
+      },
+      {
+        "bytes": 4096,
+        "kind": "table",
+        "name": "l5_meta",
+        "overflow_bytes": 0,
+        "overhead_bytes": 16,
+        "payload_bytes": 69,
+        "unused_bytes": 4011
+      },
+      {
+        "bytes": 32768,
+        "kind": "table",
+        "name": "l5_revisions",
+        "overflow_bytes": 0,
+        "overhead_bytes": 160,
+        "payload_bytes": 21760,
+        "unused_bytes": 10848
+      },
+      {
+        "bytes": 16384,
+        "kind": "index",
+        "name": "sqlite_autoindex_l5_blobs_1",
+        "overflow_bytes": 0,
+        "overhead_bytes": 386,
+        "payload_bytes": 7865,
+        "unused_bytes": 8133
+      },
+      {
+        "bytes": 4096,
+        "kind": "index",
+        "name": "sqlite_autoindex_l5_branches_1",
+        "overflow_bytes": 0,
+        "overhead_bytes": 11,
+        "payload_bytes": 42,
+        "unused_bytes": 4043
+      },
+      {
+        "bytes": 4096,
+        "kind": "index",
+        "name": "sqlite_autoindex_l5_drafts_1",
+        "overflow_bytes": 0,
+        "overhead_bytes": 8,
+        "payload_bytes": 0,
+        "unused_bytes": 4088
+      },
+      {
+        "bytes": 4096,
+        "kind": "index",
+        "name": "sqlite_autoindex_l5_index_1",
+        "overflow_bytes": 0,
+        "overhead_bytes": 90,
+        "payload_bytes": 2610,
+        "unused_bytes": 1396
+      },
+      {
+        "bytes": 4096,
+        "kind": "index",
+        "name": "sqlite_autoindex_l5_meta_1",
+        "overflow_bytes": 0,
+        "overhead_bytes": 14,
+        "payload_bytes": 19,
+        "unused_bytes": 4063
+      },
+      {
+        "bytes": 4096,
+        "kind": "index",
+        "name": "sqlite_autoindex_l5_revisions_1",
+        "overflow_bytes": 0,
+        "overhead_bytes": 38,
+        "payload_bytes": 168,
+        "unused_bytes": 3890
+      },
+      {
+        "bytes": 4096,
+        "kind": "index",
+        "name": "sqlite_autoindex_l5_revisions_2",
+        "overflow_bytes": 0,
+        "overhead_bytes": 38,
+        "payload_bytes": 448,
+        "unused_bytes": 3610
+      },
+      {
+        "bytes": 4096,
+        "kind": "table",
+        "name": "sqlite_schema",
+        "overflow_bytes": 0,
+        "overhead_bytes": 164,
+        "payload_bytes": 1309,
+        "unused_bytes": 2623
+      }
+    ],
+    "total_bytes": 897024,
+    "wal_bytes": 0
+  },
+  "schema": "phase2_u.account.v1",
+  "unchanged": true
+}

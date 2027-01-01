@@ -400,8 +400,9 @@ def serving(monkeypatch):
     yield ours, begun, child
     ours.close()
     child.join(60)
-    theirs.close()
     assert not child.is_alive()
+    # ``theirs`` stays open: its sender thread may just be writing, and with the number of a closed pipe used again
+    # that answer would arrive in the pipe of a later test. Nobody reads it here, so the sender ends by itself.
 
 
 def test_a_child_plays_on_while_nobody_reads_its_answers(serving):

@@ -64,6 +64,7 @@ def test_l5_command_scope_ends_even_on_failure(monkeypatch, typed, action, inter
                                  explicit_confirmation=True)
     rt = object.__new__(L5Runtime)
     rt._slot_encoding = None
+    rt.store = object()
     row = FrozenRow(results={"scores": [11, 9]})
     event = FrozenEvent(matches=(row,))
     contexts = []

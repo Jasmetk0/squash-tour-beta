@@ -969,6 +969,18 @@ index 97e05e82c..1356eea29 100644
  
  @pytest.mark.pr_critical
  def test_segment_keys_select_and_never_replace_the_complete_check(monkeypatch):
+diff --git a/tests/api/test_gen2_inspection_integrity.py b/tests/api/test_gen2_inspection_integrity.py
+index a66b83021..cdca024b6 100644
+--- a/tests/api/test_gen2_inspection_integrity.py
++++ b/tests/api/test_gen2_inspection_integrity.py
+@@ -64,6 +64,7 @@ def test_l5_command_scope_ends_even_on_failure(monkeypatch, typed, action, inter
+                                  explicit_confirmation=True)
+     rt = object.__new__(L5Runtime)
+     rt._slot_encoding = None
++    rt.store = object()
+     row = FrozenRow(results={"scores": [11, 9]})
+     event = FrozenEvent(matches=(row,))
+     contexts = []
 diff --git a/tests/experiment_gen2/test_gen2_applied_ahead.py b/tests/experiment_gen2/test_gen2_applied_ahead.py
 new file mode 100644
 index 000000000..42a8caece

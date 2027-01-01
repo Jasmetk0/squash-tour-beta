@@ -106,7 +106,7 @@ ranking of a position so many Saves before the HEAD, in seconds:
 
 Without the switch the open career lends its models of the same weeks (`strict_events.py`). With it these weeks are
 held, so the reader decodes the ones that its position needs. The opening of the career itself is about 30 s
-shorter, every further page of the same position takes below 0.3 s in both cases.
+shorter. The reader of the position is kept, so its next ranking pages take about 0.1 s in both cases.
 
 ## Before it could be used
 

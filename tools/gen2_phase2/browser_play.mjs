@@ -7,7 +7,7 @@ import {writeFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 const {chromium} = createRequire(import.meta.url)('playwright')
 
-const [page_, steps, before, reading, profile] = process.argv.slice(2)
+const [page_, steps, before, reading, deciding, profile] = process.argv.slice(2)
 const ORDER = [/automatic|přihláš|Entry/i, /Confirm tournament result|Potvrdit výsledek/, /Play slot|Odehrát slot/,
   /Advance week|Posunout týden/, /Transition season|Převést sezónu/]
 const browser = await chromium.launch()
@@ -82,6 +82,7 @@ for (let step = 0; step < Number(steps); step++) {
   const review = await press(action, true)
   await page.waitForTimeout(Number(reading))
   const execute = await press('Provést turnajový příkaz|Execute tournament command')
+  await page.waitForTimeout(Number(deciding))
   if (session) { await session.send('Profiler.enable'); await session.send('Profiler.start') }
   const save = await press('Uložit turnajovou kariéru|Save tournament career')
   if (session) {

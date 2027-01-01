@@ -1,6 +1,6 @@
 """Play a COPY of a managed career with real clicks in Chromium and report how long the user waits.
 
-    browser_play.py TREE MANAGED_ROOT RUN BRANCH [--steps 12] [--before 1] [--reading 2]
+    browser_play.py TREE MANAGED_ROOT RUN BRANCH [--steps 12] [--before 1] [--reading 2] [--deciding 0]
 
 TREE needs its built Admin in web/dist. The profile and options come from the environment. The server and the
 browser are real processes, so the times hold the network on this computer, the page and its painting.
@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--steps", type=int, default=12)
     parser.add_argument("--before", type=float, default=1)
     parser.add_argument("--reading", type=float, default=2)
+    parser.add_argument("--deciding", type=float, default=0, help="seconds between an executed step and its Save")
     parser.add_argument("--profile", help="write a CPU profile of the page during each Save to this path prefix")
     args = parser.parse_args()
     tree = Path(args.tree).resolve()
@@ -54,7 +55,8 @@ def main():
                     time.sleep(.2)
             clicks = subprocess.Popen(
                 ["node", str(Path(__file__).with_name("browser_play.mjs")), f"{base}/admin/gen2/{args.run}/{args.branch}",
-                 str(args.steps), str(int(args.before * 1000)), str(int(args.reading * 1000)), *([args.profile] if args.profile else [])],
+                 str(args.steps), str(int(args.before * 1000)), str(int(args.reading * 1000)), str(int(args.deciding * 1000)),
+                 *([args.profile] if args.profile else [])],
                 stdout=subprocess.PIPE, text=True)
             steps = []
             for line in clicks.stdout:

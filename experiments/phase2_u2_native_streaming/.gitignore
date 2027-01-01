@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+*.so
+*.o
+*.exe
+*.dll
+*.dylib
+*.sqlite*
+*.ulab*
+*.u2*
+*.part*
+*.stage/

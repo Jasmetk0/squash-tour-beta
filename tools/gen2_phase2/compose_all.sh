@@ -68,6 +68,11 @@ add "CP-050 a long session" ed63b0f66935960570bbb5a50f0a8550b613aa4a 7d69e2f42 4
 add "CP-052 helpers between Preview and Execute" f93d86958820fbc51dcfc33db729a702ad26a108 d8aada13a edb7b01c2 src tests
 add "CP-052 after its review" 8cb9dee03b6150b294063f563653f24458c8cb99 4fa9ab611^ 4fa9ab611 src tests
 add "CP-057 Save" 075597d386dfeaca76f9215f19eac9d3cd307e51 6c7334f72^ 64d1a4282 src tests
+add "CP-058 a test that could hang" 131a13aef7bbbc3cb6602d572ef31d3af8d59c74 b46641429^ b46641429 tests
+# CP-058 on a tree without held weeks. The branch itself has the form with them, which comes with the option.
+git apply --index --whitespace=error "$SETS/patches/window_read.diff"
+git commit --quiet --no-verify -m "Compose: CP-058 one tournament of the window"
+tree "CP-058 one tournament" e44cf8cecb1cca3f29805b9529b631857b11ae0b
 option() { # name, patch
     git apply --index --whitespace=nowarn -C1 "$SETS/patches/$2"
     git commit --quiet --no-verify -m "Compose: option $1 (off)"
@@ -75,7 +80,7 @@ option() { # name, patch
 case "$OPTIONS" in *" held "*) option "CP-051, held weeks" held_weeks_option.diff;; esac
 case "$OPTIONS" in *" ahead "*) option "CP-052 to CP-056, next Preview" preview_ahead_option.diff;; esac
 case "$OPTIONS" in
-    *held*ahead*) tree "both options" 3e42708c79aefb78476bfc89428ff7798a3baded ;;
-    *held*) tree "option held" 3660153a62ffd47dd25804309cd49704a7432430 ;;
-    *ahead*) tree "option ahead" a8469734988011c95fd8e106ca0a12ea18299101 ;;
+    *held*ahead*) tree "both options" 4f062be0bc044104468dc163fefc79df19e4c33c ;;
+    *held*) tree "option held" 3ed9c5afe4c9774b7f814f10719c7973e8a1e89c ;;
+    *ahead*) tree "option ahead" 5610d4324b39bebf469373e09d19943cacaab145 ;;
 esac

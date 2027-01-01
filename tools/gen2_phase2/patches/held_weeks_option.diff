@@ -13,30 +13,30 @@ index fea6f1059..be1378054 100644
                  else fax_w3_review.open(store, expected_head=head)
              )
 diff --git a/src/beta_engine/api/gen2_managed_history.py b/src/beta_engine/api/gen2_managed_history.py
-index d5a92366a..b0b6f0fa1 100644
+index 47084dfd1..f280b47fc 100644
 --- a/src/beta_engine/api/gen2_managed_history.py
 +++ b/src/beta_engine/api/gen2_managed_history.py
-@@ -21,7 +21,7 @@ from beta_engine.application.calendar_tour_season_summary import (
+@@ -21,6 +21,7 @@ from beta_engine.application.calendar_tour_season_summary import (
  from beta_engine.domain.rankings.calendar_official import (
      CalendarOfficialRankingSnapshot,
  )
--from beta_engine.domain.tournaments.calendar_global_slots import completed_tournaments
-+from beta_engine.domain.tournaments.calendar_global_slots import completed_tournaments, split_editions
++from beta_engine.domain.tournaments.calendar_global_slots import split_editions
  from beta_engine.domain.tournaments.calendar_tour import (
      CalendarEditionAuthority,
      CalendarTourTransition,
-@@ -205,7 +205,10 @@ def _read_played(probe, edition_id):
+@@ -205,9 +206,11 @@ def _read_played(probe, edition_id):
      authority = probe.history_edition(edition_id)
      if authority is None or not authority.result_confirmed:
          raise ValueError("Edition is absent or not confirmed at this Saved position")
--    for event in (*probe.cp.tournaments, *completed_tournaments(probe.cp.events, edition_ids=(edition_id,))):
 +    # A closed Edition may begin before the window, see closing_rule.py. Its evidence is then joined below.
-+    split = edition_id in split_editions(probe.cp.events)
-+    played = () if split else completed_tournaments(probe.cp.events, edition_ids=(edition_id,))
-+    for event in (*probe.cp.tournaments, *played):
-         if event.tournament_id == edition_id:
++    whole = {edition_id} - split_editions(probe.cp.events)
+     # Only this Edition: every other one of the window would be fingerprinted again for each page.
+     with _closed_week(), active_writer(configured_writer(probe.sink.store)):
+-        for event in probe.cp.tournaments_for((edition_id,)):
++        for event in probe.cp.tournaments_for(whole):
              return project_edition(authority, event, probe.cp.events)[0]
      if saved_reader.enabled():
+         return closed_seasons.closed_edition(probe, edition_id)
 diff --git a/src/beta_engine/domain/tournaments/calendar_global_slots.py b/src/beta_engine/domain/tournaments/calendar_global_slots.py
 index 73ffe16db..57944b39a 100644
 --- a/src/beta_engine/domain/tournaments/calendar_global_slots.py
@@ -83,20 +83,23 @@ index 73ffe16db..57944b39a 100644
      """Derive terminal projections without rewriting shared frozen slots.
  
 diff --git a/src/beta_engine/experiment_gen2/closed_seasons.py b/src/beta_engine/experiment_gen2/closed_seasons.py
-index 6dc74e171..27b23df6d 100644
+index 5c9b3ef6f..77df56e8a 100644
 --- a/src/beta_engine/experiment_gen2/closed_seasons.py
 +++ b/src/beta_engine/experiment_gen2/closed_seasons.py
-@@ -21,8 +21,8 @@ from beta_engine.application.calendar_tour_evidence import (
- from beta_engine.domain.tournaments.calendar_global_slots import (
-     global_replay_projection_scope,
+@@ -18,8 +18,11 @@ from beta_engine.application.calendar_tour_evidence import (
+     append_contributions,
+     counted_sources,
  )
++from beta_engine.domain.tournaments.calendar_global_slots import (
++    split_editions,
++)
 +from beta_engine.experiment_gen2 import closing_rule, sealed_matches
  from beta_engine.experiment_gen2 import inspection_workers as workers
 -from beta_engine.experiment_gen2 import sealed_matches
  from beta_engine.experiment_gen2.edition_inspection import (
      EditionInspection,
-     _decode_event,
-@@ -33,6 +33,7 @@ from beta_engine.experiment_gen2.edition_inspection import (
+     _closed_week,
+@@ -31,6 +34,7 @@ from beta_engine.experiment_gen2.edition_inspection import (
      _read,
      _row,
      _scan,
@@ -104,7 +107,7 @@ index 6dc74e171..27b23df6d 100644
      sporting_scope,
  )
  from beta_engine.experiment_gen2.history_lookup import read_all, read_unknown, slot_editions, without_other_matches
-@@ -189,11 +190,12 @@ def _selected_rows(runtime, ids, events):
+@@ -188,11 +192,12 @@ def _selected_rows(runtime, ids, events):
              with sporting_scope(runtime):
                  if _event(runtime, values[0]) is not None:
                      return {}  # Not a week boundary, so the segment cannot be read alone.
@@ -118,15 +121,19 @@ index 6dc74e171..27b23df6d 100644
      sealed = _sealed_rows(runtime, ids, parts, promised) if len(ids) == 1 and sealed_matches.mode() else None
      if sealed and sealed_matches.mode() == "1":
          return sealed
-@@ -229,6 +231,7 @@ def _window_rows(runtime, ids):
+@@ -227,8 +232,10 @@ def _absent(ids, rows):
+ def _window_rows(runtime, ids):
      projection = _Projection(runtime, ids)
-     with global_replay_projection_scope():
-         projection.add(runtime.cp.tournaments, runtime.cp.events)
+     # Without the other tournaments of the window: each would be fingerprinted again for every click.
++    whole = ids.keys() - split_editions(runtime.cp.events)
+     with _closed_week(), active_writer(configured_writer(runtime.sink.store)):
+-        projection.add(runtime.cp.tournaments_for(ids), runtime.cp.events)
++        projection.add(runtime.cp.tournaments_for(whole), runtime.cp.events)
 +    projection.join_split()
      return projection.rows
  
  
-@@ -236,7 +239,7 @@ def _project(runtime, ids, events):
+@@ -236,7 +243,7 @@ def _project(runtime, ids, events):
      """Strict evidence of exactly these closed Editions, in their given order."""
      if not ids:
          return {}
@@ -763,7 +770,7 @@ index 3aa39fc9c..2332f4974 100644
      "REPLAY_READ_REUSE": Switch(_CHECKED),
      "READ_V2": Switch(("0", "1")),
 diff --git a/src/beta_engine/experiment_gen2/runtime_l5.py b/src/beta_engine/experiment_gen2/runtime_l5.py
-index babb69252..7026ecabe 100644
+index 48d1b33a5..8570cfd1c 100644
 --- a/src/beta_engine/experiment_gen2/runtime_l5.py
 +++ b/src/beta_engine/experiment_gen2/runtime_l5.py
 @@ -68,7 +68,7 @@ from beta_engine.domain.canonical_records import model_bytes
@@ -775,7 +782,7 @@ index babb69252..7026ecabe 100644
  )
  from beta_engine.experiment_gen2.compact_history import (
      CompactHistory, configured_history, live_slot_results, share_result_names,
-@@ -133,7 +133,7 @@ def _ORIGINAL_CP_FINGERPRINT(cp):
+@@ -134,7 +134,7 @@ def _ORIGINAL_CP_FINGERPRINT(cp):
  LIFE_WINDOW = int(os.environ.get("G2_L5_LIFE", "0"))  # 0: keep every lifecycle/Health week (production needs week 0)
  WRITE_GATE = os.environ.get("G2_L5_WRITE_GATE") == "1"  # K-20: Save only on an audited base (K-26 anchor)
  _SESSION_VERIFIED: set = set()  # (path, run, pointer, revision, root) written by this process past the gate
@@ -784,15 +791,15 @@ index babb69252..7026ecabe 100644
  SEQ_NAMES = tuple(f"tour.{f}" for f in TOUR_SEQS) + ("cp.events", "lifecycle.states", "health.states")
  # Closed-only derived sequences (no live window): every Submission of a closed
  # Edition, in Edition order. Production birth replay, Turn Pro and the ranking
-@@ -208,6 +208,7 @@ class _Sink:
+@@ -209,6 +209,7 @@ class _Sink:
  
      def __init__(self, store):
          self.store, self.pending = store, {}
 +        self.overlay = {}  # directories of held weeks, never stored
          self.counters = store.counters
+         self.ahead = Ahead()
  
-     def put_blob(self, text, digest=None):
-@@ -220,13 +221,15 @@ class _Sink:
+@@ -222,13 +223,15 @@ class _Sink:
          text = self.pending.get(digest)
          if type(text) is bytes:
              return text.decode()
@@ -809,7 +816,7 @@ index babb69252..7026ecabe 100644
          rest = [d for d in digests if d not in out]
          if rest:
              out.update(self.store.get_blobs(rest))
-@@ -259,6 +262,7 @@ def historical_reader(runtime, sporting, pointer, head, *, semantic, decoded=Non
+@@ -270,6 +273,7 @@ def historical_reader(runtime, sporting, pointer, head, *, semantic, decoded=Non
      """Own a single disposable reader over the caller's authenticated ancestor."""
      probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
      probe.borrows_heap = True
@@ -817,7 +824,7 @@ index babb69252..7026ecabe 100644
      probe.decoded_before = decoded
      try:
          probe._load_head(semantic=semantic, head=head)
-@@ -472,8 +476,10 @@ class L5Runtime(L2Runtime):
+@@ -483,8 +487,10 @@ class L5Runtime(L2Runtime):
  
      # ================================================================ open
      @classmethod
@@ -829,15 +836,15 @@ index babb69252..7026ecabe 100644
          self.decoded_before = decoded
          self._semantic = semantic
          started = time.perf_counter()
-@@ -652,6 +658,7 @@ class L5Runtime(L2Runtime):
- 
+@@ -664,6 +670,7 @@ class L5Runtime(L2Runtime):
          store = self.store
+         self.sink.ahead.clear()
          self.sink = _Sink(store)
 +        self.held, self.stored_head = None, True
          self._absent_matches = ()
          self._closed_results = None
          self._ranking_results = {}
-@@ -659,10 +666,10 @@ class L5Runtime(L2Runtime):
+@@ -671,10 +678,10 @@ class L5Runtime(L2Runtime):
          self.shown_applications = None
          self._digests = {}
          comps = header["components"]
@@ -851,7 +858,7 @@ index babb69252..7026ecabe 100644
              raise G2Unsupported("This K-27 revision requires G2_K27=1")
          self.summary = summary
          self.cp_hash = CheckpointHash.from_json(summary["cp_hash"], self._event_text)
-@@ -702,8 +709,12 @@ class L5Runtime(L2Runtime):
+@@ -714,8 +721,12 @@ class L5Runtime(L2Runtime):
          # Authenticate and parse each window in bounded batches rather than
          # holding all inflated JSON alongside the reconstructed models.
          self.windows = {}
@@ -866,7 +873,7 @@ index babb69252..7026ecabe 100644
          life, life_docs = self._decode_list(windows["lifecycle.states"], "lifecycle.states")
          health, health_docs = self._decode_list(windows["health.states"], "health.states")
          _freeze_heap()
-@@ -728,6 +739,7 @@ class L5Runtime(L2Runtime):
+@@ -740,6 +751,7 @@ class L5Runtime(L2Runtime):
          self._draft_life, self._draft_health = [], []
          self.cp = self.saved = cp
          self.state = self.signed = state
@@ -874,7 +881,7 @@ index babb69252..7026ecabe 100644
          if "k27" in summary:
              k27.check_head(self)
          elif self.k27_enabled and any(self.closed[k].base for k in (k27.LIFE, k27.HEALTH)):
-@@ -822,7 +834,7 @@ class L5Runtime(L2Runtime):
+@@ -834,7 +846,7 @@ class L5Runtime(L2Runtime):
          return TypeAdapter(model).validate_json(text)
  
      @with_paused_cyclic_gc
@@ -883,7 +890,7 @@ index babb69252..7026ecabe 100644
          from beta_engine.domain.tournaments.calendar_global_slots import (
              GlobalCompetitionCheckpoint,
          )
-@@ -834,7 +846,16 @@ class L5Runtime(L2Runtime):
+@@ -846,7 +858,16 @@ class L5Runtime(L2Runtime):
              self._field_sets = sets  # it owns the name sets which these events share
          field_sets = self._ready_field_sets()
          events = []
@@ -901,7 +908,7 @@ index babb69252..7026ecabe 100644
              event, encoded = decoded.get(digest), None
              if event is not None:
                  encoded = (utf8(self._canonical_text(event)) if self._native_writer is None
-@@ -846,8 +867,7 @@ class L5Runtime(L2Runtime):
+@@ -858,8 +879,7 @@ class L5Runtime(L2Runtime):
              # pause at each event so long loads service its collection budget.
              with paused_cyclic_gc():
                  if event is None:
@@ -911,7 +918,7 @@ index babb69252..7026ecabe 100644
                      del raw  # release before compaction and independent re-encoding
                      if field_sets is not None:
                          field_sets.share(event)
-@@ -868,8 +888,8 @@ class L5Runtime(L2Runtime):
+@@ -880,8 +900,8 @@ class L5Runtime(L2Runtime):
          for validator in cls.__pydantic_decorators__.model_validators.values():
              validator.func(cp)
          self._remember(root, manifest["root_cp"])
@@ -922,7 +929,7 @@ index babb69252..7026ecabe 100644
          return cp
  
      def _decode_tour(self, manifest, parts):
-@@ -963,8 +983,10 @@ class L5Runtime(L2Runtime):
+@@ -975,8 +995,10 @@ class L5Runtime(L2Runtime):
  
      def _physical(self, seq_name, objs):
          window, closed = self.windows[seq_name], self.closed[seq_name]
@@ -935,7 +942,7 @@ index babb69252..7026ecabe 100644
  
      @staticmethod
      def _logical(manifest):
-@@ -1170,7 +1192,7 @@ class L5Runtime(L2Runtime):
+@@ -1182,7 +1204,7 @@ class L5Runtime(L2Runtime):
  
              def l5_played(checkpoint):
                  value = ClosedPlayed(original_played(checkpoint))
@@ -944,7 +951,7 @@ index babb69252..7026ecabe 100644
                  return value
  
              stack.enter_context(mock.patch.object(GlobalCompetitionCheckpoint, "played_continuations",
-@@ -1181,8 +1203,7 @@ class L5Runtime(L2Runtime):
+@@ -1193,8 +1215,7 @@ class L5Runtime(L2Runtime):
                  # matches, but the next sequence must include their count.
                  # Call the unpatched window projection so nested scopes do
                  # not add the closed summary twice.
@@ -954,7 +961,7 @@ index babb69252..7026ecabe 100644
  
              stack.enter_context(mock.patch.object(GlobalCompetitionCheckpoint, "played_continuation_count",
                                                    property(l5_played_count)))
-@@ -2022,66 +2043,33 @@ class L5Runtime(L2Runtime):
+@@ -2036,66 +2057,33 @@ class L5Runtime(L2Runtime):
          return ordinal + validity + 1
  
      def _close_events(self, week, record):
@@ -1047,7 +1054,7 @@ index babb69252..7026ecabe 100644
          self.cp = self.cp.model_copy(update={"events": events[start:]})
          record["events"] = start
  
-@@ -2201,11 +2189,21 @@ class L5Runtime(L2Runtime):
+@@ -2215,11 +2203,21 @@ class L5Runtime(L2Runtime):
  
      _replay = False
      _replaying_draft = False  # only while re-executing the authenticated Working Draft
@@ -1069,7 +1076,7 @@ index babb69252..7026ecabe 100644
      def _save_parts(self):
          """Component manifests, summary and step blobs of the revision Save would write."""
          with self._step_scope():
-@@ -2223,11 +2221,7 @@ class L5Runtime(L2Runtime):
+@@ -2237,11 +2235,7 @@ class L5Runtime(L2Runtime):
          for name, text in self.comp_texts.items():
              components[name] = self.sink.put_blob(text)
          index_rows = self.summary.pop("_index", [])
@@ -1082,7 +1089,7 @@ index babb69252..7026ecabe 100644
          steps = [self.sink.put_blob(u_text(request)) for request, _ in self.pending]
          return components, summary_digest, steps, index_rows
  
-@@ -3052,7 +3046,7 @@ class _StartingFrame(NamedTuple):
+@@ -3067,7 +3061,7 @@ class _StartingFrame(NamedTuple):
      index_rows: list[tuple[str, str, str, int]]
  
  
@@ -1091,7 +1098,7 @@ index babb69252..7026ecabe 100644
      """Encode validated starting authority in an unopened, throwaway runtime.
  
      The caller chooses whether to build the stock mirror. Without one, the
-@@ -3061,7 +3055,7 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
+@@ -3076,7 +3070,7 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
      pointer and transaction untouched. The caller owns header and publication.
      """
      state, cp = src.state, src.cp.model_copy(update={"events": tuple(src.cp.events)})
@@ -1100,7 +1107,7 @@ index babb69252..7026ecabe 100644
      rt.closed = {name: ClosedSeq(name) for name in SEQ_NAMES + CLOSED_ONLY}
      rt._closed_subs = None
      life = tuple(src.lifecycle[k] for k in sorted(src.lifecycle))
-@@ -3105,17 +3099,16 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
+@@ -3120,17 +3114,16 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
      for name, text in rt.comp_texts.items():
          components[name] = rt.sink.put_blob(text)
      index_rows = rt.summary.pop("_index", [])
@@ -1202,7 +1209,7 @@ index 643494a9d..27f39fad9 100644
          found.update(dict.fromkeys(closed.segments(rt.store)))
          found.update(dict.fromkeys(closed.element_digests(rt.store)))
 diff --git a/tests/api/test_gen2_closed_seasons.py b/tests/api/test_gen2_closed_seasons.py
-index 97e05e82c..bfba65506 100644
+index fa5436ca8..d417f86c1 100644
 --- a/tests/api/test_gen2_closed_seasons.py
 +++ b/tests/api/test_gen2_closed_seasons.py
 @@ -454,7 +454,7 @@ def _runtime(segments, texts):

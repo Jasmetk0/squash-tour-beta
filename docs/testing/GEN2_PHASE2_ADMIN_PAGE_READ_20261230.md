@@ -210,3 +210,54 @@ second copy of a large text in memory and the narrower test in `verify` are fixe
 of bytes still fails with another message than before.
 
 Tests: `tests/experiment_gen2/test_closed_edition_reuse.py`, `tests/api/test_gen2_closed_seasons.py`.
+
+# Opening a tournament of the last weeks (1 January 2027, CP-058)
+
+## Finding
+
+A closed tournament keeps its matches in the active window for some weeks. Opening one of them asked the
+checkpoint for `tournaments`, which are all tournaments of the window, and each of them calculates the fingerprint
+of every one of its matches. In week 27 of FAX season 2 that was most of the wait. The public scores and the results
+of a Saved position (`_read_played`) did the same.
+
+## Change
+
+- Both ask for `tournaments_for` the wanted Edition only.
+- They run in the same scope as the reader of archived weeks (`_closed_week` and the compiled writer), so a model is
+  fingerprinted once and by the C++ module where it is built. Nothing is kept after the read.
+- No option, no change of a stored text or of an answer.
+
+With `HELD_WEEKS` a tournament may begin before the window. Such a one is still read from the archive as before.
+
+## Measurement
+
+Linux, 4 cores, `fast`, one process per run, order before, after, after, before. Seconds for
+`/closed-history` of one tournament, equal response bytes in all runs:
+
+| Edition | before | after | `HELD_WEEKS` before | `HELD_WEEKS` after |
+|---|---:|---:|---:|---:|
+| E01 (largest) | 7.73 / 7.98 | 0.96 / 0.95 | 5.45 | 5.21 |
+| B11 | 4.39 / 4.51 | 0.42 / 0.41 | 2.69 | 2.73 |
+| B13 | 3.61 / 3.74 | 0.30 / 0.31 | 2.12 | 0.31 |
+| B12 | 3.25 / 3.36 | 0.24 / 0.23 | 1.78 | 1.72 |
+| B14 | 3.06 / 3.09 | 0.21 / 0.22 | 1.57 | 0.21 |
+| D01 (archived) | 6.87 / 7.15 | 6.87 / 6.84 | 6.83 | 6.76 |
+
+The `HELD_WEEKS` columns are one run each. The same reads through Chromium beside running tests
+(`tools/gen2_phase2/browser_play.py --script browser_read.mjs`): E01 9.8 to 1.7 s, B14 3.6 to 0.5 s.
+
+## Review and limits
+
+- An independent review compared old and new code on six tournaments of real careers and with damaged evidence of the
+  wanted tournament: equal answers and equal refusals.
+- A damaged different tournament of the window no longer blocks this page. It is refused on its own page, and by every
+  complete check as before.
+- Tournaments closed long ago (D01) and the first ranking of an old Saved position (10 to 17 s) are as slow as before.
+- Windows was not measured.
+
+## A test that could hang
+
+`test_gen2_match_workers.py` hung once in the complete suite. Its fixture closed a pipe while the sender thread of
+the helper under test was still writing. The number of the pipe was given to the next test, whose reader took the
+length of the foreign answer (315,756 bytes) and then only the 41 bytes of a greeting. A real helper is a process of
+its own and never closes its pipe while it sends. The fixture leaves the pipe open now.

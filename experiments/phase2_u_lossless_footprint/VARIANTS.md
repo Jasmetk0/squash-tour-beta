@@ -21,7 +21,7 @@ file, service or additional dependency is required.
 
 ## Independent frames
 
-UT1 and UC1 divide raw bytes into 1 MiB blocks, with one short final block
+UT1 and UC1 divide raw bytes into 1 MiB blocks. UC4 uses the same column transform with 4 MiB blocks, with one short final block
 when needed and one zero-size block for empty input. Each block is stored as
 the compressed length followed by exactly one compressed member. Inflating to
 the expected raw block length denotes literal bytes. A shorter result must be
@@ -38,7 +38,7 @@ are copied verbatim. Each transformed block has its own dictionary.
   optional immediately following colon, sampled from the first 128 KiB.
   Ties follow first occurrence. The rest of the block is the mask. A reference
   appends the specified dictionary entry once, without recursion.
-* UC1 selects up to 255 recurring field names by frequency across the block,
+* UC1 and UC4 select up to 255 recurring field names by frequency across the block,
   then orders the names by their reversed byte strings to group common suffixes.
   Entries include quotes and colon. The mask is length-prefixed. The remaining
   data holds length-prefixed streams in first dictionary encounter order.
@@ -57,7 +57,7 @@ remaining literal middle. The preset dictionary is up to 32,768 bytes of
 the base starting at the first byte after the prefix. Reassembly takes the
 prefix and suffix directly from the independently authenticated base. The
 empty base is valid. The outer container must enforce depth one, detect a
-missing dependency and account for its locator. UT1 and UC1 ignore the
+missing dependency and account for its locator. UT1, UC1 and UC4 ignore the
 optional base and are independently decodable.
 
 ## Bounds and verification
@@ -67,7 +67,7 @@ optional base and are independently decodable.
   the lab budget require an explicit rejection or separately checked stock
   path, never truncation.
 * The inflater reserves one extra byte to detect excess output and checks
-  EOF and trailing input. UT1 and UC1 cap each compressed member at raw
+  EOF and trailing input. UT1, UC1 and UC4 cap each compressed member at raw
   block bytes plus floor(raw block bytes / 1024) plus 32. The decoder uses
   block-sized scratch, checks dictionary indices and bounds expansion,
   rejects missing and surplus column values and consumes the entire frame.

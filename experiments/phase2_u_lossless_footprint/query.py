@@ -62,7 +62,9 @@ def series(source, directory, proof):
     with closing(c.connect(source)) as db:
         key = bench.select_slots(db)[0]
     results = {}
-    for mode in ("columns", "token"):
+    for mode in (
+        ("wide",) if proof.get("schema") == "u.advanced.v1" else ("columns", "token")
+    ):
         archive = directory / (mode + ".ulab")
         record = next(r for r in proof["controls"] if r["mode"] == mode)
         c.check(c.checksum(archive) == record["sha256"], "archive identity")
@@ -91,6 +93,7 @@ def series(source, directory, proof):
         "schema": "u.query.v1",
         "source_sha256": proof["source_sha256"],
         "native": bool(os.getenv("U_NATIVE")),
+        "encoder": bool(os.getenv("U_ENCODER")),
         "modes": results,
     }
 

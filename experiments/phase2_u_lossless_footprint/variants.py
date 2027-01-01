@@ -12,11 +12,11 @@ import zlib
 from collections import Counter
 
 BASE_MODE = "base"
-MODES = ("token", BASE_MODE, "columns")
+MODES = ("token", BASE_MODE, "columns", "wide")
 MAX_RAW = 64 << 20
 MAX_FRAME = 65 << 20
 _BLOCK = 1 << 20
-_TAGS = {"token": b"UT1", BASE_MODE: b"UB1", "columns": b"UC1"}
+_TAGS = {"token": b"UT1", BASE_MODE: b"UB1", "columns": b"UC1", "wide": b"UC4"}
 _LENGTH = struct.Struct(">I")
 _EDGES = struct.Struct(">32sII")
 _TOKEN = re.compile(rb'"[a-zA-Z0-9._:/-]{3,159}":?')
@@ -196,9 +196,10 @@ def _restore(data, size, columns, accelerator=None):
 _FIELD_KEY = re.compile(rb'"[a-zA-Z0-9_]{1,63}":')
 
 
-def _block_sizes(size):
-    for pos in range(0, max(1, size), _BLOCK):
-        yield min(_BLOCK, size - pos)
+def _block_sizes(mode, size):
+    width = 4 * _BLOCK if mode == "wide" else _BLOCK
+    for pos in range(0, max(1, size), width):
+        yield min(width, size - pos)
 
 
 def encode(mode: str, raw: bytes, base: bytes = b"") -> bytes:
@@ -209,9 +210,12 @@ def encode(mode: str, raw: bytes, base: bytes = b"") -> bytes:
     if mode == BASE_MODE:
         return header + _base_frame(raw, base)
     transform = _tokenize if mode == "token" else _separate
+    if mode != "token" and "U_ENCODER" in os.environ:
+        from fast_columns import separate
+        transform = separate
     result = bytearray(header)
     pos = 0
-    for size in _block_sizes(len(raw)):
+    for size in _block_sizes(mode, len(raw)):
         block = raw[pos:pos + size]
         data = block if b"\xff" in block else transform(block)
         # Equality of inflated length identifies the literal path.
@@ -239,10 +243,10 @@ def decode(mode: str, frame: bytes, size: int, base: bytes = b"") -> bytes:
     if mode == BASE_MODE:
         return _unbase(memoryview(frame)[reader.pos:], size, base)
     result = bytearray()
-    for n in _block_sizes(size):
+    for n in _block_sizes(mode, size):
         packed = reader.record()
         _require(len(packed) <= n + (n >> 10) + 32)
         data = _inflate(packed, n)
-        result.extend(data if len(data) == n else _restore(data, n, mode == "columns", accelerator))
+        result.extend(data if len(data) == n else _restore(data, n, mode != "token", accelerator))
     _require(reader.finished() and len(result) == size)
     return bytes(result)

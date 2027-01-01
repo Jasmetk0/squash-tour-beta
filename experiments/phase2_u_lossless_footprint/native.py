@@ -14,7 +14,7 @@ def load(path):
         abi = lib.u_restore_abi
         abi.argtypes = []
         abi.restype = ctypes.c_uint32
-        if abi() != 0x55520001:
+        if abi() != 0x55520002:
             raise ValueError("Incompatible U_NATIVE ABI")
         expand = lib.u_restore_v1
     except (OSError, AttributeError) as exc:
@@ -33,7 +33,7 @@ def load(path):
         if not (
             type(data) is bytes
             and type(size) is int
-            and 0 < len(data) < size <= 1 << 20
+            and 0 < len(data) < size <= 4 << 20
             and type(ids) is bytes
             and len(ids) <= 255
         ):

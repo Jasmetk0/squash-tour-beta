@@ -15,7 +15,7 @@ import account
 import variants
 
 VERSION = "u.l5.1"
-MODES = ("stock", *variants.MODES)
+MODES = ("stock", *variants.MODES, "hybrid")
 MAX_FILE = 256 << 20
 MAX_ROWS = 100000
 
@@ -119,12 +119,22 @@ def validate(path):
     return report["main_sha256"]
 
 
-def _transform(db, mode):
+def _transform(db, mode, *, remaining=False):
+    if mode == "hybrid":
+        wide = _transform(db, "wide")
+        small = _transform(db, variants.BASE_MODE, remaining=True)
+        return {name: wide[name] + small[name] for name in wide} | {
+            "dependent": small["transformed"]
+        }
     anchors = {}
     changed = saved = 0
     for key in keys(db, "l5_blobs"):
         original = body(db, "l5_blobs", key)
+        if remaining and original.startswith(b"U"):
+            continue
         raw = account.decode(key, original, variants.MAX_RAW)
+        if remaining and len(raw) > 65536:
+            continue
         if mode == "stock" or len(raw) < 256:
             continue
         # Same lexical prefix, first independent exemplar. No decoded cache.
@@ -176,6 +186,8 @@ def read(db, key, mode):
     frame = body(db, "u_bodies", key)
     if not frame.startswith(b"U"):
         return account.decode(key, frame, variants.MAX_RAW)
+    if mode == "hybrid":
+        mode = variants.BASE_MODE if frame[1:4] == b"UB1" else "wide"
     check(mode in variants.MODES, "unexpected frame")
     frame = frame[1:]
     base = b""

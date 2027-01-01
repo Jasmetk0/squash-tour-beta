@@ -2,7 +2,7 @@
 
 The Python profile on an I1 W61 slot attributed 337 of 366 ms to
 `_restore`, with 96,191 field occurrences and about 6 ms spent inflating.
-This diagnostic motivated replacing the loop over mask references in UT1
+This diagnostic motivated replacing the loop over mask references in UC4, UT1
 and UC1 only. The encoder, compressed bytes, container lookup, digest check,
 UTF-8 check and stock path are unchanged. Timings for comparison should
 include the complete read path and use a separate unprofiled process.
@@ -20,7 +20,7 @@ With `U_NATIVE` absent, ordinary decoding always uses Python. When the
 variable is present it must name an absolute path to the locally built,
 trusted library. Only the operator should supply this path. Loading an
 arbitrary library executes code. The loader caches one successful binding
-per process and checks ABI magic `0x55520001`. Use a fresh process for a
+per process and checks ABI magic `0x55520002`. Use a fresh process for a
 different build. Empty, relative, missing or incompatible library settings
 fail a requested variant decode. A native check failure also fails the
 decode. There is no automatic retry after rejection. A capsule containing
@@ -40,7 +40,7 @@ only original stock bodies may never call a variant decoder.
    bytes are data. The C++ function does no heap allocation and retains
    no pointers. Two stack arrays of 255 spans each use about 8 KiB on LP64.
 3. C++ checks all record lengths before advancing, requires a nonempty
-   payload shorter than the target, enforces the 1 MiB target cap, verifies
+   payload shorter than the target, enforces the 4 MiB target cap, verifies
    channel and key indices, requires values of 1–194 bytes and checks
    exact output length and exhaustion of all streams. Success returns 1.
    On 0 the wrapper discards any partial output and raises ValueError.

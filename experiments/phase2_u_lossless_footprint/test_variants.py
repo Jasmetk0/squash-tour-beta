@@ -177,3 +177,12 @@ def test_caps_checked_before_work(monkeypatch):
     monkeypatch.setattr(variants, "MAX_FRAME", 8)
     with pytest.raises(ValueError):
         variants.decode("token", b"UT1" + bytes(6), 0)
+
+
+def test_wide_straddles_unicode_and_checks_mode():
+    raw = b" " * ((4 << 20) - 1) + "🏸".encode() + MANY
+    wide = _roundtrip("wide", raw)
+    with pytest.raises(ValueError):
+        variants.decode("columns", wide, len(raw))
+    with pytest.raises(ValueError):
+        variants.decode("wide", wide[:-1], len(raw))

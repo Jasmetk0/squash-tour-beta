@@ -16,6 +16,20 @@ FILES = (
     "native",
     "python",
     "query",
+    "fast",
+    "fastquery",
+    "hybrid",
+    "encoder",
+    "sharing52",
+    "sharing61",
+    "pages52",
+    "pages61",
+    "wide52",
+    "wide61",
+    "hybrid52",
+    "hybrid61",
+    "links52",
+    "links61",
 )
 
 
@@ -25,11 +39,36 @@ def render(folder):
         stock = data["w" + w]
         if not stock["complete"] or not stock["unchanged"]:
             raise ValueError("incomplete accounting")
-        for key in ("proof" + w, "anatomy" + w):
+        for key in (
+            "proof" + w,
+            "anatomy" + w,
+            "sharing" + w,
+            "links" + w,
+            "wide" + w,
+            "hybrid" + w,
+        ):
             if data[key]["source_sha256"] != stock["main_sha256"]:
                 raise ValueError("mixed fixture")
-    for key in ("scale", "native", "python", "query"):
-        w = "52" if key == "query" else "61"
+        controls = [
+            r
+            for label in ("proof", "wide", "hybrid")
+            for r in data[label + w]["controls"]
+        ]
+        for row in controls:
+            pages = data["pages" + w][row["mode"]]
+            if pages["sha256"] != row["sha256"] or pages["file"] != row["bytes"]:
+                raise ValueError("mixed page inventory")
+    for key in (
+        "scale",
+        "native",
+        "python",
+        "query",
+        "fast",
+        "fastquery",
+        "hybrid",
+        "encoder",
+    ):
+        w = "52" if key in ("query", "fastquery", "encoder") else "61"
         result = data[key]
         if (
             result.get("source_sha256", result.get("sha256"))
@@ -43,4 +82,4 @@ def render(folder):
 
 
 if __name__ == "__main__":
-    print(render(HERE / "evidence"))
+    print(render(HERE / "evidence"), end="")

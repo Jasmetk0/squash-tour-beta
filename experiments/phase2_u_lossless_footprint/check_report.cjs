@@ -11,7 +11,7 @@ const fs = require("node:fs/promises");
             page.on("pageerror", e=>errors.push(e.message));
             page.on("request", r=>{if(!r.url().startsWith("file:")) errors.push("external request")});
             await page.setContent(await fs.readFile(__dirname+"/evidence/report.html","utf8"));
-            assert.equal(await page.locator("#modes tbody tr").count(),4);
+            assert.equal(await page.locator("#modes tbody tr").count(),6);
             assert.equal(await page.locator(".bar").count(),5);
             await page.selectOption("#width","W61");
             await page.fill("#filter","slot");

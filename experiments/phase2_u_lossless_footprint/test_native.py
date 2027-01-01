@@ -121,7 +121,7 @@ def test_native_bounds(library):
     expand = native.load(library)
     data = b'\x01\x08"field":' + b"\xff\x00" * 4
     assert expand(data, 32, b"") == b'"field":' * 4
-    for size in (True, 1, 31, 33, (1 << 20) + 1, 1 << 40):
+    for size in (True, 1, 31, 33, (4 << 20) + 1, 1 << 40):
         with pytest.raises(ValueError):
             expand(data, size, b"")
     for ids in (b"\x01", b"\x00\x01", bytes(256), None):

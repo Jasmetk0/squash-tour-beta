@@ -1,0 +1,61 @@
+{
+  "schema": "u.hybrid.v1",
+  "source_sha256": "90b526e6d5a7c56ccc0a36ed444b8146ae1b4072be910a7d20f173c9292168ee",
+  "controls": [
+    {
+      "mode": "hybrid",
+      "sha256": "7190ec1f63da010fe2242ec6f3a6058dd731483befbc806451c206af7b976ddf",
+      "bytes": 647168,
+      "transformed": 81,
+      "saved_body_bytes": 232772,
+      "dependent": 71
+    }
+  ],
+  "exact": {
+    "rows": {
+      "l5_meta": 2,
+      "l5_branches": 1,
+      "l5_revisions": 10,
+      "l5_drafts": 0,
+      "l5_index": 25,
+      "l5_blobs": 114
+    },
+    "canonical_bytes": 6090792,
+    "repacked": 0
+  },
+  "anchor_bytes_uncached": 54655,
+  "anchors": 12,
+  "continuation": {
+    "before": {
+      "rows": {
+        "l5_meta": 2,
+        "l5_branches": 1,
+        "l5_revisions": 10,
+        "l5_drafts": 0,
+        "l5_index": 25,
+        "l5_blobs": 114
+      },
+      "canonical_bytes": 6090792,
+      "repacked": 0
+    },
+    "after": {
+      "rows": {
+        "l5_meta": 2,
+        "l5_branches": 2,
+        "l5_revisions": 13,
+        "l5_drafts": 0,
+        "l5_index": 25,
+        "l5_blobs": 120
+      },
+      "canonical_bytes": 9271518,
+      "repacked": 0
+    },
+    "pre_steps": 11,
+    "post_steps": 12,
+    "new_matches": 4,
+    "new_rallies": 209,
+    "saved_root": "27c17183f949f55255220e47034611050102963bd13b65d8db199953cd5d3287",
+    "trace_bytes": 10808204,
+    "trace_sha256": "785fd7f51095ccac335899a4f77d815e7c9ce9324b69c11c85932dd3d18cdc94"
+  }
+}

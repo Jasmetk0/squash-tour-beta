@@ -15,7 +15,7 @@
 namespace {
 using Byte = std::uint8_t;
 using Count = std::uint32_t;
-constexpr Count block_limit = 1u << 20;
+constexpr Count block_limit = 4u << 20;
 constexpr Count max_keys = 255;
 
 struct Span {
@@ -70,7 +70,7 @@ bool value(Span& stream, Writer& out) noexcept {
 }
 }  // namespace
 
-U_PUBLIC std::uint32_t u_restore_abi() noexcept { return 0x55520001u; }
+U_PUBLIC std::uint32_t u_restore_abi() noexcept { return 0x55520002u; }
 
 // Caller guarantees actual buffer capacities and disjoint output.
 // On any failure ignore all output. No exceptions or allocation across the ABI.

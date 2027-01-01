@@ -1,0 +1,58 @@
+{
+  "schema": "u.advanced.v1",
+  "source_sha256": "8985b3a6ed9d2257ea9be31e099b129a233e16f48ca9e263e1d586f5b65022db",
+  "controls": [
+    {
+      "mode": "wide",
+      "sha256": "163b79ab4a06f83cb1dffabe585bf6386b23497b36b20c41468fe3b0af169c9a",
+      "bytes": 3780608,
+      "transformed": 34,
+      "saved_body_bytes": 1668323
+    }
+  ],
+  "exact": {
+    "rows": {
+      "l5_meta": 2,
+      "l5_branches": 3,
+      "l5_revisions": 21,
+      "l5_drafts": 0,
+      "l5_index": 99,
+      "l5_blobs": 155
+    },
+    "canonical_bytes": 45884414,
+    "repacked": 0
+  },
+  "continuation": {
+    "before": {
+      "rows": {
+        "l5_meta": 2,
+        "l5_branches": 3,
+        "l5_revisions": 21,
+        "l5_drafts": 0,
+        "l5_index": 99,
+        "l5_blobs": 155
+      },
+      "canonical_bytes": 45884414,
+      "repacked": 0
+    },
+    "after": {
+      "rows": {
+        "l5_meta": 2,
+        "l5_branches": 4,
+        "l5_revisions": 24,
+        "l5_drafts": 0,
+        "l5_index": 99,
+        "l5_blobs": 158
+      },
+      "canonical_bytes": 45892310,
+      "repacked": 0
+    },
+    "pre_steps": 20,
+    "post_steps": 15,
+    "new_matches": 10,
+    "new_rallies": 536,
+    "saved_root": "8a0696a4c6490106810a5fa9bc1bb8427b3eeb9d8d3b52f9876b7aca046dfccc",
+    "trace_bytes": 73484812,
+    "trace_sha256": "913836ddef4e2e23fb9809e5bcd7ac8a74f112dd195cab97afa40a32e422f52c"
+  }
+}

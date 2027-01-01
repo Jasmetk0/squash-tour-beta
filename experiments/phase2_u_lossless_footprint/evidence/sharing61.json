@@ -1,0 +1,30 @@
+{
+  "schema": "u.sharing.v1",
+  "source_sha256": "90b526e6d5a7c56ccc0a36ed444b8146ae1b4072be910a7d20f173c9292168ee",
+  "axes": {
+    "branch": {
+      "groups": 1,
+      "distinct_referenced_bytes": 755471,
+      "shared_objects": 0,
+      "shared_stored_bytes": 0,
+      "already_avoided_body_bytes": 0,
+      "outside_recognized_graph_bytes": 3013
+    },
+    "week": {
+      "groups": 4,
+      "distinct_referenced_bytes": 755471,
+      "shared_objects": 45,
+      "shared_stored_bytes": 664782,
+      "already_avoided_body_bytes": 751283,
+      "outside_recognized_graph_bytes": 3013
+    },
+    "season": {
+      "groups": 1,
+      "distinct_referenced_bytes": 755471,
+      "shared_objects": 0,
+      "shared_stored_bytes": 0,
+      "already_avoided_body_bytes": 0,
+      "outside_recognized_graph_bytes": 3013
+    }
+  }
+}

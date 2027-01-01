@@ -33,17 +33,21 @@ footer{padding-bottom:20px}#breakdown{margin-top:16px}output{color:#234b49}
 <section>
 <div class="row"><h2>Krátké syntetické kariéry</h2><label>Kalendář<select id="width"><option>W52</option><option>W61</option></select></label></div>
 <p id="sample"></p><div class="scroll"><table id="modes"></table></div>
-<p><small>Celá uzavřená kopie včetně indexů. Každý režim zachoval všechny bajty po obnově. Změnu formátu zatím nedoporučujeme.</small></p>
-<div id="balance"></div>
+<p><small>Celá uzavřená kopie včetně indexů. Každý režim zachoval všechny bajty po obnově. Wide používá sloupce se 4 MiB bloky. Hybrid navíc sdílí malá tělesa. Změnu formátu zatím nedoporučujeme.</small></p>
+<p id="tradeoff"></p><div id="balance"></div>
 <div class="row"><label>Přehled<select id="view"><option value="logical">Třídy záznamů</option><option value="physical">Tabulky a indexy</option><option value="logs">Obsah slotů</option></select></label>
 <label>Filtr<input type="search" id="filter" placeholder="např. slot" size="16"></label><button id="csv">Tabulka CSV</button></div>
 <div class="scroll" id="breakdown"><table id="classes"></table></div>
 <output id="found"></output><p><small id="note"></small></p>
 </section>
+<section><h2>Odhad kapacity FAX</h2>
+<p>Pokud by se opakovaly přírůstky hlavního souboru mezi S1 a S5, vycházely by následující velikosti v GiB. Tři scénáře používají minimum, průměr a maximum ze čtyř přírůstků.</p>
+<div class="scroll"><table id="projection"></table></div>
+<small>Citlivost na rychlost růstu. Bez budoucích změn populace, větvení, záloh a migrace. Nejde o předpověď ani o odehrané sezony.</small></section>
 <section><h2>Kolik stojí načtení zápasu?</h2>
 <p>W52 · medián ze čtyř běhů na rameno v ms. Známý slot, ověření, sestavení doménového modelu a výpis detailů do paměti. Bez vyhledávání ve službě Saved.</p>
 <div class="scroll"><table id="timing"></table></div>
-<small>Linux · C++17 pro složení sloupců a tokenů. Samostatné procesy ABBA a BAAB. Rozptyl a A/A jsou v exportu.</small></section>
+<small>Linux · C++17 pro složení sloupců a tokenů, u wide také pro rozdělení polí při zápisu. Samostatné procesy ABBA a BAAB. Rozptyl a A/A jsou v exportu.</small></section>
 <footer><small>Experiment #2495 · Integrace pozastavena. Měření na krátkých kariérách neprokazuje úsporu na FAX5 ani na Windows s 8 GiB.</small></footer>
 <script>
 const data=/*DATA*/;
@@ -58,15 +62,18 @@ for(const row of data.fax.rows.slice(1)){
  const bar=node("div","");bar.className="bar";bar.style.width=100*row.db_bytes/data.fax.rows[5].db_bytes+"%";
  el("growth").append(node("b","S"+row.season),bar,node("span",num(row.db_bytes/1048576,1)+" MiB"))
 }
+table("projection",["Sezon","Minimum","Průměr","Maximum"],Object.entries(data.fax.linear_sensitivity_gib).map(([k,row])=>[k,...row.map(x=>num(x,2))]));
 const timings=[];
-for(const [mode,pair] of Object.entries(data.query.modes)){
+for(const [mode,pair] of Object.entries({...data.query.modes,...data.fastquery.modes})){
  for(const label of ["A","B"]){const s=pair.summary[label];timings.push([mode,label==="A"?"stock":mode,...["one","four","encode"].map(k=>num(s[k].median,2))])}
 }
 table("timing",["Pár","Varianta","1 zápas","4 zápasy","Kódování slotu"],timings);
 function update(){
  const w=el("width").value.slice(1),a=data["w"+w],b=data["proof"+w],p=a.physical,l=a.logical;
  el("sample").textContent=l.revisions+" revizí · "+l.branches+" větví · "+l.slots+" různých slotů · "+l.matches+" zápasů · "+num(l.rallies)+" výměn včetně alternativních větví";
- table("modes",["Varianta","Celkem B","Změněná tělesa","Úspora B","Úspora %"],b.controls.map(x=>[x.mode,x.bytes,x.transformed,p.total_bytes-x.bytes,num(100*(1-x.bytes/p.total_bytes),2)]));
+ table("modes",["Varianta","Celkem B","Změněná tělesa","Úspora B","Úspora %"],[...b.controls,...data["wide"+w].controls,...data["hybrid"+w].controls].map(x=>[x.mode,x.bytes,x.transformed,p.total_bytes-x.bytes,num(100*(1-x.bytes/p.total_bytes),2)]));
+ const links=data["links"+w],stats=links.summary,additional=data["pages"+w].wide.file-data["pages"+w].hybrid.file;
+ el("tradeoff").textContent="Hybrid šetří dalších "+num(additional)+" B proti wide. Opakované načtení "+links.observations[0].count+" záznamů, které nyní potřebují druhý objekt, trvalo "+num(stats.hybrid.warm.median,2)+" ms místo "+num(stats.wide.warm.median,2)+" ms.";
  el("balance").textContent="Soubor "+num(p.main_bytes)+" B　·　volné stránky "+num(p.freelist_bytes)+" B　·　WAL "+num(p.wal_bytes)+" B　·　zbytek "+num(p.remainder_bytes)+" B";
  let h,rows,n;
  switch(el("view").value){

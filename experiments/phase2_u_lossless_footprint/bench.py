@@ -144,7 +144,7 @@ def series(source, modes):
     digest = c.validate(source)
     rows = []
     for mode in modes:
-        c.check(mode in ("columns", "token"), "unexpected candidate")
+        c.check(mode in ("columns", "token", "wide", "hybrid"), "unexpected candidate")
         for group in ("AA", "ABBA", "BAAB"):
             for arm in group:
                 record = worker(source, mode if arm == "B" else "stock", digest)
@@ -170,6 +170,7 @@ def series(source, modes):
         "zlib": zlib.ZLIB_RUNTIME_VERSION,
         "kernel": platform.release(),
         "native": bool(os.getenv("U_NATIVE")),
+        "encoder": bool(os.getenv("U_ENCODER")),
         "cpu": next(
             line.split(":")[1].strip()
             for line in Path("/proc/cpuinfo").read_text().splitlines()

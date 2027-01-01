@@ -13,7 +13,7 @@ def verify(source, directory):
     digest = capsule.validate(source)
     controls = []
     candidates = []
-    for mode in capsule.MODES:
+    for mode in ("stock", "token", "base", "columns"):
         path = directory / (mode + ".ulab")
         record = capsule.pack(source, path, mode, verified=digest)
         rebuilt = directory / (mode + ".sqlite")

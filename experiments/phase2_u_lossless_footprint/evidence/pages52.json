@@ -1,0 +1,56 @@
+{
+  "base": {
+    "sha256": "6f26025feeb89c54b74b637d160684b37bf6e32ef2b9dd05c2a65928e786f051",
+    "file": 5353472,
+    "body": 5135725,
+    "other_payload": 93651,
+    "unused": 115413,
+    "overhead": 8683,
+    "overflow_subset": 4993024
+  },
+  "columns": {
+    "sha256": "46daaf9a02b841879512c13452dff838787ef1c0f961981d52a41569eaf5319a",
+    "file": 4059136,
+    "body": 3830321,
+    "other_payload": 93654,
+    "unused": 127593,
+    "overhead": 7568,
+    "overflow_subset": 3645440
+  },
+  "stock": {
+    "sha256": "1daa717e8c8eee4ed977e4634c6167b4d257125751e88688c9afbd8afe205258",
+    "file": 5431296,
+    "body": 5215492,
+    "other_payload": 93652,
+    "unused": 113306,
+    "overhead": 8846,
+    "overflow_subset": 5042176
+  },
+  "token": {
+    "sha256": "3121353ac91ac47a3b0a733015ae773a8971310d765641835178208259a009ba",
+    "file": 5029888,
+    "body": 4801980,
+    "other_payload": 93652,
+    "unused": 125780,
+    "overhead": 8476,
+    "overflow_subset": 4632576
+  },
+  "wide": {
+    "sha256": "163b79ab4a06f83cb1dffabe585bf6386b23497b36b20c41468fe3b0af169c9a",
+    "file": 3780608,
+    "body": 3547169,
+    "other_payload": 93651,
+    "unused": 132471,
+    "overhead": 7317,
+    "overflow_subset": 3358720
+  },
+  "hybrid": {
+    "sha256": "09920cd3e35e542e728cb24bcc7da021cb8785a3efd5781a75e5fc3cbbd3a675",
+    "file": 3715072,
+    "body": 3493898,
+    "other_payload": 93653,
+    "unused": 120441,
+    "overhead": 7080,
+    "overflow_subset": 3354624
+  }
+}

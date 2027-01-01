@@ -6,6 +6,10 @@ finální SHA patří do [#2485](https://github.com/Jasmetk0/squash-tour-beta/is
 Spouštět pouze na vyhrazeném stroji s volnými porty 8000 a 5173. Cizí procesy
 neukončovat. Použít oddělené pracovní adresáře, venv a dočasná syntetická data.
 
+Pozdější stav: kód této větve prošel 30. 12. 2026 na Windows Server 2022 s MSVC
+([CP-008](https://github.com/Jasmetk0/squash-tour-beta/issues/2485#issuecomment-8229288705)).
+Věty níže, že důkaz z Windows chybí, popisují dobu před ním. Fyzický stroj s 8 GiB zůstává neověřený.
+
 ## Verze a význam srovnání
 
 | Označení | Git | Rozsah |

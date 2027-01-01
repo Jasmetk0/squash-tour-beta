@@ -1,23 +1,35 @@
 """A stored career of closing rule v1 whose finished weeks are not decoded into the open window."""
+import gc
 import json
 import os
 import shutil
 import sqlite3
 import subprocess
+import weakref
 from contextlib import closing
 
 import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.players import sport_rng_v3
 from beta_engine.domain.tournaments.calendar_global_slots import split_editions
-from beta_engine.experiment_gen2 import closing_rule, edition_inspection, held_readers, held_weeks, runtime_l2
+from beta_engine.experiment_gen2 import (
+    closing_rule,
+    edition_inspection,
+    held_readers,
+    held_weeks,
+    history_lookup,
+    runtime_l2,
+)
 from beta_engine.experiment_gen2.closed_seasons import closed_edition
 from beta_engine.experiment_gen2.l5hash import utf8
 from beta_engine.experiment_gen2.l5store import L5Store, digest_text
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
+from beta_engine.experiment_gen2.match_rng import current_stream
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
-from tests.api.test_gen2_closing_v2 import A, B, _content, _opened, _package, _to_end, _to_split
+from tests.api.test_gen2_closing_v2 import A, B, _content, _opened, _package, _slots, _to_end, _to_split
 from tests.support.gen2_http import run_cli
+from tests.support.gen2_legacy_rng import step
 from tests.support.gen2_native import NativeCareer, NativeScenario
 
 
@@ -221,7 +233,7 @@ def test_texts_that_do_not_tell_their_keys_are_decoded(at_split, monkeypatch):
         monkeypatch.setattr(held_weeks, name, lambda raw: None)
     assert _reopen(career, career.database) == expected and expected[0]
     # No event begins the first needed week: everything stays in the window.
-    monkeypatch.setattr(held_weeks, "first_needed", lambda state, week: 10 ** 6)
+    monkeypatch.setattr(held_weeks, "first_needed", lambda editions, week: 10 ** 6)
     assert _reopen(career, career.database) == ([], expected[1])
 
 
@@ -281,6 +293,66 @@ def test_a_forged_held_week_is_not_copied_nor_closed(at_split, tmp_path, kind):
         assert rt.store.db.execute("SELECT COUNT(*) FROM l5_branches").fetchone() == (1,) and rt.head_id == revision
     with pytest.raises(subprocess.CalledProcessError):
         forged.audit()
+
+
+@pytest.mark.parametrize("kind", FORGERIES)
+def test_a_step_that_would_close_a_forged_week_leaves_no_draft(at_split, tmp_path, monkeypatch, kind):
+    forged, _ = _forge(at_split, tmp_path / "forged.sqlite", FORGERIES[kind])
+    monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "1")  # the page itself reads no match of that week
+    with forged.serve() as tour:
+        with pytest.raises(AssertionError, match="held week"):
+            _slots(tour, 10, 1, 2)
+            tour.step("confirm-result", "confirm-b", edition_id=B)
+            tour.save()
+            tour.step("transition", "open-w11")
+        assert tour.view()["saved"]
+    with closing(forged.sqlite()) as db:
+        assert db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+    with _opened(forged) as rt:
+        sound = rt.ancestors()[-1][0]
+    with forged.serve() as tour:
+        tour.restore(sound)
+
+
+def test_a_step_checks_exactly_the_weeks_it_closes_and_keeps_none(at_split, tmp_path, monkeypatch):
+    """Before the journal, so the closing itself finds nothing left to decode."""
+    path, seen, original = tmp_path / "played.sqlite", [], held_readers.canonical_row
+    shutil.copy(at_split.database, path)
+    career = NativeCareer(path, at_split.opening)
+
+    def checked(raw, writer):
+        event = []
+        decode = history_lookup.decode_checkpoint_event
+        with monkeypatch.context() as patch:
+            patch.setattr(history_lookup, "decode_checkpoint_event", lambda *a: event.append(decode(*a)) or event[0])
+            row = original(raw, writer)
+        seen.append((len(rt.pending), weakref.ref(event[0])))
+        return row
+
+    with career.serve() as tour:
+        _slots(tour, 10, 1, 2)
+    monkeypatch.setattr(held_readers, "canonical_row", checked)
+    with _opened(career) as rt:
+        held = len(rt.held.rows)
+        step(rt, "confirm-result", "confirm-b", edition_id=B)
+        assert not seen
+        rt.save("confirmed")
+        step(rt, "transition", "open-w11")
+        closed = held - len(rt.held.rows) if rt.held.rows else held
+        assert [pending for pending, _ in seen] == [0] * closed and closed
+        gc.collect()
+        assert all(event() is None for _, event in seen)
+        rt.save("closed")
+    assert career.audit()["head"] == "closed"
+
+
+def test_held_weeks_are_decoded_with_the_arithmetic_of_their_career(at_split, monkeypatch):
+    stream, used, original = sport_rng_v3.selected_stream("sport-rng.v3", 802, None), [], held_readers.canonical_row
+    monkeypatch.setattr(held_readers, "canonical_row", lambda *args: used.append(current_stream()) or original(*args))
+    with _opened(at_split) as rt:
+        monkeypatch.setattr(sport_rng_v3, "world_stream", lambda world: stream)
+        held_weeks.verify(rt)
+    assert stream is not None and used and all(item is stream for item in used)
 
 
 def test_held_weeks_are_decoded_once_and_those_played_here_never(at_split, tmp_path, monkeypatch):

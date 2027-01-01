@@ -771,7 +771,7 @@ class L5Runtime(L2Runtime):
         # Which weeks are still needed is a matter of the Editions, so they come first there.
         state = self._decode_tour(manifests[TOUR_KEY], tour) if held_weeks.wanted(self) else None
         cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"],
-                             needed=None if state is None else held_weeks.first_needed(state, state.week.ordinal))
+                             needed=None if state is None else held_weeks.first_needed(state.editions, state.week.ordinal))
         state = state or self._decode_tour(manifests[TOUR_KEY], tour)
         life, life_docs = self._decode_list(windows["lifecycle.states"], "lifecycle.states")
         health, health_docs = self._decode_list(windows["health.states"], "health.states")
@@ -1967,6 +1967,8 @@ class L5Runtime(L2Runtime):
                 if self.comp_texts.get(name) != text:
                     change[name] = {"text": text}
                 seen[name] = value
+        if checkpoints:
+            held_weeks.verify_closing(self, checkpoints[-1], tour)
         return change
 
     def _accept(self, tour, captured, change):
@@ -2077,9 +2079,7 @@ class L5Runtime(L2Runtime):
         state, cp = self.state, self.cp
         tournaments = {t.tournament_id: t for t in cp.tournaments}
         editions = state.editions
-        n_ed = 0
-        while n_ed < len(editions) and editions[n_ed].result_confirmed and editions[n_ed].edition.week.ordinal < week:
-            n_ed += 1
+        n_ed = held_weeks.finished(editions, week)
         record = {"week": week}
         if n_ed:
             summary = self.summary
@@ -2159,7 +2159,7 @@ class L5Runtime(L2Runtime):
     def _close_events(self, week, record):
         events, held = self.cp.events, self.held
         rows = [held_weeks.row_of(event) for event in events]
-        first_week = held_weeks.first_needed(self.state, week)
+        first_week = held_weeks.first_needed(self.state.editions, week)
         if held is None and held_weeks.wanted(self):
             held = held_weeks.HeldWeeks(self)
         tight = held is not None or closing_rule.is_tight(self.summary)

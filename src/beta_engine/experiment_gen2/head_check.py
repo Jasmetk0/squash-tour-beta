@@ -176,10 +176,11 @@ class HeadCheck:
 
     def _repeat(self, rt):
         """The complete verification in this process, on a disposable reader of the same Saved head."""
+        from beta_engine.experiment_gen2 import held_weeks
         from beta_engine.experiment_gen2.runtime_l5 import historical_reader
 
-        with historical_reader(rt, rt.branch_id, rt.pointer_id, self.head, semantic=True):
-            pass
+        with historical_reader(rt, rt.branch_id, rt.pointer_id, self.head, semantic=True) as probe:
+            held_weeks.verify(probe)
 
     def stop(self):
         pool, self._pool = self._pool, None

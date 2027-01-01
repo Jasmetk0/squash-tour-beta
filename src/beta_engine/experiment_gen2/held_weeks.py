@@ -26,6 +26,7 @@ the resumable checkpoint hash and every later closing are those of rule v1.
 import json
 import os
 import re
+from contextlib import nullcontext
 from typing import NamedTuple
 
 from beta_engine.experiment_gen2 import closing_rule
@@ -270,13 +271,21 @@ def places(rt, name, key):
     return [] if held is None or key not in held.places else [held.places[key]]
 
 
-def first_needed(state, week):
-    """The first week of any Edition that is not closed yet, at most ``week``."""
+def finished(editions, week):
+    """How many of the first Editions a closing at ``week`` takes out of the window."""
+    count = 0
+    while count < len(editions) and editions[count].result_confirmed and editions[count].edition.week.ordinal < week:
+        count += 1
+    return count
+
+
+def first_needed(editions, week):
+    """The first week of any of these Editions, which are not closed yet, at most ``week``."""
     from beta_engine.domain.tournaments.native_cross_week import is_cross_week
 
     return min([week, *(
         a.canonical_binding.schedule.qualification[0].week.ordinal if is_cross_week(a) else a.edition.week.ordinal
-        for a in state.editions)])
+        for a in editions)])
 
 
 def load(rt, digests, first_week, decode):
@@ -326,6 +335,25 @@ def _accept(digests):
         del _verified[next(iter(_verified))]
 
 
+def _arithmetic(rt):
+    """Of this career, as at its load: the strict models calculate some values again."""
+    from beta_engine.domain.players.sport_rng_v3 import world_stream
+    from beta_engine.experiment_gen2.match_rng import active_match_rng
+
+    stream = world_stream(getattr(rt, "world", None))
+    return nullcontext() if stream is None else active_match_rng(stream=stream)
+
+
+def verify_closing(rt, checkpoint, state):
+    """Before a step is journaled: what it would close. Refused later, it would leave a draft nobody can drop."""
+    held = getattr(rt, "held", None)
+    if held is not None and checkpoint.week.ordinal != rt.cp.week.ordinal:
+        week, rows = checkpoint.week.ordinal, [*held.rows, *map(row_of, checkpoint.events)]
+        closed = first_kept(rows, first_needed(state.editions[finished(state.editions, week):], week), tight=False)
+        if closed:
+            verify(rt, closed)
+
+
 def verify(rt, count=None):
     """Decode the held events, or the first ``count``, with the strict models and compare their canonical texts.
 
@@ -346,7 +374,7 @@ def verify(rt, count=None):
         [raw] = [raw for _, raw in rt.store.iter_utf8_bytes([digest])]
         return tuple(canonical_row(raw, rt._native_writer)), digest.encode(), None
 
-    with held_readers(rt, waiting) as answer:
+    with _arithmetic(rt), held_readers(rt, waiting) as answer:
         for digest in waiting:
             try:
                 row, _, _ = answer(digest, check) or check(digest)

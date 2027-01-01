@@ -25,12 +25,12 @@ PARENT_MIB = 1024  # this process decodes one such slot at a time as well
 def canonical_row(raw, writer):
     """``row_of`` the strict event, or ``ValueError`` if it is invalid or stored in another form."""
     from beta_engine.experiment_gen2.held_weeks import row_of
-    from beta_engine.experiment_gen2.history_lookup import decode_checkpoint_event
+    from beta_engine.experiment_gen2.history_lookup import _own_memos, decode_checkpoint_event
     from beta_engine.experiment_gen2.ledger import u_text
     from beta_engine.experiment_gen2.runtime_l5 import _event_model
     from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
-    with paused_cyclic_gc():
+    with paused_cyclic_gc(), _own_memos():  # those of a step would keep every event until its end
         event = decode_checkpoint_event(raw, _event_model)
         encoded = None if writer is None else writer.model(event)
         if encoded is None:

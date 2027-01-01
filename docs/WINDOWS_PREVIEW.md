@@ -167,10 +167,10 @@ stránku přihlášek. Pak obnoví starší revizi, z původní založí novou v
 otevře obě a na obnovené pokračuje. Po každém zavření kontroluje, že neběží žádný pomocný
 proces, vedle databáze nezůstal soubor `-wal` a kořeny uložených revizí se nezměnily.
 Měří také paměť všech procesů aplikace dohromady, limit je 8 GiB. Aplikace přitom běží se svým
-výchozím profilem, workflow v něm ale zatím vypíná `HISTORY_ON_DEMAND` a `SAVED_READER`. Na konci tatáž kariéra pokračuje do dalšího uložení v referenčním režimu
+výchozím profilem. Na konci tatáž kariéra pokračuje do dalšího uložení v referenčním režimu
 a potom znovu s výchozím profilem, ale bez nativního modulu. Celou sezonu přehraje
-jen ruční spuštění workflow s volbou `gen2_full_season`. Volba `gen2_fast_profile` v něm vynutí
-čistý `fast` a kontrolní start bez něj.
+jen ruční spuštění workflow s volbou `gen2_full_season`. Volba `gen2_profile` vybere
+jiný profil.
 
 Po `STOPPED / UKONCENO` už je všechno uložené a zavřené. Program potom končí hned a paměť
 nechá uvolnit systému. Python by jinak velkou kariéru uvolňoval po jednotlivých objektech,

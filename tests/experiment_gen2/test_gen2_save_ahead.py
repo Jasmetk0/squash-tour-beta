@@ -167,7 +167,7 @@ def test_a_reload_and_a_close_end_the_work(copy, small_parts):
         _round(rt, "round-0")
         left = rt.sink.ahead
         assert left._bodies
-        rt._load_head()
+        rt._load_head(semantic=rt._semantic)
         assert not left._bodies and not rt.sink.ahead._bodies
     with _opened(copy("left")) as rt:
         _round(rt, "round-0")

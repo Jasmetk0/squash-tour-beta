@@ -79,3 +79,32 @@ limit místo poškozené odpovědi. Teď poškodí skutečnou odpověď a ověř
 ## Neověřeno
 
 Windows, 8 GiB, skutečný prohlížeč. Délka pauz hráče je předpoklad, s kratší pauzou je zisk menší.
+
+# Celá sezona se všemi zrychleními (1. ledna 2027, CP-059)
+
+Druhá sezona FAX přes Admin, 524 kroků, `fast`, Linux, 4 jádra, 5 GiB pro program, po jednom běhu. Hráč mezi kroky čeká
+1 s nad náhledem, 0,5 s nad výsledkem a 1 s po uložení (`PAUSE=1,0.5,1` v `player_season.py`). Pauzy v časech nejsou.
+
+| | `buuk` `ecdf78ffa` (31. 12., bez pauz, dva běhy) | sestava bez voleb `e44cf8cec` | s `HELD_WEEKS` a `PREVIEW_AHEAD` `4f062be0b` |
+|---|---:|---:|---:|
+| čekání celkem | 971 / 978 s | 436 s | **252 s** |
+| příkazy (náhled, potvrzení, uložení) | 493 / 498 s | 302 s | 125 s |
+| stránky | 478 / 480 s | 134 s | 127 s |
+| medián kroku | 1,4 s | 0,6 s | 0,3 s |
+| devět kroků z deseti pod | 3,3 / 3,2 s | 1,7 s | 1,0 s |
+| nejdelší krok | 54 / 51 s | 4,8 s | 3,3 s |
+| otevření po dohrané sezoně | 56 / 52 s | 22 s | 17 s |
+| nejvyšší paměť hlavního procesu | 3,2 / 3,0 GiB | 2,9 GiB | 1,7 GiB |
+
+`buuk` při pauzách nic nepřipravuje, jeho časy na nich proto nezávisí. To je úsudek z kódu, s pauzami neměřený.
+
+Kořen, otisk Tour i checkpointu jsou ve všech sloupcích stejné po každém z 524 kroků.
+
+Co zbývá, je ploché:
+
+- **Přechod týdne, potvrzení 0,38 s.** Podezření, že uzavření týdne zbytečně prochází všechny turnaje v okně
+  (`cp.tournaments` v `_close_history`), se nepotvrdilo: projekce se v tomto kroku berou z paměti a otisk se počítá jen
+  u právě uzavíraných turnajů (0,13 s, ochrana dat).
+- **Rozhodnutí o přihláškách, potvrzení 0,33 s.** Polovina je zápis a kontrola jediné účtenky s 10,9 MB textu. Nativní
+  zápis by ušetřil nejvýš 5 s za sezonu.
+- **Stránky** tvoří polovinu zbytku, 0,12 s na jedno čtení, dvě čtení na krok.

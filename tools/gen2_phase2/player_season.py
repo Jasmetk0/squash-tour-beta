@@ -7,15 +7,20 @@ It writes to the career, so use a copy. The log has one row per action with its
 five times and the fingerprints after Save. At the end the career is closed and
 opened again. ``--compare a.jsonl b.jsonl`` prints the totals and compares every
 fingerprint. Run each version alone on the machine and in both orders (ABBA).
+
+``PAUSE=1,0.5,1`` waits so many seconds after the Preview, after the Execute and after
+the Save, as somebody who reads the page. These pauses are not in the times.
 """
 
 import itertools
 import json
+import os
 import sys
 import time
 import types
 
 STEPS = ("preview", "execute", "page_after_execute", "save", "page_after_save")
+PAUSES = [float(part) for part in os.environ.get("PAUSE", "0,0,0").split(",")]
 
 
 def _action(view, index, week, runtime, last_week):
@@ -57,14 +62,17 @@ class Player:
             "operator_label": "lab", "audit_reason": "lab", **action,
         }
         preview, t_preview = self.call("post", "/preview", json=command)
+        time.sleep(PAUSES[0])
         _, t_execute = self.call("post", "/execute", json={
             "command": command, "expected_preview_fingerprint": preview["preview_fingerprint"],
             "explicit_confirmation": True})
         _, t_draft = self.call("get")
+        time.sleep(PAUSES[1])
         _, t_save = self.call("post", "/save", json={
             "expected_draft_version": runtime.draft_version,
             "expected_calendar_tour_fingerprint": runtime.tour_fingerprint})
         view, t_saved = self.call("get")
+        time.sleep(PAUSES[2])
         return view, [round(t, 4) for t in (t_preview, t_execute, t_draft, t_save, t_saved)]
 
 

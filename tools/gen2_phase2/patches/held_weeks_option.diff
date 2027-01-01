@@ -351,12 +351,118 @@ index 1908ec28b..7bee101f0 100644
          position = owner, seq.root, tuple(editions)
          if position != self._position:
              for segment in _segments(rt, seq, editions):
+diff --git a/src/beta_engine/experiment_gen2/held_readers.py b/src/beta_engine/experiment_gen2/held_readers.py
+new file mode 100644
+index 000000000..986e28889
+--- /dev/null
++++ b/src/beta_engine/experiment_gen2/held_readers.py
+@@ -0,0 +1,100 @@
++"""Part of ``SQUASH_GEN2_HELD_WEEKS``: child processes decode held weeks strictly, see ``held_weeks.verify``.
++
++One process needs about 50 seconds for the held weeks of a large career in the middle of a
++season. Where ``SQUASH_GEN2_ARCHIVE_READERS=load`` allows helpers, a few read-only children
++decode them, one event each. A child returns what its strict event says to the closing rule,
++and only if the canonical text of that event is the stored one. This process compares it with
++what it has read itself. It decodes every event that no child has begun, so it never waits for
++work it could do. A failure is no answer: the event is then decoded here, which reports it.
++"""
++
++import logging
++import os
++from contextlib import contextmanager
++
++from beta_engine.experiment_gen2 import archive_workers, load_readers
++from beta_engine.experiment_gen2.inspection_budget import held_mib, other_helpers, reader_limit
++from beta_engine.experiment_gen2.l5store import L5Store
++
++MIN_EVENTS = 12  # a child pays for its imports first
++MAX_CHILDREN = 3
++CHILD_MIB = 896  # the largest slot of a FAX season as strict models, and its text twice
++PARENT_MIB = 1024  # this process decodes one such slot at a time as well
++
++
++def canonical_row(raw, writer):
++    """``row_of`` the strict event, or ``ValueError`` if it is invalid or stored in another form."""
++    from beta_engine.experiment_gen2.held_weeks import row_of
++    from beta_engine.experiment_gen2.history_lookup import _own_memos, decode_checkpoint_event
++    from beta_engine.experiment_gen2.ledger import u_text
++    from beta_engine.experiment_gen2.runtime_l5 import _event_model
++    from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
++
++    with paused_cyclic_gc(), _own_memos():  # those of a step would keep every event until its end
++        event = decode_checkpoint_event(raw, _event_model)
++        encoded = None if writer is None else writer.model(event)
++        if encoded is None:
++            encoded = u_text(event.model_dump(mode="json")).encode()
++        if encoded != raw:
++            raise ValueError("it is not stored as its canonical text")
++        return row_of(event)
++
++
++def _checked(digest):
++    """In a child: the row in the form of an answer of ``load_readers``, otherwise None."""
++    from beta_engine.experiment_gen2.native_encoding import configured_writer
++
++    try:
++        store = load_readers._store
++        [raw] = [raw for _, raw in store.iter_utf8_bytes([digest])]
++        row = canonical_row(raw, configured_writer(store))
++        store.assert_same_file()
++        return tuple(row), digest.encode(), None
++    except Exception:  # the asking process repeats this event and reports its failure
++        return None
++
++
++class _HeldReaders(load_readers._LoadReaders):
++    def __init__(self, source, digests, children):
++        super().__init__(source, {}, {}, children)
++        self.order = list(digests)
++        try:
++            for digest in digests:
++                self.futures[digest] = self.pool.submit(_checked, digest)
++        except Exception as failure:  # resource limits can prevent a process or its thread
++            self.lost(failure)
++        except BaseException:
++            self.stop()
++            raise
++
++
++def _started(rt, digests):
++    if (os.environ.get("SQUASH_GEN2_ARCHIVE_READERS") != "load" or len(digests) < MIN_EVENTS
++            or type(rt.store) is not L5Store or rt.store.load_readers is not None or rt.store.db.in_transaction):
++        return None
++    from beta_engine.experiment_gen2 import match_workers
++    from beta_engine.experiment_gen2.finals_ahead import give_way
++
++    give_way(rt.store)
++    match_workers.release(rt.store)  # they start again at a later slot
++    held = None if other_helpers() else held_mib()
++    if held is None:
++        return None
++    children = min(MAX_CHILDREN, (load_readers.TREE_MIB - PARENT_MIB - held) // CHILD_MIB,
++                   reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB) - 1)
++    return None if children < 1 else _HeldReaders(archive_workers.archive_of(rt), digests, children)
++
++
++@contextmanager
++def held_readers(rt, digests):
++    """``answer(digest, check)`` of children for the block, or of nobody."""
++    readers = None
++    try:
++        readers = _started(rt, digests)
++    except Exception as failure:  # only help, this process decodes the same events
++        logging.getLogger(__name__).warning("Gen II held readers not started: %s", type(failure).__name__)
++    try:
++        yield (lambda digest, check: None) if readers is None else readers.answer
++    finally:
++        if readers is not None:
++            readers.stop()
 diff --git a/src/beta_engine/experiment_gen2/held_weeks.py b/src/beta_engine/experiment_gen2/held_weeks.py
 new file mode 100644
-index 000000000..4881f17ec
+index 000000000..b64df49f3
 --- /dev/null
 +++ b/src/beta_engine/experiment_gen2/held_weeks.py
-@@ -0,0 +1,312 @@
+@@ -0,0 +1,385 @@
 +"""Weeks which stay in the stored open window although no unclosed Edition needs them.
 +
 +Closing rule v1 never splits an Edition, so overlapping cross-week Editions keep
@@ -376,12 +482,16 @@ index 000000000..4881f17ec
 +* ``rt.closed["cp.events"]`` covers archived and held events, with segments that
 +  exist only in memory. ``stored`` is the directory as Saved, and the only one
 +  that a manifest, a proof of stored bytes or an advance reader may use.
++* Before a Fork or a Restore is stored, and before a held week is closed for good,
++  ``verify`` decodes it strictly. Otherwise a position that an ordinary load refuses
++  could be copied, or played on until no load looks at the week again.
 +* A Replay never holds weeks.
 +"""
 +
 +import json
 +import os
 +import re
++from contextlib import nullcontext
 +from typing import NamedTuple
 +
 +from beta_engine.experiment_gen2 import closing_rule
@@ -395,6 +505,8 @@ index 000000000..4881f17ec
 +_WEEK = {"health_fingerprint", "health_history_fingerprint", "lifecycle_fingerprint", "schema_version"}
 +_AUTHORITIES = b'"authorities":['
 +_EVENTS = "cp.events"
++_verified = {}  # digests of texts strictly decoded or written by this process; what they name cannot change
++_VERIFIED_LIMIT = 4096
 +
 +
 +class Row(NamedTuple):
@@ -561,8 +673,8 @@ index 000000000..4881f17ec
 +    def played(self):
 +        return sum(row.played for row in self.rows)
 +
-+    def hold(self, rt, rows, digests, states):
-+        """The next events of the window become held ones."""
++    def hold(self, rt, rows, digests, states, *, decoded=False):
++        """The next events of the window become held ones, ``decoded`` if it has their strict models."""
 +        from beta_engine.experiment_gen2.runtime_l5 import acc_fold
 +
 +        window, closed, overlay = rt.windows[_EVENTS], rt.closed[_EVENTS], _Overlay(rt.sink)
@@ -570,6 +682,8 @@ index 000000000..4881f17ec
 +        for start, end in zip(begin, [*begin[1:], len(rows)], strict=True):  # one segment for each week
 +            keys = [key for row in rows[start:end] for key in row.keys]
 +            self.places.update(dict.fromkeys(keys, closed.append(overlay, digests[start:end], keys, start=closed.base)))
++        if decoded:
++            _accept(digests)
 +        window.base += len(digests)
 +        window.acc = acc_fold(window.acc, digests)
 +        rt.cp_hash.base, rt.cp_hash.closed, rt.cp_hash.chain = states[-1], rt.cp_hash.closed + len(digests), []
@@ -584,6 +698,7 @@ index 000000000..4881f17ec
 +        if count > len(self.rows):
 +            raise G2IntegrityError("cp.events: closing an event that is still needed")
 +        digests, rows = self.digests[:count], self.rows[:count]
++        verify(rt, count)
 +        keys = [key for row in rows for key in row.keys]
 +        segment = self.stored.append(rt.sink, digests, keys, start=self.base)
 +        rt.summary.setdefault("_index", []).extend(
@@ -621,13 +736,21 @@ index 000000000..4881f17ec
 +    return [] if held is None or key not in held.places else [held.places[key]]
 +
 +
-+def first_needed(state, week):
-+    """The first week of any Edition that is not closed yet, at most ``week``."""
++def finished(editions, week):
++    """How many of the first Editions a closing at ``week`` takes out of the window."""
++    count = 0
++    while count < len(editions) and editions[count].result_confirmed and editions[count].edition.week.ordinal < week:
++        count += 1
++    return count
++
++
++def first_needed(editions, week):
++    """The first week of any of these Editions, which are not closed yet, at most ``week``."""
 +    from beta_engine.domain.tournaments.native_cross_week import is_cross_week
 +
 +    return min([week, *(
 +        a.canonical_binding.schedule.qualification[0].week.ordinal if is_cross_week(a) else a.edition.week.ordinal
-+        for a in state.editions)])
++        for a in editions)])
 +
 +
 +def load(rt, digests, first_week, decode):
@@ -669,6 +792,62 @@ index 000000000..4881f17ec
 +    first = held.rows[0].starts if held is not None and held.rows else None
 +    return first is not None and any(begins is not None and begins < first
 +                                     for begins in (row_of(event).begins for event in events))
++
++
++def _accept(digests):
++    _verified.update(dict.fromkeys(digests))
++    while len(_verified) > _VERIFIED_LIMIT:
++        del _verified[next(iter(_verified))]
++
++
++def _arithmetic(rt):
++    """Of this career, as at its load: the strict models calculate some values again."""
++    from beta_engine.domain.players.sport_rng_v3 import world_stream
++    from beta_engine.experiment_gen2.match_rng import active_match_rng
++
++    stream = world_stream(getattr(rt, "world", None))
++    return nullcontext() if stream is None else active_match_rng(stream=stream)
++
++
++def verify_closing(rt, checkpoint, state):
++    """Before a step is journaled: what it would close. Refused later, it would leave a draft nobody can drop."""
++    held = getattr(rt, "held", None)
++    if held is not None and checkpoint.week.ordinal != rt.cp.week.ordinal:
++        week, rows = checkpoint.week.ordinal, [*held.rows, *map(row_of, checkpoint.events)]
++        closed = first_kept(rows, first_needed(state.editions[finished(state.editions, week):], week), tight=False)
++        if closed:
++            verify(rt, closed)
++
++
++def verify(rt, count=None):
++    """Decode the held events, or the first ``count``, with the strict models and compare their canonical texts.
++
++    The load has read these texts and compared them with their digests. They are read again,
++    here or in a child (held_readers.py), and no model stays. A text is decoded once in a process.
++    """
++    from beta_engine.experiment_gen2.held_readers import canonical_row, held_readers
++
++    held = getattr(rt, "held", None)
++    if held is None:
++        return
++    rows = dict(zip(held.digests[:count], held.rows[:count], strict=True))
++    waiting = [digest for digest in rows if digest not in _verified]
++    if not waiting:
++        return
++
++    def check(digest):
++        [raw] = [raw for _, raw in rt.store.iter_utf8_bytes([digest])]
++        return tuple(canonical_row(raw, rt._native_writer)), digest.encode(), None
++
++    with _arithmetic(rt), held_readers(rt, waiting) as answer:
++        for digest in waiting:
++            try:
++                row, _, _ = answer(digest, check) or check(digest)
++            except ValueError as error:
++                raise G2IntegrityError(f"A held week is invalid: {error}") from error
++            if Row(*row) != rows[digest]:
++                raise G2IntegrityError("A held week is not what the load has read")
++            _accept([digest])
 diff --git a/src/beta_engine/experiment_gen2/history_lookup.py b/src/beta_engine/experiment_gen2/history_lookup.py
 index 44ea50fda..0668e151e 100644
 --- a/src/beta_engine/experiment_gen2/history_lookup.py
@@ -770,7 +949,7 @@ index 3aa39fc9c..2332f4974 100644
      "REPLAY_READ_REUSE": Switch(_CHECKED),
      "READ_V2": Switch(("0", "1")),
 diff --git a/src/beta_engine/experiment_gen2/runtime_l5.py b/src/beta_engine/experiment_gen2/runtime_l5.py
-index 48d1b33a5..8570cfd1c 100644
+index 48d1b33a5..1872629a1 100644
 --- a/src/beta_engine/experiment_gen2/runtime_l5.py
 +++ b/src/beta_engine/experiment_gen2/runtime_l5.py
 @@ -68,7 +68,7 @@ from beta_engine.domain.canonical_records import model_bytes
@@ -868,7 +1047,7 @@ index 48d1b33a5..8570cfd1c 100644
 +        # Which weeks are still needed is a matter of the Editions, so they come first there.
 +        state = self._decode_tour(manifests[TOUR_KEY], tour) if held_weeks.wanted(self) else None
 +        cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"],
-+                             needed=None if state is None else held_weeks.first_needed(state, state.week.ordinal))
++                             needed=None if state is None else held_weeks.first_needed(state.editions, state.week.ordinal))
 +        state = state or self._decode_tour(manifests[TOUR_KEY], tour)
          life, life_docs = self._decode_list(windows["lifecycle.states"], "lifecycle.states")
          health, health_docs = self._decode_list(windows["health.states"], "health.states")
@@ -961,6 +1140,26 @@ index 48d1b33a5..8570cfd1c 100644
  
              stack.enter_context(mock.patch.object(GlobalCompetitionCheckpoint, "played_continuation_count",
                                                    property(l5_played_count)))
+@@ -1846,6 +1867,8 @@ class L5Runtime(L2Runtime):
+                 if self.comp_texts.get(name) != text:
+                     change[name] = {"text": text}
+                 seen[name] = value
++        if checkpoints:
++            held_weeks.verify_closing(self, checkpoints[-1], tour)
+         return change
+ 
+     def _accept(self, tour, captured, change):
+@@ -1956,9 +1979,7 @@ class L5Runtime(L2Runtime):
+         state, cp = self.state, self.cp
+         tournaments = {t.tournament_id: t for t in cp.tournaments}
+         editions = state.editions
+-        n_ed = 0
+-        while n_ed < len(editions) and editions[n_ed].result_confirmed and editions[n_ed].edition.week.ordinal < week:
+-            n_ed += 1
++        n_ed = held_weeks.finished(editions, week)
+         record = {"week": week}
+         if n_ed:
+             summary = self.summary
 @@ -2036,66 +2057,33 @@ class L5Runtime(L2Runtime):
          return ordinal + validity + 1
  
@@ -1024,7 +1223,7 @@ index 48d1b33a5..8570cfd1c 100644
 -                keys.append("cmd:" + command_id)
 +        events, held = self.cp.events, self.held
 +        rows = [held_weeks.row_of(event) for event in events]
-+        first_week = held_weeks.first_needed(self.state, week)
++        first_week = held_weeks.first_needed(self.state.editions, week)
 +        if held is None and held_weeks.wanted(self):
 +            held = held_weeks.HeldWeeks(self)
 +        tight = held is not None or closing_rule.is_tight(self.summary)
@@ -1034,7 +1233,7 @@ index 48d1b33a5..8570cfd1c 100644
 +            if start:
 +                digests = [self.digest_of(event, put=True) for event in events[:start]]
 +                self.cp_hash.extend(events[:start])
-+                held.hold(self, rows[:start], digests, [state for _, state in self.cp_hash.chain])
++                held.hold(self, rows[:start], digests, [state for _, state in self.cp_hash.chain], decoded=True)
 +                window = self.windows["cp.events"]
 +                if window.digests[:start] != digests:
 +                    raise G2IntegrityError("cp.events: closing a non-prefix")
@@ -1089,7 +1288,24 @@ index 48d1b33a5..8570cfd1c 100644
          steps = [self.sink.put_blob(u_text(request)) for request, _ in self.pending]
          return components, summary_digest, steps, index_rows
  
-@@ -3067,7 +3061,7 @@ class _StartingFrame(NamedTuple):
+@@ -2406,6 +2400,8 @@ class L5Runtime(L2Runtime):
+             source_id, source_root, source = selected
+             if (source_id, source_root) != (self.head_id, self.head_root):
+                 verified = self._verify_ancestor((source_id, source_root), semantic=True)
++        if source_id == self.head_id:
++            held_weeks.verify(self)
+ 
+         owner = source["branch_id"]
+         change = {"forked_from_pointer": owner, "forked_from_revision_id": source_id,
+@@ -2460,6 +2456,7 @@ class L5Runtime(L2Runtime):
+             self, self.branch_id, self.pointer_id, found, semantic=semantic,
+             decoded=strict_events.events_of(self),
+         ) as probe:
++            held_weeks.verify(probe)
+             if "k27" in probe.summary:
+                 k27.audit_history(probe)
+             if verified_heads.mode() not in ("process", "stored"):
+@@ -3067,7 +3064,7 @@ class _StartingFrame(NamedTuple):
      index_rows: list[tuple[str, str, str, int]]
  
  
@@ -1098,7 +1314,7 @@ index 48d1b33a5..8570cfd1c 100644
      """Encode validated starting authority in an unopened, throwaway runtime.
  
      The caller chooses whether to build the stock mirror. Without one, the
-@@ -3076,7 +3070,7 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
+@@ -3076,7 +3073,7 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
      pointer and transaction untouched. The caller owns header and publication.
      """
      state, cp = src.state, src.cp.model_copy(update={"events": tuple(src.cp.events)})
@@ -1107,7 +1323,7 @@ index 48d1b33a5..8570cfd1c 100644
      rt.closed = {name: ClosedSeq(name) for name in SEQ_NAMES + CLOSED_ONLY}
      rt._closed_subs = None
      life = tuple(src.lifecycle[k] for k in sorted(src.lifecycle))
-@@ -3120,17 +3114,16 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
+@@ -3120,17 +3117,16 @@ def prepare_starting_frame(src, rt, run_id, branch_id, facts, *, use_stock_mirro
      for name, text in rt.comp_texts.items():
          components[name] = rt.sink.put_blob(text)
      index_rows = rt.summary.pop("_index", [])
@@ -1407,28 +1623,42 @@ index 000000000..ce8cb34bb
 +    assert career.audit()["head"] == again["saved_head_revision_id"]
 diff --git a/tests/api/test_gen2_held_weeks.py b/tests/api/test_gen2_held_weeks.py
 new file mode 100644
-index 000000000..f87e428e8
+index 000000000..7821b34f3
 --- /dev/null
 +++ b/tests/api/test_gen2_held_weeks.py
-@@ -0,0 +1,240 @@
+@@ -0,0 +1,415 @@
 +"""A stored career of closing rule v1 whose finished weeks are not decoded into the open window."""
++import gc
 +import json
 +import os
 +import shutil
 +import sqlite3
++import subprocess
++import weakref
 +from contextlib import closing
 +
 +import pytest
 +
 +from beta_engine.domain.calendar.run_calendar import RunCalendar
++from beta_engine.domain.players import sport_rng_v3
 +from beta_engine.domain.tournaments.calendar_global_slots import split_editions
-+from beta_engine.experiment_gen2 import closing_rule, edition_inspection, held_weeks, runtime_l2
++from beta_engine.experiment_gen2 import (
++    closing_rule,
++    edition_inspection,
++    held_readers,
++    held_weeks,
++    history_lookup,
++    runtime_l2,
++)
 +from beta_engine.experiment_gen2.closed_seasons import closed_edition
-+from beta_engine.experiment_gen2.l5store import L5Store
-+from beta_engine.experiment_gen2.ledger import G2IntegrityError
++from beta_engine.experiment_gen2.l5hash import utf8
++from beta_engine.experiment_gen2.l5store import L5Store, digest_text
++from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
++from beta_engine.experiment_gen2.match_rng import current_stream
 +from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
-+from tests.api.test_gen2_closing_v2 import A, B, _content, _opened, _package, _to_end, _to_split
++from tests.api.test_gen2_closing_v2 import A, B, _content, _opened, _package, _slots, _to_end, _to_split
 +from tests.support.gen2_http import run_cli
++from tests.support.gen2_legacy_rng import step
 +from tests.support.gen2_native import NativeCareer, NativeScenario
 +
 +
@@ -1438,6 +1668,7 @@ index 000000000..f87e428e8
 +        monkeypatch.setenv(name, "1")
 +    monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "0")  # these tests compare the evidence in the Admin view
 +    monkeypatch.setattr(runtime_l2, "INCR", True)  # read on import, which another test may have done
++    monkeypatch.setattr(held_weeks, "_verified", {})
 +
 +
 +@pytest.fixture(scope="module")
@@ -1649,8 +1880,168 @@ index 000000000..f87e428e8
 +        monkeypatch.setattr(held_weeks, name, lambda raw: None)
 +    assert _reopen(career, career.database) == expected and expected[0]
 +    # No event begins the first needed week: everything stays in the window.
-+    monkeypatch.setattr(held_weeks, "first_needed", lambda state, week: 10 ** 6)
++    monkeypatch.setattr(held_weeks, "first_needed", lambda editions, week: 10 ** 6)
 +    assert _reopen(career, career.database) == ([], expected[1])
++
++
++def _other_winner(text):
++    slot = json.loads(text)
++    result = slot["accepted"][0]["result"]
++    result["winner_player_id"], result["loser_player_id"] = result["loser_player_id"], result["winner_player_id"]
++    return u_text(slot)
++
++
++FORGERIES = {"impossible": _other_winner, "not canonical": lambda text: text[:-1] + " }"}
++
++
++def _forge(career, path, change):
++    """A copy whose head holds another text of its second event, under digests and fingerprints that all fit."""
++    shutil.copy(career.database, path)
++    forged = NativeCareer(path, career.opening)
++    with closing(L5Store(path, run_id=forged.run)) as store, closing(
++            L5Runtime.open(store, forged.run, forged.source)) as rt:
++        event = rt.cp.events[1]
++        text = change(store.get_blob(rt.windows["cp.events"].digests[1]))
++        rt._digests[id(event)] = (event, rt.sink.put_blob(text), None)
++        rt.cp_hash.chain = []
++        rt.cp_fp = rt.cp_hash.fingerprint(
++            rt.cp, encode=lambda item: utf8(text if item is event else rt._event_text(item)))
++        rt.state = rt.state.model_copy(update={"checkpoint_fingerprint": rt.cp_fp})
++        rt.tour_fingerprint = rt.tour_fingerprint_of(rt.state)
++        components, summary, _, _ = rt._save_parts()
++        header = {**rt.header, "components": components, "summary": summary, "tour_fingerprint": rt.tour_fingerprint,
++                  "checkpoint_fingerprint": rt.cp_fp,
++                  "change_summary": {**rt.header["change_summary"], "tour_fingerprint": rt.tour_fingerprint}}
++        raw = u_text(header)
++        with store.db:
++            rt.sink.flush()
++            store.db.execute("UPDATE l5_revisions SET root=?, header=? WHERE revision_id=?",
++                             (digest_text(raw), raw.encode(), rt.head_id))
++            store.db.execute("UPDATE l5_branches SET head_root=? WHERE head_revision_id=?",
++                             (digest_text(raw), rt.head_id))
++        return forged, rt.head_id
++
++
++@pytest.mark.parametrize("kind", FORGERIES)
++def test_a_forged_held_week_is_not_copied_nor_closed(at_split, tmp_path, kind):
++    """Only whoever computes every digest anew can store one. A load without the switch refuses it at once."""
++    forged, revision = _forge(at_split, tmp_path / "forged.sqlite", FORGERIES[kind])
++    with pytest.raises((G2IntegrityError, ValueError)), closing(
++            L5Store(forged.database, run_id=forged.run)) as store:
++        L5Runtime.open(store, forged.run, forged.source).close()
++    with _opened(forged) as rt:
++        assert rt.held.rows
++        with pytest.raises(G2IntegrityError, match="held week"):
++            rt.fork("copy", "copy-of-forged")
++        with pytest.raises(G2IntegrityError, match="held week"):
++            rt._verify_ancestor((rt.head_id, rt.head_root), semantic=True)  # as a Restore of it does
++        with pytest.raises(G2IntegrityError, match="held week"):
++            rt.held.close(rt, len(rt.held.rows))
++        assert rt.store.db.execute("SELECT COUNT(*) FROM l5_branches").fetchone() == (1,) and rt.head_id == revision
++    with pytest.raises(subprocess.CalledProcessError):
++        forged.audit()
++
++
++@pytest.mark.parametrize("kind", FORGERIES)
++def test_a_step_that_would_close_a_forged_week_leaves_no_draft(at_split, tmp_path, monkeypatch, kind):
++    forged, _ = _forge(at_split, tmp_path / "forged.sqlite", FORGERIES[kind])
++    monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "1")  # the page itself reads no match of that week
++    with forged.serve() as tour:
++        with pytest.raises(AssertionError, match="held week"):
++            _slots(tour, 10, 1, 2)
++            tour.step("confirm-result", "confirm-b", edition_id=B)
++            tour.save()
++            tour.step("transition", "open-w11")
++        assert tour.view()["saved"]
++    with closing(forged.sqlite()) as db:
++        assert db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
++    with _opened(forged) as rt:
++        sound = rt.ancestors()[-1][0]
++    with forged.serve() as tour:
++        tour.restore(sound)
++
++
++def test_a_step_checks_exactly_the_weeks_it_closes_and_keeps_none(at_split, tmp_path, monkeypatch):
++    """Before the journal, so the closing itself finds nothing left to decode."""
++    path, seen, original = tmp_path / "played.sqlite", [], held_readers.canonical_row
++    shutil.copy(at_split.database, path)
++    career = NativeCareer(path, at_split.opening)
++
++    def checked(raw, writer):
++        event = []
++        decode = history_lookup.decode_checkpoint_event
++        with monkeypatch.context() as patch:
++            patch.setattr(history_lookup, "decode_checkpoint_event", lambda *a: event.append(decode(*a)) or event[0])
++            row = original(raw, writer)
++        seen.append((len(rt.pending), weakref.ref(event[0])))
++        return row
++
++    with career.serve() as tour:
++        _slots(tour, 10, 1, 2)
++    monkeypatch.setattr(held_readers, "canonical_row", checked)
++    with _opened(career) as rt:
++        held = len(rt.held.rows)
++        step(rt, "confirm-result", "confirm-b", edition_id=B)
++        assert not seen
++        rt.save("confirmed")
++        step(rt, "transition", "open-w11")
++        closed = held - len(rt.held.rows) if rt.held.rows else held
++        assert [pending for pending, _ in seen] == [0] * closed and closed
++        gc.collect()
++        assert all(event() is None for _, event in seen)
++        rt.save("closed")
++    assert career.audit()["head"] == "closed"
++
++
++def test_held_weeks_are_decoded_with_the_arithmetic_of_their_career(at_split, monkeypatch):
++    stream, used, original = sport_rng_v3.selected_stream("sport-rng.v3", 802, None), [], held_readers.canonical_row
++    monkeypatch.setattr(held_readers, "canonical_row", lambda *args: used.append(current_stream()) or original(*args))
++    with _opened(at_split) as rt:
++        monkeypatch.setattr(sport_rng_v3, "world_stream", lambda world: stream)
++        held_weeks.verify(rt)
++    assert stream is not None and used and all(item is stream for item in used)
++
++
++def test_held_weeks_are_decoded_once_and_those_played_here_never(at_split, tmp_path, monkeypatch):
++    decoded, original = [], held_readers.canonical_row
++    monkeypatch.setattr(held_readers, "canonical_row", lambda *args: decoded.append(1) or original(*args))
++    shutil.copy(at_split.database, tmp_path / "forked.sqlite")
++    with _opened(NativeCareer(tmp_path / "forked.sqlite", at_split.opening)) as rt:
++        held_weeks.verify(rt)
++        assert len(decoded) == len(rt.held.rows) == len(held_weeks._verified)
++        rt.fork("first", "fork-first")
++        rt.fork("second", "fork-second")
++        assert len(decoded) == len(rt.held.rows)
++    before = len(decoded)
++    monkeypatch.setattr(held_weeks, "_verified", {})
++    monkeypatch.setenv(held_weeks.FLAG, "0")
++    _closed_now(at_split, late=True)  # its weeks were decoded by the ordinary load
++    assert held_weeks._verified and len(decoded) == before
++
++
++@pytest.mark.parametrize("kind", [None, *FORGERIES])
++def test_children_decode_held_weeks_like_this_process(at_split, tmp_path, monkeypatch, kind):
++    monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_READERS", "load")
++    monkeypatch.setattr(held_readers, "MIN_EVENTS", 1)
++    monkeypatch.setattr(held_readers, "reader_limit", lambda **_: 2)
++    answers, original = [], held_readers._HeldReaders.answer
++
++    def answer(self, digest, check):
++        future = self.futures.get(digest)
++        if future is not None:
++            answers.append(future.result(timeout=60))  # the child shall answer, however late it starts
++        return original(self, digest, check)
++
++    monkeypatch.setattr(held_readers._HeldReaders, "answer", answer)
++    career = at_split if kind is None else _forge(at_split, tmp_path / "forged.sqlite", FORGERIES[kind])[0]
++    with _opened(career) as rt:
++        if kind is None:
++            held_weeks.verify(rt)
++            assert [held_weeks.Row(*row) for row, _, _ in answers] == rt.held.rows
++        else:
++            with pytest.raises(G2IntegrityError, match="held week"):
++                held_weeks.verify(rt)
++            assert answers[-1] is None
 diff --git a/tests/experiment_gen2/test_gen2_closing_rule.py b/tests/experiment_gen2/test_gen2_closing_rule.py
 new file mode 100644
 index 000000000..133eee67f

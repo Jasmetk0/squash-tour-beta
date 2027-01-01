@@ -1,5 +1,5 @@
 diff --git a/src/beta_engine/api/gen2_admin.py b/src/beta_engine/api/gen2_admin.py
-index be1378054..161fb954c 100644
+index be1378054..ea4a07023 100644
 --- a/src/beta_engine/api/gen2_admin.py
 +++ b/src/beta_engine/api/gen2_admin.py
 @@ -438,6 +438,10 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
@@ -32,7 +32,7 @@ index be1378054..161fb954c 100644
  
      if on_demand:
          @app.get(prefix + "/closed-history")
-@@ -485,7 +493,10 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+@@ -485,7 +493,12 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
              check_position(request)
              if ranking_web:
                  require_ranking_action(payload)
@@ -41,15 +41,196 @@ index be1378054..161fb954c 100644
 +            reviewed = (runtime.retained_preview(payload) if next_preview.enabled() else None)
 +            if reviewed is None:
 +                reviewed = runtime.preview_payload(payload)
++            if next_preview.enabled() and payload.action == "next-slot":
++                ahead.collect(runtime, payload)
              if reviewed.get("run_id") != run_id or reviewed.get("branch_id") not in (branch_id, runtime.branch_id):
                  raise ValueError("Preview does not belong to the selected Run/Branch")
              if reviewed["branch_id"] != branch_id:
+@@ -500,6 +513,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
+     @app.post(prefix + "/execute", status_code=201)
+     async def execute(request: Request, payload: CalendarTourCommit, include_inspection: bool = Query(False)):
+         try:
++            ahead.cancel()
+             runtime = app.state.gen2
+             def commit():
+                 check_position(request)
+diff --git a/src/beta_engine/experiment_gen2/compact_history.py b/src/beta_engine/experiment_gen2/compact_history.py
+index 3a5e2cf74..9292aea34 100644
+--- a/src/beta_engine/experiment_gen2/compact_history.py
++++ b/src/beta_engine/experiment_gen2/compact_history.py
+@@ -118,6 +118,11 @@ class CompactHistory:
+         """Results already compacted in a worker or a local batch of this event."""
+         self._finished = tuple(models)
+ 
++    def take_finished(self):
++        """The same for a slot that is accepted later, see ``L5Runtime.apply_ahead``."""
++        finished, self._finished = self._finished, ()
++        return finished
++
+     def named(self, model, names):
+         return self._field_sets.named(model, names)
+ 
+diff --git a/src/beta_engine/experiment_gen2/l5hash.py b/src/beta_engine/experiment_gen2/l5hash.py
+index bf40e28d7..99466c17a 100644
+--- a/src/beta_engine/experiment_gen2/l5hash.py
++++ b/src/beta_engine/experiment_gen2/l5hash.py
+@@ -130,13 +130,19 @@ class CheckpointHash:
+     def start(cls, cp, text_of):
+         return cls(Sha256State().update(checkpoint_prefix(cp)), 0, text_of)
+ 
+-    def extend(self, events, *, encode=None):
+-        """Continue the state over ``events``; unchanged leading objects are kept."""
++    def keep(self, events):
++        """Forget the states behind the leading objects that ``events`` shares."""
+         chain = self.chain
+         keep = 0
+         while keep < len(chain) and keep < len(events) and chain[keep][0] is events[keep]:
+             keep += 1
+         del chain[keep:]
++        return keep
++
++    def extend(self, events, *, encode=None):
++        """Continue the state over ``events``; unchanged leading objects are kept."""
++        chain = self.chain
++        keep = self.keep(events)
+         state = chain[-1][1] if chain else self.base
+         for event in events[keep:]:
+             separator = b"," if self.closed + len(chain) else b""
+diff --git a/src/beta_engine/experiment_gen2/match_workers.py b/src/beta_engine/experiment_gen2/match_workers.py
+index 95f6b89c7..3ff7f88a4 100644
+--- a/src/beta_engine/experiment_gen2/match_workers.py
++++ b/src/beta_engine/experiment_gen2/match_workers.py
+@@ -141,6 +141,7 @@ class _Turn:
+         self.tasks = tasks
+         self.waiting = deque(range(len(tasks)))  # not handed out
+         self.missing = set(self.waiting)  # without a result
++        self.replies = {}  # answers read before the Execute, still as they came
+ 
+ 
+ class _Child:
+@@ -217,8 +218,7 @@ class MatchWorkers:
+         else:
+             prepared = [prepare(slot, item) for item in items]
+             turn = _Turn(_tasks(items, prepared, stream))
+-        for child in self.children:
+-            child.since = time.monotonic()  # nobody listened since the last Preview
++        self._heard()  # nobody listened since the last Preview
+         try:
+             self._listen(answers=known is None)
+             self._request(turn, AHEAD)
+@@ -239,6 +239,29 @@ class MatchWorkers:
+             turn = _Turn(_tasks(items, prepared, stream))
+         return ((index, prepared[index], result) for index, result in self._run(turn, **options))
+ 
++    def collect(self, slot):
++        """Read what the children have answered to the last Preview and hand out more.
++
++        Waits for no match, only for the rest of an answer that has begun to arrive.
++
++        True once every match of it is here, so that an Execute only takes them over.
++        None if there is nothing to wait for.
++        """
++        if self._begun is None or self._begun[0] is not slot or not self.children:
++            return None
++        turn = self._begun[3]
++        try:
++            for child in tuple(self.children):
++                while child in self.children and self._answered(child, turn):
++                    child.since = time.monotonic()  # it is not late, only nobody has listened
++                    index, reply = self._take(child, turn)
++                    if reply is not None:
++                        turn.replies[index] = reply
++        except BaseException:
++            self.close()  # an answer may be half read
++            raise
++        return turn.missing == set(turn.replies) or (False if self.children else None)
++
+     def _take_begun(self, slot, items, stream):
+         """``(prepared inputs, turn)`` of the last Preview if it was exactly this slot. It counts once."""
+         begun, self._begun = self._begun, None
+@@ -254,20 +277,24 @@ class MatchWorkers:
+         """
+         # Equal numbers and texts become one object within this slot only.
+         codec, finished = graph_codec(MatchResult, history), []
+-        for child in self.children:
+-            child.since = time.monotonic()  # nobody listened between Preview and Execute
++        self._heard()  # nobody listened between Preview and Execute
+         try:
+             while turn.missing:
+                 self._request(turn)
+-                for child in self._answering():
+-                    index, reply = self._take(child, turn)
++                for child in (None,) if turn.replies else self._answering():
++                    if child is None:
++                        index, reply = turn.replies.popitem()
++                        if not turn.replies:
++                            self._heard()
++                    else:
++                        index, reply = self._take(child, turn)
+                     if reply is not None and index in turn.missing:
+                         result = self._result(turn.tasks[index], reply, verify, codec, finished)
+                         if fingerprints is not None:
+                             fingerprints[id(result)] = result, reply[:32].hex()
+                         turn.missing.discard(index)
+                         yield index, result
+-                if turn.missing and not any(child.queue for child in self.children):
++                if turn.missing and not turn.replies and not any(child.queue for child in self.children):
+                     # No child is ready yet, or none is left.
+                     index = turn.waiting.popleft() if turn.waiting else min(turn.missing)
+                     result = _play(*turn.tasks[index])
+@@ -281,11 +308,23 @@ class MatchWorkers:
+         if isinstance(history, CompactHistory):
+             history.finished(finished)
+ 
++    def _heard(self):
++        """The children were not late so far, only nobody has listened."""
++        for child in self.children:
++            child.since = time.monotonic()
++
++    def _answered(self, child, turn):
++        try:
++            return child.connection.poll()
++        except (EOFError, OSError) as failure:  # Windows tells here that the child is gone
++            self._failed(child, turn, failure)
++            return False
++
+     def _listen(self, *, answers):
+         """Take the greetings of new children and, if asked, the answers that nobody wants any more."""
+         for child in tuple(self.children):
+             while (child in self.children and (not child.ready or answers and child.queue)
+-                    and child.connection.poll()):
++                    and self._answered(child, None)):
+                 self._take(child, None)
+ 
+     def _request(self, turn, depths=QUEUE):
+@@ -435,6 +474,21 @@ def begin(rt, slot):
+             "Gen II matches not started ahead: %s", type(failure).__name__)
+ 
+ 
++def collect(rt):
++    """Between two requests: have the children played the whole slot of the retained Preview of ``rt``?"""
++    workers, cached = _WORKERS, rt._preview_cache
++    if (_mode() is None or workers is None or workers.settings != _settings() or cached is None
++            or _OWNER is None or _OWNER() is not rt.store):
++        return None
++    return workers.collect(cached[1][1])
++
++
++def abandon(store):
++    """Nobody will execute the last Preview of this store. What was played for it is dropped."""
++    if _WORKERS is not None and _OWNER is not None and _OWNER() is store:
++        _WORKERS._begun = None
++
++
+ def release(store):
+     """Leave no child behind when the store that used them closes."""
+     global _WORKERS, _OWNER
 diff --git a/src/beta_engine/experiment_gen2/next_preview.py b/src/beta_engine/experiment_gen2/next_preview.py
 new file mode 100644
-index 000000000..0be5d103f
+index 000000000..e962e0d47
 --- /dev/null
 +++ b/src/beta_engine/experiment_gen2/next_preview.py
-@@ -0,0 +1,181 @@
+@@ -0,0 +1,270 @@
 +"""Opt-in: prepare the next Preview while the user still reads the page.
 +
 +After an overview the next action is nearly always the one the page offers. This
@@ -67,6 +248,9 @@ index 000000000..0be5d103f
 +* A week or season transition reads nothing but the action and the seed of its
 +  command. Its calculation is kept without the command ID (``share_transition``).
 +  Every check of the command and the position runs again for the click.
++* While a round is reviewed, its Execute is calculated up to the point where it
++  would write (``Applied``). The Execute of exactly this Preview continues there,
++  with its own checks of the command, of the position and of the complete slot.
 +* A failure stays silent. The click repeats it and tells the reason.
 +
 +``SQUASH_GEN2_PREVIEW_AHEAD=1`` enables it (experimental, off).
@@ -78,12 +262,14 @@ index 000000000..0be5d103f
 +import hashlib
 +import os
 +import weakref
++from typing import NamedTuple
 +
 +from beta_engine.domain.run_packages import canonical_hash
 +from beta_engine.experiment_gen2.ledger import G2ConflictError
 +
 +FLAG = "SQUASH_GEN2_PREVIEW_AHEAD"
 +DELAY = 0.05  # s, what the page asks for right after its overview comes first
++PAUSE, ROUNDS = 0.02, 1500  # s between two looks at the helpers, and how many of them
 +COMMAND_ID = "preview-ahead"  # of a round or a transition, never confirmed
 +TRANSITIONS = frozenset({"transition", "season-transition"})
 +
@@ -121,7 +307,7 @@ index 000000000..0be5d103f
 +    return content.digest()
 +
 +
-+def _recorded(store, calculate):
++def recorded(store, calculate):
 +    """The result and the digest of every stored text it has read, None if one is not known."""
 +    reads, before, inflate = [], store.counters.blobs_read, store._inflate_bytes
 +
@@ -153,7 +339,7 @@ index 000000000..0be5d103f
 +        rt._prepared_transition = kept
 +        return kept[3]
 +    kept = None  # its memory belongs to the calculation
-+    result, reads = _recorded(rt.store, lambda: original(session, ctx, state, command))
++    result, reads = recorded(rt.store, lambda: original(session, ctx, state, command))
 +    # Only the native calculation is known to read nothing else of the command.
 +    if (result[0].get("native_transition") is True and getattr(result[1], "events", None)
 +            and reads is not None and key == _without_id(rt, command)):
@@ -174,6 +360,65 @@ index 000000000..0be5d103f
 +    shared = copy.copy(service)  # bound to itself it would be a cycle that refers to the runtime
 +    shared._transition_candidate = functools.partial(_candidate, rt, service._transition_candidate)
 +    return shared
++
++
++def _attributes(model):
++    """The very values of a model. They cannot change in place, or they belong to the open career."""
++    return model, dict(model.__dict__)
++
++
++def _same(known):
++    model, attributes = known
++    return all(model.__dict__.get(name, known) is value for name, value in attributes.items())
++
++
++_PLANNED = {"editions", "slot_cursor", "checkpoint_fingerprint"}  # what a slot changes in the Tour
++
++
++class Applied(NamedTuple):
++    """The slot of a retained Preview, calculated while the user reads it."""
++
++    prepared: object
++    inputs: tuple  # the Tour and the checkpoint it started from
++    values: tuple  # as ``_apply_slot`` returns them
++    outputs: tuple  # the planned Tour and the new checkpoint among them
++    content: bytes
++    reads: tuple
++    encoding: object
++    history: object
++    finished: tuple
++
++    @classmethod
++    def of(cls, prepared, state, checkpoint, values, reads, evidence):
++        planned, _result, successor = values
++        if (any(getattr(planned, name) is not value for name, value in state if name not in _PLANNED)
++                or any(getattr(successor, name) is not value for name, value in checkpoint if name != "events")):
++            return None  # not the change of an ordinary slot
++        return cls(prepared, (_attributes(state), _attributes(checkpoint)), values,
++                   (_attributes(planned), _attributes(successor)), cls.digest(values, state), reads, *evidence)
++
++    @staticmethod
++    def digest(values, state):
++        """Of the new models besides the slot itself, whose text the Execute compares anyway."""
++        planned, result, _successor = values
++        known = {id(edition) for edition in state.editions}
++        content = hashlib.sha256(canonical_hash(result).encode())
++        for edition in planned.editions:
++            if id(edition) not in known:
++                content.update(edition.model_dump_json().encode())
++        return content.digest()
++
++    def fits(self, rt, prepared):
++        """For this Execute only. What it has read is authenticated again."""
++        state, checkpoint = self.inputs
++        if (self.prepared is not prepared or state[0] is not rt.state or checkpoint[0] is not rt.cp
++                or not (_same(state) and _same(checkpoint))):
++            return False
++        for digest in self.reads:
++            rt.store.get_utf8_bytes(digest)
++        if not all(map(_same, self.outputs)) or self.digest(self.values, rt.state) != self.content:
++            raise G2ConflictError("The prepared slot changed before its Execute")
++        return True
 +
 +
 +def _free(runtime):
@@ -230,6 +475,31 @@ index 000000000..0be5d103f
 +        try:
 +            runtime.preview_payload(CalendarTourCommand.model_validate(command))
 +        except Exception:
++            return
++        if command["action"] == "next-slot":
++            self.collect(runtime)
++
++    def collect(self, runtime, command=None):
++        """Take over what the helpers play, and with the reviewed ``command`` calculate its slot."""
++        self.cancel()
++        self.timer = asyncio.get_running_loop().call_later(
++            PAUSE, self._collect, weakref.ref(runtime), command, ROUNDS)
++
++    def _collect(self, runtime, command, rounds):
++        from beta_engine.experiment_gen2 import match_workers
++
++        self.timer, known = None, runtime()
++        if known is None or known is not self.current() or not _free(known):
++            return
++        try:
++            played = match_workers.collect(known)
++            if not played:
++                if played is False and rounds:
++                    self.timer = asyncio.get_running_loop().call_later(
++                        PAUSE, self._collect, runtime, command, rounds - 1)
++            elif command is not None:
++                known.apply_ahead(command)
++        except Exception:
 +            pass
 diff --git a/src/beta_engine/experiment_gen2/performance_profile.py b/src/beta_engine/experiment_gen2/performance_profile.py
 index 2332f4974..f0ad9d973 100644
@@ -244,7 +514,7 @@ index 2332f4974..f0ad9d973 100644
      "HELD_WEEKS": Switch(("0", "1")),  # measured in issue 2480, not decided yet, see held_weeks.py
      "CLOSING": Switch(("v1", "v2")),  # read only when a career is created, see closing_rule.py
 diff --git a/src/beta_engine/experiment_gen2/runtime_l2.py b/src/beta_engine/experiment_gen2/runtime_l2.py
-index d2b4d7897..4e5f7125a 100644
+index d2b4d7897..9273d7ed4 100644
 --- a/src/beta_engine/experiment_gen2/runtime_l2.py
 +++ b/src/beta_engine/experiment_gen2/runtime_l2.py
 @@ -62,6 +62,7 @@ from beta_engine.experiment_gen2.ledger import (
@@ -259,12 +529,18 @@ index d2b4d7897..4e5f7125a 100644
  
  class L2Runtime:
      _prepared_application = None  # see prepared_application.py
-+    _prepared_transition = None  # see next_preview.py
++    _prepared_transition = _applied = None  # see next_preview.py
 +    _public_preview = False
  
      def __init__(self, store: L2Store, run_id: str, branch_id: str, *, pointer=None):
          # ``branch_id`` is the SPORTING identity bound inside the authenticated
-@@ -948,13 +951,27 @@ class L2Runtime:
+@@ -943,18 +946,33 @@ class L2Runtime:
+         # The internal tuple exposes preparation objects to trusted tooling.
+         # Never retain these objects for a later Execute after exposing them.
+         self._preview_cache = self._prepared_application = None
++        self._drop_applied()
+         with self._step_scope():
+             if command.action in {"next-slot", "next-match"}:
                  return self._preview_slot(command)
              return self._preview_general(command)
  
@@ -293,7 +569,7 @@ index d2b4d7897..4e5f7125a 100644
          payload = private_json_copy(prepared[0])
          if key == self._preview_cache_key(command):
              self._preview_cache = (key, prepared)
-@@ -967,7 +984,8 @@ class L2Runtime:
+@@ -967,7 +985,8 @@ class L2Runtime:
              raise G2Unsupported(f"Gen II-L2 does not implement {command.action}")
          captured = {}
          with self._patches(captured), (self._incremental() if INCR else contextlib.nullcontext()):
@@ -303,7 +579,7 @@ index d2b4d7897..4e5f7125a 100644
                  self.mirror.session, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed)
          if captured:
              raise G2Unsupported("Preview attempted a write")
-@@ -1138,7 +1156,7 @@ class L2Runtime:
+@@ -1138,13 +1157,15 @@ class L2Runtime:
              return found.result
          captured = {}
          cached = getattr(self, "_preview_cache", None)
@@ -312,32 +588,592 @@ index d2b4d7897..4e5f7125a 100644
          use_cached = (
              cached is not None
              and not getattr(self, "_replay", False)
+             and getattr(self, "_finals_execution", None) is None
+             and cached[0] == self._preview_cache_key(command)
+         )
++        if not use_cached:
++            self._drop_applied()
+         with self._step_scope():
+             with self._timed("preview"):
+                 if command.action in {"next-slot", "next-match"}:
+@@ -1157,7 +1178,8 @@ class L2Runtime:
+                 raise ValueError("Confirmation is stale; review the current inputs again")
+             with self._timed("apply"):
+                 if command.action in {"next-slot", "next-match"}:
+-                    planned, result, successor = self._apply_slot(command, preview, slot)
++                    planned, result, successor = (self._take_applied(cached[1]) if use_cached else None) or (
++                        self._apply_slot(command, preview, slot))
+                     captured["checkpoint"] = [successor]
+                 else:
+                     try:
+@@ -1216,6 +1238,14 @@ class L2Runtime:
+             self.mirror.session.rollback()
+             raise
+ 
++    def _take_applied(self, prepared):
++        """The slot already calculated for exactly this Preview, or None."""
++        return None
++
++    def _drop_applied(self):
++        """Nobody will execute it any more."""
++        self._applied = None
++
+     def _apply_slot(self, command, preview, slot, *, observe_match=None):
+         from beta_engine.application.calendar_global_slot_service import apply_global_slot
+         from beta_engine.domain.tournaments.calendar_global_slots import accept_slot
 diff --git a/src/beta_engine/experiment_gen2/runtime_l5.py b/src/beta_engine/experiment_gen2/runtime_l5.py
-index 7026ecabe..e0ce7c70d 100644
+index 7026ecabe..f78d806e7 100644
 --- a/src/beta_engine/experiment_gen2/runtime_l5.py
 +++ b/src/beta_engine/experiment_gen2/runtime_l5.py
-@@ -574,6 +574,7 @@ class L5Runtime(L2Runtime):
+@@ -80,6 +80,7 @@ from beta_engine.experiment_gen2.l5hash import CheckpointHash, utf8
+ from beta_engine.experiment_gen2.match_rng import active_match_rng
+ from beta_engine.domain.players.sport_rng_v3 import world_stream, selected_stream
+ from beta_engine.experiment_gen2.match_workers import active_match_workers
++from beta_engine.experiment_gen2 import next_preview
+ from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
+ from beta_engine.experiment_gen2.l5store import (
+     COMPACT_SNAPSHOT_BASE,
+@@ -574,6 +575,9 @@ class L5Runtime(L2Runtime):
  
      def _load_head(self, *, semantic, head=None):
          self._discard_retained_terminal_projections()
 +        self._preview_cache = self._prepared_transition = None  # of the head that is left, its memory belongs to the load
++        self._drop_applied()
++        match_workers.abandon(self.store)
          self._half_adopted = False  # Everything below is decoded again from the store.
          # Lent events are the same objects as before a Restore, so what was derived from them would be found again.
          self._persist = None
-@@ -2628,6 +2629,7 @@ class L5Runtime(L2Runtime):
+@@ -1703,6 +1707,7 @@ class L5Runtime(L2Runtime):
+         if command.action in {"next-slot", "next-match"}:
+             with inspection_inputs(match_guard_budget=0, draw_plans=self._draw_plans()):
+                 return super().preview(command)
++        match_workers.abandon(self.store)
+         if command.action in {"transition", "season-transition", "confirm-result"}:
+             # Publication or explicit confirmation verifies the complete
+             # canonical tournament and derives ranking awards from its matches.
+@@ -1728,6 +1733,7 @@ class L5Runtime(L2Runtime):
+         if isinstance(request_json, dict) and request_json.get("schema_version") == "native_edition_draft_commit.v1":
+             from beta_engine.experiment_gen2.edition_drafts import DraftCommit, execute
+ 
++            self._drop_applied()
+             with _STEP_LOCK:
+                 return execute(self, DraftCommit.model_validate_json(u_text(request_json)), journal=journal)
+         from beta_engine.experiment_gen2.native_entry_portfolio import COMMAND_SCHEMAS
+@@ -1757,10 +1763,7 @@ class L5Runtime(L2Runtime):
+         # hash terminal results. Each Execute owns a fresh scope;
+         # no match hash from Preview or another command is trusted here. The
+         # opt-in terminal memo only answers for equal, freshly hashed content.
+-        inputs = (inspection_inputs(match_guard_budget=64 * 1024 * 1024,
+-                                    terminal_digests=self._terminal_digests(),
+-                                    match_guard=self._match_guard(),
+-                                    draw_plans=self._draw_plans())
++        inputs = (self._execute_inputs()
+                   if action in ("next-slot", "next-match", "transition", "season-transition", "confirm-result")
+                   else contextlib.nullcontext())
+         with _STEP_LOCK, inputs:
+@@ -1772,6 +1775,57 @@ class L5Runtime(L2Runtime):
+                 if current is not None:
+                     self._release_slot_encoding(current)
+ 
++    @_sport_scope
++    def apply_ahead(self, command):
++        """Calculate the slot of the retained Preview, which its Execute would do first. Writes nothing."""
++        cached, applied = self._preview_cache, self._applied
++        if cached is None or cached[0] != self._preview_cache_key(command) or self._replay:
++            return
++        if applied is not None and applied.prepared is cached[1]:
++            return  # the same Preview, opened once more
++        self._drop_applied()
++        preview, slot = cached[1]
++        history = self._ready_field_sets()
++        with _STEP_LOCK, self._execute_inputs(), self._step_scope():
++            previous, self._slot_encoding = self._slot_encoding, None
++            try:
++                values, reads = next_preview.recorded(
++                    self.store, lambda: self._apply_slot(command, preview, slot))
++                if reads is not None:
++                    finished = history.take_finished() if isinstance(history, CompactHistory) else ()
++                    self._applied = next_preview.Applied.of(
++                        cached[1], self.state, self.cp, values, reads, (self._slot_encoding, history, finished))
++            finally:
++                current, self._slot_encoding = self._slot_encoding, previous
++                if self._applied is None:
++                    self.cp_hash.keep(self.cp.events)
++                    if current is not None:
++                        self._release_slot_encoding(current)
++
++    def _drop_applied(self):
++        if self._applied is not None:
++            self._applied = None
++            self.cp_hash.keep(self.cp.events)  # it has gone on over the calculated slot
++
++    def _take_applied(self, prepared):
++        applied = self._applied
++        try:
++            if applied is None or not applied.fits(self, prepared):
++                return None
++            self._applied = None
++        finally:
++            self._drop_applied()
++        self._slot_encoding = applied.encoding
++        if isinstance(self._field_sets, CompactHistory) and self._field_sets is applied.history:
++            self._field_sets.finished(applied.finished)
++        return applied.values
++
++    def _execute_inputs(self):
++        return inspection_inputs(match_guard_budget=64 * 1024 * 1024,
++                                 terminal_digests=self._terminal_digests(),
++                                 match_guard=self._match_guard(),
++                                 draw_plans=self._draw_plans())
++
+     def _release_slot_encoding(self, encoding):
+         # Keep a verified partial slot only while it owns the live tail.
+         # A rejected Execute never installed its successor there.
+@@ -2229,6 +2283,7 @@ class L5Runtime(L2Runtime):
+         if self.native_fax_reference is not None and kind != "calendar_tour_authority":
+             self._require_executable_reference()
+         self._reject_unverified_draft_writes()
++        self._drop_applied()
+         if not self.pending:
+             raise ValueError("Nothing to Save")
+         if self._replay:
+@@ -2628,6 +2683,7 @@ class L5Runtime(L2Runtime):
  
              saved_reader.drop(self)
          super().close()
-+        self._preview_cache = self._prepared_transition = None
++        self._preview_cache = self._prepared_transition = self._applied = None
          # They refer back to this runtime. Without them it goes when its owner drops
          # it, and the collection before the next load does not walk its history.
          self.cp_hash = self.receipt_ids = None
+diff --git a/tests/experiment_gen2/test_gen2_applied_ahead.py b/tests/experiment_gen2/test_gen2_applied_ahead.py
+new file mode 100644
+index 000000000..94c9818bc
+--- /dev/null
++++ b/tests/experiment_gen2/test_gen2_applied_ahead.py
+@@ -0,0 +1,339 @@
++"""The slot calculated while its Preview is read: only for that very Preview, and only unchanged."""
++
++import asyncio
++import gc
++import sqlite3
++import weakref
++from contextlib import closing, contextmanager
++
++import pytest
++
++from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
++from beta_engine.experiment_gen2 import match_workers, next_preview
++from beta_engine.experiment_gen2.ledger import G2IntegrityError
++from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
++
++
++@pytest.fixture(scope="module")
++def career(tmp_path_factory):
++    from tests.experiment_gen2.test_gen2_hybrid_handoff import _migrate
++
++    return _migrate(tmp_path_factory.mktemp("applied"))
++
++
++@contextmanager
++def _opened(career, folder, name="copy"):
++    from beta_engine.experiment_gen2.l5store import L5Store
++    from beta_engine.experiment_gen2.portable.runtime_env import configured_l5_verification_env
++    from tests.experiment_gen2.test_gen2_hybrid_handoff import _copy
++
++    _copy(career, target := folder / f"{name}.sqlite")
++    with (configured_l5_verification_env(), closing(L5Store(target, run_id="run")) as store,
++          closing(L5Runtime.open(store, "run", "branch")) as rt):
++        yield rt
++
++
++@pytest.fixture
++def rt(career, tmp_path):
++    with _opened(career, tmp_path) as opened:
++        yield opened
++
++
++def _command(rt, name="round", **changes):
++    return CalendarTourCommand(**{
++        "action": "next-slot", "command_id": name, "expected_saved_head": rt.head_id,
++        "expected_checkpoint_fingerprint": rt.cp_fp, "expected_tour_fingerprint": rt.tour_fingerprint, "seed": 231,
++        "operator_label": "Admin", "audit_reason": "Reviewed", **changes})
++
++
++def _execute(rt, command, review):
++    return rt.execute({"command": command.model_dump(mode="json"), "explicit_confirmation": True,
++                       "expected_preview_fingerprint": review["preview_fingerprint"]})
++
++
++@pytest.fixture
++def calculated(monkeypatch):
++    """The names of the commands whose slot has been calculated."""
++    names, original = [], L5Runtime._apply_slot
++
++    def counted(self, command, preview, slot):
++        names.append(command.command_id)
++        return original(self, command, preview, slot)
++
++    monkeypatch.setattr(L5Runtime, "_apply_slot", counted)
++    return names
++
++
++def _stored(rt):
++    return [rt.store.db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
++            for table in ("l5_blobs", "l5_drafts", "l5_revisions")]
++
++
++@pytest.mark.parametrize("single", (False, True))
++def test_every_execute_of_a_tournament_continues_and_saves_the_same(career, tmp_path, calculated, single):
++    ends = []
++    for ahead in (False, True):
++        with _opened(career, tmp_path, str(ahead)) as rt:
++            results, number = [], 0
++            while not any(edition.tournament_fingerprint for edition in rt.state.editions):
++                action = "next-match" if single and number == 0 else "next-slot"  # then the rest of that slot
++                command = _command(rt, f"round-{number}", action=action)
++                review = rt.preview_payload(command)
++                before, position = _stored(rt), (rt.cp_fp, rt.draft_version, rt.store.db.total_changes)
++                if ahead:
++                    rt.apply_ahead(command)
++                    rt.apply_ahead(command)  # opened once more
++                    assert rt._applied is not None and rt._slot_encoding is None
++                    assert calculated == [command.command_id]
++                    assert (_stored(rt), (rt.cp_fp, rt.draft_version, rt.store.db.total_changes)) == (before, position)
++                results.append(_execute(rt, command, review))
++                assert calculated == [command.command_id] and rt._applied is None
++                calculated.clear()
++                number += 1
++            rt.save("all")
++            ends.append((results, rt.head_root, rt.cp_fp, rt.tour_fingerprint, rt.draft_version))
++    assert ends[0] == ends[1] and len(ends[0][0]) == 2 + single
++
++
++def _references(rt):
++    successor = rt._applied.values[2]
++    return [weakref.ref(model) for model in (successor, successor.events[-1], successor.events[-1].accepted[0].result)]
++
++
++def test_the_execute_of_another_command_or_position_never_continues(rt, calculated):
++    command = _command(rt)
++    review = rt.preview_payload(command)
++    rt.apply_ahead(command)
++    left = _references(rt)
++    _another_writer(rt, command)  # the retained Preview is no longer for this position
++    calculated.clear()
++    original = L5Runtime._apply_slot
++    with pytest.MonkeyPatch.context() as here:
++        here.setattr(L5Runtime, "_apply_slot", lambda self, *args: (
++            pytest.fail("held") if any(gone() for gone in left) else original(self, *args)))
++        _execute(rt, command, review)
++    assert calculated == ["round"]
++
++
++@pytest.mark.parametrize("change", ("command", "preview", "state", "checkpoint", "state field", "checkpoint field"))
++def test_a_calculated_slot_belongs_to_one_preview_of_one_position(rt, change):
++    command = _command(rt)
++    rt.preview_payload(command)
++    if change == "command":
++        rt.apply_ahead(_command(rt, "another"))
++        assert rt._applied is None
++        return
++    rt.apply_ahead(command)
++    prepared = rt._preview_cache[1]
++    if change == "preview":
++        prepared = (*prepared,)[:1] + prepared[1:]
++    elif change == "state":
++        rt.state = rt.state.model_copy()
++    elif change == "checkpoint":
++        rt.cp = rt.cp.model_copy()
++    elif change == "state field":
++        object.__setattr__(rt.state, "policies", (*rt.state.policies, *rt.state.policies))
++    else:
++        object.__setattr__(rt.cp, "competition_root", rt.cp.competition_root.model_copy())
++    assert rt._take_applied(prepared) is None and rt._applied is None and rt._slot_encoding is None
++
++
++def test_a_save_or_another_kind_of_preview_lets_the_slot_go(rt):
++    first = _command(rt, "first")
++    _execute(rt, first, rt.preview_payload(first))
++    command = _command(rt)
++    rt.preview_payload(command)
++    rt.apply_ahead(command)
++    left = _references(rt)
++    rt._preview_cache = None  # it holds only the slot before its matches
++    rt.save("first")
++    assert rt._applied is None and not any(gone() for gone in left)
++
++
++def _another_command(rt, command):
++    return _command(rt, "another")
++
++
++def _private_preview(rt, command):
++    rt.preview(command)
++
++
++def _restore(rt, command):
++    rt._load_head(semantic=False)
++
++
++def _another_writer(rt, command):
++    with closing(sqlite3.connect(rt.store.path)) as other, other:
++        other.execute("CREATE TABLE elsewhere (value TEXT)")
++
++
++@pytest.mark.parametrize("change", (_another_command, _private_preview, _restore, _another_writer))
++def test_another_preview_or_position_calculates_its_own(rt, calculated, change):
++    command = _command(rt)
++    rt.preview_payload(command)
++    rt.apply_ahead(command)
++    left = _references(rt)
++    command = change(rt, command) or command
++    review = rt.preview_payload(command)
++    assert rt._applied is None and not any(gone() for gone in left)
++    calculated.clear()
++    _execute(rt, command, review)
++    assert calculated == [command.command_id]
++
++
++def _the_match(applied):
++    result = applied.values[2].events[-1].accepted[0].result
++    object.__setattr__(result, "winner_player_id", result.loser_player_id)
++
++
++def _the_statistics(applied):
++    match = applied.values[2].events[-1].accepted[-1]
++    effect = match.effects[0]
++    object.__setattr__(effect, "fatigue_after", getattr(effect, "fatigue_after", 0) + 1)
++
++
++def _the_answer(applied):
++    applied.values[1]["changed"] = True
++
++
++def _the_edition(applied):
++    old = {id(edition) for edition in applied.inputs[0][0].editions}
++    edition = next(row for row in applied.values[0].editions if id(row) not in old)
++    object.__setattr__(edition, "played_saved_head", "another")
++
++
++def _field(output, name, value):
++    def change(applied):
++        model = applied.values[output]
++        object.__setattr__(model, name, value(getattr(model, name)))
++
++    change.__name__ = f"{output} {name}"
++    return change
++
++
++_FIELDS = (
++    *(_field(0, name, lambda value: value[:-1]) for name in ("receipts", "editions", "policies")),
++    _field(0, "week", lambda week: week.model_copy()), _field(0, "slot_cursor", lambda value: value + 1),
++    _field(0, "checkpoint_fingerprint", lambda value: value[::-1]), _field(0, "run_id", lambda value: value + "x"),
++    _field(0, "lifecycle_fingerprint", lambda value: "0" * 64),
++    _field(2, "competition_root", lambda root: root.model_copy()), _field(2, "events", lambda events: events[1:]),
++    _field(2, "branch_id", lambda value: value + "x"))
++
++
++@pytest.mark.parametrize("change", (_the_match, _the_statistics, _the_answer, _the_edition, *_FIELDS))
++def test_a_changed_slot_is_never_journaled(rt, calculated, change):
++    command = _command(rt)
++    review = rt.preview_payload(command)
++    rt.apply_ahead(command)
++    before = _stored(rt)
++    change(rt._applied)
++    with pytest.raises(ValueError, match="changed"):
++        _execute(rt, command, review)
++    assert _stored(rt) == before and rt.draft_version == 0 and rt._applied is None
++    calculated.clear()
++    _execute(rt, command, rt.preview_payload(command))  # and the career is as before
++    assert calculated == ["round"] and rt.draft_version == 1
++
++
++def test_what_the_slot_has_read_is_authenticated_again(rt):
++    command = _command(rt)
++    review = rt.preview_payload(command)
++    rt.apply_ahead(command)
++    digest = rt.store.db.execute("SELECT digest FROM l5_blobs").fetchone()[0]
++    rt._applied = rt._applied._replace(reads=(digest,))
++    original = rt.store._read_blob_body
++    rt.store._read_blob_body = lambda asked: original(asked)[::-1]
++    with pytest.raises(G2IntegrityError):
++        _execute(rt, command, review)
++    del rt.store._read_blob_body
++    assert rt.draft_version == 0
++
++
++def test_a_refused_confirmation_or_failed_journal_leaves_the_slot_to_the_next_execute(rt, calculated, monkeypatch):
++    command = _command(rt)
++    review = rt.preview_payload(command)
++    rt.apply_ahead(command)
++    with pytest.raises(ValueError, match="stale"):
++        _execute(rt, command, {"preview_fingerprint": "0" * 64})
++    rt.preview_payload(command)
++    rt.apply_ahead(command)
++    with monkeypatch.context() as broken:
++        broken.setattr(L5Runtime, "_journal", lambda *_: (_ for _ in ()).throw(OSError("disk")))
++        with pytest.raises(OSError, match="disk"):
++            _execute(rt, command, review)
++    calculated.clear()
++    _execute(rt, command, review)
++    assert calculated == ["round"] and rt.draft_version == 1
++
++
++def test_a_failed_calculation_keeps_nothing(rt, monkeypatch):
++    command = _command(rt)
++    review = rt.preview_payload(command)
++    with monkeypatch.context() as broken:
++        broken.setattr(L5Runtime, "_apply_slot", lambda *_: (_ for _ in ()).throw(ValueError("unresolved")))
++        with pytest.raises(ValueError, match="unresolved"):
++            rt.apply_ahead(command)
++    assert rt._applied is None and rt._slot_encoding is None
++    monkeypatch.setattr(next_preview, "recorded", lambda store, calculate: (calculate(), None))
++    rt.apply_ahead(command)  # it is not known what it has read
++    assert rt._applied is None and rt._slot_encoding is None and len(rt.cp_hash.chain) <= len(rt.cp.events)
++    _execute(rt, command, review)
++
++
++def test_a_closed_career_is_gone_with_its_calculated_slot(career, tmp_path):
++    gc.disable()  # the heap of a career is frozen, no collection would find a cycle
++    try:
++        with _opened(career, tmp_path) as rt:
++            command = _command(rt)
++            rt.preview_payload(command)
++            rt.apply_ahead(command)
++            left = _references(rt)
++        assert rt._applied is None and not any(gone() for gone in left)
++    finally:
++        gc.enable()
++
++
++class Runtime:
++    kept_reader = None
++
++    def __init__(self):
++        self.applied = []
++
++    def apply_ahead(self, command):
++        self.applied.append(command)
++
++
++@pytest.mark.parametrize("played, command, applied", (
++    ([False, False, True], "reviewed", ["reviewed"]), ([True], None, []), ([False, None, True], "reviewed", [])))
++def test_the_slot_waits_for_the_helpers_between_the_requests(monkeypatch, played, command, applied):
++    monkeypatch.setattr(next_preview, "PAUSE", 0)
++    answers = iter(played)
++    monkeypatch.setattr(match_workers, "collect", lambda rt: next(answers))
++    runtime = Runtime()
++
++    async def main():
++        ahead = next_preview.NextPreview(lambda: runtime)
++        ahead.collect(runtime, command)
++        await asyncio.sleep(0.02)
++
++    asyncio.run(main())
++    assert runtime.applied == applied
++
++
++def test_a_request_comes_before_the_calculation(monkeypatch):
++    monkeypatch.setattr(next_preview, "PAUSE", 0)
++    monkeypatch.setattr(match_workers, "collect", lambda rt: True)
++    runtime = Runtime()
++
++    async def main():
++        ahead = next_preview.NextPreview(lambda: runtime)
++        ahead.collect(runtime, "reviewed")
++        ahead.cancel()
++        await asyncio.sleep(0.02)
++
++    asyncio.run(main())
++    assert runtime.applied == []
++
++
++def test_the_page_waits_for_no_helper_without_a_preview(rt):
++    assert match_workers.collect(rt) is None
+diff --git a/tests/experiment_gen2/test_gen2_match_workers.py b/tests/experiment_gen2/test_gen2_match_workers.py
+index 68452653f..d408135a5 100644
+--- a/tests/experiment_gen2/test_gen2_match_workers.py
++++ b/tests/experiment_gen2/test_gen2_match_workers.py
+@@ -292,6 +292,73 @@ def test_reading_a_preview_for_long_ends_no_child(workers, monkeypatch):
+     assert _collect(workers.play(slot, slot.remaining, prepare)) == expected and len(workers.children) == 2
+ 
+ 
++def _collected(workers, slot):
++    deadline = time.monotonic() + 60
++    while (played := workers.collect(slot)) is False:
++        assert time.monotonic() < deadline
++        time.sleep(0.01)
++    return played
++
++
++def test_all_matches_of_a_preview_are_played_while_somebody_collects(workers):
++    count = 2 * match_workers.AHEAD + 3
++    slot, prepare, prepared, expected = _slot(count)
++    _wait(workers)
++    assert workers.collect(slot) is None
++    workers.begin(slot, slot.remaining, prepare)
++    assert _collected(workers, slot) is True
++    workers.begin(slot, slot.remaining, prepare)  # the Preview of the click
++    assert workers.collect(slot) is True and not any(child.queue for child in workers.children)
++    before = workers.played
++    with pytest.MonkeyPatch.context() as here:
++        here.setattr(match_workers, "_play", lambda *_: pytest.fail("played once more"))
++        assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
++    assert len(prepared) == count and workers.played == before + count and workers.collect(slot) is None
++
++
++def test_matches_collected_only_in_part_are_completed(workers):
++    slot, prepare, _, expected = _slot(7)
++    _wait(workers)
++    workers.begin(slot, slot.remaining, prepare)
++    while not workers._begun[3].replies:
++        workers.collect(slot)
++    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
++
++
++def test_collecting_is_for_the_very_slot_and_reading_it_late_ends_no_child(workers, monkeypatch):
++    slot, prepare, _, expected = _slot(6)
++    _wait(workers)
++    workers.begin(slot, slot.remaining, prepare)
++    assert workers.collect(_slot(6)[0]) is None
++    while len(workers._begun[3].replies) < 2:
++        workers.collect(slot)
++    played = workers.play(slot, slot.remaining, prepare)
++    rows, clock = [next(played)], time.monotonic
++    _all_answered(workers, 2)
++    monkeypatch.setattr(time, "monotonic", lambda: clock() + 2 * match_workers.MATCH_SECONDS)  # the first took long
++    assert _collect([*rows, *played]) == expected and len(workers.children) == 2
++
++
++def test_a_pipe_that_fails_when_it_is_asked_ends_only_its_child(workers, monkeypatch, caplog):
++    slot, prepare, _, expected = _slot(6)
++    _wait(workers)
++    workers.begin(slot, slot.remaining, prepare)
++    broken, other = workers.children
++    connection = SimpleNamespace(poll=lambda: (_ for _ in ()).throw(BrokenPipeError()), close=broken.connection.close)
++    monkeypatch.setattr(broken, "connection", connection)  # as Windows does for a child that is gone
++    assert _collected(workers, slot) is True and workers.children == [other]
++    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
++
++
++def test_a_child_lost_while_collecting_costs_no_match(workers, caplog):
++    slot, prepare, _, expected = _slot(6)
++    _wait(workers)
++    workers.begin(slot, slot.remaining, prepare)
++    workers.children[0].process.kill()
++    assert _collected(workers, slot) is True and len(workers.children) == 1
++    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
++
++
+ @pytest.fixture
+ def serving(monkeypatch):
+     """A child as a thread of this process: its pipe and the matches it has begun."""
 diff --git a/tests/experiment_gen2/test_gen2_next_preview.py b/tests/experiment_gen2/test_gen2_next_preview.py
 new file mode 100644
-index 000000000..c90e63c90
+index 000000000..973a510bc
 --- /dev/null
 +++ b/tests/experiment_gen2/test_gen2_next_preview.py
-@@ -0,0 +1,460 @@
+@@ -0,0 +1,480 @@
 +"""The Preview prepared while the user reads: the same answers and Saves, never in the way of a click."""
 +
 +import asyncio
@@ -346,6 +1182,7 @@ index 000000000..c90e63c90
 +import os
 +import subprocess
 +import sys
++import time
 +import weakref
 +from contextlib import closing, contextmanager, nullcontext
 +from pathlib import Path
@@ -717,11 +1554,11 @@ index 000000000..c90e63c90
 +    assert rt._prepared_transition is None
 +
 +
-+def _child(database, ahead):
++def _child(database, ahead, **more):
 +    env = {name: value for name, value in os.environ.items() if not name.startswith(("SQUASH_GEN2_", "G2_"))}
 +    result = subprocess.run(
 +        [sys.executable, str(Path(__file__).resolve()), str(database)], capture_output=True, text=True, timeout=180,
-+        env=env | {next_preview.FLAG: ahead, "SQUASH_GEN2_MATCH_WORKERS": "1", "SQUASH_GEN2_MAX_READERS": "4"})
++        env=env | {next_preview.FLAG: ahead, "SQUASH_GEN2_MATCH_WORKERS": "1", "SQUASH_GEN2_MAX_READERS": "4", **more})
 +    assert result.returncode == 0, (result.stderr, result.stdout)
 +    return json.loads(result.stdout.splitlines()[-1])
 +
@@ -730,25 +1567,36 @@ index 000000000..c90e63c90
 +    from tests.experiment_gen2.test_gen2_hybrid_handoff import _copy
 +
 +    proofs = {}
-+    for ahead in ("0", "1"):
-+        _copy(career, target := tmp_path / f"{ahead}.sqlite")
-+        proofs[ahead] = _child(target, ahead)
-+    counted = {ahead: proof.pop("calculated") for ahead, proof in proofs.items()}
-+    assert proofs["0"] == proofs["1"] and proofs["0"]["steps"] == 2
++    for profile in ("off", "fast"):
++        for ahead in ("0", "1"):
++            _copy(career, target := tmp_path / f"{profile}{ahead}.sqlite")
++            proofs[profile, ahead] = _child(target, ahead, SQUASH_GEN2_PROFILE=profile)
++    counted = {key: proof.pop("calculated") for key, proof in proofs.items()}
++    for profile in ("off", "fast"):  # a page may say more with the profile
++        assert proofs[profile, "0"] == proofs[profile, "1"] and proofs[profile, "0"]["steps"] == 2
++    assert proofs["off", "0"]["root"] == proofs["fast", "1"]["root"]
 +    # Each step asks twice for its Preview. With the switch the second gets the retained one,
 +    # and the pages before the second step have let its round be prepared.
-+    assert counted["0"] == ["r0", "r0", "r1", "r1"]
-+    first, *guesses, last = counted["1"]
-+    assert (first, last) == ("r0", "r1") and set(guesses) == {next_preview.COMMAND_ID}
++    for profile in ("off", "fast"):
++        assert counted[profile, "0"] == ["r0", "r0", "r1", "r1"]
++        first, *guesses, last = counted[profile, "1"]
++        assert (first, last) == ("r0", "r1") and set(guesses) == {next_preview.COMMAND_ID}
++
++
++def _until(reached):
++    deadline = time.monotonic() + 60
++    while not reached():
++        assert time.monotonic() < deadline
++        time.sleep(0.01)
 +
 +
 +def main(database):
 +    import itertools
-+    import time
 +
 +    from fastapi.testclient import TestClient
 +
 +    from beta_engine.api import gen2_admin
++    from beta_engine.experiment_gen2 import match_workers
 +    from beta_engine.experiment_gen2.internal import configure_internal_runtime
 +    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 +
@@ -762,6 +1610,14 @@ index 000000000..c90e63c90
 +        return original(self, command)
 +
 +    L5Runtime.preview_payload = counted
++    match_workers._count = lambda: 2  # also on a machine with little free memory
++    applied, apply_slot = [], L5Runtime._apply_slot
++
++    def noted(self, command, preview, slot):
++        applied.append((command.command_id, self._applied is None))
++        return apply_slot(self, command, preview, slot)
++
++    L5Runtime._apply_slot = noted
 +    app = gen2_admin.create_gen2_admin_app(database, RUN, BRANCH)
 +    path, answers, steps = f"/admin/runs/{RUN}/branches/{BRANCH}/calendar-tour", [], 0
 +    with TestClient(app) as client:
@@ -779,18 +1635,18 @@ index 000000000..c90e63c90
 +                "expected_tour_fingerprint": view["tour_fingerprint"]}
 +            review = call("/preview", command)
 +            assert call("/preview", command) == review
++            if next_preview.enabled():  # the helpers play and the slot is calculated while the review is read
++                _until(lambda: app.state.gen2._applied is not None)
 +            call("/execute", {"command": command, "explicit_confirmation": True,
 +                              "expected_preview_fingerprint": review["preview_fingerprint"]})
 +            call("/save", {"expected_draft_version": view["draft_version"] + 1,
 +                           "expected_calendar_tour_fingerprint": call()["tour_fingerprint"]})
 +            view, steps = call(), steps + 1
 +            if next_preview.enabled() and steps < 2:
-+                deadline = time.monotonic() + 60
-+                while calculated[-1] != (next_preview.COMMAND_ID, view["saved_head_revision_id"]):
-+                    assert time.monotonic() < deadline
-+                    time.sleep(0.01)
++                _until(lambda: calculated[-1] == (next_preview.COMMAND_ID, view["saved_head_revision_id"]))
 +        runtime = app.state.gen2
 +        assert not next_preview.enabled() or runtime._preview_cache is None or runtime._preview_cache[0][1] == runtime.head_id
++        assert applied == [(f"r{step}", True) for step in range(steps)]  # once for each, never for a guess
 +        print(json.dumps({"steps": steps, "answers": answers, "calculated": [name for name, _ in calculated],
 +                          "root": [runtime.head_root, runtime.cp_fp, runtime.tour_fingerprint]}))
 +    assert runtime._preview_cache is None  # a closed career keeps no Preview

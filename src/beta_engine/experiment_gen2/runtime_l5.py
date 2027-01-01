@@ -68,7 +68,7 @@ from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.domain.tournaments.inspection_inputs import CheckedPlans, DrawPlans, TerminalDigests, inspection_inputs
 from beta_engine.experiment_gen2 import (
-    archive_facts, closed_ranking, closing_rule, finals_ahead, held_weeks, history_lookup, k27, match_workers, next_preview, strict_events, verified_heads,
+    archive_facts, closed_ranking, closing_rule, finals_ahead, held_weeks, history_lookup, k27, match_workers, strict_events, verified_heads,
 )
 from beta_engine.experiment_gen2.compact_history import (
     CompactHistory, configured_history, live_slot_results, share_result_names,
@@ -80,6 +80,7 @@ from beta_engine.experiment_gen2.l5hash import CheckpointHash, utf8
 from beta_engine.experiment_gen2.match_rng import active_match_rng
 from beta_engine.domain.players.sport_rng_v3 import world_stream, selected_stream
 from beta_engine.experiment_gen2.match_workers import active_match_workers
+from beta_engine.experiment_gen2 import next_preview
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.l5store import (
     COMPACT_SNAPSHOT_BASE,

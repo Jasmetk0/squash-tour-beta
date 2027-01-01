@@ -5,7 +5,7 @@
 #
 # Two options that stay switched off can be added on top:
 #   held   CP-051, SQUASH_GEN2_HELD_WEEKS
-#   ahead  CP-052 and CP-053, SQUASH_GEN2_PREVIEW_AHEAD
+#   ahead  CP-052 to CP-054, SQUASH_GEN2_PREVIEW_AHEAD
 # Needs both branches: git fetch origin coord/phase2-I-integration claude/project-thread-326ldy
 # It ends with an error if a set does not apply or if a tree differs from the tested one.
 # It changes no branch. Remove the result with: git worktree remove --force NEW_FOLDER
@@ -72,9 +72,9 @@ option() { # name, patch
     git commit --quiet --no-verify -m "Compose: option $1 (off)"
 }
 case "$OPTIONS" in *" held "*) option "CP-051, held weeks" held_weeks_option.diff;; esac
-case "$OPTIONS" in *" ahead "*) option "CP-052 and CP-053, next Preview" preview_ahead_option.diff;; esac
+case "$OPTIONS" in *" ahead "*) option "CP-052 to CP-054, next Preview" preview_ahead_option.diff;; esac
 case "$OPTIONS" in
-    *held*ahead*) tree "both options" 6a23ada2b01e899379eb425f082477fdfb8955ad ;;
+    *held*ahead*) tree "both options" cc3512b81f442dfa92cfc59dd401bdd87eb7b719 ;;
     *held*) tree "option held" b556c7edf76c56c6eb1bfd6e58335fa6781d5c13 ;;
-    *ahead*) tree "option ahead" ad7b05ac295c128daa815eb87d6da6adb9b043eb ;;
+    *ahead*) tree "option ahead" 6256c52b0b3fb405d0c4d2ab6719a9a87566aa76 ;;
 esac

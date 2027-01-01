@@ -21,14 +21,15 @@ from beta_engine.application.calendar_tour_season_summary import (
 from beta_engine.domain.rankings.calendar_official import (
     CalendarOfficialRankingSnapshot,
 )
-from beta_engine.domain.tournaments.calendar_global_slots import completed_tournaments
+from beta_engine.domain.tournaments.calendar_global_slots import split_editions
 from beta_engine.domain.tournaments.calendar_tour import (
     CalendarEditionAuthority,
     CalendarTourTransition,
 )
 from beta_engine.experiment_gen2 import closed_seasons, history_lookup, saved_reader
-from beta_engine.experiment_gen2.edition_inspection import _directory, _project_tail
+from beta_engine.experiment_gen2.edition_inspection import _closed_week, _directory, _project_tail
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
+from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 
 MAX_ROWS = 30
 VIEWS = ("editions", "seasons", "players", "results", "matches", "publications", "player-rankings",
@@ -205,8 +206,11 @@ def _read_played(probe, edition_id):
     authority = probe.history_edition(edition_id)
     if authority is None or not authority.result_confirmed:
         raise ValueError("Edition is absent or not confirmed at this Saved position")
-    for event in (*probe.cp.tournaments, *completed_tournaments(probe.cp.events, edition_ids=(edition_id,))):
-        if event.tournament_id == edition_id:
+    # A closed Edition may begin before the window, see closing_rule.py. Its evidence is then joined below.
+    whole = {edition_id} - split_editions(probe.cp.events)
+    # Only this Edition: every other one of the window would be fingerprinted again for each page.
+    with _closed_week(), active_writer(configured_writer(probe.sink.store)):
+        for event in probe.cp.tournaments_for(whole):
             return project_edition(authority, event, probe.cp.events)[0]
     if saved_reader.enabled():
         return closed_seasons.closed_edition(probe, edition_id)

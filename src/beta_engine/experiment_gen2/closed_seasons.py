@@ -19,12 +19,13 @@ from beta_engine.application.calendar_tour_evidence import (
     counted_sources,
 )
 from beta_engine.domain.tournaments.calendar_global_slots import (
-    global_replay_projection_scope,
+    split_editions,
 )
 from beta_engine.experiment_gen2 import closing_rule, sealed_matches
 from beta_engine.experiment_gen2 import inspection_workers as workers
 from beta_engine.experiment_gen2.edition_inspection import (
     EditionInspection,
+    _closed_week,
     _decode_event,
     _directory,
     _event,
@@ -39,6 +40,7 @@ from beta_engine.experiment_gen2.edition_inspection import (
 from beta_engine.experiment_gen2.history_lookup import read_all, read_unknown, slot_editions, without_other_matches
 from beta_engine.experiment_gen2.l5store import u_text
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
+from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
 FLAG = "SQUASH_GEN2_HISTORY_ON_DEMAND"
@@ -229,8 +231,10 @@ def _absent(ids, rows):
 
 def _window_rows(runtime, ids):
     projection = _Projection(runtime, ids)
-    with global_replay_projection_scope():
-        projection.add(runtime.cp.tournaments, runtime.cp.events)
+    # Without the other tournaments of the window: each would be fingerprinted again for every click.
+    whole = ids.keys() - split_editions(runtime.cp.events)
+    with _closed_week(), active_writer(configured_writer(runtime.sink.store)):
+        projection.add(runtime.cp.tournaments_for(whole), runtime.cp.events)
     projection.join_split()
     return projection.rows
 

@@ -2169,7 +2169,7 @@ class L5Runtime(L2Runtime):
             if start:
                 digests = [self.digest_of(event, put=True) for event in events[:start]]
                 self.cp_hash.extend(events[:start])
-                held.hold(self, rows[:start], digests, [state for _, state in self.cp_hash.chain])
+                held.hold(self, rows[:start], digests, [state for _, state in self.cp_hash.chain], decoded=True)
                 window = self.windows["cp.events"]
                 if window.digests[:start] != digests:
                     raise G2IntegrityError("cp.events: closing a non-prefix")
@@ -2504,6 +2504,8 @@ class L5Runtime(L2Runtime):
             source_id, source_root, source = selected
             if (source_id, source_root) != (self.head_id, self.head_root):
                 verified = self._verify_ancestor((source_id, source_root), semantic=True)
+        if source_id == self.head_id:
+            held_weeks.verify(self)
 
         owner = source["branch_id"]
         change = {"forked_from_pointer": owner, "forked_from_revision_id": source_id,
@@ -2558,6 +2560,7 @@ class L5Runtime(L2Runtime):
             self, self.branch_id, self.pointer_id, found, semantic=semantic,
             decoded=strict_events.events_of(self),
         ) as probe:
+            held_weeks.verify(probe)
             if "k27" in probe.summary:
                 k27.audit_history(probe)
             if verified_heads.mode() not in ("process", "background", "stored"):

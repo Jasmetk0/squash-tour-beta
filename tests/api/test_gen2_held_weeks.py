@@ -3,16 +3,18 @@ import json
 import os
 import shutil
 import sqlite3
+import subprocess
 from contextlib import closing
 
 import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.tournaments.calendar_global_slots import split_editions
-from beta_engine.experiment_gen2 import closing_rule, edition_inspection, held_weeks, runtime_l2
+from beta_engine.experiment_gen2 import closing_rule, edition_inspection, held_readers, held_weeks, runtime_l2
 from beta_engine.experiment_gen2.closed_seasons import closed_edition
-from beta_engine.experiment_gen2.l5store import L5Store
-from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from beta_engine.experiment_gen2.l5hash import utf8
+from beta_engine.experiment_gen2.l5store import L5Store, digest_text
+from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 from tests.api.test_gen2_closing_v2 import A, B, _content, _opened, _package, _to_end, _to_split
 from tests.support.gen2_http import run_cli
@@ -25,6 +27,7 @@ def engine(monkeypatch):
         monkeypatch.setenv(name, "1")
     monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "0")  # these tests compare the evidence in the Admin view
     monkeypatch.setattr(runtime_l2, "INCR", True)  # read on import, which another test may have done
+    monkeypatch.setattr(held_weeks, "_verified", {})
 
 
 @pytest.fixture(scope="module")
@@ -220,3 +223,103 @@ def test_texts_that_do_not_tell_their_keys_are_decoded(at_split, monkeypatch):
     # No event begins the first needed week: everything stays in the window.
     monkeypatch.setattr(held_weeks, "first_needed", lambda state, week: 10 ** 6)
     assert _reopen(career, career.database) == ([], expected[1])
+
+
+def _other_winner(text):
+    slot = json.loads(text)
+    result = slot["accepted"][0]["result"]
+    result["winner_player_id"], result["loser_player_id"] = result["loser_player_id"], result["winner_player_id"]
+    return u_text(slot)
+
+
+FORGERIES = {"impossible": _other_winner, "not canonical": lambda text: text[:-1] + " }"}
+
+
+def _forge(career, path, change):
+    """A copy whose head holds another text of its second event, under digests and fingerprints that all fit."""
+    shutil.copy(career.database, path)
+    forged = NativeCareer(path, career.opening)
+    with closing(L5Store(path, run_id=forged.run)) as store, closing(
+            L5Runtime.open(store, forged.run, forged.source)) as rt:
+        event = rt.cp.events[1]
+        text = change(store.get_blob(rt.windows["cp.events"].digests[1]))
+        rt._digests[id(event)] = (event, rt.sink.put_blob(text), None)
+        rt.cp_hash.chain = []
+        rt.cp_fp = rt.cp_hash.fingerprint(
+            rt.cp, encode=lambda item: utf8(text if item is event else rt._event_text(item)))
+        rt.state = rt.state.model_copy(update={"checkpoint_fingerprint": rt.cp_fp})
+        rt.tour_fingerprint = rt.tour_fingerprint_of(rt.state)
+        components, summary, _, _ = rt._save_parts()
+        header = {**rt.header, "components": components, "summary": summary, "tour_fingerprint": rt.tour_fingerprint,
+                  "checkpoint_fingerprint": rt.cp_fp,
+                  "change_summary": {**rt.header["change_summary"], "tour_fingerprint": rt.tour_fingerprint}}
+        raw = u_text(header)
+        with store.db:
+            rt.sink.flush()
+            store.db.execute("UPDATE l5_revisions SET root=?, header=? WHERE revision_id=?",
+                             (digest_text(raw), raw.encode(), rt.head_id))
+            store.db.execute("UPDATE l5_branches SET head_root=? WHERE head_revision_id=?",
+                             (digest_text(raw), rt.head_id))
+        return forged, rt.head_id
+
+
+@pytest.mark.parametrize("kind", FORGERIES)
+def test_a_forged_held_week_is_not_copied_nor_closed(at_split, tmp_path, kind):
+    """Only whoever computes every digest anew can store one. A load without the switch refuses it at once."""
+    forged, revision = _forge(at_split, tmp_path / "forged.sqlite", FORGERIES[kind])
+    with pytest.raises((G2IntegrityError, ValueError)), closing(
+            L5Store(forged.database, run_id=forged.run)) as store:
+        L5Runtime.open(store, forged.run, forged.source).close()
+    with _opened(forged) as rt:
+        assert rt.held.rows
+        with pytest.raises(G2IntegrityError, match="held week"):
+            rt.fork("copy", "copy-of-forged")
+        with pytest.raises(G2IntegrityError, match="held week"):
+            rt._verify_ancestor((rt.head_id, rt.head_root), semantic=True)  # as a Restore of it does
+        with pytest.raises(G2IntegrityError, match="held week"):
+            rt.held.close(rt, len(rt.held.rows))
+        assert rt.store.db.execute("SELECT COUNT(*) FROM l5_branches").fetchone() == (1,) and rt.head_id == revision
+    with pytest.raises(subprocess.CalledProcessError):
+        forged.audit()
+
+
+def test_held_weeks_are_decoded_once_and_those_played_here_never(at_split, tmp_path, monkeypatch):
+    decoded, original = [], held_readers.canonical_row
+    monkeypatch.setattr(held_readers, "canonical_row", lambda *args: decoded.append(1) or original(*args))
+    shutil.copy(at_split.database, tmp_path / "forked.sqlite")
+    with _opened(NativeCareer(tmp_path / "forked.sqlite", at_split.opening)) as rt:
+        held_weeks.verify(rt)
+        assert len(decoded) == len(rt.held.rows) == len(held_weeks._verified)
+        rt.fork("first", "fork-first")
+        rt.fork("second", "fork-second")
+        assert len(decoded) == len(rt.held.rows)
+    before = len(decoded)
+    monkeypatch.setattr(held_weeks, "_verified", {})
+    monkeypatch.setenv(held_weeks.FLAG, "0")
+    _closed_now(at_split, late=True)  # its weeks were decoded by the ordinary load
+    assert held_weeks._verified and len(decoded) == before
+
+
+@pytest.mark.parametrize("kind", [None, *FORGERIES])
+def test_children_decode_held_weeks_like_this_process(at_split, tmp_path, monkeypatch, kind):
+    monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_READERS", "load")
+    monkeypatch.setattr(held_readers, "MIN_EVENTS", 1)
+    monkeypatch.setattr(held_readers, "reader_limit", lambda **_: 2)
+    answers, original = [], held_readers._HeldReaders.answer
+
+    def answer(self, digest, check):
+        future = self.futures.get(digest)
+        if future is not None:
+            answers.append(future.result(timeout=60))  # the child shall answer, however late it starts
+        return original(self, digest, check)
+
+    monkeypatch.setattr(held_readers._HeldReaders, "answer", answer)
+    career = at_split if kind is None else _forge(at_split, tmp_path / "forged.sqlite", FORGERIES[kind])[0]
+    with _opened(career) as rt:
+        if kind is None:
+            held_weeks.verify(rt)
+            assert [held_weeks.Row(*row) for row, _, _ in answers] == rt.held.rows
+        else:
+            with pytest.raises(G2IntegrityError, match="held week"):
+                held_weeks.verify(rt)
+            assert answers[-1] is None

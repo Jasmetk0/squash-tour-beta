@@ -17,6 +17,9 @@ the resumable checkpoint hash and every later closing are those of rule v1.
 * ``rt.closed["cp.events"]`` covers archived and held events, with segments that
   exist only in memory. ``stored`` is the directory as Saved, and the only one
   that a manifest, a proof of stored bytes or an advance reader may use.
+* Before a Fork or a Restore is stored, and before a held week is closed for good,
+  ``verify`` decodes it strictly. Otherwise a position that an ordinary load refuses
+  could be copied, or played on until no load looks at the week again.
 * A Replay never holds weeks.
 """
 
@@ -36,6 +39,8 @@ _TARGET = b'"target_week":'
 _WEEK = {"health_fingerprint", "health_history_fingerprint", "lifecycle_fingerprint", "schema_version"}
 _AUTHORITIES = b'"authorities":['
 _EVENTS = "cp.events"
+_verified = {}  # digests of texts strictly decoded or written by this process; what they name cannot change
+_VERIFIED_LIMIT = 4096
 
 
 class Row(NamedTuple):
@@ -202,8 +207,8 @@ class HeldWeeks:
     def played(self):
         return sum(row.played for row in self.rows)
 
-    def hold(self, rt, rows, digests, states):
-        """The next events of the window become held ones."""
+    def hold(self, rt, rows, digests, states, *, decoded=False):
+        """The next events of the window become held ones, ``decoded`` if it has their strict models."""
         from beta_engine.experiment_gen2.runtime_l5 import acc_fold
 
         window, closed, overlay = rt.windows[_EVENTS], rt.closed[_EVENTS], _Overlay(rt.sink)
@@ -211,6 +216,8 @@ class HeldWeeks:
         for start, end in zip(begin, [*begin[1:], len(rows)], strict=True):  # one segment for each week
             keys = [key for row in rows[start:end] for key in row.keys]
             self.places.update(dict.fromkeys(keys, closed.append(overlay, digests[start:end], keys, start=closed.base)))
+        if decoded:
+            _accept(digests)
         window.base += len(digests)
         window.acc = acc_fold(window.acc, digests)
         rt.cp_hash.base, rt.cp_hash.closed, rt.cp_hash.chain = states[-1], rt.cp_hash.closed + len(digests), []
@@ -225,6 +232,7 @@ class HeldWeeks:
         if count > len(self.rows):
             raise G2IntegrityError("cp.events: closing an event that is still needed")
         digests, rows = self.digests[:count], self.rows[:count]
+        verify(rt, count)
         keys = [key for row in rows for key in row.keys]
         segment = self.stored.append(rt.sink, digests, keys, start=self.base)
         rt.summary.setdefault("_index", []).extend(
@@ -310,3 +318,40 @@ def splits_stored_window(rt, events):
     first = held.rows[0].starts if held is not None and held.rows else None
     return first is not None and any(begins is not None and begins < first
                                      for begins in (row_of(event).begins for event in events))
+
+
+def _accept(digests):
+    _verified.update(dict.fromkeys(digests))
+    while len(_verified) > _VERIFIED_LIMIT:
+        del _verified[next(iter(_verified))]
+
+
+def verify(rt, count=None):
+    """Decode the held events, or the first ``count``, with the strict models and compare their canonical texts.
+
+    The load has read these texts and compared them with their digests. They are read again,
+    here or in a child (held_readers.py), and no model stays. A text is decoded once in a process.
+    """
+    from beta_engine.experiment_gen2.held_readers import canonical_row, held_readers
+
+    held = getattr(rt, "held", None)
+    if held is None:
+        return
+    rows = dict(zip(held.digests[:count], held.rows[:count], strict=True))
+    waiting = [digest for digest in rows if digest not in _verified]
+    if not waiting:
+        return
+
+    def check(digest):
+        [raw] = [raw for _, raw in rt.store.iter_utf8_bytes([digest])]
+        return tuple(canonical_row(raw, rt._native_writer)), digest.encode(), None
+
+    with held_readers(rt, waiting) as answer:
+        for digest in waiting:
+            try:
+                row, _, _ = answer(digest, check) or check(digest)
+            except ValueError as error:
+                raise G2IntegrityError(f"A held week is invalid: {error}") from error
+            if Row(*row) != rows[digest]:
+                raise G2IntegrityError("A held week is not what the load has read")
+            _accept([digest])

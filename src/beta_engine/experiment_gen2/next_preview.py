@@ -18,6 +18,8 @@ had opened and closed it, so it can change nothing that a Preview cannot.
 * While a round is reviewed, its Execute is calculated up to the point where it
   would write (``Applied``). The Execute of exactly this Preview continues there,
   with its own checks of the command, of the position and of the complete slot.
+* Then the results of the Editions that this round finishes are collected for the
+  overview after it (``LiveEvidence.prepare``).
 * A failure stays silent. The click repeats it and tells the reason.
 
 ``SQUASH_GEN2_PREVIEW_AHEAD=1`` enables it (experimental, off).
@@ -204,8 +206,9 @@ def _position(command):
 class NextPreview:
     """The guess of one open Admin."""
 
-    def __init__(self, current):
+    def __init__(self, current, evidence=lambda: None):
         self.current = current  # () -> the open runtime or None
+        self.evidence = evidence  # () -> the ``LiveEvidence`` of its overviews or None
         self.form = None  # what the client sends beside the action, known from its last Preview
         self.reviewed = None  # the position of that Preview, which the user may still confirm
         self.timer = None
@@ -266,5 +269,20 @@ class NextPreview:
                         PAUSE, self._collect, runtime, command, rounds - 1)
             elif command is not None:
                 known.apply_ahead(command)
+                # Its own turn, a click that waits already goes first.
+                self.timer = asyncio.get_running_loop().call_later(PAUSE, self._project, runtime)
+        except Exception:
+            pass
+
+    def _project(self, runtime):
+        """What the overview after the calculated slot shows of the Editions that it finishes."""
+        self.timer, known, evidence = None, runtime(), self.evidence()
+        if (known is None or known is not self.current() or evidence is None or not _free(known)
+                or known._applied is None):
+            return
+        planned, _result, successor = known._applied.values
+        try:
+            with known.inspection_scope():
+                evidence.prepare(planned, successor)
         except Exception:
             pass

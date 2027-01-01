@@ -459,12 +459,14 @@ def begin(rt, slot):
     whether the slot is executed. An unused result is dropped.
     """
     from beta_engine.domain.tournaments.calendar_global_slots import _prepare_match_inputs
+    from beta_engine.experiment_gen2 import next_preview
 
     workers = _WORKERS
     if _mode() is None or rt._replay or workers is None or workers.settings != _settings():
         return
     _own(rt.store)
-    if len(slot.remaining) < 2 or any(
+    # A single match is only worth it where the Admin takes it over while its Preview is read.
+    if len(slot.remaining) < (1 if next_preview.enabled() else 2) or any(
             profile.numeric_calibration_required for item in slot.remaining for profile in item.health.player_profiles):
         return
     try:

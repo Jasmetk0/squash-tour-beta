@@ -335,5 +335,84 @@ def test_a_request_comes_before_the_calculation(monkeypatch):
     assert runtime.applied == []
 
 
+def _turns(monkeypatch, runtime, evidence, during=lambda ahead: None):
+    monkeypatch.setattr(next_preview, "PAUSE", 0.01)
+    monkeypatch.setattr(match_workers, "collect", lambda rt: True)
+
+    async def main():
+        ahead = next_preview.NextPreview(lambda: runtime, lambda: evidence)
+        ahead.collect(runtime, "reviewed")
+        while not runtime.applied:
+            await asyncio.sleep(0)
+        during(ahead)
+        await asyncio.sleep(0.05)
+
+    asyncio.run(main())
+
+
+@pytest.mark.parametrize("applied, during, prepared", (
+    (True, lambda ahead: None, 1), (None, lambda ahead: None, 0), (True, lambda ahead: ahead.cancel(), 0)))
+def test_the_finished_editions_are_collected_in_their_own_turn(monkeypatch, applied, during, prepared):
+    from types import SimpleNamespace
+
+    runtime, seen = Runtime(), []
+    runtime._applied = applied and SimpleNamespace(values=("planned", "result", "successor"))
+    runtime.inspection_scope = lambda: closing(SimpleNamespace(close=lambda: None))
+    _turns(monkeypatch, runtime, SimpleNamespace(prepare=lambda *values: seen.append(values)), during)
+    assert runtime.applied == ["reviewed"] and seen == [("planned", "successor")] * prepared
+
+
+def test_the_overview_after_the_last_round_is_the_same_and_not_calculated_again(career, tmp_path, monkeypatch):
+    from beta_engine.application import calendar_tour_evidence as tour_evidence
+
+    projected, original = [], tour_evidence.project_edition
+    monkeypatch.setattr(tour_evidence, "project_edition",
+                        lambda *values: projected.append(values[0].edition.edition_id) or original(*values))
+
+    def overview(rt, live):
+        slots = rt.cp.events
+        with rt.inspection_scope():
+            played = {row.edition.edition_id: row for row in rt.state.editions if row.tournament_fingerprint}
+            shown = [live.project(played[event.tournament_id], event, slots)
+                     for event in rt.cp.tournaments_for(set(played))]
+        live.finish()
+        return shown
+
+    with _opened(career, tmp_path) as rt:
+        live, number, prepared = tour_evidence.LiveEvidence(), 0, []
+        while not any(edition.tournament_fingerprint for edition in rt.state.editions):
+            overview(rt, live)
+            command = _command(rt, f"round-{number}")
+            review = rt.preview_payload(command)
+            rt.apply_ahead(command)
+            planned, _result, successor = rt._applied.values
+            projected.clear()
+            with rt.inspection_scope():
+                live.prepare(planned, successor)
+            prepared = list(projected)
+            _execute(rt, command, review)
+            number += 1
+        projected.clear()
+        shown = overview(rt, live)
+        assert prepared and projected == []
+        assert shown == overview(rt, tour_evidence.LiveEvidence()) and len(projected) == len(prepared) == len(shown)
+
+
+@pytest.mark.parametrize("flag, matches, begun", (("0", 1, False), ("1", 1, True), ("0", 2, True), ("1", 0, False)))
+def test_a_single_match_is_played_ahead_only_where_the_admin_collects_it(monkeypatch, flag, matches, begun):
+    from types import SimpleNamespace
+
+    started = []
+    workers = SimpleNamespace(settings="s", begin=lambda *values, **options: started.append(values[0]))
+    monkeypatch.setenv(next_preview.FLAG, flag)
+    for name, value in (("_WORKERS", workers), ("_mode", lambda: "1"), ("_settings", lambda: "s"),
+                        ("_own", lambda store: None), ("world_stream", lambda world: None)):
+        monkeypatch.setattr(match_workers, name, value)
+    item = SimpleNamespace(health=SimpleNamespace(player_profiles=()))
+    slot = SimpleNamespace(remaining=(item,) * matches)
+    match_workers.begin(SimpleNamespace(_replay=False, store=None, world=None), slot)
+    assert started == [slot] * begun
+
+
 def test_the_page_waits_for_no_helper_without_a_preview(rt):
     assert match_workers.collect(rt) is None

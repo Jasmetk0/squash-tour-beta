@@ -440,7 +440,8 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
 
     from beta_engine.experiment_gen2 import next_preview
 
-    ahead = next_preview.NextPreview(lambda: getattr(app.state, "gen2", None))
+    ahead = next_preview.NextPreview(lambda: getattr(app.state, "gen2", None),
+                                     lambda: getattr(app.state, "live_evidence", None))
 
     def inspection_lock():
         # A legacy reader and v2/verified share the same bounded worker budget.

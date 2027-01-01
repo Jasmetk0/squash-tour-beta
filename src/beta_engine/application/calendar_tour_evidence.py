@@ -75,16 +75,32 @@ class LiveEvidence:
 
     ``released`` is told the last authority and projection of each Edition that
     an overview no longer shows, normally because its week has closed.
+
+    ``prepare`` projects what a step would finish before it is confirmed. The
+    next overview takes it over under the same conditions, or forgets it.
     """
 
     def __init__(self, released=None):
         self._released = released
         self._known = {}
         self._seen = {}
+        self._prepared = {}
+
+    def prepare(self, state, checkpoint):
+        """``state`` and ``checkpoint`` are calculated, but nobody has confirmed them yet."""
+        slots = tuple(checkpoint.history_global_slots if hasattr(checkpoint, "history_global_slots")
+                      else checkpoint.events)
+        played = {row.edition.edition_id: row for row in state.editions
+                  if row.tournament_fingerprint and row.edition.edition_id not in self._known}
+        for event in checkpoint.tournaments_for(set(played)) if played else ():
+            authority = played.get(event.tournament_id)
+            if authority is not None:
+                self._prepared[event.tournament_id] = (
+                    authority, event, slots, project_edition(authority, event, slots))
 
     def project(self, authority, event, slots):
         eid, slots = authority.edition.edition_id, tuple(slots)
-        known = self._known.get(eid)
+        known = self._known.get(eid) or self._prepared.get(eid)
         if not (known is not None and len(known[2]) <= len(slots) and all(a is b for a, b in zip(known[2], slots))
                 and _unconfirmed(known[0]) == _unconfirmed(authority) and known[1] == event):
             known = authority, event, slots, project_edition(authority, event, slots)
@@ -97,7 +113,7 @@ class LiveEvidence:
             for eid in self._known.keys() - self._seen.keys():
                 authority, _, _, projection = self._known[eid]
                 self._released(authority, projection)
-        self._known, self._seen = self._seen, {}
+        self._known, self._seen, self._prepared = self._seen, {}, {}
 
 
 def counted_sources(state):

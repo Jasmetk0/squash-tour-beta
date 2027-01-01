@@ -563,6 +563,43 @@ def test_live_evidence_is_projected_again_for_any_change_but_the_confirmation(mo
     overview((other, event, slots))
     assert released == [(confirmed, first[0])]
 
+    # What was prepared before the confirmation counts once, for the same content and the next overview only.
+    from types import SimpleNamespace
+
+    def ahead(authority=cup, played=event):
+        checkpoint = SimpleNamespace(events=slots, tournaments_for=lambda ids: [
+            named(played, eid) for eid in sorted(ids)])
+        live.prepare(SimpleNamespace(editions=[authority, other]), checkpoint)
+        prepared = list(projected)
+        projected.clear()
+        return prepared
+
+    class Named(Event, frozen=True):
+        tournament_id: str
+
+    def named(played, eid):
+        return Named(matches=played.matches, tournament_id=eid)
+
+    def page(*shown):
+        rows = [live.project(*row) for row in shown]
+        live.finish()
+        calculated, projected[:] = list(projected), []
+        return rows, calculated
+
+    live, cup_event, other_event = tour_evidence.LiveEvidence(released.append), named(event, "cup"), named(event, "other")
+    projected.clear()
+    page((other, other_event, slots))
+    assert ahead() == ["cup"]  # the other one has been shown already
+    assert page((confirmed, cup_event, (*slots, object())), (other, other_event, slots)) == (first, [])
+    assert page((confirmed, cup_event, slots), (other, other_event, slots))[1] == []  # and is now known
+    for changed in ((cup.model_copy(update={"tournament_fingerprint": "c"}), cup_event, slots),
+                    (cup, named(Event(matches=("m1", "m3")), "cup"), slots), (cup, cup_event, [object(), slots[1]])):
+        live = tour_evidence.LiveEvidence(lambda *closed: released.append(closed))
+        released.clear()
+        assert ahead() == ["cup", "other"] and page(changed)[1] == ["cup"]
+        assert page(changed, (other, other_event, slots))[1] == ["other"]  # forgotten, as nobody confirmed it
+        assert not released
+
 
 @pytest.mark.pr_critical
 def test_segment_keys_select_and_never_replace_the_complete_check(monkeypatch):

@@ -1,5 +1,7 @@
 // A user with a mouse: plays a managed career in Chromium and reports how long every click lets them wait.
 // node browser_play.mjs PAGE STEPS PAUSE_BEFORE_REVIEW PAUSE_BEFORE_EXECUTE   (pauses in ms) [CPU_PROFILES_OF_EACH_SAVE]
+// REQUESTS=1 prints them for every click: what the server was asked, when, for how long, and how much it sent.
+// SHOWN=prefix keeps the text of the page after each step, without IDs of revisions and digests.
 import {createHash} from 'node:crypto'
 import {writeFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
@@ -14,7 +16,7 @@ const errors = []
 page.on('pageerror', error => errors.push(String(error)))
 
 // Every answer of the server during a click: path, start after the click, server and transfer time in ms, size.
-let requests = [], clicked = 0
+let requests = [], clicked = Date.now()
 page.on('requestfinished', async request => {
   const t = request.timing(), mine = requests, origin = clicked
   const sizes = await request.sizes().catch(() => ({responseBodySize: 0}))
@@ -49,15 +51,28 @@ await page.addInitScript(() => {
 })
 const press = async (text, exact = false) => {
   requests = []; clicked = Date.now()
-  return page.evaluate(([a, b]) => window.measured.press(a, b), [text, exact])
+  const waited = await page.evaluate(([a, b]) => window.measured.press(a, b), [text, exact])
+  if (process.env.REQUESTS) console.log(JSON.stringify({kind: 'click', text, ms: Math.round(waited), requests}))
+  return waited
 }
-const shown = () => page.evaluate(() => document.querySelector('main, body').innerText
+const once = () => page.evaluate(() => document.querySelector('main, body').innerText
   .replace(/gen2-saved-[0-9a-f]+|[0-9a-f]{32,}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, '#'))
+
+// Some panels load after the click is answered. The compared text is the one that no longer changes.
+const shown = async () => {
+  for (let text = await once(), same = 0; ; ) {
+    await page.waitForTimeout(100)
+    const next = await once()
+    same = next === text ? same + 1 : 0
+    text = next
+    if (same === 4) return text
+  }
+}
 
 const opened = Date.now()
 await page.goto(page_)
 await page.waitForFunction(() => /(Uložit turnajovou kariéru|Save tournament career)/.test(document.body.innerText), null, {timeout: 300_000})
-console.log(JSON.stringify({kind: 'open', s: (Date.now() - opened) / 1000}))
+console.log(JSON.stringify({kind: 'open', s: (Date.now() - opened) / 1000, ...(process.env.REQUESTS ? {requests} : {})}))
 const digest = createHash('sha256')
 for (let step = 0; step < Number(steps); step++) {
   const ready = await page.evaluate(() => window.measured.reviews())
@@ -75,6 +90,7 @@ for (let step = 0; step < Number(steps); step++) {
     console.log(JSON.stringify({kind: 'save', requests}))
   }
   const text = await shown()
+  if (process.env.SHOWN) writeFileSync(process.env.SHOWN + step + '.txt', text)
   digest.update(text)
   console.log(JSON.stringify({kind: 'step', action, ms: [review, execute, save].map(Math.round), shown: digest.copy().digest('hex').slice(0, 16)}))
 }

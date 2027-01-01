@@ -213,6 +213,23 @@ def test_a_previewed_slot_starts_early_and_is_taken_over_once(workers):
     assert _collect(workers.play(slot, slot.remaining, prepare)) == expected and len(prepared) == 12
 
 
+def test_a_slot_is_finished_only_when_all_of_exactly_it_has_been_collected(workers):
+    slot, prepare, _, expected = _slot(1)
+    _wait(workers)
+    assert not workers.finished(slot, slot.remaining)
+    workers.begin(slot, slot.remaining, prepare)
+    assert not workers.finished(slot, slot.remaining)  # nobody waits for it
+    while not workers.collect(slot):
+        time.sleep(0.01)
+    other = _slot(1)[0]
+    assert workers.finished(slot, slot.remaining)
+    assert not (workers.finished(other, slot.remaining) or workers.finished(slot, other.remaining)
+                or workers.finished(slot, ()))
+    before = workers.played
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected and workers.played == before + 1
+    assert not workers.finished(slot, slot.remaining)
+
+
 @pytest.mark.parametrize("change", ("slot", "items", "results"))
 def test_an_abandoned_preview_never_answers_for_another_slot(workers, change):
     old, prepare_old, _, _ = _slot(5)

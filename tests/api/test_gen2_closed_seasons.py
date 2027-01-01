@@ -574,8 +574,14 @@ def test_live_evidence_is_projected_again_for_any_change_but_the_confirmation(mo
         projected.clear()
         return prepared
 
+    fingerprints = {"cup": "a", "other": "b"}  # of the complete current events
+
     class Named(Event, frozen=True):
         tournament_id: str
+
+        @property
+        def fingerprint(self):
+            return fingerprints[self.tournament_id]
 
     def named(played, eid):
         return Named(matches=played.matches, tournament_id=eid)
@@ -599,6 +605,16 @@ def test_live_evidence_is_projected_again_for_any_change_but_the_confirmation(mo
         assert ahead() == ["cup", "other"] and page(changed)[1] == ["cup"]
         assert page(changed, (other, other_event, slots))[1] == ["other"]  # forgotten, as nobody confirmed it
         assert not released
+
+    # The first overview still notices a match that changed in memory, and another review forgets it all.
+    live = tour_evidence.LiveEvidence()
+    ahead()
+    fingerprints["cup"] = "changed"
+    assert page((cup, cup_event, slots), (other, other_event, slots))[1] == ["cup"]
+    fingerprints["cup"], live = "a", tour_evidence.LiveEvidence()
+    ahead()
+    live.forget()
+    assert page((cup, cup_event, slots), (other, other_event, slots))[1] == ["cup", "other"]
 
 
 @pytest.mark.pr_critical

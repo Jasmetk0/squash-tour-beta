@@ -3,6 +3,7 @@
 import asyncio
 import gc
 import sqlite3
+import time
 import weakref
 from contextlib import closing, contextmanager
 
@@ -335,11 +336,12 @@ def test_a_request_comes_before_the_calculation(monkeypatch):
     assert runtime.applied == []
 
 
-def _turns(monkeypatch, runtime, evidence, during=lambda ahead: None):
+def _turns(monkeypatch, runtime, evidence, during, unexpected):
     monkeypatch.setattr(next_preview, "PAUSE", 0.01)
     monkeypatch.setattr(match_workers, "collect", lambda rt: True)
 
     async def main():
+        asyncio.get_running_loop().set_exception_handler(lambda loop, context: unexpected.append(context))
         ahead = next_preview.NextPreview(lambda: runtime, lambda: evidence)
         ahead.collect(runtime, "reviewed")
         while not runtime.applied:
@@ -350,19 +352,42 @@ def _turns(monkeypatch, runtime, evidence, during=lambda ahead: None):
     asyncio.run(main())
 
 
+def _left(ahead):
+    ahead.current = lambda: None
+
+
 @pytest.mark.parametrize("applied, during, prepared", (
-    (True, lambda ahead: None, 1), (None, lambda ahead: None, 0), (True, lambda ahead: ahead.cancel(), 0)))
+    (True, lambda ahead: None, 1), (None, lambda ahead: None, 0), (True, lambda ahead: ahead.cancel(), 0),
+    (True, _left, 0), (True, "busy", 0), (True, "failure", 0)))
 def test_the_finished_editions_are_collected_in_their_own_turn(monkeypatch, applied, during, prepared):
     from types import SimpleNamespace
 
     runtime, seen = Runtime(), []
     runtime._applied = applied and SimpleNamespace(values=("planned", "result", "successor"))
-    runtime.inspection_scope = lambda: closing(SimpleNamespace(close=lambda: None))
-    _turns(monkeypatch, runtime, SimpleNamespace(prepare=lambda *values: seen.append(values)), during)
-    assert runtime.applied == ["reviewed"] and seen == [("planned", "successor")] * prepared
+    scope = SimpleNamespace(open=False)
+
+    @contextmanager
+    def inspection_scope():
+        scope.open = True
+        yield
+        scope.open = False
+
+    def prepare(*values):
+        assert scope.open
+        if during == "failure":
+            raise ValueError("The overview will tell it")
+        seen.append(values)
+
+    runtime.inspection_scope = inspection_scope
+    unexpected = []
+    play = during if callable(during) else lambda ahead: (
+        monkeypatch.setattr(next_preview, "_free", lambda known: False) if during == "busy" else None)
+    _turns(monkeypatch, runtime, SimpleNamespace(prepare=prepare), play, unexpected)
+    assert runtime.applied == ["reviewed"] and seen == [("planned", "successor")] * prepared and not unexpected
 
 
-def test_the_overview_after_the_last_round_is_the_same_and_not_calculated_again(career, tmp_path, monkeypatch):
+@pytest.mark.parametrize("changed", (False, True))
+def test_the_overview_after_the_last_round_is_the_same_and_not_calculated_again(career, tmp_path, monkeypatch, changed):
     from beta_engine.application import calendar_tour_evidence as tour_evidence
 
     projected, original = [], tour_evidence.project_edition
@@ -393,6 +418,12 @@ def test_the_overview_after_the_last_round_is_the_same_and_not_calculated_again(
             _execute(rt, command, review)
             number += 1
         projected.clear()
+        if changed:  # in memory, after it was projected
+            result = rt.cp.events[-1].accepted[0].result
+            object.__setattr__(result, "winner_player_id", "nobody")
+            with pytest.raises(ValueError):
+                overview(rt, live)
+            return
         shown = overview(rt, live)
         assert prepared and projected == []
         assert shown == overview(rt, tour_evidence.LiveEvidence()) and len(projected) == len(prepared) == len(shown)
@@ -412,6 +443,34 @@ def test_a_single_match_is_played_ahead_only_where_the_admin_collects_it(monkeyp
     slot = SimpleNamespace(remaining=(item,) * matches)
     match_workers.begin(SimpleNamespace(_replay=False, store=None, world=None), slot)
     assert started == [slot] * begun
+
+
+def test_a_single_match_comes_from_its_helper_or_is_played_as_ever(monkeypatch, career, tmp_path):
+    from beta_engine.domain.tournaments import calendar_global_slots as slots
+
+    ends, original, here = [], slots.calculate_match, []
+    monkeypatch.setattr(slots, "calculate_match", lambda *values, **options: here.append(1) or original(*values, **options))
+    monkeypatch.setenv(next_preview.FLAG, "1")
+    monkeypatch.setenv("SQUASH_GEN2_MATCH_WORKERS", "1")
+    monkeypatch.setattr(match_workers, "_count", lambda: 1)
+    for waits in (False, True):
+        with _opened(career, tmp_path, str(waits)) as rt:
+            for number, action in enumerate(("next-slot", "next-match", "next-slot")):  # leaves one of two finals
+                command = _command(rt, f"round-{number}", action=action)
+                review = rt.preview_payload(command)
+                single = action == "next-slot" and len(rt._preview_cache[1][1].remaining) == 1
+                if single:
+                    deadline = time.monotonic() + 60
+                    while waits and not match_workers.collect(rt):
+                        assert time.monotonic() < deadline
+                        time.sleep(0.01)
+                    here.clear()
+                    if not waits:
+                        match_workers._WORKERS._begun = None
+                _execute(rt, command, review)
+            assert single and here == ([] if waits else [1])
+            ends.append((rt.cp_fp, rt.tour_fingerprint))
+    assert ends[0] == ends[1]
 
 
 def test_the_page_waits_for_no_helper_without_a_preview(rt):

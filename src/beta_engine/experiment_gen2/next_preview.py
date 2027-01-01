@@ -221,6 +221,8 @@ class NextPreview:
     def heard(self, command):
         """The client asks for a Preview itself."""
         self.cancel()
+        if (evidence := self.evidence()) is not None:
+            evidence.forget()
         value = command.model_dump()
         self.form = {key: value[key] for key in ("seed", "operator_label", "audit_reason")}
         self.reviewed = _position(value)

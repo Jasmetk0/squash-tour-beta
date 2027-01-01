@@ -396,6 +396,9 @@ def test_the_admin_answers_and_saves_the_same(career, tmp_path):
             _copy(career, target := tmp_path / f"{profile}{ahead}.sqlite")
             proofs[profile, ahead] = _child(target, ahead, SQUASH_GEN2_PROFILE=profile)
     counted = {key: proof.pop("calculated") for key, proof in proofs.items()}
+    for (_, ahead), proof in proofs.items():  # the Admin shows a finished Edition from one projection
+        ends = proof.pop("projected")
+        assert ends == [[edition, ahead == "1"] for edition in ("parallel-a", "parallel-b")]
     for profile in ("off", "fast"):  # a page may say more with the profile
         assert proofs[profile, "0"] == proofs[profile, "1"] and proofs[profile, "0"]["steps"] == 2
     assert proofs["off", "0"]["root"] == proofs["fast", "1"]["root"]
@@ -442,6 +445,15 @@ def main(database):
         return apply_slot(self, command, preview, slot)
 
     L5Runtime._apply_slot = noted
+    from beta_engine.application import calendar_tour_evidence
+
+    project, projected = calendar_tour_evidence.project_edition, []  # (Edition, before its Execute)
+
+    def project_noted(authority, *values):
+        projected.append((authority.edition.edition_id, app.state.gen2._applied is not None))
+        return project(authority, *values)
+
+    calendar_tour_evidence.project_edition = project_noted
     app = gen2_admin.create_gen2_admin_app(database, RUN, BRANCH)
     path, answers, steps = f"/admin/runs/{RUN}/branches/{BRANCH}/calendar-tour", [], 0
     with TestClient(app) as client:
@@ -461,6 +473,9 @@ def main(database):
             assert call("/preview", command) == review
             if next_preview.enabled():  # the helpers play and the slot is calculated while the review is read
                 _until(lambda: app.state.gen2._applied is not None)
+                ends = [edition for edition in app.state.gen2._applied.values[0].editions
+                        if edition.tournament_fingerprint]
+                _until(lambda: len(projected) == len(ends))
             call("/execute", {"command": command, "explicit_confirmation": True,
                               "expected_preview_fingerprint": review["preview_fingerprint"]})
             call("/save", {"expected_draft_version": view["draft_version"] + 1,
@@ -471,7 +486,7 @@ def main(database):
         runtime = app.state.gen2
         assert not next_preview.enabled() or runtime._preview_cache is None or runtime._preview_cache[0][1] == runtime.head_id
         assert applied == [(f"r{step}", True) for step in range(steps)]  # once for each, never for a guess
-        print(json.dumps({"steps": steps, "answers": answers, "calculated": [name for name, _ in calculated],
+        print(json.dumps({"projected": projected, "steps": steps, "answers": answers, "calculated": [name for name, _ in calculated],
                           "root": [runtime.head_root, runtime.cp_fp, runtime.tour_fingerprint]}))
     assert runtime._preview_cache is None  # a closed career keeps no Preview
 

@@ -77,7 +77,8 @@ class LiveEvidence:
     an overview no longer shows, normally because its week has closed.
 
     ``prepare`` projects what a step would finish before it is confirmed. The
-    next overview takes it over under the same conditions, or forgets it.
+    next overview takes it over under the same conditions, or forgets it. That
+    one also compares the complete event with its played fingerprint again.
     """
 
     def __init__(self, released=None):
@@ -98,9 +99,16 @@ class LiveEvidence:
                 self._prepared[event.tournament_id] = (
                     authority, event, slots, project_edition(authority, event, slots))
 
+    def forget(self):
+        """Another step is reviewed instead."""
+        self._prepared = {}
+
     def project(self, authority, event, slots):
         eid, slots = authority.edition.edition_id, tuple(slots)
-        known = self._known.get(eid) or self._prepared.get(eid)
+        known = self._known.get(eid)
+        if known is None and (prepared := self._prepared.get(eid)) is not None:
+            # The first overview reads every match of a finished Edition, also when it was projected before.
+            known = prepared if event.fingerprint == authority.tournament_fingerprint else None
         if not (known is not None and len(known[2]) <= len(slots) and all(a is b for a, b in zip(known[2], slots))
                 and _unconfirmed(known[0]) == _unconfirmed(authority) and known[1] == event):
             known = authority, event, slots, project_edition(authority, event, slots)

@@ -1728,6 +1728,12 @@ def _calculate_slot_matches_parallel(slot, playable, workers: int):
     )
 
 
+def _already_played(slot, playable):
+    """Nobody waits for the source of a single match, but it may hold the result already."""
+    finished = getattr(slot_match_source.get(), "finished", None)
+    return bool(playable) and finished is not None and finished(slot, playable)
+
+
 def _sourced_matches(slot, playable, roster):
     """The matches played by the active source, or None to play them here."""
     source, scope = slot_match_source.get(), _replay_projections.get()
@@ -1813,7 +1819,7 @@ def accept_slot(checkpoint, slot, *, match_id=None, _observe_match=None):
         and len(playable) >= 4
     ):
         played = _calculate_slot_matches_parallel(slot, playable, workers)
-    elif len(playable) < 2:
+    elif len(playable) < 2 and not _already_played(slot, playable):
         # Keep the ordinary full roster scan for isolated matches.
         played = tuple(calculate_match(slot, item) for item in playable)
     else:

@@ -16,23 +16,40 @@ který hráč vnímá, a profil je plochý. Znatelná zůstala tato místa:
 | přechod týdne a rozhodnutí o přihláškách | 0,3 s a stránka 0,25 s | zapisuje do databáze v paměti, předem nejde |
 
 Uzavření dvou turnajů s 200 zápasy čte každý zápas celý třikrát při výpočtu a třikrát na stránce, asi 0,8 ms pokaždé,
-a jednou píše jeho kanonický text. Ta čtení jsou pojistka z CP-035 (změna zápasu v paměti se musí poznat). Nechávám je,
-jen se přesouvají do chvíle, kdy hráč čte náhled.
+a jednou píše jeho kanonický text. Ta čtení jsou pojistka z CP-035 (změna zápasu v paměti se musí poznat). Většina se
+přesune do chvíle, kdy hráč čte náhled, jedno úplné čtení zůstává na stránce.
 
 ## Co se mění
 
-1. Jediný zápas kola dostane pomocník hned po náhledu, ale jen s volbou. Bez ní se rozdělování práce nemění.
+1. Jediný zápas kola dostane pomocník hned po náhledu, ale jen s volbou. Kolo ho převezme, jen když už je dohraný a
+   vyzvednutý. Na pomocníka se nečeká, jinak se zápas odehraje v hlavním procesu jako dnes.
 2. Když je kolo spočítané (CP-054), připraví Admin ve vlastním kroku i výsledky turnajů, které to kolo uzavře
    (`LiveEvidence.prepare`). Kliknutí, které přijde dřív, má přednost a přípravu zruší.
-3. Stránka po potvrzení je převezme za stejných podmínek jako výsledky z předchozí stránky: stejná autorita, stejný
-   turnaj a stejná kola. Jinak počítá jako dnes. Co nikdo nepotvrdil, další stránka zahodí a historii se to nepředá.
+3. Stránka po potvrzení je převezme za stejných podmínek jako výsledky z předchozí stránky (stejná autorita, turnaj a
+   kola) a navíc znovu přečte celý turnaj a porovná ho s otiskem odehraného. Jinak počítá jako dnes a řekne tutéž chybu.
+4. Co nikdo nepotvrdil, zahodí další náhled nebo stránka. Historii turnajů se to nepředá.
 
 Nic z toho se neukládá, jde jen o zobrazení a o místo, kde se zápas odehraje.
 
 ## Měření
 
 MERENI
-KONTROLA
+## Nezávislá kontrola
+
+Stejná hra s volbou a bez ní přes HTTP (45 akcí ve 2. sezoně a 15 akcí přes přechod sezony): každé pole každé stránky,
+potvrzení, otisky i uložené kořeny stejné. Totéž po jiném seedu, Restore, neúspěšném zápisu a se dvěma okny. Nenašla
+nepotvrzený výsledek na stránce ani špatné uložení. Našla čtyři slabiny první verze (`3959cad70`), všechny opravené:
+
+1. Pomocník finále odehrál, ale kolo ho nepřevzalo a hlavní proces ho hrál znovu.
+2. Změna zápasu v paměti se na první stránce po potvrzení nepoznala. Teď ji stránka odmítne jako bez volby.
+3. Opuštěné spočítané kolo drželo paměť i během dalšího výpočtu.
+4. Testy nepoznaly vypnutí několika pojistek ani chybějící zapojení do Adminu. Teď je hlídá i test přes HTTP.
+
+Neověřila turnaje přes více týdnů, pořadí po úplné shodě ve skupině, Fork a změnu větve.
+
+## Testy
+
+TESTY
 ## Neověřeno
 
 Windows, 8 GiB, skutečný prohlížeč. Délka pauz hráče je předpoklad.

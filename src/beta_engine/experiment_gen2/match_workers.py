@@ -262,6 +262,13 @@ class MatchWorkers:
             raise
         return turn.missing == set(turn.replies) or (False if self.children else None)
 
+    def finished(self, slot, items):
+        """Whether ``collect`` has brought every match of exactly this slot."""
+        begun = self._begun
+        return (begun is not None and begun[0] is slot and len(begun[1]) == len(items)
+                and all(known is item for known, item in zip(begun[1], items, strict=True))
+                and begun[3].missing == set(begun[3].replies))
+
     def _take_begun(self, slot, items, stream):
         """``(prepared inputs, turn)`` of the last Preview if it was exactly this slot. It counts once."""
         begun, self._begun = self._begun, None
@@ -465,7 +472,7 @@ def begin(rt, slot):
     if _mode() is None or rt._replay or workers is None or workers.settings != _settings():
         return
     _own(rt.store)
-    # A single match is only worth it where the Admin takes it over while its Preview is read.
+    # A single match is only taken over when it has ended, so somebody must collect it meanwhile.
     if len(slot.remaining) < (1 if next_preview.enabled() else 2) or any(
             profile.numeric_calibration_required for item in slot.remaining for profile in item.health.player_profiles):
         return
@@ -522,9 +529,13 @@ def active_match_workers(rt):
         return
     _own(rt.store)  # another career may close meanwhile
     fingerprints = {}
-    token = slot_match_source.set(lambda slot, items, prepare: workers.play(
-        slot, items, prepare, stream=world_stream(rt.world), verify=mode == "verify",
-        history=rt._field_sets, fingerprints=fingerprints))
+
+    def source(slot, items, prepare):
+        return workers.play(slot, items, prepare, stream=world_stream(rt.world), verify=mode == "verify",
+                            history=rt._field_sets, fingerprints=fingerprints)
+
+    source.finished = lambda slot, items: workers.finished(slot, items)
+    token = slot_match_source.set(source)
     known = played_fingerprints.set(fingerprints)
     try:
         yield True

@@ -42,4 +42,16 @@ Zveřejnit se smí jen `$W\work\summary.json` (systém, procesor, časy, paměť
 
 ## Zkouška na Linuxu
 
-LINUX
+Celý návod prošel z čisté kopie (sestava, prostředí, modul přes `ziglang`, krátká hra). Modul se přes `ziglang`
+přeložil i pro Windows x64, jen jako překlad, spuštěný na Windows ještě nebyl.
+
+Měření `--only open --limit-gib 5`, pořadí vypnuto, zapnuto, zapnuto, vypnuto. Vedle běžela sada testů, časy jsou
+proto delší než na volném stroji a platí jen jako zkouška skriptu. Uložený obsah byl ve všech čtyřech bězích stejný.
+
+| | vypnuto | HELD_WEEKS |
+| --- | ---: | ---: |
+| první otevření | 77,1 / 78,6 s | 31,5 / 29,5 s |
+| vytvoření prvního Forku | 19,7 / 17,2 s | 18,1 / 12,8 s |
+| otevření Forku | 15,9 / 13,2 s | 13,5 / 8,3 s |
+| Restore | 31,0 / 33,0 s | 26,7 / 26,8 s |
+| špička paměti všech procesů | 2 545 / 2 562 MiB | 1 176 / 1 130 MiB |

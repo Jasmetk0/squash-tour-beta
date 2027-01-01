@@ -2,6 +2,7 @@
 // The frame reader owns the outer size, digest and stock-envelope checks.
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -40,6 +41,26 @@ struct Scratch {
             capacity = slab ? len : 0;
         }
         return slab.get();
+    }
+};
+
+// Profile time is diagnostic only. The ordinary entry point never reads a clock.
+struct Timings {
+    using Clock = std::chrono::steady_clock;
+    std::uint64_t* ns;
+    Clock::time_point previous{};
+
+    explicit Timings(std::uint64_t* counters) noexcept : ns(counters) {
+        if (ns) previous = Clock::now();
+    }
+
+    void mark(Size phase) noexcept {
+        if (!ns) return;
+        const auto now = Clock::now();
+        const auto elapsed =
+            std::chrono::duration_cast<std::chrono::nanoseconds>(now - previous);
+        ns[phase] = static_cast<std::uint64_t>(elapsed.count());
+        previous = now;
     }
 };
 
@@ -100,7 +121,7 @@ bool field_key(Slice key) noexcept {
 }
 
 // The dictionary and all column cursors borrow the same bounded inflate slab.
-bool restore(Slice input, Output out) noexcept {
+bool restore(Slice input, Output out, Timings& timings) noexcept {
     Slice count;
     if (!input.take(1, count) || !*count.data) return false;
     const Size fields = *count.data;
@@ -134,6 +155,7 @@ bool restore(Slice input, Output out) noexcept {
         if (!input.record(streams[i])) return false;
     }
     if (input.size) return false;
+    timings.mark(2);
 
     Size start = 0;
     for (Size i = 0; i < mask.size; ++i) {
@@ -171,6 +193,30 @@ Status inflate_one(const Octet* src, Size n, Octet* slab, Size expected,
     if (rc != Z_STREAM_END || !exhausted || produced > expected) return malformed;
     return ok;
 }
+
+int decode_member(const Octet* src, Size n, Octet* dst, Size expected,
+                  std::uint64_t* counters) noexcept {
+    if (!src || (!dst && expected)) return argument;
+    if (expected > block_limit || n > expected + (expected >> 10) + 32) return limit;
+    if (n == 0) return malformed;
+
+    Timings timings(counters);
+    thread_local Scratch scratch;
+    Octet* slab = scratch.reserve(expected + 1);
+    if (!slab) return allocation;
+    timings.mark(0);
+    Size produced = 0;
+    const Status code = inflate_one(src, n, slab, expected, produced);
+    if (code != ok) return code;
+    timings.mark(1);
+    if (produced == expected) {
+        if (expected) std::memcpy(dst, slab, expected);
+    } else if (!restore({slab, produced}, {dst, expected}, timings)) {
+        return malformed;
+    }
+    timings.mark(3);
+    return ok;
+}
 }  // namespace
 
 U2_API unsigned u2_decoder_abi() noexcept { return 0x55324401u; }
@@ -180,19 +226,13 @@ U2_API const char* u2_zlib_build() noexcept { return ZLIB_VERSION; }
 // Caller guarantees actual readable and writable lengths, with disjoint buffers.
 // Discard all output on any nonzero return.
 U2_API int u2_decode(const Octet* src, Size n, Octet* dst, Size expected) noexcept {
-    if (!src || (!dst && expected)) return argument;
-    if (expected > block_limit || n > expected + (expected >> 10) + 32) return limit;
-    if (n == 0) return malformed;
+    return decode_member(src, n, dst, expected, nullptr);
+}
 
-    thread_local Scratch scratch;
-    Octet* slab = scratch.reserve(expected + 1);
-    if (!slab) return allocation;
-    Size produced = 0;
-    const Status code = inflate_one(src, n, slab, expected, produced);
-    if (code != ok) return code;
-    if (produced == expected) {
-        if (expected) std::memcpy(dst, slab, expected);
-        return ok;
-    }
-    return restore({slab, produced}, {dst, expected}) ? ok : malformed;
+// Four uint64 nanosecond deltas. Only meaningful on success.
+U2_API int u2_decode_profile(const Octet* src, Size n, Octet* dst, Size expected,
+                             std::uint64_t* counters, Size count) noexcept {
+    if (!counters || count != 4) return argument;
+    std::fill_n(counters, 4, std::uint64_t{0});
+    return decode_member(src, n, dst, expected, counters);
 }

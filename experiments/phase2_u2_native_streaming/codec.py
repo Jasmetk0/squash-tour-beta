@@ -147,6 +147,9 @@ class Codec:
                 fn = self.lib.u2_encode_profile
                 fn.argtypes = self.lib.u2_encode.argtypes + [ct.POINTER(ct.c_uint64), ct.c_size_t]
                 fn.restype = ct.c_int
+                fn = self.lib.u2_decode_profile
+                fn.argtypes = self.lib.u2_decode.argtypes + [ct.POINTER(ct.c_uint64), ct.c_size_t]
+                fn.restype = ct.c_int
 
     def version(self):
         return dict(python_zlib=zlib.ZLIB_RUNTIME_VERSION,
@@ -178,7 +181,14 @@ class Codec:
             if len(data) == expected:
                 return data
             return bytes(legacy._restore(data, expected, True))
-        rc = self.lib.u2_decode(packed, len(packed), self.scratch, expected)
+        args = (packed, len(packed), self.scratch, expected)
+        if self.profile:
+            fields = (ct.c_uint64 * 4)()
+            rc = self.lib.u2_decode_profile(*args, fields, len(fields))
+            for k, v in zip(("reserve_ns", "inflate_ns", "dictionary_ns", "merge_ns"), fields):
+                self.counters[k] += v
+        else:
+            rc = self.lib.u2_decode(*args)
         require(rc == 0, f"decoder error {rc}")
         return self.scratch[:expected]
 

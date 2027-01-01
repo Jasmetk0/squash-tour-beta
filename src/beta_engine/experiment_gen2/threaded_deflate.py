@@ -26,6 +26,7 @@ FLAG = "SQUASH_GEN2_THREADED_DEFLATE"
 MIN_BYTES = 1 << 20
 PART_BYTES = 1 << 19
 WINDOW = 1 << 15
+DELAY_S = 0.3
 _LOCK = threading.Lock()
 _POOL = None
 
@@ -73,26 +74,49 @@ def compress(raw, level):
 
 
 class Ahead:
-    """Bodies of staged texts that a later Save will store, each bound to the very text it was made from."""
+    """Bodies of staged texts that a later Save will store, each bound to the very text it was made from.
+
+    The work begins ``DELAY_S`` after the step, so the answer and its page come first. A Save before that
+    compresses the texts itself.
+    """
 
     def __init__(self):
-        self._bodies = {}  # digest -> (text, level, running parts)
+        self._lock = threading.Lock()
+        self._bodies = {}  # digest -> [text, level, running parts or None]
+        self._timer = None
 
     def start(self, texts, level):
-        """Begin with ``texts`` and forget all others. Never fails: what cannot start is compressed by the Save."""
-        self._drop([digest for digest in self._bodies if digest not in texts])
-        try:
-            for digest, text in texts.items():
-                if digest not in self._bodies and _enabled(len(text)):
-                    raw = text if type(text) is bytes else text.encode()
-                    self._bodies[digest] = text, level, _started(raw, level)
-        except Exception:  # no memory or no thread, for example while the process ends
-            self.clear()
+        """Plan ``texts`` and forget all others. Never fails: what cannot start is compressed by the Save."""
+        with self._lock:
+            self._drop([digest for digest in self._bodies if digest not in texts])
+            try:
+                for digest, text in texts.items():
+                    if digest not in self._bodies and _enabled(len(text)):
+                        self._bodies[digest] = [text, level, None]
+                if self._timer is None and any(body[2] is None for body in self._bodies.values()):
+                    timer = threading.Timer(DELAY_S, self._begin)
+                    timer.daemon = True
+                    timer.start()
+                    self._timer = timer
+            except Exception:  # no memory or no thread, for example while the process ends
+                self._drop(list(self._bodies))
+
+    def _begin(self):
+        with self._lock:
+            self._timer = None
+            try:
+                for body in self._bodies.values():
+                    if body[2] is None:
+                        text, level, _ = body
+                        body[2] = _started(text if type(text) is bytes else text.encode(), level)
+            except Exception:
+                self._drop(list(self._bodies))
 
     def take(self, digest, text, level):
         """The body of exactly this text, or None."""
-        known = self._bodies.pop(digest, None)
-        if known is None or known[0] is not text or known[1] != level:
+        with self._lock:
+            known = self._bodies.pop(digest, None)
+        if known is None or known[0] is not text or known[1] != level or known[2] is None:
             return None
         try:
             return _joined(known[2], level)
@@ -100,10 +124,11 @@ class Ahead:
             return None
 
     def clear(self):
-        self._drop(list(self._bodies))
+        with self._lock:
+            self._drop(list(self._bodies))
 
     def _drop(self, digests):
         for digest in digests:
-            parts, checksum = self._bodies.pop(digest)[2]
-            for part in (*parts, checksum):
+            started = self._bodies.pop(digest)[2]
+            for part in (*started[0], started[1]) if started else ():
                 part.cancel()

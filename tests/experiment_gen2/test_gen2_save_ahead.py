@@ -3,6 +3,7 @@
 import sqlite3
 import zlib
 from contextlib import closing, contextmanager
+from time import sleep
 
 import pytest
 
@@ -18,12 +19,23 @@ TEXT = "".join(f'{{"rally":{index}}},' for index in range(150_000))
 def threaded(monkeypatch):
     monkeypatch.setenv(threaded_deflate.FLAG, "1")
     monkeypatch.setattr(threaded_deflate, "_cpu_budget", lambda: 4)
+    monkeypatch.setattr(threaded_deflate, "DELAY_S", 0.01)
+
+
+def _begun(ahead):
+    """Wait until the planned work has started."""
+    while True:
+        with ahead._lock:
+            if ahead._timer is None:
+                return ahead
+        sleep(0.005)
 
 
 @pytest.mark.parametrize("text", (TEXT, TEXT.encode(), TEXT + "č"))
 def test_the_body_is_the_one_of_an_ordinary_save(text):
     ahead = threaded_deflate.Ahead()
     ahead.start({"digest": text}, 6)
+    _begun(ahead)
     raw = text if type(text) is bytes else text.encode()
     assert ahead.take("digest", text, 6) == threaded_deflate.compress(raw, 6)
     assert ahead.take("digest", text, 6) is None  # handed over once
@@ -34,6 +46,7 @@ def test_only_the_same_text_and_level_take_the_body():
                                 ("digest", TEXT, 9), ("other", TEXT, 6)):
         ahead = threaded_deflate.Ahead()
         ahead.start({"digest": TEXT}, 6)
+        assert _begun(ahead)._bodies["digest"][2]
         assert ahead.take(digest, text, level) is None
 
 
@@ -52,10 +65,28 @@ def test_a_failure_leaves_the_work_to_the_save(monkeypatch):
     monkeypatch.setattr(threaded_deflate, "_part", failing)
     ahead = threaded_deflate.Ahead()
     ahead.start({"digest": TEXT}, 6)
-    assert ahead.take("digest", TEXT, 6) is None
-    monkeypatch.setattr(threaded_deflate, "_pool", failing)
+    assert _begun(ahead)._bodies["digest"][2] and ahead.take("digest", TEXT, 6) is None
+    for name in ("_pool", "threading"):  # no room in the pool, no thread for the delay
+        with monkeypatch.context() as patch:
+            patch.setattr(threaded_deflate, name, failing)
+            ahead.start({"digest": TEXT}, 6)
+            assert not _begun(ahead)._bodies
+
+
+def test_a_save_before_the_delay_does_the_work_itself(monkeypatch):
+    monkeypatch.setattr(threaded_deflate, "DELAY_S", 60)
+    started = []
+    monkeypatch.setattr(threaded_deflate, "_started", lambda *_: started.append(1))
+    ahead = threaded_deflate.Ahead()
     ahead.start({"digest": TEXT}, 6)
-    assert not ahead._bodies
+    timer = ahead._timer
+    assert ahead.take("digest", TEXT, 6) is None
+    ahead.start({"other": TEXT}, 6)
+    assert ahead._timer is timer  # one plan for all texts
+    ahead.clear()
+    timer.cancel()
+    ahead._begin()
+    assert not started and ahead._timer is None
 
 
 @pytest.fixture(scope="module")
@@ -81,6 +112,7 @@ def _round(rt, name):
     review = rt.preview_payload(command)
     rt.execute({"command": command.model_dump(mode="json"), "explicit_confirmation": True,
                 "expected_preview_fingerprint": review["preview_fingerprint"]})
+    _begun(rt.sink.ahead)
 
 
 @pytest.fixture

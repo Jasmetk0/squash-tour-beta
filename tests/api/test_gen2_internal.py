@@ -441,18 +441,29 @@ def test_serial_evidence_is_cleared_after_rejected_execution(monkeypatch):
 
 
 @pytest.mark.pr_critical
-def test_internal_serial_profile_has_an_explicit_rollback():
-    import os
-
+@pytest.mark.parametrize("profile", ["off", "fast", "fast-verify"])
+def test_internal_serial_profile_has_an_explicit_rollback(profile):
     script = (
         "import os; from beta_engine.experiment_gen2.internal import configure_internal_runtime; "
         "configure_internal_runtime(); print(os.environ.get('G2_SERIAL_RESULT_BYTES', '0'))"
     )
-    env = {k: v for k, v in os.environ.items() if k != "SQUASH_GEN2_SERIAL_RESULT_BYTES"}
-    for setting, expected in ((None, "1"), ("0", "0"), ("unexpected", "0")):
+    # Each child selects its own profile, independent of the test runner.
+    base = {k: v for k, v in os.environ.items() if not k.startswith(("SQUASH_GEN2_", "G2_"))}
+    base["SQUASH_GEN2_PROFILE"] = profile
+    for setting, expected in ((None, "1"), ("0", "0"), ("1", "1"), ("unexpected", "0")):
+        env = dict(base)
         if setting is not None:
             env["SQUASH_GEN2_SERIAL_RESULT_BYTES"] = setting
-        assert subprocess.check_output([sys.executable, "-c", script], env=env, text=True).strip() == expected
+        result = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True)
+        if setting == "unexpected" and profile != "off":
+            # A named profile refuses unrecognized overrides, rather than
+            # silently disabling or enabling an optimization.
+            assert result.returncode != 0
+            assert "SQUASH_GEN2_SERIAL_RESULT_BYTES must be one of 0, 1" in result.stderr
+            assert not result.stdout.strip()
+        else:
+            assert result.returncode == 0, result.stderr
+            assert result.stdout.strip() == expected
 
 
 PROBE_W58 = "calendar-2000-2001/probe-w58"

@@ -34,7 +34,11 @@ def _saved(path, opening):
 
 
 @pytest.mark.smoke
-def test_native_creation_through_restore_and_replay(tmp_path):
+def test_native_creation_through_restore_and_replay(tmp_path, monkeypatch):
+    # This witness compares the complete Tour state, including receipts and
+    # ranking history. The overview intentionally omits those in on-demand mode.
+    # Keep every other optimization selected by the caller's profile.
+    monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "0")
     path = tmp_path / "career.sqlite"
     opening = _create(path)
     owner = ("--run", opening["run_id"], "--branch", opening["branch_id"])

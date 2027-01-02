@@ -238,17 +238,20 @@ def _window_digests(runtime, wanted):
 
 
 def verify_window_sources(runtime, tournaments):
-    """Recheck only the Saved rows used by these completed tournaments.
+    """Recheck the window rows used by these completed tournaments.
 
-    A shared slot is proved as a whole. Projection still receives every
-    original event. A Draft can have an incomplete slot not yet on disk.
+    Projection still receives every original event. A shared slot is
+    proved as a whole. A Draft may hold a previous week's saved slots
+    alongside new rows. Its unfinished live tail cannot belong to a
+    closed week and is outside this selection.
     """
-    if (not tournaments or getattr(runtime, "store", None) is None
-            or runtime.pending or runtime.sink.pending):
+    if not tournaments or getattr(runtime, "store", None) is None:
         return
     facts = archive_facts.archive_facts(runtime)
     for digest in _window_digests(runtime, {t.tournament_id for t in tournaments}):
-        if facts is None:
+        if digest in runtime.sink.pending:
+            _read(runtime, digest)
+        elif facts is None:
             archive_facts.prove_row(runtime.store, digest, None)
         else:
             facts.prove_row(runtime.store, digest)

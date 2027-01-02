@@ -231,9 +231,46 @@ def test_matches_held_in_the_active_window_do_not_read_the_whole_career(tmp_path
         reopened = tour.view()
         assert reopened["edition_evidence"] == saved["edition_evidence"]
         assert reopened["deferred_history"] == saved["deferred_history"]
+    _check_held_slot_in_draft(career, tmp_path / "draft.sqlite", ordinary, evidence)
     monkeypatch.setenv(closed_seasons.FLAG, "0")
     with career.serve() as tour:
         assert "does not inflate" in str(call("GET", tour.url, 409))
+
+
+def _check_held_slot_in_draft(career, path, eid, evidence):
+    """A new partial slot must not hide a fault in an earlier, already saved one."""
+    from beta_engine.api.gen2_admin import create_gen2_admin_app
+    from beta_engine.experiment_gen2.portable.runtime_env import configured_l5_verification_env
+    from tests.api.test_gen2_native_slot_order import _request_to_play
+    from tests.api.test_gen2_saved_row_proofs import _fault
+    from tests.support.gen2_admin_loopback import serve_admin
+    from tests.support.gen2_portable_support import backup_sqlite
+
+    backup_sqlite(career.database, path)
+    with configured_l5_verification_env():
+        app = create_gen2_admin_app(path, career.run, career.source)
+        with serve_admin(app) as (client, portal):
+            tour = SimpleNamespace(url=client.base_url + career.route())
+            view = call("GET", tour.url, 200)
+            mid = view["next_slot"]["matches"][0]["match_id"]
+            command = _request_to_play(tour.url, view, "next-match", "start-main", mid)
+            call("POST", tour.url + "/execute", 201, command)
+            draft = call("GET", tour.url, 200)
+            assert not draft["saved"] and draft["next_slot"]["remaining"] == 1
+            assert draft["saved_head_revision_id"] == view["saved_head_revision_id"]
+            assert _history(tour, edition_id=eid)["edition_evidence"][eid] == evidence
+            runtime = app.state.gen2
+            events = runtime.windows["cp.events"]
+            held = [digest for event, digest in zip(events.objs, events.digests, strict=True)
+                    if any(m.edition_id == eid for m in getattr(event, "scheduled", ()))]
+            assert len(held) == 4 and set(held).isdisjoint(runtime.sink.pending)
+            portal.call(_fault, runtime.store, held[-1])
+            for selection in ({"edition_id": eid}, {"season_index": 0}):
+                error = _history(tour, 409, **selection)
+                assert f"Blob {held[-1][:12]} is truncated" in str(error), error
+            portal.call(runtime.store.db.execute, "DROP VIEW temp.l5_blobs")
+            assert _history(tour, edition_id=eid)["edition_evidence"][eid] == evidence
+            assert call("GET", tour.url, 200) == draft
 
 
 @pytest.mark.pr_critical

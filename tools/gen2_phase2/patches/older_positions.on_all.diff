@@ -1,0 +1,295 @@
+diff --git a/src/beta_engine/api/gen2_managed_career_proxy.py b/src/beta_engine/api/gen2_managed_career_proxy.py
+index d3cd40471..e12220da4 100644
+--- a/src/beta_engine/api/gen2_managed_career_proxy.py
++++ b/src/beta_engine/api/gen2_managed_career_proxy.py
+@@ -297,8 +297,10 @@ async def _handle_tour_intercepts(
+     historical = _HISTORICAL_SAVED_RE.fullmatch(route.suffix)
+     if route.method == "GET" and historical:
+         return _build_saved_history_response(cfg, scope, historical, child, opened, route.run_id, position)
+-    if route.method == "POST":
+-        saved_reader.drop(child.state.gen2)  # its memory belongs to the command now
++    if route.method == "POST" and not route.suffix.endswith("/fork/preview"):  # that one only reads the lineage
++        # Its memory belongs to the command now. A Restore or Fork goes on with what the Admin has just shown.
++        keeps = route.suffix.endswith(("/restore", "/fork/execute"))
++        (saved_reader.hand_over if keeps else saved_reader.drop)(child.state.gen2)
+     if route.suffix in cfg.managed_fork_routes:
+         return await _handle_managed_fork(cfg, scope, receive, child=child, opened=opened, route=route, position=position)
+     if route.method == "POST" and Request(scope).headers.getlist(cfg.snapshot_header) != [position]:
+diff --git a/src/beta_engine/experiment_gen2/runtime_l5.py b/src/beta_engine/experiment_gen2/runtime_l5.py
+index 48d1b33a5..5aa1f8f40 100644
+--- a/src/beta_engine/experiment_gen2/runtime_l5.py
++++ b/src/beta_engine/experiment_gen2/runtime_l5.py
+@@ -271,6 +271,7 @@ def historical_reader(runtime, sporting, pointer, head, *, semantic, decoded=Non
+     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
+     probe.borrows_heap = True
+     probe.decoded_before = decoded
++    del decoded  # what this revision does not hold is released before the rest is decoded
+     try:
+         probe._load_head(semantic=semantic, head=head)
+         yield probe
+@@ -842,6 +843,7 @@ class L5Runtime(L2Runtime):
+         cls = GlobalCompetitionCheckpoint
+         root = self._strict(self.store.get_blob(manifest["root_cp"]), cls.model_fields["competition_root"].annotation)
+         (decoded, sets), self.decoded_before = self.decoded_before or ({}, None), None
++        decoded = {digest: decoded[digest] for digest in part["window"] if digest in decoded}
+         if sets is not None:
+             self._field_sets = sets  # it owns the name sets which these events share
+         field_sets = self._ready_field_sets()
+@@ -2458,7 +2460,7 @@ class L5Runtime(L2Runtime):
+         """
+         with history_readers(self, found), historical_reader(
+             self, self.branch_id, self.pointer_id, found, semantic=semantic,
+-            decoded=strict_events.events_of(self),
++            decoded=strict_events.taken_beside(self),
+         ) as probe:
+             if "k27" in probe.summary:
+                 k27.audit_history(probe)
+diff --git a/src/beta_engine/experiment_gen2/saved_reader.py b/src/beta_engine/experiment_gen2/saved_reader.py
+index 6b975bd87..1300f2c78 100644
+--- a/src/beta_engine/experiment_gen2/saved_reader.py
++++ b/src/beta_engine/experiment_gen2/saved_reader.py
+@@ -16,7 +16,9 @@ this module, so nothing can be restored, forked or simulated from it.
+ 
+ A kept reader is bound to the file, the Branch HEAD and both SQLite change
+ counters. Any write, also one by this process, discards it. At most one is
+-kept, and the Admin drops it before a command.
++kept, and the Admin drops it before a command. What it has strictly decoded is
++lent to the reader of the next older revision, and to a Restore or Fork, which
++usually goes to the position just shown (strict_events.py).
+ 
+ Two pages of one Edition need the same evidence, for example its results and its
+ matches. ``shown`` keeps a few such values under the same binding.
+@@ -75,6 +77,25 @@ def drop(runtime):
+         _close(kept[1])
+ 
+ 
++def _replaced(runtime):
++    """``drop`` for the reader that follows. Returns the events which that one may take over."""
++    kept = runtime.kept_reader
++    loan = strict_events.events_beside(runtime, None if kept is None else kept[1])
++    del kept
++    drop(runtime)
++    return loan
++
++
++def hand_over(runtime):
++    """``drop`` for a Restore or Fork: it verifies its target as always, without decoding the same text again."""
++    kept = runtime.kept_reader
++    loan = None if kept is None else strict_events.events_of(kept[1])
++    del kept
++    drop(runtime)
++    if loan is not None:
++        strict_events.offer((str(runtime.store.path), runtime.run_id), loan)
++
++
+ def _close(probe):
+     probe.close()
+     probe.cp_hash = probe.receipt_ids = None  # free the history now, without a cyclic collection
+@@ -130,11 +151,12 @@ def load_shown(runtime, head, *, ancestor=False):
+     runtime.shown_facts = facts
+ 
+ 
+-def _open(runtime, sporting, pointer, saved):
++def _open(runtime, sporting, pointer, saved, decoded):
+     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
+     probe.borrows_heap = probe.display_only = True
+     probe.shown_facts = {}
+-    probe.decoded_before = strict_events.events_beside(runtime)
++    probe.decoded_before = decoded
++    del decoded  # what the revision does not hold is released before the rest is decoded
+     try:
+         probe._load_head(semantic=True, head=saved)
+     except BaseException:
+@@ -158,8 +180,8 @@ def saved_reader(runtime, sporting, pointer, saved):
+     key = (_position(runtime), sporting, pointer, saved)
+     kept = runtime.kept_reader
+     if kept is None or kept[0] != key:
+-        drop(runtime)
+-        kept = runtime.kept_reader = key, _open(runtime, sporting, pointer, saved)
++        del kept
++        kept = runtime.kept_reader = key, _open(runtime, sporting, pointer, saved, _replaced(runtime))
+     try:
+         yield kept[1]
+         if _position(runtime) != key[0]:
+diff --git a/src/beta_engine/experiment_gen2/strict_events.py b/src/beta_engine/experiment_gen2/strict_events.py
+index f46d725f4..be6069db3 100644
+--- a/src/beta_engine/experiment_gen2/strict_events.py
++++ b/src/beta_engine/experiment_gen2/strict_events.py
+@@ -105,9 +105,30 @@ def left_behind(career, rt):
+     return both
+ 
+ 
+-def events_beside(rt):
+-    """``events_of`` an open career and what its last Fork has verified, for a page of an older revision."""
+-    return _with_verified(events_of(rt), (str(rt.store.path), rt.run_id))
++def _joined(loan, other):
++    """Both loans. Of an event in both, and of the field sets, the first."""
++    if loan is None or other is None:
++        return loan or other
++    return {**other[0], **loan[0]}, loan[1]
++
++
++def events_beside(rt, reader=None):
++    """``events_of`` an open career and what its last Fork has verified, for a page of an older revision.
++
++    ``reader`` shows the older revision before this one and closes next. Two positions of
++    one week share nearly the whole window, also when the open career has closed that week.
++    """
++    loan = _with_verified(events_of(rt), (str(rt.store.path), rt.run_id))
++    return loan if reader is None else _joined(loan, events_of(reader))
++
++
++def taken_beside(rt):
++    """``events_of`` an open career and what was offered to the command that now reads an ancestor."""
++    if _kept is None:
++        return events_of(rt)
++    loan = events_beside(rt)
++    forget()
++    return loan
+ 
+ 
+ def kept(career):
+diff --git a/tests/api/test_gen2_managed_branch_switch.py b/tests/api/test_gen2_managed_branch_switch.py
+index b97757ec7..909f04c6a 100644
+--- a/tests/api/test_gen2_managed_branch_switch.py
++++ b/tests/api/test_gen2_managed_branch_switch.py
+@@ -86,6 +86,37 @@ def test_a_new_branch_takes_over_what_its_fork_has_verified(tmp_path, monkeypatc
+         assert _views(client, [route(child, "calendar-tour")]) == shown
+ 
+ 
++@pytest.mark.parametrize("command", ["fork", "restore", "preview"])
++def test_a_fork_or_restore_goes_on_with_the_position_just_shown(tmp_path, monkeypatch, command):
++    monkeypatch.setenv(verified_heads.FLAG, "process")
++    monkeypatch.setenv(saved_reader.FLAG, "1")
++    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
++    pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
++    decoded = _decodes(monkeypatch)
++    with serve_app_inprocess(tmp_path / "owned") as (app, client, __):
++        parent = create(client, "Ze zobrazené pozice", "synthetic-w52-w4-v1", "create-just-shown")
++        url = route(parent, "calendar-tour")
++        target = _advance(client, url, "parent-w2").json()["saved_head_revision_id"]
++        view = _advance(client, url, "parent-last")
++        runtime = app.state.active[1].state.gen2
++        decoded.clear()
++        call(client, "GET", f"{url}/saved-revisions/{target}/sport-history?kind=editions", 200)
++        assert len(decoded) == 1 and runtime.kept_reader is not None
++        decoded.clear()
++        if command == "fork":
++            _fork(client, url, view, target)
++        elif command == "restore":
++            review = call(client, "GET", f"{url}/saved-revisions/{target}/restore-preflight", 200).json()["review"]
++            snapshot = client.get(url).headers[SNAPSHOT]
++            call(client, "POST", f"{url}/saved-revisions/{target}/restore", 201,
++                 data={**review, "explicit_confirmation": True}, snapshot=snapshot)
++            assert strict_events._kept is None
++        else:  # every other command gets the memory
++            call(client, "POST", url + "/preview", 409, data={}, snapshot="stale")
++            assert strict_events._kept is None
++        assert not decoded and runtime.kept_reader is None
++
++
+ def test_the_verified_events_join_those_of_the_career_itself(monkeypatch):
+     class Career:
+         borrows_heap = head_check = None
+diff --git a/tests/api/test_gen2_saved_reader.py b/tests/api/test_gen2_saved_reader.py
+index 831f249d9..b90f10f04 100644
+--- a/tests/api/test_gen2_saved_reader.py
++++ b/tests/api/test_gen2_saved_reader.py
+@@ -108,7 +108,7 @@ def _fake(monkeypatch, path):
+     state, checkpoint = object(), object()
+     head = ["head", "root"]
+     runtime = SimpleNamespace(
+-        store=SimpleNamespace(db=db, assert_same_file=lambda: None, branch_head=lambda *_: tuple(head)),
++        store=SimpleNamespace(path="career.sqlite", db=db, assert_same_file=lambda: None, branch_head=lambda *_: tuple(head)),
+         run_id="run", branch_id="sport", pointer_id="branch", head_id="head", head_root="root",
+         pending=[], sink=SimpleNamespace(pending={}), state=state, signed=state, cp=checkpoint, saved=checkpoint,
+         kept_reader=None, shown_facts=None, shown_at=None, _check_head=lambda: None)
+diff --git a/tests/experiment_gen2/test_gen2_strict_events.py b/tests/experiment_gen2/test_gen2_strict_events.py
+index 8131f149c..b7ecc1756 100644
+--- a/tests/experiment_gen2/test_gen2_strict_events.py
++++ b/tests/experiment_gen2/test_gen2_strict_events.py
+@@ -3,6 +3,7 @@
+ import json
+ import os
+ import sqlite3
++import weakref
+ from contextlib import closing
+ from functools import partial
+ from types import SimpleNamespace
+@@ -210,6 +211,76 @@ def test_a_page_of_an_older_revision_decodes_nothing_again(career, decodes, monk
+             assert decodes and shown == _window(strict)
+ 
+ 
++@pytest.mark.parametrize("command", ["restore", "fork"])
++def test_older_positions_lend_their_events_to_the_next_one_and_to_a_command(career, decodes, monkeypatch, tmp_path, command):
++    """The open career shares nothing with them: it has closed their week, or has played it itself."""
++    from beta_engine.experiment_gen2 import saved_reader
++
++    monkeypatch.setenv(saved_reader.FLAG, "1")
++    results = []
++    for mode in ("off", "process"):
++        monkeypatch.setenv(verified_heads.FLAG, mode)
++        path = tmp_path / f"{mode}.sqlite"
++        with closing(sqlite3.connect(career.path)) as db, closing(sqlite3.connect(path)) as copy:
++            db.backup(copy)
++        with closing(L5Store(path, run_id=career.run)) as store, _opened(career, store) as rt:
++            rt.strictly_decoded = None
++            newer, older, oldest = (_ancestor(rt, back) for back in (1, 2, 4))
++            pages, counts = [], []
++            for target in (newer, older, oldest, older):
++                decodes.clear()
++                left = None if rt.kept_reader is None else weakref.ref(rt.kept_reader[1])
++                with saved_reader.saved_reader(rt, rt.branch_id, rt.pointer_id, target) as reader:
++                    pages.append(_window(reader))
++                    size = len(reader.windows["cp.events"].digests)
++                    del reader
++                counts.append(len(decodes))
++                assert left is None or left() is None or mode == "off"
++            # Back at the second one, only what the third one did not hold is decoded again.
++            oldest_size = len(pages[2][3])
++            assert counts[0] and counts[1:] == ([0, 0, size - oldest_size] if mode == "process" else
++                                                [size, oldest_size, size])
++            saved_reader.hand_over(rt)
++            assert rt.kept_reader is None and (strict_events._kept is None) is (mode == "off")
++            decodes.clear()
++            if command == "restore":
++                done = rt.restore(older[0], "rev-restored"), _window(rt)
++                assert strict_events._kept is None  # taken, the restored career holds these events itself
++            else:
++                version = store.db.execute("PRAGMA data_version").fetchone()[0]
++                done = rt.fork("other", "rev-other", target_saved=older, reviewed_version=version)
++                assert strict_events._kept is None
++            assert bool(decodes) is (mode == "off")
++            results.append((pages, done))
++    assert results[0] == results[1]
++
++
++@pytest.mark.parametrize("damage", ["memory", "text"])
++def test_an_older_position_never_hides_damage_behind_the_last_one(career, decodes, monkeypatch, damage):
++    from beta_engine.experiment_gen2 import saved_reader
++
++    monkeypatch.setenv(saved_reader.FLAG, "1")
++    with closing(L5Store(career.path, run_id=career.run)) as store, _opened(career, store) as rt:
++        rt.strictly_decoded = None
++        newer, older = _ancestor(rt, 1), _ancestor(rt, 2)
++        with saved_reader.saved_reader(rt, rt.branch_id, rt.pointer_id, newer) as reader:
++            event = next(e for e in reader.windows["cp.events"].objs if getattr(e, "accepted", ()))
++            digest = reader.windows["cp.events"].digests[[e is event for e in reader.windows["cp.events"].objs].index(True)]
++        decodes.clear()
++        if damage == "memory":
++            object.__setattr__(event, "accepted", event.accepted[:-1])
++            with saved_reader.saved_reader(rt, rt.branch_id, rt.pointer_id, older) as reader:
++                shown = _window(reader)
++            assert len(decodes) == 1
++            with runtime_l5.historical_reader(rt, rt.branch_id, rt.pointer_id, older, semantic=True) as strict:
++                assert shown == _window(strict)
++        else:
++            store.db.execute("UPDATE l5_blobs SET body=x'00' WHERE digest=?", (digest,))
++            with pytest.raises(G2IntegrityError), saved_reader.saved_reader(rt, rt.branch_id, rt.pointer_id, older):
++                pass
++            assert rt.kept_reader is None
++
++
+ @pytest.mark.parametrize("damage", ["UPDATE l5_blobs SET body=x'00' WHERE digest=?", "DELETE FROM l5_blobs WHERE digest=?"])
+ def test_a_lent_event_never_hides_damage(career, decodes, damage):
+     with closing(L5Store(career.path, run_id=career.run)) as store:

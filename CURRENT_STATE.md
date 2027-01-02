@@ -1,3 +1,14 @@
+# CP-087 · Windows older Saved pages · 2 January 2027
+
+[Isolated CP-087 measurements and controls](docs/testing/GEN2_CP087_WINDOWS_20270102.md)
+compare original CP-086 3ed7e9b81 with 12b2e8028 in fast on identical FAX W78 inputs.
+The four-file change cuts the mean first request for a subsequent older position from
+51.43 s to 8.98 s and the mean server peak working set from 4,103 MiB to 2,442 MiB.
+The first position remains slow. The initial focused suites passed. **The original tree
+fails 22 additional controls**, all reproduced on its parent. The fixes on the independent
+CP-086 branch at 93314ab0b are outside these measurements. Any proposed integration
+needs new evidence on its actual code. No CP-088 changes, merge or release approval.
+
 # Gen II central integration candidate · 27 December 2026 · local HOLD
 
 The [P0 acceptance plan for #2478](docs/testing/GEN2_P0_2478_ACCEPTANCE.md)

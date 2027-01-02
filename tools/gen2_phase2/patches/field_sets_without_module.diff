@@ -1,0 +1,217 @@
+diff --git a/docs/GEN2_PERFORMANCE_PROFILE.md b/docs/GEN2_PERFORMANCE_PROFILE.md
+index c17f0f7cd..07c795d50 100644
+--- a/docs/GEN2_PERFORMANCE_PROFILE.md
++++ b/docs/GEN2_PERFORMANCE_PROFILE.md
+@@ -34,6 +34,8 @@ Profil se mění jen restartem. Do kariéry se nezapisuje a stejnou kariéru lze
+ 3. **Nezávislý Replay profil nepoužívá.** Příkaz `audit` a nástroje pro kontrolu a měření Replaye ho
+    zahodí. Přepínače nastavené jednotlivě se v nich dál uplatní.
+ 4. Bez nativního modulu běží `fast` v Pythonu, se stejnými výsledky a pomaleji. `fast-verify` skončí chybou.
++   Počítá s větší pamětí: první otevření kariéry FAX uprostřed druhé sezony vyžaduje bez modulu 4,2 GiB
++   místo 2,4 GiB. Stejné množiny názvů polí sdílí i Python, slučování stejných hodnot umí jen modul.
+ 5. Profil nejde spojit s `SQUASH_GEN2_READ_V2=1`.
+ 
+ ## Složení
+diff --git a/src/beta_engine/experiment_gen2/compact_history.py b/src/beta_engine/experiment_gen2/compact_history.py
+index 3a5e2cf74..b5e2bade4 100644
+--- a/src/beta_engine/experiment_gen2/compact_history.py
++++ b/src/beta_engine/experiment_gen2/compact_history.py
+@@ -212,5 +212,6 @@ def configured_history(current=None):
+     except (ImportError, AttributeError) as error:
+         if verify:
+             raise RuntimeError("Requested verification requires the compiled extension") from error
+-        return shared_field_sets.configured_field_sets()
++        return shared_field_sets.configured_field_sets(
++            current if isinstance(current, shared_field_sets.FieldSets) else None)
+     return CompactHistory(compact, shared_field_sets.FieldSets(share, verify=verify_names), verify=verify)
+diff --git a/src/beta_engine/experiment_gen2/shared_field_sets.py b/src/beta_engine/experiment_gen2/shared_field_sets.py
+index eec2900ce..d623b81ae 100644
+--- a/src/beta_engine/experiment_gen2/shared_field_sets.py
++++ b/src/beta_engine/experiment_gen2/shared_field_sets.py
+@@ -16,8 +16,10 @@ Only the set object is shared, never a model or a value:
+ * The shared sets are private copies. Every call first proves that none of
+   them has changed since it was created and fails closed otherwise.
+ 
+-``SQUASH_GEN2_SHARED_FIELD_SETS=1`` enables it where the compiled extension
+-offers it; ``verify`` also compares every model's names before and after.
++``SQUASH_GEN2_SHARED_FIELD_SETS=1`` enables it. Without the compiled extension
++Python does the same, because an open window of a late season does not fit into
++a computer with 8 GB otherwise. ``verify`` also compares every model's names
++before and after and requires the extension.
+ """
+ 
+ import os
+@@ -28,6 +30,7 @@ from beta_engine.experiment_gen2.ledger import G2IntegrityError
+ 
+ FLAG = "SQUASH_GEN2_SHARED_FIELD_SETS"
+ _SLOT = BaseModel.__dict__["__pydantic_fields_set__"]
++_VALUES = frozenset((float, int, str, bool, type(None)))
+ 
+ 
+ def _entry(model):
+@@ -54,6 +57,40 @@ def _models(root):
+             pending.extend(value.values())
+ 
+ 
++def _share_in_python(root, table, base, slot, entry_of):
++    """``share_field_sets`` of the extension, see its native source."""
++    replaced, pending = 0, [root]
++    while pending:
++        value = pending.pop()
++        kind = type(value)
++        if kind in _VALUES:
++            continue
++        if kind is tuple or kind is list:
++            pending.extend(value)
++            continue
++        if kind is dict:
++            pending.extend(value.values())
++            continue
++        if not issubclass(kind, base):
++            continue
++        known = table.get(kind, table)
++        if known is table:
++            known = table[kind] = entry_of(kind)
++        current = getattr(value, "__pydantic_fields_set__", None)
++        if known is not None and type(current) is set:
++            shared = next((names for names in known if names is current or names == current), None)
++            if shared is current:
++                continue  # visited before, and so were its values
++            if shared is None and type(known) is tuple:
++                shared = set(current)
++                table[kind] = (*known, shared)
++            if shared is not None:
++                slot.__set__(value, shared)
++                replaced += 1
++        pending.extend(value.__dict__.values())
++    return replaced
++
++
+ class FieldSets:
+     """Shared sets of one runtime, bounded by the number of model classes."""
+ 
+@@ -100,7 +137,7 @@ class FieldSets:
+ 
+ 
+ def configured_field_sets(current=None):
+-    """The runtime's ``FieldSets`` under the current switch, or None."""
++    """The runtime's ``FieldSets`` under the current switch, or None without it."""
+     mode = os.environ.get(FLAG)
+     if mode not in {"1", "verify"}:
+         return None
+@@ -114,5 +151,5 @@ def configured_field_sets(current=None):
+     except (ImportError, AttributeError) as error:
+         if mode == "verify":
+             raise RuntimeError("Requested verification requires the compiled extension") from error
+-        return None
++        share = _share_in_python
+     return FieldSets(share, verify=mode == "verify")
+diff --git a/tests/experiment_gen2/test_gen2_shared_field_sets.py b/tests/experiment_gen2/test_gen2_shared_field_sets.py
+index aefd4d55b..14999220c 100644
+--- a/tests/experiment_gen2/test_gen2_shared_field_sets.py
++++ b/tests/experiment_gen2/test_gen2_shared_field_sets.py
+@@ -2,6 +2,7 @@
+ 
+ import copy
+ import gc
++import os
+ import pickle
+ import sys
+ 
+@@ -18,7 +19,9 @@ except ImportError:
+     native = None
+ 
+ # A module-level skip would precede the selection record of the CI telemetry.
+-pytestmark = pytest.mark.skipif(not hasattr(native, "share_field_sets"), reason="Compiled extension is not built")
++needs_native = pytest.mark.skipif(
++    os.environ.get("SQUASH_GEN2_NATIVE") == "0" or not hasattr(native, "share_field_sets"),
++    reason="Compiled extension is not built or switched off")
+ 
+ 
+ class Leaf(BaseModel):
+@@ -45,10 +48,14 @@ def names(model):
+     return model.__pydantic_fields_set__
+ 
+ 
+-@pytest.fixture(params=["1", "verify"])
++@pytest.fixture(params=[pytest.param("1", marks=needs_native), pytest.param("verify", marks=needs_native), "python"])
+ def sets(request, monkeypatch):
+-    monkeypatch.setenv(sharing.FLAG, request.param)
+-    return sharing.configured_field_sets()
++    if request.param == "python":
++        monkeypatch.setenv("SQUASH_GEN2_NATIVE", "0")
++    monkeypatch.setenv(sharing.FLAG, "1" if request.param == "python" else request.param)
++    found = sharing.configured_field_sets()
++    assert (found._share is sharing._share_in_python) is (request.param == "python")
++    return found
+ 
+ 
+ def tree():
+@@ -71,6 +78,40 @@ def test_equal_sets_are_shared_in_every_container_and_values_stay(sets):
+     assert names(value) is not names(value.child)
+ 
+ 
++@needs_native
++def test_python_shares_exactly_what_the_extension_shares():
++    def sharing_of(share):
++        leaf, own = Leaf(a=1), Leaf(a=2)
++        own.__dict__["a"] = (own.a, leaf)  # a place where no annotation expects a model
++        graph = [tree(), leaf, own, (leaf, [{"k": leaf}]), Open(a=1), Open(a=2, leaf=leaf), Open(a=3, leaf=None),
++                 Open.model_construct(_fields_set={"a", "other"}, a=1), 1.5, None, object()]
++        sets = sharing.FieldSets(share)
++        for _ in range(2):
++            sets.share(graph)
++        owners = {}
++        groups = [owners.setdefault(id(names(model)), len(owners)) for model in sharing._models(graph)]
++        found = [sorted(names(model)) for model in sharing._models(graph)]
++        table = {model.__name__: known and (type(known), [sorted(item) for item in known])
++                 for model, known in sets._table.items()}
++        return sets.replaced, groups, found, table
++
++    assert sharing_of(sharing._share_in_python) == sharing_of(native.share_field_sets)
++
++
++def test_every_profile_start_without_the_extension_shares_and_keeps_its_proof(monkeypatch):
++    from beta_engine.experiment_gen2.compact_history import configured_history
++
++    monkeypatch.setenv("SQUASH_GEN2_NATIVE", "0")
++    monkeypatch.setenv(sharing.FLAG, "1")
++    monkeypatch.setenv("SQUASH_GEN2_COMPACT_HISTORY", "1")
++    current = configured_history()
++    first = current.share(Leaf(a=1))
++    assert configured_history(current) is current
++    names(first).add("b")
++    with pytest.raises(G2IntegrityError, match="was changed"):
++        configured_history(current).require_unchanged()
++
++
+ def test_sets_are_shared_across_calls_but_not_across_classes(sets):
+     class Other(BaseModel):
+         model_config = ConfigDict(frozen=True)
+@@ -164,6 +205,7 @@ def test_replaced_sets_are_released_and_shared_graphs_are_visited_once(sets):
+     assert leaf == Leaf(a=1)
+ 
+ 
++@needs_native
+ def test_native_function_rejects_a_foreign_slot():
+     with pytest.raises(TypeError, match="object slot"):
+         native.share_field_sets(Leaf(a=1), {}, BaseModel, Leaf.__dict__.get("missing") or type.__dict__["__basicsize__"],
+@@ -179,6 +221,7 @@ def test_native_function_rejects_a_foreign_slot():
+             native.share_field_sets(Leaf(a=1), {}, BaseModel, sharing._SLOT, lambda _, entry=entry: entry)
+ 
+ 
++@needs_native
+ def test_switch_is_opt_in_and_verification_needs_the_extension(monkeypatch):
+     monkeypatch.delenv(sharing.FLAG, raising=False)
+     assert sharing.configured_field_sets() is None
+@@ -191,9 +234,10 @@ def test_switch_is_opt_in_and_verification_needs_the_extension(monkeypatch):
+     with pytest.raises(RuntimeError, match="requires the compiled extension"):
+         sharing.configured_field_sets()
+     monkeypatch.setenv(sharing.FLAG, "1")
+-    assert sharing.configured_field_sets() is None
++    assert sharing.configured_field_sets()._share is sharing._share_in_python
+ 
+ 
++@needs_native
+ def test_runtime_proves_the_shared_sets_before_it_executes_and_starts_anew_on_reload(monkeypatch):
+     from types import SimpleNamespace
+ 

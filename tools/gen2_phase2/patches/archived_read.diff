@@ -319,7 +319,7 @@ index c5b81dc80..477f86af0 100644
          return answer
  
 diff --git a/tests/api/test_gen2_closed_seasons.py b/tests/api/test_gen2_closed_seasons.py
-index f4b6e7984..4f17cbe05 100644
+index f54ece407..fe78b2f3d 100644
 --- a/tests/api/test_gen2_closed_seasons.py
 +++ b/tests/api/test_gen2_closed_seasons.py
 @@ -590,6 +590,7 @@ def test_one_edition_in_the_window_never_reads_the_others(monkeypatch):

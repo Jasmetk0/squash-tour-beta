@@ -151,13 +151,13 @@ index 648095d58..875f52b9c 100644
  
  def segment_rows(runtime, ids, parts):
 diff --git a/tests/api/test_gen2_closed_seasons.py b/tests/api/test_gen2_closed_seasons.py
-index 0d8ae0b2e..f4b6e7984 100644
+index 0d8ae0b2e..f54ece407 100644
 --- a/tests/api/test_gen2_closed_seasons.py
 +++ b/tests/api/test_gen2_closed_seasons.py
-@@ -556,6 +556,37 @@ def test_live_evidence_is_projected_again_for_any_change_but_the_confirmation(mo
+@@ -555,6 +555,37 @@ def test_live_evidence_is_projected_again_for_any_change_but_the_confirmation(mo
+     assert released == [(confirmed, first[0])]
  
  
- @pytest.mark.pr_critical
 +def test_one_edition_in_the_window_never_reads_the_others(monkeypatch):
 +    """Each tournament of the window costs a fingerprint of all its matches, so only the wanted one is asked for."""
 +    from beta_engine.api import gen2_managed_history
@@ -189,9 +189,9 @@ index 0d8ae0b2e..f4b6e7984 100644
 +    assert asked == [{"wanted"}, {"wanted"}]
 +
 +
+ @pytest.mark.pr_critical
  def test_segment_keys_select_and_never_replace_the_complete_check(monkeypatch):
      # The names of this history stand for no stored Edition, which a sealed page would read first.
-     monkeypatch.delenv("SQUASH_GEN2_SEALED_MATCHES", raising=False)
 diff --git a/tests/api/test_gen2_inspection_workers.py b/tests/api/test_gen2_inspection_workers.py
 index 6dc621650..ff918bd20 100644
 --- a/tests/api/test_gen2_inspection_workers.py

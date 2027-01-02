@@ -1,0 +1,399 @@
+diff --git a/src/beta_engine/experiment_gen2/runtime_l5.py b/src/beta_engine/experiment_gen2/runtime_l5.py
+index e83bae282..5271b3c66 100644
+--- a/src/beta_engine/experiment_gen2/runtime_l5.py
++++ b/src/beta_engine/experiment_gen2/runtime_l5.py
+@@ -58,6 +58,7 @@ import json
+ import os
+ import sqlite3
+ import time
++from functools import partial
+ from threading import RLock
+ from types import SimpleNamespace
+ from typing import NamedTuple
+@@ -101,6 +102,7 @@ from beta_engine.experiment_gen2.ledger import (
+ )
+ from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc, with_paused_cyclic_gc
+ from beta_engine.experiment_gen2.prepared_application import share_application
++from beta_engine.experiment_gen2.schedule_reuse import ScheduleReuse
+ from beta_engine.experiment_gen2.runtime_l2 import (
+     TOUR_SEQS,
+     TOUR_SUMMARY,
+@@ -415,6 +417,7 @@ class L5Runtime(L2Runtime):
+     _terminal_digest_memo = None
+     _content_guard = None
+     _draw_plan_memo = None
++    _schedule_reuse = None  # see schedule_reuse.py
+     _week_text = None
+     _entry_evidence = None  # see entry_evidence.py
+     _field_sets = None  # see compact_history.py and shared_field_sets.py
+@@ -495,6 +498,15 @@ class L5Runtime(L2Runtime):
+             self._draw_plan_memo = DrawPlans(verify=mode == "verify")
+         return self._draw_plan_memo
+ 
++    def _kept_schedule(self):
++        """The last slot schedule, under the switch of the Draw plans it is made from."""
++        plans = self._draw_plans()
++        if plans is None:
++            return None
++        if self._schedule_reuse is None or self._schedule_reuse.verify != plans.verify:
++            self._schedule_reuse = ScheduleReuse(verify=plans.verify)
++        return self._schedule_reuse
++
+     def _match_guard(self):
+         """Opt-in binary guards of terminal matches, see content_guard.py. A Replay compares texts."""
+         if self._replay:
+@@ -518,7 +530,7 @@ class L5Runtime(L2Runtime):
+         Other existing memo families keep their original lifetime rules.
+         """
+         self._prepared_application = self._week_text = self._entry_evidence = self._field_sets = None
+-        self._draw_plan_memo = None
++        self._draw_plan_memo = self._schedule_reuse = None
+         memo = getattr(self, "_terminal_digest_memo", None)
+         if memo is not None:
+             memo.clear()
+@@ -1033,8 +1045,9 @@ class L5Runtime(L2Runtime):
+ 
+         A page asks for the next slot and for both kinds of transition blockers,
+         and each of them needs the plans, sources and terminal digests again.
+-        Every use still digests its complete current input. What outlives the
+-        read are the opt-in memos of the commands, under their own switches.
++        Every use of a plan still digests its complete current input. What outlives
++        the read are the opt-in memos of the commands, under their own switches, and
++        the last slot schedule for the very same objects, see schedule_reuse.py.
+         """
+         with (inspection_inputs(draws=128, match_guard_budget=64 * 1024 * 1024,
+                                 terminal_digests=self._terminal_digests(),
+@@ -1119,6 +1132,17 @@ class L5Runtime(L2Runtime):
+ 
+             stack.enter_context(mock.patch.object(global_slots, "appended_checkpoint_fingerprint",
+                                                   lambda previous, successor: successor.fingerprint))
++            schedule = self._kept_schedule()
++            if schedule is not None:
++                import beta_engine.application.calendar_global_slot_service as slot_service
++                import beta_engine.domain.tournaments.native_cross_week as cross_week
++
++                for module in (global_slots, slot_service):
++                    stack.enter_context(mock.patch.object(
++                        module, "next_schedule", partial(schedule.next_schedule, module.next_schedule)))
++                stack.enter_context(mock.patch.object(
++                    cross_week, "due_qualification_complete",
++                    partial(schedule.qualification_complete, cross_week.due_qualification_complete)))
+             original_played = GlobalCompetitionCheckpoint.played_continuations.fget
+ 
+             def l5_played(checkpoint):
+@@ -1864,6 +1888,8 @@ class L5Runtime(L2Runtime):
+         computed encodings, never sporting evidence or authenticated state."""
+         import sys
+ 
++        if self._schedule_reuse is not None:
++            self._schedule_reuse.prune(getattr(self, "state", None), self.cp)
+         super()._prune_scope()
+         if self._persist is None:
+             return
+@@ -2587,6 +2613,7 @@ class L5Runtime(L2Runtime):
+         self._digests = {}
+         self._ranking_results = {}
+         self.public_admissions = {}  # command -> (portfolio, row digest, public part)
++        self.shown_applications = self._schedule_reuse = None
+ 
+ 
+ # ==================================================================== K-23 validators
+diff --git a/src/beta_engine/experiment_gen2/saved_seasons.py b/src/beta_engine/experiment_gen2/saved_seasons.py
+index 3f4e6c143..44a1f4ce7 100644
+--- a/src/beta_engine/experiment_gen2/saved_seasons.py
++++ b/src/beta_engine/experiment_gen2/saved_seasons.py
+@@ -79,9 +79,10 @@ def _closed_indices(runtime, known):
+ class SavedSeasons:
+     """One immutable prefix result per Admin connection. Never cache draft data.
+ 
+-    There is one transition for every past week. Each Execute and Save ends the
+-    result, but ``carry`` keeps what the single transitions said across the
+-    successful append of this Admin. The directory is proven again every time.
++    There is one transition for every past week. ``carry`` keeps what the single
++    transitions said across the successful append of this Admin. An Execute
++    leaves the Saved head alone, so the whole result stays. After a Save the
++    directory of the new head is proven again.
+     """
+ 
+     def __init__(self):
+@@ -108,20 +109,19 @@ class SavedSeasons:
+             return  # the append is already committed; only the kept rows are lost
+         if source[:-1] == before[:-1]:
+             self.source = source
++            key = self._key(runtime)
++            if self.key == (*key[:-1], before[-1]):  # the same head, read just before this append
++                self.key = key
++
++    @staticmethod
++    def _key(runtime):
++        db = runtime.store.db
++        return (db, runtime.run_id, runtime.pointer_id, runtime.branch_id, runtime.head_id, runtime.head_root,
++                db.execute("PRAGMA data_version").fetchone()[0], db.total_changes)
+ 
+     def project(self, runtime, visible):
+         db = runtime.store.db
+-        version = db.execute("PRAGMA data_version").fetchone()[0]
+-        key = (
+-            db,
+-            runtime.run_id,
+-            runtime.pointer_id,
+-            runtime.branch_id,
+-            runtime.head_id,
+-            runtime.head_root,
+-            version,
+-            db.total_changes,
+-        )
++        key = self._key(runtime)
+         if key != self.key or db.in_transaction:
+             # Taken before the read: a write of another connection during it must end the rows.
+             source = self._source(runtime)
+diff --git a/src/beta_engine/experiment_gen2/schedule_reuse.py b/src/beta_engine/experiment_gen2/schedule_reuse.py
+new file mode 100644
+index 000000000..946cd41c2
+--- /dev/null
++++ b/src/beta_engine/experiment_gen2/schedule_reuse.py
+@@ -0,0 +1,50 @@
++"""The schedule of the next slot, once per unchanged state of the open career.
++
++The page after an Execute, the page after its Save and the next Preview ask the
++same questions about the same objects: which matches are next, and is the
++qualification of each open Edition played. State, checkpoint and slots are
++frozen; every step and every Restore brings new ones. The answer is given again
++for these very objects only, as the kept digests of the runtime are, and only
++the last answers are held, no longer than the runtime itself holds what they are
++about. Belongs to the switch ``DRAW_PLAN_REUSE``; its mode
++``verify`` computes every answer again and compares.
++"""
++
++from beta_engine.experiment_gen2.ledger import G2IntegrityError
++
++
++class ScheduleReuse:
++    def __init__(self, *, verify=False):
++        self.verify = verify
++        self.schedule = None  # (state, checkpoint, answer)
++        self.history, self.qualified = None, {}  # id of an authority: (authority, week, answer)
++
++    def prune(self, state, checkpoint):
++        """Let go of everything that is not about these current objects, a closed window above all."""
++        if self.schedule is not None and not (self.schedule[0] is state and self.schedule[1] is checkpoint):
++            self.schedule = None
++        if self.history is not getattr(checkpoint, "events", None):
++            self.history, self.qualified = None, {}
++
++    def _answer(self, known, compute, *args, **kwargs):
++        if self.verify and compute(*args, **kwargs) != known:
++            raise G2IntegrityError("A kept slot schedule differs from the current state")
++        return known
++
++    def next_schedule(self, compute, state, checkpoint):
++        known = self.schedule
++        if known is not None and known[0] is state and known[1] is checkpoint:
++            return self._answer(known[2], compute, state, checkpoint)
++        answer = compute(state, checkpoint)
++        self.schedule = state, checkpoint, answer
++        return answer
++
++    def qualification_complete(self, compute, authority, slots, *, current):
++        if self.history is not slots:
++            self.history, self.qualified = slots, {}
++        known = self.qualified.get(id(authority))
++        if known is not None and known[0] is authority and known[1] == current:
++            return self._answer(known[2], compute, authority, slots, current=current)
++        answer = compute(authority, slots, current=current)
++        self.qualified[id(authority)] = authority, current, answer
++        return answer
+diff --git a/tests/api/test_gen2_page_read_scope.py b/tests/api/test_gen2_page_read_scope.py
+index 60cdf36fd..fa360e25a 100644
+--- a/tests/api/test_gen2_page_read_scope.py
++++ b/tests/api/test_gen2_page_read_scope.py
+@@ -24,10 +24,19 @@ from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+ builds, build, current = [], Binding._build_plan, L5Runtime.inspection_scope
+ Binding._build_plan = lambda self, draw: builds.append(1) or build(self, draw)
+ 
++import beta_engine.domain.tournaments.calendar_global_slots as slots
++import beta_engine.application.calendar_global_slot_service as slot_service
++asked, schedule, kept_schedule = [], slots.next_schedule, L5Runtime._kept_schedule
++slots.next_schedule = slot_service.next_schedule = lambda *args: asked.append(1) or schedule(*args)
++
+ @contextlib.contextmanager
+ def reference(runtime):
+-    with runtime._step_scope(), runtime._patches({}):
+-        yield
++    L5Runtime._kept_schedule = lambda self: None
++    try:
++        with runtime._step_scope(), runtime._patches({}):
++            yield
++    finally:
++        L5Runtime._kept_schedule = kept_schedule
+ 
+ path, run, branch, confirmed, reads = sys.argv[1:]
+ app = create_gen2_admin_app(path, run, branch)
+@@ -42,11 +51,15 @@ async def main():
+     async with app.router.lifespan_context(app):
+         out, runtime = {}, app.state.gen2
+         if reads == "all":
+-            (old, a), (new, b), (again, c), (last, d) = [
+-                await page(scope) for scope in (reference, current, current, reference)]
++            pages, schedules = [], []
++            for scope in (reference, current, current, reference):
++                before = len(asked)
++                pages.append(await page(scope))
++                schedules.append(len(asked) - before)
++            (old, a), (new, b), (again, c), (last, d) = pages
+             assert old == new == again == last
+             view = json.loads(old)
+-            out = {"old": a, "new": b, "again": c, "last": d, "due": len((view["next_slot"] or {}).get("matches", ())),
++            out = {"old": a, "new": b, "again": c, "last": d, "schedules": schedules, "due": len((view["next_slot"] or {}).get("matches", ())),
+                    "blockers": view["transition_blockers"]}
+         if confirmed != "-":
+             command = CalendarTourCommand(
+@@ -56,6 +69,9 @@ async def main():
+             preview = runtime.preview_payload(command)
+             result = runtime.execute({"command": command.model_dump(mode="json"), "explicit_confirmation": True,
+                                       "expected_preview_fingerprint": preview["preview_fingerprint"]})
++            # Nothing is held about the state that this command has replaced.
++            held = runtime._schedule_reuse
++            assert held is None or held.schedule is None and held.history in (None, runtime.cp.events)
+             out["command"] = [preview, result, runtime.cp_fp, runtime.tour_fingerprint]
+         print(json.dumps(out, default=lambda value: value.model_dump(mode="json")))
+ 
+@@ -92,6 +108,8 @@ def test_a_page_builds_each_open_draw_once_and_stays_equal(tmp_path):
+     # The opt-in memo of the commands also serves the next page.
+     kept = _read(career, tmp_path, SQUASH_GEN2_DRAW_PLAN_REUSE="1")
+     assert kept["new"] <= plain["new"] and kept["again"] == 0 and kept["last"] == plain["old"]
++    # So does the schedule of the next slot. The page after the first one asks for nothing.
++    assert plain["schedules"] == [1, 1, 1, 1] and kept["schedules"] == [1, 1, 0, 1]
+     # The verifying mode builds again, compares, and agrees.
+     assert _read(career, tmp_path, SQUASH_GEN2_DRAW_PLAN_REUSE="verify")["again"] > 0
+ 
+diff --git a/tests/api/test_gen2_saved_seasons.py b/tests/api/test_gen2_saved_seasons.py
+index 434ccbf8f..2301f26c0 100644
+--- a/tests/api/test_gen2_saved_seasons.py
++++ b/tests/api/test_gen2_saved_seasons.py
+@@ -196,6 +196,29 @@ def test_an_append_reads_only_the_new_transitions(store):
+     assert store.counters.blobs_read - reads - carried == carried + 4  # the four known closed rows
+ 
+ 
++def test_an_execute_that_leaves_the_head_alone_reads_nothing_again(store):
++    rt = _head(store, "saved", 5)
++    reader = SavedSeasons()
++    assert reader.project(rt, ()) == (0, 1)
++    digest = rt.closed[NAME].element_digests(store)[0]
++
++    def draft():
++        with store.db:
++            store.db.execute("CREATE TABLE IF NOT EXISTS draft_rows (x)")
++            store.db.execute("INSERT INTO draft_rows VALUES (1)")
++
++    reads = store.counters.blobs_read
++    for _ in range(2):
++        _appended(reader, rt, lambda: rt, write=draft)
++        assert reader.project(rt, ()) == (0, 1)
++    assert store.counters.blobs_read == reads
++    with store.db:  # nobody vouches for a write before the append, although the head is the same
++        store.db.execute("UPDATE l5_blobs SET body=zeroblob(4) WHERE digest=?", (digest,))
++    _appended(reader, rt, lambda: rt, write=draft)
++    with pytest.raises(G2IntegrityError):
++        reader.project(rt, ())
++
++
+ @pytest.mark.parametrize("case", ("before", "failed", "external", "restored"))
+ def test_only_the_own_successful_append_is_carried(store, case):
+     rt = _head(store, "saved", 5)
+diff --git a/tests/experiment_gen2/test_schedule_reuse.py b/tests/experiment_gen2/test_schedule_reuse.py
+new file mode 100644
+index 000000000..e569ed45c
+--- /dev/null
++++ b/tests/experiment_gen2/test_schedule_reuse.py
+@@ -0,0 +1,90 @@
++"""The schedule of the next slot is answered again for the very same frozen objects only."""
++
++from types import SimpleNamespace
++
++import pytest
++
++from beta_engine.experiment_gen2.ledger import G2IntegrityError
++from beta_engine.experiment_gen2.schedule_reuse import ScheduleReuse
++
++pytestmark = pytest.mark.pr_critical
++
++
++class _Same:
++    """Equal to every other one: only the identity tells them apart."""
++
++    def __eq__(self, other):
++        return isinstance(other, _Same)
++
++    __hash__ = object.__hash__
++
++
++def _counting(answers):
++    asked = []
++
++    def compute(*args, **kwargs):
++        asked.append(args)
++        return answers[len(asked) - 1]
++    return compute, asked
++
++
++def test_equal_but_other_objects_are_computed_again():
++    reuse, (compute, asked) = ScheduleReuse(), _counting(["first", "second", "third", "fourth"])
++    state, checkpoint = _Same(), _Same()
++    assert [reuse.next_schedule(compute, state, checkpoint) for _ in range(3)] == ["first"] * 3
++    assert reuse.next_schedule(compute, _Same(), checkpoint) == "second"
++    assert reuse.next_schedule(compute, state, checkpoint) == "third"  # only the last answer is held
++    assert reuse.next_schedule(compute, state, _Same()) == "fourth" and len(asked) == 4
++
++
++def test_a_qualification_is_asked_again_for_another_history_authority_or_week():
++    reuse, (compute, asked) = ScheduleReuse(), _counting([True, False, True, False])
++    authority, slots = _Same(), (_Same(),)
++    for _ in range(2):
++        assert reuse.qualification_complete(compute, authority, slots, current=3) is True
++        assert reuse.qualification_complete(compute, _KEPT, slots, current=3) is (len(asked) != 2)
++    assert reuse.qualification_complete(compute, authority, slots, current=4) is True
++    assert reuse.qualification_complete(compute, authority, (*slots, _Same()), current=4) is False
++    assert len(asked) == 4 and len(reuse.qualified) == 1
++
++
++_KEPT = _Same()
++
++
++def test_nothing_is_held_that_the_runtime_has_let_go():
++    reuse, state = ScheduleReuse(), _Same()
++    window, later = SimpleNamespace(events=(_Same(),)), SimpleNamespace(events=())
++
++    def ask():
++        reuse.next_schedule(lambda *_: "answer", state, window)
++        reuse.qualification_complete(lambda *_, **__: True, state, window.events, current=1)
++
++    ask()
++    reuse.prune(state, window)
++    assert reuse.schedule and reuse.qualified
++    reuse.prune(state, later)  # the week was closed and nobody asks about the new one
++    assert (reuse.schedule, reuse.history, reuse.qualified) == (None, None, {})
++    ask()
++    reuse.prune(_Same(), window)
++    assert reuse.schedule is None and reuse.qualified
++
++
++def test_a_refusal_is_not_kept():
++    reuse, state = ScheduleReuse(), _Same()
++
++    def refuse(*_):
++        raise ValueError("refused")
++
++    for _ in range(2):
++        with pytest.raises(ValueError, match="refused"):
++            reuse.next_schedule(refuse, state, state)
++    assert reuse.next_schedule(lambda *_: "answer", state, state) == "answer"
++
++
++def test_verify_computes_every_answer_again_and_refuses_a_difference():
++    reuse, (compute, asked) = ScheduleReuse(verify=True), _counting(["same", "same", "other"])
++    state = _Same()
++    assert reuse.next_schedule(compute, state, state) == reuse.next_schedule(compute, state, state) == "same"
++    with pytest.raises(G2IntegrityError):
++        reuse.next_schedule(compute, state, state)
++    assert len(asked) == 3

@@ -26,6 +26,6 @@ layer() { # number, patch, expected tree
     [ "$found" = "$3" ] || { echo "$2: tree $found, expected $3" >&2; exit 1; }
     echo "$2: $found"
 }
-layer 1 open_read cd3d394fc304c7ae491ecd484f10c3fdbb6fbc1a
-layer 2 archived_read 420e1fb5ecd70cc1f0c0616c40a8ec8efeeeee4b
-layer 3 small_memory fe1124f5eb66d22985d577fc3b373590c84f949f
+layer 1 open_read b16ded6e3f138113c6c5bc5d1ddcb3bb53460582
+layer 2 archived_read 2b536157ab43ff134fee95d2db5b6277c10f0a25
+layer 3 small_memory 4ba65e1d8d584c304d5fa775cee0b00083e94ba4

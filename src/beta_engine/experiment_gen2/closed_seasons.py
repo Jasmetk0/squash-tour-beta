@@ -12,6 +12,7 @@ import json
 import os
 import weakref
 from contextlib import closing, contextmanager, nullcontext
+from contextvars import ContextVar
 
 from beta_engine.application.calendar_tour_evidence import (
     append_contributions,
@@ -39,6 +40,7 @@ from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
 FLAG = "SQUASH_GEN2_HISTORY_ON_DEMAND"
 _MATCH = "match:"
+_watch = ContextVar("gen2_watched_slots", default=None)
 _TRANSITION_STATE = frozenset(("ranking", "lifecycle", "health_states", "sporting", "ages"))
 
 
@@ -63,6 +65,16 @@ def _owners(keys, ids):
 
 def _editions(keys):
     return {key[len(_MATCH):].partition(":")[0] for key in keys if key.startswith(_MATCH)}
+
+
+@contextmanager
+def watched_slots(seen):
+    """Show ``seen`` each archived event of a requested Edition that is strictly decoded in this block."""
+    token = _watch.set(seen)
+    try:
+        yield
+    finally:
+        _watch.reset(token)
 
 
 _WEEK = object()  # a proven row that is known to be the marker between two weeks
@@ -131,6 +143,9 @@ class _Slots:
         event = _decode_event(text, roster)
         if event is None and self.facts is not None:
             self.facts.learn_editions(digest, frozenset())
+        seen = _watch.get()
+        if event is not None and seen is not None:
+            seen(digest, event)
         return event
 
 

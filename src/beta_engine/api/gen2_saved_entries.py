@@ -107,7 +107,11 @@ def published_entries(probe, edition_id=None, *, editions=None):
 
 
 def shown_entries(probe, edition_id):
-    """``published_entries`` of one Edition, without proving the Draws of all the others."""
+    """``published_entries`` of one Edition, without proving the Draws of all the others.
+
+    Reauthenticate its receipts on every page. The score-slot cache does not
+    prove Entry publications and a matching Saved position is not a row proof.
+    """
     specs = getattr(probe.native_qmain, "editions", ())
     return published_entries(probe, edition_id, editions=tuple(e for e in specs if e.edition_id == edition_id))
 

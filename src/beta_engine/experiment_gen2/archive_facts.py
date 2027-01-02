@@ -33,6 +33,7 @@ without the memo and fails if an answer differs from the remembered one.
 """
 
 import os
+from contextlib import contextmanager
 from typing import NamedTuple
 
 from beta_engine.experiment_gen2.l5store import _authenticated_bytes, packed_digest
@@ -40,6 +41,42 @@ from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 FLAG = "SQUASH_GEN2_ARCHIVE_FACTS"
 _PACKED_LIMIT = 50_000  # rows whose encoding one open store remembers
+
+
+@contextmanager
+def record_reads(store):
+    """Capture the authenticated bodies of one synchronous read on this connection.
+
+    Nested reads must still contribute to any enclosing verification. Only
+    use the captured proofs after the complete read succeeded.
+    """
+    outer = getattr(store, "read_trace", None)
+    store.read_trace = reads = {}
+    try:
+        yield reads
+    finally:
+        store.read_trace = outer
+        if outer is not None:
+            outer.update(reads)
+
+
+def prove_row(store, digest, previous):
+    """Recheck a stored body, inflating it again if its encoding changed."""
+    body = store._read_blob_body(digest)
+    packed = packed_digest(body)
+    if packed != previous:
+        _authenticated_bytes(digest, body)
+        store.counters.blobs_read += 1
+    else:
+        store.counters.blob_exact_reuses += 1
+    store._note_proof(digest, packed)
+
+
+def prove_reads(store, reads, *, already_read=()):
+    """A stable HEAD and unchanged SQLite counters cannot detect a damaged body."""
+    for digest, packed in reads.items():
+        if digest not in already_read:
+            prove_row(store, digest, packed)
 
 
 class _Event(NamedTuple):
@@ -94,14 +131,7 @@ class ArchiveFacts:
 
     def prove_row(self, store, digest):
         """Read the row again and prove that it still holds exactly this text."""
-        body = store._read_blob_body(digest)
-        packed = packed_digest(body)
-        if self._packed.get(digest) != packed:
-            _authenticated_bytes(digest, body)
-            store.counters.blobs_read += 1
-        else:
-            store.counters.blob_exact_reuses += 1
-        store._note_proof(digest, packed)
+        prove_row(store, digest, self._packed.get(digest))
 
     def _match_ids(self, rt, model, digest):
         fact = self._known(model, digest)

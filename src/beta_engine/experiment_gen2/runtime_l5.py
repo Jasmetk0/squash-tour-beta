@@ -470,6 +470,16 @@ class L5Runtime(L2Runtime):
     def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None, decoded=None):
         self = cls(store, run_id, branch_id, pointer=pointer)
         self.decoded_before = decoded
+        try:
+            self._open_saved(semantic=semantic, recover=recover)
+        except BaseException:
+            # The caller cannot close a runtime it never received. In particular,
+            # a journal error can occur after the Saved heap has been frozen.
+            self.close()
+            raise
+        return self
+
+    def _open_saved(self, *, semantic, recover):
         self._semantic = semantic
         started = time.perf_counter()
         self._load_head(semantic=semantic)
@@ -477,6 +487,7 @@ class L5Runtime(L2Runtime):
         if WRITE_GATE:
             from beta_engine.experiment_gen2.l5audit import verification_status
 
+            store, run_id = self.store, self.run_id
             self.verification = verification_status(store, run_id, self.pointer_id, (self.head_id, self.head_root))
             own = (store.path, run_id, self.pointer_id, self.head_id, self.head_root) in _SESSION_VERIFIED
             self._write_ok = self.verification["status"] == "audited" or own
@@ -486,7 +497,6 @@ class L5Runtime(L2Runtime):
             self.recovery = self._recover_draft()
             if self.recovery:
                 self.recovery_saved_identity = (self.head_id, self.head_root)
-        return self
 
     def _terminal_digests(self):
         """Opt-in digests of terminal results, reused only for equal current content."""
@@ -2335,7 +2345,7 @@ class L5Runtime(L2Runtime):
 
     # ================================================================ fork / restore
     @contextlib.contextmanager
-    def _clean_branch_write(self, *, checked_version=None):
+    def _clean_branch_write(self, *, checked_version, operation="Restore"):
         """Recheck the source under the same writer lock as publication.
 
         An Execute in a different process can add an unsaved journal without
@@ -2349,8 +2359,8 @@ class L5Runtime(L2Runtime):
             self._check_head()
             if db.execute("SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (self.pointer_id,)).fetchone():
                 raise G2ConflictError("Another Working Draft is open on this Branch")
-            if checked_version is not None and db.execute("PRAGMA data_version").fetchone() != checked_version:
-                raise G2ConflictError("Saved history changed during Restore verification")
+            if db.execute("PRAGMA data_version").fetchone() != checked_version:
+                raise G2ConflictError(f"Saved history changed during {operation} verification")
             store.read_header(self.run_id, self.head_id, self.head_root)
             yield
             store.assert_same_file()
@@ -2359,29 +2369,36 @@ class L5Runtime(L2Runtime):
             db.rollback()
             raise
 
-    def fork(self, new_pointer_id, revision_id, *, display_name=None, target_saved=None,
-             reviewed_version=None, managed_receipt=None):
-        """Create a new pointer on the clean HEAD or an exact authenticated ancestor."""
+    def _require_clean_source(self, operation):
+        # Refuse before a disposable reader can acquire or publish a proof.
+        if self._replay:
+            raise G2ConflictError("A replay audit runtime cannot edit a Branch")
         self._require_executable_reference()
         self._reject_unverified_draft_writes()
         if self.pending:
-            raise ValueError("Fork requires a clean Working Draft")
+            raise ValueError(f"{operation} requires a clean Working Draft")
         self._check_head()
+
+    def fork(self, new_pointer_id, revision_id, *, display_name=None, target_saved=None,
+             reviewed_version=None, managed_receipt=None):
+        """Create a new pointer on the clean HEAD or an exact authenticated ancestor."""
+        self._require_clean_source("Fork")
         store, db = self.store, self.store.db
-        source_id, source_root = (self.head_id, self.head_root)
-        source = self.header
-        if target_saved is not None:
-            current_version = db.execute("PRAGMA data_version").fetchone()[0]
-            if reviewed_version != current_version:
-                raise G2ConflictError("Saved history changed since Fork review")
-            selected = next(((rid, root, h) for rid, root, h in store.authenticated_lineage(
-                self.run_id, self.pointer_id, expected_head=(self.head_id, self.head_root),
-            ) if (rid, root) == target_saved), None)
-            if selected is None:
-                raise G2ConflictError("Fork target is not an authenticated Saved ancestor")
-            source_id, source_root, source = selected
-            if (source_id, source_root) != (self.head_id, self.head_root):
-                self._verify_ancestor((source_id, source_root), semantic=True)
+        head = self.head_id, self.head_root
+        checked_version = db.execute("PRAGMA data_version").fetchone()
+        if (target_saved is not None or reviewed_version is not None) and reviewed_version != checked_version[0]:
+            raise G2ConflictError("Saved history changed since Fork review")
+        target = head if target_saved is None else target_saved
+        chain = store.authenticated_lineage(self.run_id, self.pointer_id, expected_head=head)
+        selected = next((row for row in chain if row[:2] == target), None)
+        if selected is None:
+            raise G2ConflictError("Fork target is not an authenticated Saved ancestor")
+        source_id, source_root, source = selected
+
+        # An unchanged pointer does not prove that the window on disk is
+        # still readable. Check even the current HEAD before copying it and
+        # bind that check to the writer lock, as Restore does.
+        self._verify_ancestor((source_id, source_root), semantic=True)
 
         owner = source["branch_id"]
         change = {"forked_from_pointer": owner, "forked_from_revision_id": source_id,
@@ -2392,7 +2409,7 @@ class L5Runtime(L2Runtime):
                   "parent_revision_id": source_id, "parent_root": source_root, "kind": "g2_ledger_fork",
                   "steps": [], "fork": {"sporting_branch_id": self.branch_id, "source_pointer": owner},
                   "change_summary": change}
-        with self._clean_branch_write(checked_version=None if reviewed_version is None else (reviewed_version,)):
+        with self._clean_branch_write(checked_version=checked_version, operation="Fork"):
             if db.execute("SELECT 1 FROM l5_branches WHERE branch_id=?", (new_pointer_id,)).fetchone():
                 raise ValueError("Branch pointer already exists")
             if target_saved is not None:
@@ -2444,11 +2461,7 @@ class L5Runtime(L2Runtime):
     def restore(self, target_revision_id, revision_id, *, previous_viewer_branch_id=None,
                 restored_viewer_branch_id=None, semantic=True, expected_data_version=None):
         """Restore ANY Saved ancestor: its header carries its complete window and closed summary."""
-        self._require_executable_reference()
-        self._reject_unverified_draft_writes()
-        if self.pending:
-            raise ValueError("Restore requires a clean Working Draft")
-        self._check_head()
+        self._require_clean_source("Restore")
         checked_version = self.store.db.execute("PRAGMA data_version").fetchone()
         if expected_data_version is not None and checked_version != (expected_data_version,):
             raise G2ConflictError("Saved history changed since Restore review")
@@ -2616,6 +2629,7 @@ class L5Runtime(L2Runtime):
         return 0
 
     def close(self):
+        self.decoded_before = None
         if self.kept_reader is not None or self.shown_facts is not None:
             from beta_engine.experiment_gen2 import saved_reader
 

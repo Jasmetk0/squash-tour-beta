@@ -13,6 +13,7 @@ from types import SimpleNamespace
 import pytest
 
 from beta_engine.domain.tournaments.inspection_inputs import verified_plan
+from beta_engine.experiment_gen2 import archive_facts
 from beta_engine.experiment_gen2 import edition_inspection as history
 from beta_engine.experiment_gen2 import inspection_budget
 from beta_engine.experiment_gen2 import inspection_workers as workers
@@ -71,6 +72,20 @@ def _markers(store):
     runtime = SimpleNamespace(run_id="run", branch_id="branch", store=store,
                               closed={"cp.events": sequence}, sink=_Sink(store))
     return runtime, tuple(sequence.element_digests(store))
+
+
+@pytest.mark.pr_critical
+def test_proof_collection_keeps_all_segments_on_the_traced_connection(tmp_path, monkeypatch):
+    monkeypatch.setattr(workers, "_workers", lambda: 2)
+    calls = []
+    monkeypatch.setattr(workers, "run_segments", lambda source, parts, count: calls.append(count) or {})
+    with closing(L5Store(tmp_path / "synthetic.sqlite", create=True)) as store:
+        runtime, events = _markers(store)
+        with archive_facts.record_reads(store) as reads:
+            assert workers.parallel_rows(runtime, {}, events) is None
+            assert not calls and reads
+        assert workers.parallel_rows(runtime, {}, events) == {}
+        assert calls == [2]
 
 
 def test_spawned_readers_authenticate_payloads_and_never_see_drafts(tmp_path, monkeypatch):

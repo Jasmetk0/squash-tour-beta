@@ -83,12 +83,22 @@ def lend(career, rt):
 def kept(career):
     owner, loan = _kept or (career, None)
     if owner != career:
-        forget()  # before another career is loaded
+        forget(release=True)  # another career cannot take over this Viewer loan
         return None
     # A load empties its loan of what it cannot use, the kept one stays complete for the next page.
     return loan and (dict(loan[0]), loan[1])
 
 
-def forget():
+def release_heap():
+    """Return a frozen heap whose next owner never took it over."""
+    from beta_engine.experiment_gen2.runtime_l2 import _unfreeze_heap
+
+    _unfreeze_heap()
+
+
+def forget(*, release=False):
     global _kept
-    _kept = None
+    if _kept is not None:
+        _kept = None
+        if release:
+            release_heap()

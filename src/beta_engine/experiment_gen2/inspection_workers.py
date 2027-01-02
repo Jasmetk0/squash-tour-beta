@@ -239,6 +239,10 @@ def segment_rows(runtime, ids, parts):
     """The same bounded readers over whole Saved segments, each starting at a week boundary."""
     if len(parts) < 3 or runtime.sink.pending or sum(len(values) for _, values in parts) < 24:
         return None
+    if runtime.store.read_trace is not None:
+        # A proof of one projection must include every read. Other connections
+        # cannot contribute their authenticated rows to this store's trace.
+        return None
     give_way(runtime.store)
     workers = _workers()
     if workers < 2:

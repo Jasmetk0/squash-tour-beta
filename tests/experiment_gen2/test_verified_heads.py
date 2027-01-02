@@ -200,7 +200,13 @@ def exercise(source, work):
                     assert rt.head_id == "restored"
                     advance(rt, "after")
                     head = (rt.head_id, rt.head_root)
+                    calls.clear()
                     rt.fork("sibling", "fork-head")
+                    # The current source must be checked before the sibling is published.
+                    # Only stored mode already holds proof of the preceding Save.
+                    assert calls == ([] if mode == "stored" else ["after"])
+                assert verified(path, "sibling") == (0 if reuse else 1)
+                restart()  # A process proof of the source must not survive restart.
                 assert verified(path, "sibling") == (0 if mode == "stored" else 1)
                 restart()
                 assert verified(path) == (0 if mode == "stored" else 1)

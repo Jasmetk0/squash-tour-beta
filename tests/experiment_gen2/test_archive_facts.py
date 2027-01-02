@@ -1,6 +1,8 @@
 """A remembered validation may only spare the decoding of texts that hold nothing wanted."""
 import json
+import lzma
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from types import SimpleNamespace
 
 import pytest
@@ -15,6 +17,31 @@ from tests.experiment_gen2.test_grouped_finals_match_history import archive, sel
 
 DAMAGE = pytest.mark.parametrize("damage", ["UPDATE l5_blobs SET body=x'00' WHERE digest=?",
                                             "DELETE FROM l5_blobs WHERE digest=?"])
+
+
+@pytest.mark.pr_critical
+def test_nested_proofs_preserve_the_outer_reads_and_authenticate_a_new_encoding(tmp_path):
+    with closing(L5Store(tmp_path / "proof.sqlite", create=True)) as store:
+        text = "the same saved event"
+        digest, other = store.put_blob(text), store.put_blob("unrelated")
+        with archive_facts.record_reads(store) as outer:
+            store.get_blob(other)
+            with archive_facts.record_reads(store) as reads:
+                assert store.get_blob(digest) == text
+            assert set(reads) == {digest} and set(outer) == {other, digest}
+            count = store.counters.blob_exact_reuses
+            archive_facts.prove_reads(store, reads)
+            assert store.counters.blob_exact_reuses == count + 1
+            with store.db:
+                store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (lzma.compress(text.encode()), digest))
+            archive_facts.prove_reads(store, reads)
+            assert outer[digest] != reads[digest]
+            with store.db:
+                store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (lzma.compress(b"another"), digest))
+            with pytest.raises(G2IntegrityError), archive_facts.record_reads(store) as rejected:
+                archive_facts.prove_reads(store, reads)
+            assert store.read_trace is outer and not rejected
+        assert store.read_trace is None
 
 
 @pytest.fixture

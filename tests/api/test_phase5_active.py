@@ -82,6 +82,8 @@ def _change(url, active, saved):
 
 
 def test_private_admin_v2(prepared_slots, tmp_path, monkeypatch):
+    # The experimental v2 reader is independent of the normal Admin profiles.
+    monkeypatch.delenv("SQUASH_GEN2_PROFILE", raising=False)
     source, db = tmp_path / "source.db", tmp_path / "l5.db"
     copy_database(prepared_slots, source)
     with ApiServer(database_url=f"sqlite:///{source}") as admin:

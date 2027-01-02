@@ -100,7 +100,12 @@ def played_evidence(client, url, view, edition):
     if edition in view["edition_evidence"]:
         return view["edition_evidence"][edition]
     assert "deferred_history" in view
-    return call(client, "GET", f"{url}/closed-history?edition_id={edition}", 200).json()["edition_evidence"][edition]
+    part = call(client, "GET", f"{url}/closed-history?edition_id={edition}", 200).json()
+    for key in ("saved_head_revision_id", "draft_version", "checkpoint_fingerprint", "tour_fingerprint"):
+        assert part[key] == view[key], key
+    assert [row["edition_id"] for row in part["editions"]] == [edition]
+    assert set(part["edition_evidence"]) == {edition}
+    return part["edition_evidence"][edition]
 
 
 def create(client, name, profile, command):

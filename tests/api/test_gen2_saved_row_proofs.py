@@ -208,14 +208,17 @@ def _window_input(runtime, damage):
 @pytest.mark.pr_critical
 def test_shared_slot_is_proved_once_for_either_owner_and_never_for_a_bystander():
     a, b = [SimpleNamespace(edition=SimpleNamespace(edition_id=eid)) for eid in ("A", "B")]
-    events = [SimpleNamespace(authorities=(a, b)), SimpleNamespace(tournament_id="B"), SimpleNamespace()]
+    events = [SimpleNamespace(authorities=(a, b)), SimpleNamespace(tournament_id="B"),
+              SimpleNamespace(scheduled=[a.edition]), SimpleNamespace()]
     runtime = SimpleNamespace(windows={
         "tour.editions": SimpleNamespace(objs=[a, b], digests=["a", "b"]),
-        "cp.events": SimpleNamespace(objs=events, digests=["shared", "follow-up", "week"]),
+        "cp.events": SimpleNamespace(objs=events, digests=["shared", "follow-up", "scheduled", "week"]),
     })
-    assert list(closed_seasons._window_digests(runtime, {"A"})) == ["a", "shared"]
+    assert list(closed_seasons._window_digests(runtime, {"A"})) == ["a", "shared", "scheduled"]
     assert list(closed_seasons._window_digests(runtime, {"B"})) == ["b", "shared", "follow-up"]
-    assert list(closed_seasons._window_digests(runtime, {"A", "B"})) == ["a", "b", "shared", "follow-up"]
+    assert list(closed_seasons._window_digests(runtime, {"A", "B"})) == [
+        "a", "b", "shared", "follow-up", "scheduled",
+    ]
     assert not list(closed_seasons._window_digests(runtime, {"C"}))
 
 
@@ -437,8 +440,10 @@ def test_season_reuse_excludes_validation_and_incomplete_selection(_opened, monk
 
     monkeypatch.setattr(closed_seasons, "_strict_rows", select)
     if path == "window":
-        def held(_, missing):
+        def held(career, missing):
             assert missing == {second: ids[second]}
+            # A proven authority alone does not establish a held slot.
+            closed_seasons._read(career, missing[second])
             return {second: rows[second]}
 
         monkeypatch.setattr(closed_seasons, "_window_rows", held)
@@ -446,6 +451,68 @@ def test_season_reuse_excludes_validation_and_incomplete_selection(_opened, monk
     assert expected["edition_evidence"] == {eid: json.loads(rows[eid][0]) for eid in ids}
     assert reader.detail(runtime, season_index=0) == expected
     assert len(calls) == 2
+
+
+@pytest.mark.pr_critical
+def test_repeat_mixed_season_proves_each_held_slot_and_authority(_opened, monkeypatch):
+    from beta_engine.experiment_gen2 import archive_facts
+
+    monkeypatch.setenv(archive_facts.FLAG, "1")
+    runtime = _opened.career
+    reader = closed_seasons.ClosedSeasons()
+    reader.attach(runtime, {"edition_evidence": {}})
+    first, second = reader.catalog
+    ids = {eid: item[0] for eid, item in reader.catalog.items()}
+    expected = closed_seasons._project(runtime, ids, reader.events)
+    archived = _slot(runtime, reader, json.loads(expected[first][0])["matches"])
+    _restore_before_close(runtime)
+    assert reader.detail(runtime, season_index=0) is None
+    calls = []
+
+    # Model just the split between an earlier segment and the still held
+    # Edition. Use the actual restored window and stored bodies for the latter.
+    def earlier(career, wanted, parts, whole, *, few):
+        calls.append(tuple(wanted))
+        closed_seasons._read(career, archived)
+        return {first: expected[first]}
+
+    parts = [(0, (archived,), (f"match:{first}:1",))]
+    monkeypatch.setattr(closed_seasons.workers, "_keyed_segments", lambda *_: parts)
+    monkeypatch.setattr(closed_seasons, "_strict_rows", earlier)
+    assert reader._archived_season(runtime, ids) == expected
+    window = runtime.windows["cp.events"]
+    slots = {digest for event, digest in zip(window.objs, window.digests, strict=True)
+             if any(m.edition_id == second for m in getattr(event, "scheduled", ()))}
+    assert len(slots) > 1 and archived not in slots
+    for digest in (archived, ids[second], *sorted(slots)):
+        _fault(runtime.store, digest)
+        for _ in range(2):
+            with pytest.raises(G2IntegrityError):
+                reader._archived_season(runtime, ids)
+        runtime.store.db.execute("DROP VIEW temp.l5_blobs")
+        assert reader._archived_season(runtime, ids) == expected
+    assert runtime.store.read_trace is None and calls == [(first, second)]
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("damage", ["slot", "authority"])
+def test_incomplete_window_proofs_cannot_complete_a_selection(_opened, monkeypatch, damage):
+    runtime = _opened.career
+    _restore_before_close(runtime)
+    ids = {EDITION: _window_input(runtime, "authority")}
+    expected = closed_seasons._window_rows(runtime, ids)
+    omitted = _window_input(runtime, damage)
+
+    def incomplete(career, missing):
+        for digest in closed_seasons._window_digests(career, missing):
+            if digest != omitted:
+                closed_seasons._read(career, digest)
+        return expected
+
+    monkeypatch.setattr(closed_seasons, "_window_rows", incomplete)
+    sources = ["earlier"]
+    assert closed_seasons._held_rows(runtime, ids, sources) == expected
+    assert not sources and runtime.store.read_trace is None
 
 
 @pytest.mark.pr_critical

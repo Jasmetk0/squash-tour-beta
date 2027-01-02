@@ -199,7 +199,7 @@ def _selected_rows(runtime, ids, events, *, season_sources=None):
     rows = _strict_rows(runtime, ids, parts, whole, few=len(promised) < workers.FEW_MATCHES)
     if sealed and sealed != rows:
         raise G2IntegrityError("Sealed matches differ from their strict decoding")
-    if season_sources is not None and len(ids) > 1 and rows.keys() == ids.keys():
+    if season_sources is not None and len(ids) > 1 and rows:
         # Record the full set of inputs the parent must verify on reuse,
         # including those read on separate connections.
         season_sources.extend(digest for _, values in parts for digest in values)
@@ -228,17 +228,25 @@ def _absent(ids, rows):
     return {eid: digest for eid, digest in ids.items() if eid not in rows}
 
 
+def _window_events(runtime, wanted):
+    events = runtime.windows["cp.events"]
+    for event, digest in zip(events.objs, events.digests, strict=True):
+        owners = {a.edition.edition_id for a in getattr(event, "authorities", ())}
+        owners.update(m.edition_id for m in getattr(event, "scheduled", ()))
+        owners.add(getattr(event, "tournament_id", None))
+        selected = owners.intersection(wanted)
+        if selected:
+            yield digest, selected
+
+
 def _window_digests(runtime, wanted):
     """Use the authenticated window, never a new encoding of a live object."""
     editions = runtime.windows["tour.editions"]
     for row, digest in zip(editions.objs, editions.digests, strict=True):
         if row.edition.edition_id in wanted:
             yield digest
-    events = runtime.windows["cp.events"]
-    for event, digest in zip(events.objs, events.digests, strict=True):
-        if (getattr(event, "tournament_id", None) in wanted
-                or any(a.edition.edition_id in wanted for a in getattr(event, "authorities", ()))):
-            yield digest
+    for digest, _ in _window_events(runtime, wanted):
+        yield digest
 
 
 def verify_window_sources(runtime, tournaments):
@@ -271,6 +279,23 @@ def _window_rows(runtime, ids):
     return projection.rows
 
 
+def _held_rows(runtime, ids, season_sources):
+    """Only reuse a mixed selection if every held Edition has proven event bodies."""
+    with archive_facts.record_reads(runtime.store) as reads:
+        rows = _window_rows(runtime, ids)
+    required = set(ids.values())
+    covered = set()
+    for digest, owners in _window_events(runtime, ids):
+        required.add(digest)
+        covered.update(owners)
+    if (rows.keys() == ids.keys() == covered and required <= reads.keys()
+            and not any(t.tournament_id in ids for t in runtime.cp.competition_root.tournaments)):
+        season_sources.extend(reads)
+    else:
+        season_sources.clear()
+    return rows
+
+
 def _project(runtime, ids, events, *, season_sources=None):
     """Strict evidence of exactly these closed Editions, in their given order."""
     if not ids:
@@ -280,10 +305,13 @@ def _project(runtime, ids, events, *, season_sources=None):
     if missing:
         # A closed Edition can keep its matches in the active window, as long
         # as an overlapping cross-week Edition is still open.
-        rows = {**rows, **_window_rows(runtime, missing)}
+        held = _held_rows(runtime, missing, season_sources) if season_sources else _window_rows(runtime, missing)
+        rows = {**rows, **held}
         missing = _absent(ids, rows)
     if missing:
         # The complete closed prefix decides, as in a full inspection.
+        if season_sources is not None:
+            season_sources.clear()
         rows = {**rows, **_project_tail(runtime, tuple(missing.values()), events)}
     return {eid: rows[eid] for eid in ids}
 
@@ -454,14 +482,16 @@ class ClosedSeasons(EditionInspection):
         return row
 
     def _archived_season(self, runtime, ids):
-        """Reuse only a complete archived season at this exact Saved position.
+        """Reuse only a proven selection at this exact Saved position.
 
-        A projection completed from the window or the full prefix has other
-        inputs. It never supplies a selection. The parent proves every body
-        before reuse, inflating any it has not verified itself.
+        Strict segments may be complemented by held slots in the signed
+        window. The parent proves every body before reuse, inflating any
+        it has not verified itself. A full-prefix fallback never qualifies.
         """
         facts = archive_facts.archive_facts(runtime)
-        if facts is None or facts.verify:
+        if (facts is None or facts.verify or runtime.cp is not runtime.saved or runtime.state is not runtime.signed
+                or runtime.cp_fp != runtime.header["checkpoint_fingerprint"]
+                or runtime.tour_fingerprint != runtime.header["tour_fingerprint"]):
             return _project(runtime, ids, self.events)
         key = runtime.head_id, runtime.head_root, tuple(ids.items())
         if self.last_season is not None and self.last_season[0] == key:
@@ -473,7 +503,7 @@ class ClosedSeasons(EditionInspection):
             return rows
         events = []
         rows = _project(runtime, ids, self.events, season_sources=events)
-        self.last_season = (key, rows, (*ids.values(), *events)) if events else None
+        self.last_season = (key, rows, tuple(dict.fromkeys((*ids.values(), *events)))) if events else None
         return rows
 
     def _load(self, runtime, wanted):

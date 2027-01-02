@@ -9,7 +9,8 @@ import pytest
 pytestmark = pytest.mark.pr_critical
 
 
-def test_gen2_does_not_install_the_stock_router_graph():
+@pytest.mark.parametrize("history_on_demand", ["0", "1"])
+def test_gen2_does_not_install_the_stock_router_graph(history_on_demand):
     # The store is checked on app creation. Avoid opening a database here.
     # Migration, lifespan, HTTP and real Save are covered by test_gen2_internal.
     script = """
@@ -43,12 +44,23 @@ expected = {
     target + '/restore-preflight': {'get'},
     target + '/restore': {'post'},
 }
+# On-demand mode adds exactly one read-only route, not a stock router.
+if sys.argv[1] == "1":
+    expected[tour + '/closed-history'] = {'get'}
 assert routes == expected, (routes, expected)
 """
     env = dict(os.environ, SQUASH_ENGINE_MODE="gen2", SQUASH_GEN2_DATABASE=__file__,
-               SQUASH_GEN2_BRANCH_ID="branch", SQUASH_GEN2_RUN_ID="run", SQUASH_GEN2_READ_V2="0")
+               SQUASH_GEN2_BRANCH_ID="branch", SQUASH_GEN2_RUN_ID="run", SQUASH_GEN2_READ_V2="0",
+               SQUASH_GEN2_HISTORY_ON_DEMAND=history_on_demand)
     env.pop("SQUASH_GEN1_DATABASE_URL", None)
-    subprocess.run([sys.executable, "-c", script], env=env, check=True, timeout=60)
+    # The two explicitly selected modes must win even if an earlier profile
+    # resolution supplied an equal value in the parent environment.
+    supplied = "SQUASH_GEN2_PROFILE_SUPPLIED"
+    env[supplied] = ",".join(
+        item for item in env.get(supplied, "").split(",")
+        if item and item.partition("=")[0] != "SQUASH_GEN2_HISTORY_ON_DEMAND"
+    )
+    subprocess.run([sys.executable, "-c", script, history_on_demand], env=env, check=True, timeout=60)
 
 
 def test_stock_and_dedicated_tour_save_contract_are_identical():

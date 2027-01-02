@@ -278,6 +278,10 @@ def _play_fork(database, run, branch, draw_id):
 
 
 def test_native_restore_cold_replay_reproduces_owned_publication(tmp_path, monkeypatch):
+    # The signed-history witness compares the full published evidence,
+    # contributions and ranking history, not the on-demand overview.
+    # Keep the caller's other profile switches and the independent audit.
+    monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "0")
     ids_by_start = iter(_RECEIPT_IDS)
     invoke = internal_test.invoke
 

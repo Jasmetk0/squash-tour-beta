@@ -27,5 +27,5 @@ layer() { # number, patch, expected tree
     echo "$2: $found"
 }
 layer 1 page_state 1da264e0cacf3f20dfed6b463824f380a0fbe027
-layer 2 play_helpers f207b7dcc492583ab90237eb174ca2e54ee88678
-layer 3 save_ahead ba1c832824e996ba9ab180b5f403a85741d3d311
+layer 2 play_helpers 729aa5bc65654c71e6baa390dd991a2098e9ba86
+layer 3 save_ahead 7ba209157938ff08c2a85e6024dc88297376266f

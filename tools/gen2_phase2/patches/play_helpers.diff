@@ -1,8 +1,25 @@
 diff --git a/src/beta_engine/experiment_gen2/match_workers.py b/src/beta_engine/experiment_gen2/match_workers.py
-index 9a3e1cb7c..26eca24b1 100644
+index 9a3e1cb7c..630a43534 100644
 --- a/src/beta_engine/experiment_gen2/match_workers.py
 +++ b/src/beta_engine/experiment_gen2/match_workers.py
-@@ -59,11 +59,15 @@ from beta_engine.experiment_gen2.native_encoding import active_writer, configure
+@@ -36,7 +36,7 @@ import threading
+ import time
+ import weakref
+ from collections import deque
+-from contextlib import contextmanager, nullcontext
++from contextlib import contextmanager, nullcontext, suppress
+ from types import SimpleNamespace
+ 
+ from beta_engine.core import DeterministicRng
+@@ -51,6 +51,7 @@ from beta_engine.experiment_gen2.inspection_budget import (
+     other_helpers,
+     reader_limit,
+     register_helper,
++    resident_mib,
+ )
+ from beta_engine.experiment_gen2.ledger import G2IntegrityError
+ from beta_engine.experiment_gen2.match_rng import FLAG as RNG_FLAG, active_match_rng
+@@ -59,11 +60,15 @@ from beta_engine.experiment_gen2.native_encoding import active_writer, configure
  
  FLAG = "SQUASH_GEN2_MATCH_WORKERS"
  MAX_CHILDREN = 4
@@ -20,7 +37,7 @@ index 9a3e1cb7c..26eca24b1 100644
  _READY = b"ready"
  _GRAPH, _PICKLE = b"g", b"p"  # the form of an answer, after the fingerprint of its result
  
-@@ -98,12 +102,15 @@ def _serve(connection):
+@@ -98,12 +103,15 @@ def _serve(connection):
      tasks = queue.SimpleQueue()
      # Always reading, so that the parent never waits for a match to hand out the next.
      threading.Thread(target=_receive, args=(connection, tasks), daemon=True).start()
@@ -37,7 +54,7 @@ index 9a3e1cb7c..26eca24b1 100644
                  del task, reply
          except OSError:
              return
-@@ -114,7 +121,19 @@ def _receive(connection, tasks):
+@@ -114,7 +122,19 @@ def _receive(connection, tasks):
          while True:
              tasks.put(connection.recv_bytes())
      except (EOFError, OSError):
@@ -58,7 +75,7 @@ index 9a3e1cb7c..26eca24b1 100644
  
  
  class _Turn:
-@@ -143,8 +162,21 @@ class _Child:
+@@ -143,8 +163,22 @@ class _Child:
          self.queue = deque()  # (turn, index), answered in this order
          self.since = 0.0  # when the first of them could start
  
@@ -67,7 +84,8 @@ index 9a3e1cb7c..26eca24b1 100644
 +        """End a child that stands still inside a message: the pipe itself has no time limit."""
 +        timer = threading.Timer(TRANSFER_SECONDS, self.process.kill)
 +        timer.daemon = True
-+        timer.start()
++        with suppress(RuntimeError):  # no thread to spare: play on without the limit
++            timer.start()
 +        try:
 +            yield  # the end of the child ends the transfer as a failure
 +        finally:
@@ -81,7 +99,14 @@ index 9a3e1cb7c..26eca24b1 100644
          if not self.queue:
              self.since = time.monotonic()
          self.queue.append((turn, index))
-@@ -156,7 +188,8 @@ class _Child:
+@@ -152,11 +186,14 @@ class _Child:
+     def reply(self):
+         """The bytes of the first requested match, or None for the greeting of a new child."""
+         if not self.ready:
+-            if self.connection.recv_bytes() != _READY + _signature(graph_codec(MatchResult)):
++            with self._transfer():
++                greeting = self.connection.recv_bytes()
++            if greeting != _READY + _signature(graph_codec(MatchResult)):
                  raise OSError("Unexpected greeting")
              self.ready = True
              return None
@@ -91,7 +116,7 @@ index 9a3e1cb7c..26eca24b1 100644
          digest, reply = message[:32], message[32:]
          if hashlib.sha256(reply).digest() != digest:
              raise OSError("Damaged answer")
-@@ -194,12 +227,17 @@ class MatchWorkers:
+@@ -194,12 +231,17 @@ class MatchWorkers:
  
      def begin(self, slot, items, prepare, *, stream=None):
          """Let the children start with a previewed slot. ``play`` takes over exactly this slot."""
@@ -114,7 +139,7 @@ index 9a3e1cb7c..26eca24b1 100644
          except BaseException:
              self.close()  # a request may be half written
              raise
-@@ -207,17 +245,24 @@ class MatchWorkers:
+@@ -207,17 +249,24 @@ class MatchWorkers:
  
      def play(self, slot, items, prepare, *, stream=None, **options):
          """``(index, prepared inputs, result)`` of every match as it arrives, or None without a child."""
@@ -143,7 +168,7 @@ index 9a3e1cb7c..26eca24b1 100644
      def _run(self, turn, *, verify=False, history=None, fingerprints=None):
          """``(index, result)`` as the matches end. ``fingerprints`` receives those from children.
  
-@@ -252,15 +297,16 @@ class MatchWorkers:
+@@ -252,15 +301,16 @@ class MatchWorkers:
          if isinstance(history, CompactHistory):
              history.finished(finished)
  
@@ -165,18 +190,19 @@ index 9a3e1cb7c..26eca24b1 100644
              for child in tuple(self.children):
                  if turn.waiting and child.ready and len(child.queue) <= depth:
                      index = turn.waiting.popleft()
-@@ -350,8 +396,9 @@ def _count():
+@@ -350,8 +400,10 @@ def _count():
      held = held_mib()
      if held is None:
          return 0
-+    reserve = max(FREE_MIB, min(PARENT_MIB, GROWN_MIB - held))
++    # Other helpers are part of the tree, but they are no growth this process has behind it.
++    reserve = max(FREE_MIB, min(PARENT_MIB, GROWN_MIB - (resident_mib() or 0)))
      room = (TREE_MIB - PARENT_MIB - held) // CHILD_MIB
 -    count = min(MAX_CHILDREN, room, reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB))
 +    count = min(MAX_CHILDREN, room, reader_limit(worker_mib=CHILD_MIB, reserve_mib=reserve))
      return count if count >= 2 else 0  # one child would only take turns with this process
  
  
-@@ -375,7 +422,8 @@ def prepare(rt):
+@@ -375,7 +427,8 @@ def prepare(rt):
                  return  # their memory is not known, a later slot asks again
              if _WORKERS is not None:
                  _WORKERS.close()
@@ -187,7 +213,7 @@ index 9a3e1cb7c..26eca24b1 100644
              _WORKERS = None
              logging.getLogger(__name__).warning(
 diff --git a/tests/experiment_gen2/test_gen2_match_workers.py b/tests/experiment_gen2/test_gen2_match_workers.py
-index 010e900f9..92f76e4a2 100644
+index 010e900f9..61ba184dd 100644
 --- a/tests/experiment_gen2/test_gen2_match_workers.py
 +++ b/tests/experiment_gen2/test_gen2_match_workers.py
 @@ -2,10 +2,12 @@
@@ -249,7 +275,7 @@ index 010e900f9..92f76e4a2 100644
      before = workers.played
      assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
      assert len(prepared) == 6 and workers.played == before + 6
-@@ -229,6 +232,167 @@ def test_an_abandoned_preview_never_answers_for_another_slot(workers, change):
+@@ -229,6 +232,178 @@ def test_an_abandoned_preview_never_answers_for_another_slot(workers, change):
      assert not any(child.queue for child in workers.children) or workers.results(_tasks(2)) == expected[::-1][:2]
  
  
@@ -349,6 +375,17 @@ index 010e900f9..92f76e4a2 100644
 +        pool.close()
 +
 +
++def test_matches_are_played_without_a_thread_for_the_time_limit(workers, monkeypatch):
++    def refused(self):
++        raise RuntimeError("can't start new thread")
++
++    _wait(workers)
++    monkeypatch.setattr(threading.Timer, "start", refused)
++    tasks = _tasks(4)
++    assert _text(workers.results(tasks)) == _text([match_workers._play(*task) for task in tasks])
++    assert workers.played == 4 and len(workers.children) == 2
++
++
 +@pytest.fixture
 +def serving(monkeypatch):
 +    """A child as a thread of this process: its pipe and the matches it has begun."""
@@ -417,7 +454,7 @@ index 010e900f9..92f76e4a2 100644
  def test_a_caller_that_stops_early_leaves_usable_children(workers):
      slot, prepare, _, expected = _slot(6)
      _wait(workers)
-@@ -276,7 +440,7 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
+@@ -276,7 +451,7 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
      class Store:
          pass
  
@@ -426,7 +463,7 @@ index 010e900f9..92f76e4a2 100644
  
      class Workers:
          def __init__(self, count, settings):
-@@ -291,6 +455,7 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
+@@ -291,6 +466,7 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
              return items, verify
  
      monkeypatch.setattr(match_workers, "MatchWorkers", Workers)
@@ -434,7 +471,7 @@ index 010e900f9..92f76e4a2 100644
      monkeypatch.setattr(match_workers, "_WORKERS", None)
      monkeypatch.setattr(match_workers, "_OWNER", None)
      first, second = (SimpleNamespace(store=Store(), world=None, _replay=False, _field_sets=None) for _ in range(2))
-@@ -299,7 +464,9 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
+@@ -299,7 +475,9 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
      match_workers.prepare(first)
      monkeypatch.setenv(match_workers.FLAG, "1")
      match_workers.prepare(replay)
@@ -445,7 +482,7 @@ index 010e900f9..92f76e4a2 100644
      match_workers.prepare(first)
      match_workers.prepare(first)
      match_workers.prepare(second)
-@@ -349,13 +516,35 @@ def test_a_child_never_loads_the_database_layer():
+@@ -349,13 +527,38 @@ def test_a_child_never_loads_the_database_layer():
  
  
  @pytest.mark.parametrize("held, readers, expected", [
@@ -465,17 +502,20 @@ index 010e900f9..92f76e4a2 100644
 +    monkeypatch.setattr(inspection_budget, "_cpu_budget", lambda: 4)
 +    monkeypatch.setattr(inspection_budget, "_available", lambda: free * 1024 * 1024)
 +    monkeypatch.setattr(match_workers, "held_mib", lambda: 3300)
++    monkeypatch.setattr(match_workers, "resident_mib", lambda: 3300)
 +    assert match_workers._count() == expected
 +
 +
-+@pytest.mark.parametrize("held, free, expected", [
-+    (600, 1600, 0), (600, 1792, 2), (2048, 1200, 0), (2048, 1280, 2), (2900, 768, 2)])
-+def test_a_young_career_leaves_the_parent_room_to_grow(monkeypatch, held, free, expected):
++@pytest.mark.parametrize("held, helpers, free, expected", [
++    (600, 0, 1600, 0), (600, 0, 1792, 2), (2048, 0, 1200, 0), (2048, 0, 1280, 2), (2900, 0, 768, 2),
++    (1600, 640, 1400, 0)])  # the memory of another helper is no growth of the parent
++def test_a_young_career_leaves_the_parent_room_to_grow(monkeypatch, held, helpers, free, expected):
 +    monkeypatch.delenv("SQUASH_GEN2_MAX_READERS", raising=False)
 +    monkeypatch.setattr(inspection_budget, "_stalled", False)
 +    monkeypatch.setattr(inspection_budget, "_cpu_budget", lambda: 4)
 +    monkeypatch.setattr(inspection_budget, "_available", lambda: free * 1024 * 1024)
-+    monkeypatch.setattr(match_workers, "held_mib", lambda: held)
++    monkeypatch.setattr(match_workers, "held_mib", lambda: held + helpers)
++    monkeypatch.setattr(match_workers, "resident_mib", lambda: held)
 +    assert match_workers._count() == expected
 +
 +

@@ -1,0 +1,698 @@
+diff --git a/tests/api/test_gen2_admin_reads_combined.py b/tests/api/test_gen2_admin_reads_combined.py
+index 13bae16f8..f306cf788 100644
+--- a/tests/api/test_gen2_admin_reads_combined.py
++++ b/tests/api/test_gen2_admin_reads_combined.py
+@@ -40,10 +40,8 @@ def switches(monkeypatch):
+     monkeypatch.setattr(runtime_l2, "SHARE", True)
+ 
+     def select(enabled):
+-        for name in SWITCHES:
+-            os.environ.pop(name, None)
+-        if enabled:
+-            os.environ.update(SWITCHES)
++        # An explicit "0" also holds under a profile, which fills in only what is missing.
++        os.environ.update(SWITCHES if enabled else dict.fromkeys(SWITCHES, "0"))
+ 
+     yield select
+     os.environ.clear()
+diff --git a/tests/api/test_gen2_admin_restore.py b/tests/api/test_gen2_admin_restore.py
+index c250f51c2..cead422fa 100644
+--- a/tests/api/test_gen2_admin_restore.py
++++ b/tests/api/test_gen2_admin_restore.py
+@@ -107,6 +107,7 @@ def _parity(actual, expected):
+ def test_gen2_http_restore_review_cache_and_competing_writer(tmp_path, monkeypatch):
+     monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
+     monkeypatch.setenv("SQUASH_GEN2_READ_V2", "1")
++    monkeypatch.delenv("SQUASH_GEN2_PROFILE", raising=False)  # the engine refuses both together
+     source = tmp_path / "source.sqlite"
+     gen2 = tmp_path / "gen2.sqlite"
+     race = tmp_path / "race.sqlite"
+diff --git a/tests/api/test_gen2_closed_editions.py b/tests/api/test_gen2_closed_editions.py
+index 0ff5ce073..7752d9335 100644
+--- a/tests/api/test_gen2_closed_editions.py
++++ b/tests/api/test_gen2_closed_editions.py
+@@ -9,6 +9,7 @@ import pytest
+ from tests.api.test_calendar_global_slots import copy_database
+ from tests.api.test_calendar_tour_flow import command, inspect
+ from tests.api.test_gen2_internal import TOUR, call, gen2_save, invoke, serve
++from tests.support.gen2_http import full_view
+ from tests.api.test_saved_revision_history_api import ApiServer
+ 
+ 
+@@ -47,7 +48,8 @@ def _publish(database):
+         assert {k: len(v["matches"]) for k, v in evidence.items()} == {"parallel-a": 3, "parallel-b": 3}
+         assert len(view["contributions"]) == 8
+         assert {r["status"] for rows in view["contributions"].values() for r in rows} == {"awaiting_activation"}
+-        published = _step(url, view, "transition", "close-week")
++        _step(url, view, "transition", "close-week")
++        published = full_view(url)
+         assert published["state"]["editions"] == []
+         assert published["edition_evidence"] == evidence
+         assert len(published["contributions"]) == 8
+@@ -80,11 +82,12 @@ def test_closed_editions_survive_publication_save_and_restart(prepared_slots, tm
+     saved = _publish(target)
+     with serve(target, "--run", "run", "--branch", "branch") as (base, _):
+         url = base + TOUR
+-        reopened = call("GET", url, 200)
++        reopened = full_view(url)
+         assert reopened["saved_head_revision_id"] == saved["saved_head_revision_id"]
+         for key in ("edition_evidence", "contributions", "checkpoint_fingerprint"):
+             assert reopened[key] == saved[key]
+-        later = _step(url, reopened, "transition", "next-week")
++        _step(url, reopened, "transition", "next-week")
++        later = full_view(url)
+         assert later["edition_evidence"] == saved["edition_evidence"]
+         assert later["contributions"] == saved["contributions"]
+         _corrupt_closed_edition(target)
+diff --git a/tests/api/test_gen2_closed_seasons.py b/tests/api/test_gen2_closed_seasons.py
+index e1e964168..6528739ae 100644
+--- a/tests/api/test_gen2_closed_seasons.py
++++ b/tests/api/test_gen2_closed_seasons.py
+@@ -81,6 +81,7 @@ def _damage(database, run, branch, chosen):
+ 
+ @pytest.mark.smoke
+ def test_closed_editions_are_read_when_opened_and_equal_the_full_history(tmp_path, monkeypatch):
++    monkeypatch.setenv(closed_seasons.FLAG, "0")
+     career = _campaign_root(tmp_path)
+     old, recent = GROUPS
+     with career.serve() as tour:
+@@ -138,7 +139,7 @@ def test_closed_editions_are_read_when_opened_and_equal_the_full_history(tmp_pat
+         for _ in range(2):
+             assert "does not inflate" in str(_history(tour, 409, edition_id=old[0]))
+             _history(tour, 409, season_index=0)
+-    monkeypatch.delenv(closed_seasons.FLAG)
++    monkeypatch.setenv(closed_seasons.FLAG, "0")
+     with career.serve() as tour:
+         call("GET", tour.url, 409)
+ 
+@@ -187,7 +188,7 @@ def test_matches_held_in_the_active_window_do_not_read_the_whole_career(tmp_path
+         reopened = tour.view()
+         assert reopened["edition_evidence"] == saved["edition_evidence"]
+         assert reopened["deferred_history"] == saved["deferred_history"]
+-    monkeypatch.delenv(closed_seasons.FLAG)
++    monkeypatch.setenv(closed_seasons.FLAG, "0")
+     with career.serve() as tour:
+         assert "does not inflate" in str(call("GET", tour.url, 409))
+ 
+diff --git a/tests/api/test_gen2_fork_history.py b/tests/api/test_gen2_fork_history.py
+index efdb2a636..e45146083 100644
+--- a/tests/api/test_gen2_fork_history.py
++++ b/tests/api/test_gen2_fork_history.py
+@@ -38,6 +38,7 @@ def _pointer(path, branch):
+ def test_gen2_http_fork_history_restore_and_source_isolation(tmp_path, monkeypatch):
+     monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
+     monkeypatch.setenv("SQUASH_GEN2_READ_V2", "1")
++    monkeypatch.delenv("SQUASH_GEN2_PROFILE", raising=False)  # the engine refuses both together
+     source, db, bad = (tmp_path / name for name in ("source.sqlite", "l5.sqlite", "bad.sqlite"))
+     with ApiServer(database_url=f"sqlite:///{source}") as stock:
+         ready(stock, 52, population=8)
+diff --git a/tests/api/test_gen2_l5_post_draw_repair_e2e.py b/tests/api/test_gen2_l5_post_draw_repair_e2e.py
+index d32bb3539..f93dd8c5c 100644
+--- a/tests/api/test_gen2_l5_post_draw_repair_e2e.py
++++ b/tests/api/test_gen2_l5_post_draw_repair_e2e.py
+@@ -309,7 +309,7 @@ def _play_fork_and_audit_repaired(career: NativeCareer, edition_id: str, wc_ids:
+         fork_tour.save()
+         fork_tour.step("transition", f"open-w{completion_week + 1}-points")
+         published = fork_tour.save()
+-        result_players = {row["player_id"] for row in published["edition_evidence"][edition_id]["results"]}
++        result_players = {row["player_id"] for row in fork_tour.full_view()["edition_evidence"][edition_id]["results"]}
+         assert wc_ids[0] not in result_players and wc_ids[1] not in result_players
+         assert len(result_players) == 34
+     assert career.audit(branch="timeline-2")["head"] == published["saved_head_revision_id"]
+@@ -433,7 +433,8 @@ def test_l5_post_draw_post_q_lucky_loser_and_late_main_bye_through_finals(tmp_pa
+ 
+         tour.step("transition", "open-w10-finals-cutoff")
+         published = tour.save()
+-        ed_a_results = {row["player_id"]: row for row in published["edition_evidence"]["synthetic-portfolio-a"]["results"]}
++        finished = tour.full_view()["edition_evidence"]["synthetic-portfolio-a"]
++        ed_a_results = {row["player_id"]: row for row in finished["results"]}
+         assert direct_main[0] not in ed_a_results
+         assert direct_main[1] not in ed_a_results
+         assert ed_a_results[ll_player]["main_points"] > 0
+diff --git a/tests/api/test_gen2_managed_auto_runner.py b/tests/api/test_gen2_managed_auto_runner.py
+index 251bf470c..474196d73 100644
+--- a/tests/api/test_gen2_managed_auto_runner.py
++++ b/tests/api/test_gen2_managed_auto_runner.py
+@@ -10,7 +10,7 @@ import pytest
+ 
+ from tests.api.test_gen2_managed_profiles import _operate
+ from tests.support.gen2_http import run_cli
+-from tests.support.gen2_managed import call, create, route, serve_managed
++from tests.support.gen2_managed import call, create, played_evidence, route, serve_managed
+ from tools.gen2_managed_auto_runner import (
+     Control,
+     ManagedTour,
+@@ -63,7 +63,7 @@ def test_native_auto_entry_resume_real_cli_reopen_ranking_and_full_replay(tmp_pa
+         assert [x["action"] for x in finish["steps"]] == ["confirm-result", "transition"]
+         published = call(client, "GET", url, 200).json()
+         edition = play["edition_id"]
+-        results = published["edition_evidence"][edition]
++        results = played_evidence(client, url, published, edition)
+         assert len(results["results"]) == 7
+         assert all(m["rally_count"] for m in results["matches"])
+         counted = [row for player in published["state"]["rankings"][-1]["rows"]
+diff --git a/tests/api/test_gen2_managed_calendar_plan.py b/tests/api/test_gen2_managed_calendar_plan.py
+index cf7b588b2..918508512 100644
+--- a/tests/api/test_gen2_managed_calendar_plan.py
++++ b/tests/api/test_gen2_managed_calendar_plan.py
+@@ -1,6 +1,6 @@
+ """Reviewed calendar authoring through normal managed HTTP and SQLite."""
+ 
+-from tests.support.gen2_managed import call, route, serve_managed
++from tests.support.gen2_managed import call, played_evidence, route, serve_managed
+ 
+ BASE = "/admin/gen2"
+ PLAN = "synthetic-w52-plan-v1-s05-x10"
+@@ -130,8 +130,10 @@ def test_extended_calendar_plays_every_owned_edition_and_replays(tmp_path):
+         final, _ = inspection()
+         assert final["saved"] and final["state"]["week"]["week"] == 14
+         points = {}
++        evidence = {source["edition_id"]: played_evidence(client, url, final, source["edition_id"])
++                    for source in all_editions}
+         for source in all_editions:
+-            authority = final["edition_evidence"][source["edition_id"]]
++            authority = evidence[source["edition_id"]]
+             assert len(authority["matches"]) == 6 and all(item["rally_count"] for item in authority["matches"])
+             winner = next(item["winner_player_id"] for item in authority["matches"] if item["slot"] == 2)
+             assert any(winner in (item["player_a_id"], item["player_b_id"])
+@@ -148,6 +150,8 @@ def test_extended_calendar_plays_every_owned_edition_and_replays(tmp_path):
+         cold = call(client, "GET", url, 200).json()
+         assert cold["saved_head_revision_id"] == final["saved_head_revision_id"]
+         assert cold["state"] == final["state"] and cold["edition_evidence"] == final["edition_evidence"]
++        assert cold.get("deferred_history") == final.get("deferred_history")
++        assert {eid: played_evidence(client, url, cold, eid) for eid in evidence} == evidence
+     (database,) = root.rglob("career.sqlite")
+     audit = run_cli("audit", database, "--run", run["run_id"], "--branch", run["branch_id"])
+     assert audit["anchor"] == "not-used" and audit["head"] == final["saved_head_revision_id"]
+diff --git a/tests/api/test_gen2_managed_portfolio_runner.py b/tests/api/test_gen2_managed_portfolio_runner.py
+index 60d5c300b..b73434600 100644
+--- a/tests/api/test_gen2_managed_portfolio_runner.py
++++ b/tests/api/test_gen2_managed_portfolio_runner.py
+@@ -2,7 +2,7 @@
+ 
+ from tests.api.test_gen2_managed_auto_runner import invoke
+ from tests.support.gen2_http import run_cli
+-from tests.support.gen2_managed import call, create, route, serve_managed
++from tests.support.gen2_managed import call, create, played_evidence, route, serve_managed
+ 
+ PROFILE = "synthetic-w52-entry-portfolio-v1"
+ 
+@@ -36,7 +36,7 @@ def test_managed_cli_can_play_two_owned_portfolio_editions(tmp_path):
+         view = call(client, "GET", url, 200).json()
+         assert view["saved"] and view["saved_head_revision_id"] == finale["saved_head"]
+         for edition in editions:
+-            evidence = view["edition_evidence"][edition]
++            evidence = played_evidence(client, url, view, edition)
+             assert len(evidence["matches"]) == 6 and all(item["rally_count"] for item in evidence["matches"])
+             assert len(evidence["results"]) == 7
+     (database,) = root.rglob("career.sqlite")
+diff --git a/tests/api/test_gen2_managed_profiles.py b/tests/api/test_gen2_managed_profiles.py
+index 434eb55a8..d01f08551 100644
+--- a/tests/api/test_gen2_managed_profiles.py
++++ b/tests/api/test_gen2_managed_profiles.py
+@@ -7,7 +7,7 @@ import sys
+ from pathlib import Path
+ 
+ from tests.support.gen2_http import run_cli, save_request
+-from tests.support.gen2_managed import call, create, route, serve_managed
++from tests.support.gen2_managed import call, create, played_evidence, route, serve_managed
+ from tests.support.gen2_native_qmain import published_professionals
+ 
+ SNAPSHOT = "X-Gen2-Managed-Snapshot"
+@@ -89,7 +89,7 @@ def test_preserves_previous_admission_hash_and_plays_second_managed_draw(tmp_pat
+         _save(client, url)
+         _operate(client, url, "w5", "transition")
+         published = _save(client, url)
+-        evidence = published["edition_evidence"][edition]
++        evidence = played_evidence(client, url, published, edition)
+         assert len(evidence["matches"]) == 6 and len(evidence["results"]) == 7
+         assert all(m["rally_count"] > 0 for m in evidence["matches"])
+         winner = next(m["winner_player_id"] for m in evidence["matches"] if m["slot"] == 2)
+@@ -148,7 +148,7 @@ def test_padded_profile_is_a_managed_playable_career_with_paginated_official_his
+         _save(client, url)
+         _operate(client, url, "w5", "transition")
+         state = _save(client, url)
+-        evidence = state["edition_evidence"][event]
++        evidence = played_evidence(client, url, state, event)
+         assert len(evidence["matches"]) == 20
+         assert all(m["rally_count"] for m in evidence["matches"])
+         qualifiers = {m["winner_player_id"] for m in evidence["matches"] if m["slot"] == 2}
+diff --git a/tests/api/test_gen2_managed_split_template.py b/tests/api/test_gen2_managed_split_template.py
+index cdff51de5..b32960fc8 100644
+--- a/tests/api/test_gen2_managed_split_template.py
++++ b/tests/api/test_gen2_managed_split_template.py
+@@ -1,7 +1,7 @@
+ """Managed HTTP creation, real play and cold Replay of an allowlisted compiled template."""
+ from tests.api.test_gen2_managed_auto_runner import invoke
+ from tests.support.gen2_http import run_cli
+-from tests.support.gen2_managed import call, create, route, serve_managed
++from tests.support.gen2_managed import call, create, played_evidence, route, serve_managed
+ 
+ PROFILE = "synthetic-w52-phase-entry-v1"
+ EVENT = "synthetic-managed-phase"
+@@ -52,7 +52,7 @@ def test_managed_split_template_reopens_after_draw_and_replays(tmp_path):
+         assert finale["reason"] == "target_reached"
+         view = call(client, "GET", url, 200).json()
+         assert view["saved"] and view["saved_head_revision_id"] == finale["saved_head"]
+-        evidence = view["edition_evidence"][EVENT]
++        evidence = played_evidence(client, url, view, EVENT)
+         matches = evidence["matches"]
+         assert len(matches) == 11 and all(item["rally_count"] for item in matches)
+         assert len(evidence["results"]) == 12
+diff --git a/tests/api/test_gen2_managed_sport_history.py b/tests/api/test_gen2_managed_sport_history.py
+index 6bdf9af47..c167d5bee 100644
+--- a/tests/api/test_gen2_managed_sport_history.py
++++ b/tests/api/test_gen2_managed_sport_history.py
+@@ -17,7 +17,7 @@ from beta_engine.domain.calendar.run_calendar import RunCalendar
+ from beta_engine.experiment_gen2 import saved_reader
+ from beta_engine.experiment_gen2.ledger import G2IntegrityError
+ from tests.support.gen2_http import run_cli, save_request
+-from tests.support.gen2_managed import call, create, route, serve_managed
++from tests.support.gen2_managed import call, create, played_evidence, route, serve_managed
+ 
+ POS = "X-Gen2-Managed-Snapshot"
+ EDITION = "synthetic-neutral-w52"
+@@ -174,6 +174,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
+             _change(client, url, f"slot-{slot}", "next-slot")
+         _change(client, url, "confirm", "confirm-result", edition_id=EDITION)
+         state = _change(client, url, "w5", "transition")
++        evidence = played_evidence(client, url, state, EDITION)
+         final_id = state["saved_head_revision_id"]
+         saved = f"{url}/saved-revisions/{final_id}"
+ 
+@@ -206,7 +207,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
+         matches = read(saved, f"/sport-history?kind=matches&edition_id={EDITION}")["rows"]
+         assert len(matches) == 9
+         assert Counter(m["match_id"] for m in matches) == Counter(
+-            m["match_id"] for m in state["edition_evidence"][EDITION]["matches"]
++            m["match_id"] for m in evidence["matches"]
+         )
+         by_match = {m["match_id"]: m for m in matches}
+         first_id = next(m["match_id"] for m in matches if m["slot"] == 1)
+@@ -240,7 +241,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
+         read(old_match, params(first_id, later_id), 409)
+         read(early, params(first_id), 409)
+         results = read(saved, f"/sport-history?kind=results&edition_id={EDITION}")["rows"]
+-        expected = state["edition_evidence"][EDITION]["results"]
++        expected = evidence["results"]
+         assert [{k: v for k, v in row.items() if k != "display_name"} for row in results] == expected
+         assert sum(r["stage"] == "champion" for r in results) == 1
+         assert read(saved, "/sport-history?kind=seasons")["rows"] == []
+@@ -445,7 +446,7 @@ def test_saved_player_results_native_unranked_group_after_restart(tmp_path):
+     # disposable ordinary native L5 Tour through actual HTTP instead, and call
+     # the same production Saved projection in an independent cold process.
+     from tests.api.test_gen2_native_sporting import _package, _save, _step
+-    from tests.support.gen2_http import call as native_call, serve
++    from tests.support.gen2_http import call as native_call, full_view, serve
+ 
+     source = tmp_path / "source.json"
+     source.write_text(json.dumps(_package()), encoding="utf-8")
+@@ -476,7 +477,7 @@ def test_saved_player_results_native_unranked_group_after_restart(tmp_path):
+         _save(url)
+         _step(url, "transition", "after-group")
+         confirmed = _save(url)
+-        (match,) = confirmed["edition_evidence"][event]["matches"]
++        (match,) = full_view(url)["edition_evidence"][event]["matches"]
+         winner = match["winner_player_id"]
+         assert winner in players and match["rally_count"] > 0
+         assert all(r["points"] == 0 for r in confirmed["state"]["rankings"][-1]["rows"])
+diff --git a/tests/api/test_gen2_native_entry_portfolio_fork.py b/tests/api/test_gen2_native_entry_portfolio_fork.py
+index f96579d6b..33210cdb9 100644
+--- a/tests/api/test_gen2_native_entry_portfolio_fork.py
++++ b/tests/api/test_gen2_native_entry_portfolio_fork.py
+@@ -11,7 +11,9 @@ def _next(tour):
+     return due, result, tour.save()
+ 
+ 
+-def test_restore_child_between_portfolio_slots_and_replay_without_touching_parent(tmp_path):
++def test_restore_child_between_portfolio_slots_and_replay_without_touching_parent(tmp_path, monkeypatch):
++    # The complete private decisions are compared. Reading on demand leaves them out of the receipts.
++    monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "0")
+     career = entry_career(tmp_path, population=24)
+     with career.serve() as original:
+         for week in range(1, 4):
+diff --git a/tests/api/test_gen2_native_entry_preseason.py b/tests/api/test_gen2_native_entry_preseason.py
+index 62cf80b36..b0853934d 100644
+--- a/tests/api/test_gen2_native_entry_preseason.py
++++ b/tests/api/test_gen2_native_entry_preseason.py
+@@ -62,7 +62,9 @@ def test_prior_season_entry_uses_absolute_dates_not_season_week_labels(width, of
+ 
+ 
+ @pytest.mark.pr_critical
+-def test_actual_w61_generic_portfolio_entry_survives_season_transition_and_play(tmp_path):
++def test_actual_w61_generic_portfolio_entry_survives_season_transition_and_play(tmp_path, monkeypatch):
++    # Every private Entry decision is checked. Reading on demand leaves them out of the receipts.
++    monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "0")
+     scenario = NativeScenario(population=48, width=61, offset=37)
+     clock = RunCalendar.from_metadata(scenario.calendar)
+     doc = preseason_document(clock)
+diff --git a/tests/api/test_gen2_native_qmain_reviewed_campaign.py b/tests/api/test_gen2_native_qmain_reviewed_campaign.py
+index bbbfcf788..763dbbff9 100644
+--- a/tests/api/test_gen2_native_qmain_reviewed_campaign.py
++++ b/tests/api/test_gen2_native_qmain_reviewed_campaign.py
+@@ -27,12 +27,13 @@ def test_reviewed_template_graph_plays_eight_actual_editions_and_reopens(tmp_pat
+                 assert not hashes.intersection(r["match_id"] for r in matches)
+                 hashes.update(r["match_id"] for r in matches)
+     with career.serve() as tour:
+-        next_year = advance_to(tour, 1, 1)
++        advance_to(tour, 1, 1)
++        next_year = tour.full_view()
+         assert next_year["saved_completed_seasons"] == [0]
+         assert set(_points(next_year)) == {(pid, eid) for eid, rows in by_edition.items() for pid in rows}
+         assert sum(len(row["matches"]) for row in next_year["edition_evidence"].values()) == len(hashes) == 79
+     with career.serve() as tour:
+-        cold = tour.view()
++        cold = tour.full_view()
+         same_sporting_state(cold, next_year)
+         assert cold["saved_head_revision_id"] == next_year["saved_head_revision_id"]
+     audit = career.audit()
+diff --git a/tests/api/test_gen2_native_qmain_season_campaign.py b/tests/api/test_gen2_native_qmain_season_campaign.py
+index d5a245e2d..dd2a39f2f 100644
+--- a/tests/api/test_gen2_native_qmain_season_campaign.py
++++ b/tests/api/test_gen2_native_qmain_season_campaign.py
+@@ -133,7 +133,8 @@ def test_native_w52_recurring_qmain_to_s3_with_real_expiry_and_older_saved_resto
+         fields_s1 = _approve_pair(tour, 0, _advance_to(tour, 0, 2))
+         _advance_to(tour, 0, 4)
+         _play_and_confirm_pair(tour, fields_s1)
+-        first = _advance_to(tour, 0, 5)
++        _advance_to(tour, 0, 5)
++        first = tour.full_view()
+         _check_award_set(first, fields_s1)
+         first_saved = first["saved_head_revision_id"]
+ 
+@@ -141,7 +142,8 @@ def test_native_w52_recurring_qmain_to_s3_with_real_expiry_and_older_saved_resto
+         still_valid = _advance_to(tour, 1, 4)
+         assert still_valid["saved_completed_seasons"] == [0]
+         assert _counted(still_valid) == _counted(first)
+-        old_expires = _advance_to(tour, 1, 5)
++        _advance_to(tour, 1, 5)
++        old_expires = tour.full_view()
+         # One deliberately staggered week: prior W5 publication is now exactly
+         # 52 weeks old; the new W5 Main has not yet been played or published.
+         assert _counted(old_expires) == {}
+@@ -155,7 +157,8 @@ def test_native_w52_recurring_qmain_to_s3_with_real_expiry_and_older_saved_resto
+         _play_and_confirm_pair(tour, fields_s2)
+         second = _advance_to(tour, 1, 6)
+         _check_award_set(second, fields_s2)
+-        season3 = _advance_to(tour, 2, 2)
++        _advance_to(tour, 2, 2)
++        season3 = tour.full_view()
+         season3_head = season3["saved_head_revision_id"]
+         assert season3["saved_completed_seasons"] == [0, 1]
+         assert _counted(season3) == _counted(second)
+@@ -163,7 +166,7 @@ def test_native_w52_recurring_qmain_to_s3_with_real_expiry_and_older_saved_resto
+         assert matches == {event: 6 for group in GROUPS for event in group}
+ 
+     with career.serve() as tour:
+-        same_sporting_state(tour.view(), season3)
++        same_sporting_state(tour.full_view(), season3)
+         assert tour.view()["saved_completed_seasons"] == [0, 1]
+         assert tour.lineage()["total_count"] > 104
+         assert tour.lineage()["native_root_revision_id"] == career.root
+@@ -173,7 +176,7 @@ def test_native_w52_recurring_qmain_to_s3_with_real_expiry_and_older_saved_resto
+     career.fork(branch=child, revision="campaign-s3-fork")
+     with career.serve(branch=child) as tour:
+         restored_head = tour.restore(first_saved)["saved_revision"]["revision_id"]
+-        same_sporting_state(tour.view(), first)
++        same_sporting_state(tour.full_view(), first)
+         assert _counted(tour.view()) == _counted(first)
+     with career.serve(branch=child) as tour:
+         assert tour.view()["saved_head_revision_id"] == restored_head
+diff --git a/tests/api/test_gen2_ordinary_template_seasons.py b/tests/api/test_gen2_ordinary_template_seasons.py
+index 1c16a97e2..db87e1005 100644
+--- a/tests/api/test_gen2_ordinary_template_seasons.py
++++ b/tests/api/test_gen2_ordinary_template_seasons.py
+@@ -86,7 +86,8 @@ def _play_and_publish(tour, item):
+     tour.step("confirm-result", f"confirm-{eid}", edition_id=eid)
+     tour.save()
+     tour.step("transition", f"publish-{eid}")
+-    return tour.save(), opened["state"]["rankings"][-1]
++    tour.save()
++    return tour.full_view(), opened["state"]["rankings"][-1]
+ 
+ 
+ def _edition_totals(evidence, second_id):
+@@ -151,13 +152,13 @@ def _counted(view, evidence, later, week):
+ 
+ def _cross_expiry(career, before, earlier, evidence, later, *, branch=None):
+     with career.serve(branch=branch) as tour:
+-        resumed = tour.view()
++        resumed = tour.full_view()
+         assert resumed["tour_fingerprint"] == before["tour_fingerprint"]
+         assert _counted(resumed, evidence, later, 10) == earlier
+         tour.step("transition", "expire-fork" if branch else "expire-source")
+         after = tour.save()
+     with career.serve(branch=branch) as tour:
+-        cold = tour.view()
++        cold = tour.full_view()
+         assert cold["saved_head_revision_id"] == after["saved_head_revision_id"]
+         snapshot = _counted(cold, evidence, later, 11)
+         assert snapshot.previous_fingerprint == earlier.fingerprint
+@@ -171,7 +172,8 @@ def _expiry_recovery(career, view, request, later, draws):
+         assert tour.view()["saved_head_revision_id"] == view["saved_head_revision_id"]
+         for week in range(6, 11):
+             tour.step("transition", f"retain-into-w{week}")
+-            before = tour.save()
++            tour.save()
++        before = tour.full_view()
+     earlier = _counted(before, evidence, later, 10)
+     source = _cross_expiry(career, before, earlier, evidence, later)
+     branch = "expiry-fork"
+@@ -226,7 +228,7 @@ def test_two_actual_editions_entry_in_prior_season_and_padded_q(tmp_path, explic
+         _check_results(final, evidence, later, retired_points)
+     with career.serve() as tour:
+         assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
+-        _check_results(tour.view(), evidence, later, retired_points)
++        _check_results(tour.full_view(), evidence, later, retired_points)
+     assert career.audit()["head"] == final["saved_head_revision_id"]
+     _inspect(career, career.source, request, final, early_draw, late_draw)
+     print(f"W52 rollover prior-season Entry editions=2 matches=20 publication=S2W5 "
+@@ -335,7 +337,7 @@ def test_same_ordinary_template_plays_and_replays_on_native_w61(tmp_path):
+     assert len(finished["matches"]) == 5 and len(matches) == 11
+ 
+     with career.serve() as tour:
+-        original = tour.view()
++        original = tour.full_view()
+         assert original["saved_head_revision_id"] == finished["saved_head_revision_id"]
+         _, counted = _assert_best_fifteen(original, {61: item}, matches, clock=clock, target=61)
+         assert counted == {item.source.edition_id}
+@@ -350,7 +352,7 @@ def test_same_ordinary_template_plays_and_replays_on_native_w61(tmp_path):
+     )
+     assert continued["matches"] == finished["matches"]
+     with career.serve(branch=branch) as tour:
+-        cold = tour.view()
++        cold = tour.full_view()
+         assert cold["saved_head_revision_id"] == continued["saved_head_revision_id"]
+         assert cold["edition_evidence"] == original["edition_evidence"]
+         assert cold["state"]["rankings"][-1] == original["state"]["rankings"][-1]
+diff --git a/tests/api/test_gen2_ordinary_template_two_seasons.py b/tests/api/test_gen2_ordinary_template_two_seasons.py
+index 36d73328e..c22064327 100644
+--- a/tests/api/test_gen2_ordinary_template_two_seasons.py
++++ b/tests/api/test_gen2_ordinary_template_two_seasons.py
+@@ -25,7 +25,7 @@ def _selection():
+ 
+ def _check_saved(career, evidence, schedule, matches, target):
+     with career.serve() as tour:
+-        view = tour.view()
++        view = tour.full_view()
+         assert view["saved_head_revision_id"] == evidence["saved_head_revision_id"]
+         assert view["tour_fingerprint"] == evidence["tour_fingerprint"]
+         return _assert_best_fifteen(view, schedule, matches, clock=HORIZON, target=target)
+diff --git a/tests/api/test_gen2_restored_transitions.py b/tests/api/test_gen2_restored_transitions.py
+index 120d229fd..e641eb0c0 100644
+--- a/tests/api/test_gen2_restored_transitions.py
++++ b/tests/api/test_gen2_restored_transitions.py
+@@ -21,6 +21,7 @@ from tests.api.test_calendar_population_sporting_checkpoint import restore
+ from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour, tour_url
+ from tests.api.test_gen2_internal import TOUR, call, gen2_save, invoke, serve
+ from tests.api.test_saved_revision_history_api import ApiServer, _request
++from tests.support.gen2_http import with_history
+ 
+ pytestmark = pytest.mark.smoke
+ OWNER = ("--run", "run", "--branch", "branch")
+@@ -143,7 +144,7 @@ def test_migrate_restored_saved_v2_and_publish_week(tmp_path, monkeypatch):
+                 assert current["next_slot"]["remaining"] == 4
+             else:
+                 assert current["saved_head_revision_id"] == heads[-1]
+-                _assert_sporting_parity(current, expected[len(heads) - 1][1])
++                _assert_sporting_parity(_opened(url, current), expected[len(heads) - 1][1])
+                 assert call("POST", url + "/execute", 201, requests[-1][0]) == requests[-1][1]
+             for action, name, eid in phase:
+                 reference_result, reference_saved = expected[len(heads)]
+@@ -159,20 +160,20 @@ def test_migrate_restored_saved_v2_and_publish_week(tmp_path, monkeypatch):
+                 # not the opaque command/receipt identity of the other store.
+                 live = call("GET", url, 200)
+                 assert not live["saved"]
+-                _assert_sporting_parity(live, reference_saved)
++                _assert_sporting_parity(_opened(url, live), reference_saved)
+                 head = gen2_save(url, live)
+                 assert head not in (restored_head, *heads)
+                 heads.append(head)
+                 requests.append((reviewed, result))
+                 current = call("GET", url, 200)
+                 assert current["saved_head_revision_id"] == head and current["saved"]
+-                _assert_sporting_parity(current, reference_saved)
++                _assert_sporting_parity(_opened(url, current), reference_saved)
+ 
+     with serve(gen2, *OWNER) as (base, _):
+         url = base + TOUR
+         current = call("GET", url, 200)
+         assert current["saved"] and current["saved_head_revision_id"] == heads[-1]
+-        _assert_sporting_parity(current, expected[-1][1])
++        _assert_sporting_parity(_opened(url, current), expected[-1][1])
+         for reviewed, result in requests:
+             assert call("POST", url + "/execute", 201, reviewed) == result
+         assert call("GET", url, 200) == current
+@@ -189,6 +190,8 @@ def test_migrate_restored_saved_v2_and_publish_week(tmp_path, monkeypatch):
+ 
+ 
+ def test_migrate_restored_saved_v2_and_publish_season(tmp_path, monkeypatch):
++    # The complete receipt of the transition is compared with the stock engine. Reading on demand leaves it out.
++    monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "0")
+     monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
+     source = tmp_path / "restored-stock.sqlite"
+     gen2 = tmp_path / "new-gen2.sqlite"
+@@ -384,6 +387,11 @@ def _assert_retained_season(view):
+     assert sorted(row["points"] for row in ranking["rows"]) == [30, 30, 30, 30, 60, 60, 100, 100]
+ 
+ 
++def _opened(url, view):
++    """Gen II may only list finished tournaments, the stock engine always shows them."""
++    return with_history(view, lambda query: call("GET", f"{url}/closed-history?{query}", 200))
++
++
+ def _assert_sporting_parity(actual, expected):
+     # The checkpoint fingerprint includes the actual native sporting history.
+     assert actual["checkpoint_fingerprint"] == expected["checkpoint_fingerprint"]
+diff --git a/tests/api/test_gen2_turn_pro_fork.py b/tests/api/test_gen2_turn_pro_fork.py
+index 42c5bef57..f90f7446a 100644
+--- a/tests/api/test_gen2_turn_pro_fork.py
++++ b/tests/api/test_gen2_turn_pro_fork.py
+@@ -70,7 +70,9 @@ def _play(career, branch):
+ 
+ 
+ @pytest.mark.smoke
+-def test_fork_preserves_positive_turn_pro_evidence_and_unranked_tokens(tmp_path):
++def test_fork_preserves_positive_turn_pro_evidence_and_unranked_tokens(tmp_path, monkeypatch):
++    # The next state of every player is checked. Reading on demand leaves it out of the Preview.
++    monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "0")
+     career = NativeScenario(population=64, width=4, seed=802).create(tmp_path / "fork.sqlite")
+     assert career.opening["command"]["weekly_rng"] == "logical-week.v2"
+     child = "same-sport"
+diff --git a/tests/experiment_gen2/test_admin_projection_career.py b/tests/experiment_gen2/test_admin_projection_career.py
+index 59f6bd5ee..177054bb6 100644
+--- a/tests/experiment_gen2/test_admin_projection_career.py
++++ b/tests/experiment_gen2/test_admin_projection_career.py
+@@ -62,7 +62,7 @@ def exercise(source, work):
+     from tests.api.test_calendar_tour_flow import command
+     from tests.api.test_gen2_admin_restore import _body, _digest, _restore, _rows
+     from tests.api.test_gen2_closed_editions import _commit
+-    from tests.support.gen2_http import call, serve
++    from tests.support.gen2_http import call, full_view, serve
+ 
+     initial = _digest(source)
+     db = work / "copy.sqlite"
+@@ -163,17 +163,17 @@ def exercise(source, work):
+ 
+     with server() as url:
+         before = _rows(db)
+-        first = call("GET", url, 200)
++        first = full_view(url)
+         assert first["saved_head_revision_id"] == owner[0]
+         assert first["edition_evidence"] == expected["edition_evidence"]
+         assert first["contributions"] == expected["contributions"]
+-        assert call("GET", url, 200) == first
++        assert full_view(url) == first
+         path = url + "/saved-revisions/" + target
+         review = call("GET", path + "/restore-preflight", 200)
+         assert _rows(db) == before
+         head = _restore(url, target, review)
+         call("POST", path + "/restore", 409, _body(review))
+-        restored = call("GET", url, 200)
++        restored = full_view(url)
+         assert restored["saved_head_revision_id"] == head
+         assert latest not in restored["edition_evidence"]
+         assert restored["edition_evidence"].keys() == first[
+@@ -185,7 +185,7 @@ def exercise(source, work):
+             for row in rows
+         )
+     with server() as url:
+-        assert call("GET", url, 200) == restored
++        assert full_view(url) == restored
+         due = restored["pending_auto_entry"]
+         assert due["stage"] == "finals-admission"
+         saved = _commit(
+@@ -195,7 +195,7 @@ def exercise(source, work):
+             ),
+         )
+         assert saved["pending_auto_entry"]["stage"] == "finals-draw"
+-        assert latest not in saved["edition_evidence"]
++        assert latest not in full_view(url)["edition_evidence"]
+     with server() as url:
+         reopened = call("GET", url, 200)
+         assert reopened == {**saved, "draft_version": reopened["draft_version"]}
+diff --git a/tests/support/gen2_http.py b/tests/support/gen2_http.py
+index 2ee790d84..360524943 100644
+--- a/tests/support/gen2_http.py
++++ b/tests/support/gen2_http.py
+@@ -78,6 +78,36 @@ def call(method, url, expected, body=None):
+     return result
+ 
+ 
++def with_history(view, read):
++    """The overview with the finished tournaments that the server only lists, each season opened as in the Admin.
++
++    ``read(query)`` asks ``/closed-history`` of the same server. Without reading
++    on demand the overview holds all of them itself and stays as it is.
++    """
++    if "deferred_history" not in view:
++        return view
++    evidence, contributions = {}, {}
++    for season in view["deferred_history"]["seasons"]:
++        part = read(f"season_index={season['season_index']}")
++        for key in ("saved_head_revision_id", "draft_version", "checkpoint_fingerprint", "tour_fingerprint"):
++            assert part[key] == view[key], key
++        listed = [row["edition_id"] for row in season["editions"]]
++        assert part["editions"] == season["editions"] and sorted(part["edition_evidence"]) == sorted(listed)
++        assert not evidence.keys() & part["edition_evidence"].keys()
++        evidence.update(part["edition_evidence"])
++        for player, rows in part["contributions"].items():
++            contributions.setdefault(player, []).extend(rows)
++    assert not evidence.keys() & view["edition_evidence"].keys()
++    for player, rows in view["contributions"].items():
++        contributions.setdefault(player, []).extend(rows)
++    return {**view, "edition_evidence": {**evidence, **view["edition_evidence"]}, "contributions": contributions}
++
++
++def full_view(url):
++    """``with_history`` of the current overview."""
++    return with_history(call("GET", url, 200), lambda query: call("GET", f"{url}/closed-history?{query}", 200))
++
++
+ def save_request(view):
+     return {
+         "expected_draft_version": view["draft_version"],
+diff --git a/tests/support/gen2_native.py b/tests/support/gen2_native.py
+index 00fbe4d19..a29b7ad72 100644
+--- a/tests/support/gen2_native.py
++++ b/tests/support/gen2_native.py
+@@ -15,7 +15,7 @@ import subprocess
+ import sys
+ from urllib.parse import quote
+ 
+-from tests.support.gen2_http import call, run_cli, save_request, serve_process
++from tests.support.gen2_http import call, full_view, run_cli, save_request, serve_process
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -197,6 +197,10 @@ class NativeTour:
+     def view(self):
+         return call("GET", self.url, 200)
+ 
++    def full_view(self):
++        """The overview with every finished tournament, also where the server only lists them."""
++        return full_view(self.url)
++
+     def lineage(self):
+         """Read the normal newest page; scenario-specific tests may paginate."""
+         return call("GET", self.url + "/saved-revisions", 200)

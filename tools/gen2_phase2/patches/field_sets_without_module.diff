@@ -24,7 +24,7 @@ index 3a5e2cf74..b5e2bade4 100644
 +            current if isinstance(current, shared_field_sets.FieldSets) else None)
      return CompactHistory(compact, shared_field_sets.FieldSets(share, verify=verify_names), verify=verify)
 diff --git a/src/beta_engine/experiment_gen2/shared_field_sets.py b/src/beta_engine/experiment_gen2/shared_field_sets.py
-index eec2900ce..d623b81ae 100644
+index eec2900ce..7904fd5a6 100644
 --- a/src/beta_engine/experiment_gen2/shared_field_sets.py
 +++ b/src/beta_engine/experiment_gen2/shared_field_sets.py
 @@ -16,8 +16,10 @@ Only the set object is shared, never a model or a value:
@@ -89,7 +89,23 @@ index eec2900ce..d623b81ae 100644
  class FieldSets:
      """Shared sets of one runtime, bounded by the number of model classes."""
  
-@@ -100,7 +137,7 @@ class FieldSets:
+@@ -90,17 +127,19 @@ class FieldSets:
+         """Share the sets of the models below ``root``; returns ``root``."""
+         self.require_unchanged()
+         before = [(model, frozenset(model.model_fields_set)) for model in _models(root)] if self.verify else ()
+-        self.replaced += self._share(root, self._table, BaseModel, _SLOT, _entry)
+-        for model, sets in self._table.items():
+-            if sets is not None and len(self._expected.get(model, ())) != len(sets):
+-                self._expected[model] = tuple(frozenset(names) for names in sets)
++        try:
++            self.replaced += self._share(root, self._table, BaseModel, _SLOT, _entry)
++        finally:  # an interrupted walk has shared sets too, which are not "changed"
++            for model, sets in self._table.items():
++                if sets is not None and len(self._expected.get(model, ())) != len(sets):
++                    self._expected[model] = tuple(frozenset(names) for names in sets)
+         if any(model.model_fields_set != names for model, names in before):
+             raise G2IntegrityError("Sharing changed the field names of a model")
+         return root
  
  
  def configured_field_sets(current=None):
@@ -98,7 +114,7 @@ index eec2900ce..d623b81ae 100644
      mode = os.environ.get(FLAG)
      if mode not in {"1", "verify"}:
          return None
-@@ -114,5 +151,5 @@ def configured_field_sets(current=None):
+@@ -114,5 +153,5 @@ def configured_field_sets(current=None):
      except (ImportError, AttributeError) as error:
          if mode == "verify":
              raise RuntimeError("Requested verification requires the compiled extension") from error
@@ -106,7 +122,7 @@ index eec2900ce..d623b81ae 100644
 +        share = _share_in_python
      return FieldSets(share, verify=mode == "verify")
 diff --git a/tests/experiment_gen2/test_gen2_shared_field_sets.py b/tests/experiment_gen2/test_gen2_shared_field_sets.py
-index aefd4d55b..14999220c 100644
+index aefd4d55b..1d5411e5f 100644
 --- a/tests/experiment_gen2/test_gen2_shared_field_sets.py
 +++ b/tests/experiment_gen2/test_gen2_shared_field_sets.py
 @@ -2,6 +2,7 @@
@@ -187,7 +203,32 @@ index aefd4d55b..14999220c 100644
  def test_sets_are_shared_across_calls_but_not_across_classes(sets):
      class Other(BaseModel):
          model_config = ConfigDict(frozen=True)
-@@ -164,6 +205,7 @@ def test_replaced_sets_are_released_and_shared_graphs_are_visited_once(sets):
+@@ -134,6 +175,24 @@ def test_changed_shared_set_fails_closed(sets):
+         sets.share(Leaf(a=2))
+ 
+ 
++def test_an_interrupted_walk_leaves_no_false_alarm(sets):
++    share = sets._share
++
++    def interrupted(*args):
++        share(*args)
++        raise MemoryError
++
++    sets.share(Leaf(a=1))
++    sets._share = interrupted
++    with pytest.raises(MemoryError):
++        sets.share((Leaf(a=1, b=2), tree()))  # one more set of a class that is already known
++    sets._share = share
++    value = sets.share(tree())
++    names(value.child).add("unknown")
++    with pytest.raises(G2IntegrityError):
++        sets.require_unchanged()
++
++
+ def test_asking_for_a_set_never_accepts_a_changed_one(sets):
+     shared = sets.named(Leaf, {"a"})
+     sets.require_unchanged()
+@@ -164,6 +223,7 @@ def test_replaced_sets_are_released_and_shared_graphs_are_visited_once(sets):
      assert leaf == Leaf(a=1)
  
  
@@ -195,7 +236,7 @@ index aefd4d55b..14999220c 100644
  def test_native_function_rejects_a_foreign_slot():
      with pytest.raises(TypeError, match="object slot"):
          native.share_field_sets(Leaf(a=1), {}, BaseModel, Leaf.__dict__.get("missing") or type.__dict__["__basicsize__"],
-@@ -179,6 +221,7 @@ def test_native_function_rejects_a_foreign_slot():
+@@ -179,6 +239,7 @@ def test_native_function_rejects_a_foreign_slot():
              native.share_field_sets(Leaf(a=1), {}, BaseModel, sharing._SLOT, lambda _, entry=entry: entry)
  
  
@@ -203,7 +244,7 @@ index aefd4d55b..14999220c 100644
  def test_switch_is_opt_in_and_verification_needs_the_extension(monkeypatch):
      monkeypatch.delenv(sharing.FLAG, raising=False)
      assert sharing.configured_field_sets() is None
-@@ -191,9 +234,10 @@ def test_switch_is_opt_in_and_verification_needs_the_extension(monkeypatch):
+@@ -191,9 +252,10 @@ def test_switch_is_opt_in_and_verification_needs_the_extension(monkeypatch):
      with pytest.raises(RuntimeError, match="requires the compiled extension"):
          sharing.configured_field_sets()
      monkeypatch.setenv(sharing.FLAG, "1")

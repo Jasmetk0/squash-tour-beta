@@ -1,0 +1,733 @@
+diff --git a/src/beta_engine/experiment_gen2/active_read.py b/src/beta_engine/experiment_gen2/active_read.py
+index c195ea9f5..2d0837e57 100644
+--- a/src/beta_engine/experiment_gen2/active_read.py
++++ b/src/beta_engine/experiment_gen2/active_read.py
+@@ -151,7 +151,7 @@ async def _lookup(rt, eid, digest, version, token):
+     give_way(rt.store)
+     if not rt.pending and not rt.sink.pending and workers._workers() >= 2:
+         source = workers._Source(rt.store.path, rt.run_id, rt.branch_id,
+-                                 rt.store.file_identity, {eid: digest})
++                                 rt.store.file_identity, {eid: digest}, stream=history.sporting_stream(rt))
+         result = await _dispatch(source, [(start, values)], 1)
+         _require_same(rt, version, token)
+         if result is not None:
+@@ -264,7 +264,8 @@ async def _parallel_prefix(rt, ids, events):
+     parts = workers._segments(rt, events)
+     if len(parts) < 3:
+         return None
+-    source = workers._Source(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity, ids)
++    source = workers._Source(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity, ids,
++                             stream=history.sporting_stream(rt))
+     return await _dispatch(source, parts, count)
+ 
+ 
+@@ -341,7 +342,8 @@ async def _shared_rows(rt, version, token, indices):
+         if len(requested) < 2 or workers._workers() < 2:
+             continue
+         ids = {eid: digest for eid, (_, digest) in requested.items()}
+-        source = workers._Source(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity, ids)
++        source = workers._Source(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity, ids,
++                                 stream=history.sporting_stream(rt))
+         rows = await _dispatch(source, [part], 1)
+         _require_same(rt, version, token)
+         if rows is None:
+diff --git a/src/beta_engine/experiment_gen2/archive_workers.py b/src/beta_engine/experiment_gen2/archive_workers.py
+index 3b6f4e410..f880f3b22 100644
+--- a/src/beta_engine/experiment_gen2/archive_workers.py
++++ b/src/beta_engine/experiment_gen2/archive_workers.py
+@@ -16,6 +16,7 @@ from concurrent.futures import ProcessPoolExecutor, wait
+ from contextlib import closing
+ from dataclasses import dataclass
+ 
++from beta_engine.domain.players.sport_rng_v3 import world_stream
+ from beta_engine.experiment_gen2 import history_lookup
+ from beta_engine.experiment_gen2.inspection_budget import (
+     STALL_SECONDS,
+@@ -26,6 +27,7 @@ from beta_engine.experiment_gen2.inspection_budget import (
+     reader_limit,
+ )
+ from beta_engine.experiment_gen2.l5store import L5Store
++from beta_engine.experiment_gen2.match_rng import active_match_rng, current_stream
+ 
+ # A child pays for its imports first. Few events are faster in the parent.
+ MIN_EVENTS = 24
+@@ -43,6 +45,13 @@ class _Archive:
+     run_id: str
+     branch_id: str
+     identity: tuple
++    stream: object = None  # the sporting stream whose arithmetic the career was played with
++
++
++def archive_of(rt, run_id=None, branch_id=None):
++    """What a child needs to validate the events of a career exactly like this process."""
++    stream = current_stream() or world_stream(getattr(rt, "world", None))
++    return _Archive(rt.store.path, run_id or rt.run_id, branch_id or rt.branch_id, rt.store.file_identity, stream)
+ 
+ 
+ def validated_match_ids(source, store, digest):
+@@ -71,7 +80,8 @@ def validated_row(source, digest):
+     with closing(L5Store.inspection_reader(source.path, source.run_id, source.identity)) as store:
+         store.read_trace = {}
+         try:
+-            with saved_load_inputs(), active_writer(configured_writer(store)):
++            with (saved_load_inputs(), active_writer(configured_writer(store)),
++                  active_match_rng(stream=source.stream)):
+                 match_ids = validated_match_ids(source, store, digest)
+         except Exception:  # the parent repeats this event and reports its failure
+             return None
+@@ -104,7 +114,7 @@ def absent_events(rt, groups, select_model):
+     readers = _readers(rt, count, select_model)
+     if readers < 2:
+         return None
+-    source = _Archive(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity)
++    source = archive_of(rt)
+     return _Verdicts(source, groups, readers)
+ 
+ 
+diff --git a/src/beta_engine/experiment_gen2/closed_seasons.py b/src/beta_engine/experiment_gen2/closed_seasons.py
+index 68f32b7a3..8ead966b8 100644
+--- a/src/beta_engine/experiment_gen2/closed_seasons.py
++++ b/src/beta_engine/experiment_gen2/closed_seasons.py
+@@ -30,6 +30,7 @@ from beta_engine.experiment_gen2.edition_inspection import (
+     _Projection,
+     _read,
+     _scan,
++    sporting_scope,
+ )
+ from beta_engine.experiment_gen2.history_lookup import read_all, without_other_matches
+ from beta_engine.experiment_gen2.l5store import u_text
+@@ -129,8 +130,10 @@ def _selected_rows(runtime, ids, events):
+         owners = _owners(keys, ids)
+         if not owners:
+             continue
+-        if start and _event(runtime, values[0]) is not None:
+-            return {}  # Not a week boundary, so the segment cannot be read alone.
++        if start:
++            with sporting_scope(runtime):
++                if _event(runtime, values[0]) is not None:
++                    return {}  # Not a week boundary, so the segment cannot be read alone.
+         parts.append((start, values))
+         whole = whole and len(_editions(keys)) == len(owners)
+         promised += [key[len(_MATCH):] for key in keys if _owners((key,), ids)]
+diff --git a/src/beta_engine/experiment_gen2/edition_inspection.py b/src/beta_engine/experiment_gen2/edition_inspection.py
+index a85d2beba..0b7cf67ff 100644
+--- a/src/beta_engine/experiment_gen2/edition_inspection.py
++++ b/src/beta_engine/experiment_gen2/edition_inspection.py
+@@ -13,7 +13,7 @@ import gc
+ import json
+ import sys
+ import threading
+-from contextlib import contextmanager
++from contextlib import contextmanager, nullcontext
+ 
+ from pydantic import BaseModel, StrictStr, ValidationError
+ 
+@@ -25,6 +25,7 @@ from beta_engine.application.calendar_tour_evidence import (
+ from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
+     CalendarNativeSportingWeek,
+ )
++from beta_engine.domain.players.sport_rng_v3 import world_stream
+ from beta_engine.domain.tournaments.calendar_global_slots import (
+     ClosedSlotRoster,
+     GlobalSlot,
+@@ -40,6 +41,7 @@ from beta_engine.experiment_gen2.ledger import (
+     G2ConflictError,
+     G2IntegrityError,
+ )
++from beta_engine.experiment_gen2.match_rng import active_match_rng
+ from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
+ from beta_engine.experiment_gen2.runtime_l5 import _event_model, acc_fold
+ from beta_engine.experiment_gen2.saved_seasons import SavedSeasons
+@@ -204,8 +206,25 @@ class _Projection:
+         return {eid: self.rows[eid] for eid in self.ids}
+ 
+ 
++def sporting_stream(runtime):
++    """The stream whose arithmetic a career was played with, or None for the ordinary functions."""
++    return getattr(runtime, "stream", None) or world_stream(getattr(runtime, "world", None))
++
++
++def sporting_scope(runtime):
++    """Validate closed events of a career with its own arithmetic. Every reader of them needs it."""
++    stream = sporting_stream(runtime)
++    return nullcontext() if stream is None else active_match_rng(stream=stream)
++
++
+ def _scan(projection, events, *, require_boundary=False, private_process=False, load=_load):
+     """Project every week of ``events``: digests, or whatever ``load`` decodes from authenticated texts."""
++    with sporting_scope(projection.runtime):
++        return _scan_weeks(projection, events, require_boundary=require_boundary,
++                           private_process=private_process, load=load)
++
++
++def _scan_weeks(projection, events, *, require_boundary, private_process, load):
+     runtime = projection.runtime
+     pending = iter(events)
+     if require_boundary and _event(runtime, next(pending), load=load) is not None:
+diff --git a/src/beta_engine/experiment_gen2/finals_ahead.py b/src/beta_engine/experiment_gen2/finals_ahead.py
+index 4b5fa8a03..424826124 100644
+--- a/src/beta_engine/experiment_gen2/finals_ahead.py
++++ b/src/beta_engine/experiment_gen2/finals_ahead.py
+@@ -123,7 +123,7 @@ class FinalsAhead:
+         digests = [digest for digest, asked in self._waiting.items() if asked == owner]
+         if not digests:
+             return
+-        source = archive_workers._Archive(rt.store.path, *owner, rt.store.file_identity)
++        source = archive_workers.archive_of(rt, *owner)
+         context = multiprocessing.get_context("spawn")
+         reader, theirs = context.Pipe()
+         child = context.Process(target=_validate, args=(source, theirs), daemon=True)
+diff --git a/src/beta_engine/experiment_gen2/history_lookup.py b/src/beta_engine/experiment_gen2/history_lookup.py
+index 8a64dbb56..fc6956631 100644
+--- a/src/beta_engine/experiment_gen2/history_lookup.py
++++ b/src/beta_engine/experiment_gen2/history_lookup.py
+@@ -344,11 +344,15 @@ def _events(rt, match_id, select_model, known_absent, *, accepted=None):
+         if digest in known_absent:
+             read(rt.sink, digest)
+         else:
+-            matches = (_accepted(rt, read(rt.sink, digest), select_model)
+-                       if accepted is None else accepted(digest))
+-            for match in matches:
+-                if match.match_id == match_id:
+-                    return owned(rt, match), frozenset(absent)
++            # One event at a time, as in ``grouped_matches``: automatic collections would
++            # walk the whole loaded career again and again while this graph grows.
++            with paused_cyclic_gc():
++                matches = (_accepted(rt, read(rt.sink, digest), select_model)
++                           if accepted is None else accepted(digest))
++                for match in matches:
++                    if match.match_id == match_id:
++                        return owned(rt, match), frozenset(absent)
++                del matches
+         if len(absent) < 64:
+             absent.append(digest)
+     raise KeyError(match_id)
+diff --git a/src/beta_engine/experiment_gen2/inspection_budget.py b/src/beta_engine/experiment_gen2/inspection_budget.py
+index d1080a243..4dd257b9a 100644
+--- a/src/beta_engine/experiment_gen2/inspection_budget.py
++++ b/src/beta_engine/experiment_gen2/inspection_budget.py
+@@ -136,11 +136,19 @@ def end_process(child, *, patience=5):
+ def end_readers(pool):
+     """Kill every process of a pool that only reads, so that its shutdown never waits for a stuck one.
+ 
+-    The pool collects the ended processes itself.
++    The pool collects the ended processes itself. One may end in the middle of
++    an answer. The thread of the pool that reads it sees that only once nobody
++    can write the rest, so this process must not hold the other end either.
++    Call it only right before the shutdown of the pool. A process forked while
++    the pool lives would hold that end as well, so never fork beside readers.
+     """
++    writer = getattr(getattr(pool, "_result_queue", None), "_writer", None)
+     for child in tuple((getattr(pool, "_processes", None) or {}).values()):
+         with suppress(OSError):  # it has already ended
+             child.kill()
++    if writer is not None:
++        with suppress(OSError):  # closed before
++            writer.close()
+ 
+ 
+ def end_with_parent():
+diff --git a/src/beta_engine/experiment_gen2/inspection_workers.py b/src/beta_engine/experiment_gen2/inspection_workers.py
+index 648095d58..8764f30eb 100644
+--- a/src/beta_engine/experiment_gen2/inspection_workers.py
++++ b/src/beta_engine/experiment_gen2/inspection_workers.py
+@@ -9,7 +9,7 @@ as a sequential read. They never inherit a live SQLite connection or write.
+ from concurrent.futures import ProcessPoolExecutor, wait
+ from concurrent.futures.process import BrokenProcessPool
+ from contextlib import closing
+-from dataclasses import dataclass
++from dataclasses import dataclass, field
+ import multiprocessing
+ import os
+ import logging
+@@ -46,6 +46,8 @@ class _Source:
+     identity: tuple
+     ids: dict
+     portfolio: object | None = None
++    # The sporting stream whose arithmetic the career was played with. No default, so no reader can forget it.
++    stream: object | None = field(kw_only=True)
+ 
+ 
+ @dataclass(frozen=True)
+@@ -54,6 +56,7 @@ class _Read:
+     branch_id: str
+     sink: _Sink
+     native_qmain: object | None = None
++    stream: object | None = field(kw_only=True)
+ 
+ 
+ def _begin(progress):
+@@ -79,7 +82,7 @@ def _worker(source, part):
+     from beta_engine.experiment_gen2.edition_inspection import _Projection, _scan
+ 
+     with closing(L5Store.inspection_reader(source.path, source.run_id, source.identity)) as store:
+-        reader = _Read(source.run_id, source.branch_id, _Sink(store), source.portfolio)
++        reader = _Read(source.run_id, source.branch_id, _Sink(store), source.portfolio, stream=source.stream)
+         projection = _Projection(reader, source.ids)
+         # A physical segment is a hint, never permission to split a week.
+         if not _scan(projection, _counted(part[1]), require_boundary=part[0] != 0, private_process=True):
+@@ -242,7 +245,10 @@ def segment_rows(runtime, ids, parts):
+         portfolio = package
+         workers = readers
+     store = runtime.store
+-    source = _Source(store.path, runtime.run_id, runtime.branch_id, store.file_identity, ids, portfolio)
++    from beta_engine.experiment_gen2.edition_inspection import sporting_stream
++
++    source = _Source(store.path, runtime.run_id, runtime.branch_id, store.file_identity, ids, portfolio,
++                     stream=sporting_stream(runtime))
+     return run_segments(source, parts, workers)
+ 
+ 
+diff --git a/src/beta_engine/experiment_gen2/load_readers.py b/src/beta_engine/experiment_gen2/load_readers.py
+index c5b81dc80..d221fe1e7 100644
+--- a/src/beta_engine/experiment_gen2/load_readers.py
++++ b/src/beta_engine/experiment_gen2/load_readers.py
+@@ -44,6 +44,7 @@ from beta_engine.experiment_gen2.inspection_budget import (
+     reader_limit,
+ )
+ from beta_engine.experiment_gen2.l5store import L5Store
++from beta_engine.experiment_gen2.match_rng import active_match_rng
+ 
+ MAX_CHILDREN = 3
+ CHILD_MIB = 1280
+@@ -65,7 +66,8 @@ def _start(source):
+     end_with_parent()
+     _source = source
+     _store = L5Store.inspection_reader(source.path, source.run_id, source.identity)
+-    _scopes = saved_load_inputs(), active_writer(configured_writer(_store))  # until the process ends
++    _scopes = (saved_load_inputs(), active_writer(configured_writer(_store)),
++               active_match_rng(stream=source.stream))  # until the process ends
+     for scope in _scopes:
+         scope.__enter__()
+ 
+@@ -222,7 +224,7 @@ def _started(rt, editions):
+     children = _children()
+     if children < 1:
+         return None
+-    source = archive_workers._Archive(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity)
++    source = archive_workers.archive_of(rt)
+     return _LoadReaders(source, waiting, hinted, children)
+ 
+ 
+diff --git a/src/beta_engine/experiment_gen2/match_rng.py b/src/beta_engine/experiment_gen2/match_rng.py
+index 79258a2b5..d1e3d5c38 100644
+--- a/src/beta_engine/experiment_gen2/match_rng.py
++++ b/src/beta_engine/experiment_gen2/match_rng.py
+@@ -126,6 +126,11 @@ def configured_match_rng(*, replay=False, stream=None):
+     return checked
+ 
+ 
++def current_stream():
++    """The saved sporting stream of this scope, or None. A child of this process needs the same."""
++    return getattr(match_rng_source.get(), "sport_rng", None)
++
++
+ @contextmanager
+ def active_match_rng(*, replay=False, stream=None):
+     """Use the configured source for the matches of one step of this thread."""
+diff --git a/src/beta_engine/experiment_gen2/snapshot_scan.py b/src/beta_engine/experiment_gen2/snapshot_scan.py
+index b7c3d4ed1..8544f3808 100644
+--- a/src/beta_engine/experiment_gen2/snapshot_scan.py
++++ b/src/beta_engine/experiment_gen2/snapshot_scan.py
+@@ -16,7 +16,7 @@ def _steps(projection, pending):
+     rt = projection.runtime
+     writer = configured_writer(rt.sink.store)
+     while True:
+-        with history._closed_week(), active_writer(writer):
++        with history.sporting_scope(rt), history._closed_week(), active_writer(writer):
+             week = []
+             for digest in pending:
+                 event = history._event(rt, digest)
+@@ -45,8 +45,10 @@ async def scan(projection, digests, check, *, require_boundary=False):
+     verify the read position every time the event loop returns control.
+     """
+     pending = iter(digests)
+-    if require_boundary and history._event(projection.runtime, next(pending)) is not None:
+-        return False
++    if require_boundary:
++        with history.sporting_scope(projection.runtime):
++            if history._event(projection.runtime, next(pending)) is not None:
++                return False
+     scope = Context()
+     steps = _steps(projection, pending)
+     try:
+diff --git a/tests/experiment_gen2/test_admin_projection_career.py b/tests/experiment_gen2/test_admin_projection_career.py
+index 59f6bd5ee..ca4d8ec52 100644
+--- a/tests/experiment_gen2/test_admin_projection_career.py
++++ b/tests/experiment_gen2/test_admin_projection_career.py
+@@ -25,6 +25,7 @@ def _fine_reader(runtime, reader):
+     source = workers._Source(
+         store.path, runtime.run_id, runtime.branch_id, store.file_identity,
+         history._identities(runtime, reader.editions), runtime.native_qmain,
++        stream=history.sporting_stream(runtime),
+     )
+     return lambda: workers.run_segments(source, parts, 3)
+ 
+diff --git a/tests/experiment_gen2/test_grouped_finals_match_history.py b/tests/experiment_gen2/test_grouped_finals_match_history.py
+index ad19dabdb..8f412fdb9 100644
+--- a/tests/experiment_gen2/test_grouped_finals_match_history.py
++++ b/tests/experiment_gen2/test_grouped_finals_match_history.py
+@@ -158,3 +158,28 @@ def test_read_all_of_a_draft_authenticates_its_pending_texts(archive):
+     rt.sink.pending[draft] = '{"draft":2}'
+     with pytest.raises(G2IntegrityError):
+         list(history_lookup.read_all(rt.sink, (*digests, draft)))
++
++
++@pytest.mark.parametrize("replay", [False, True])
++def test_no_automatic_collection_walks_the_career_while_an_event_is_decoded(archive, replay):
++    """Only the decoding of one event is covered: between two events the collector may run."""
++    import gc
++
++    rt, append = archive
++    append([(f"m{n}", "branch") for n in range(3)])
++    rt._replay, decoding = replay, []
++
++    def model(doc):
++        inner = select_model(doc)
++
++        def decode(text):
++            decoding.append(gc.isenabled())
++            return inner.model_validate_json(text)
++        return SimpleNamespace(model_validate_json=decode)
++
++    assert gc.isenabled()
++    assert history_lookup.closed_match(rt, "m2", model).match_id == "m2"
++    assert decoding == [False] * 3 and gc.isenabled()
++    with pytest.raises(KeyError):
++        history_lookup.closed_match(rt, "missing", model)
++    assert gc.isenabled()
+diff --git a/tests/experiment_gen2/test_reader_children.py b/tests/experiment_gen2/test_reader_children.py
+new file mode 100644
+index 000000000..560fc4636
+--- /dev/null
++++ b/tests/experiment_gen2/test_reader_children.py
+@@ -0,0 +1,329 @@
++"""Read-only children validate with the arithmetic of the career, and a dying one never blocks this process."""
++
++import asyncio
++import json
++import multiprocessing
++import os
++import sqlite3
++import threading
++from contextlib import closing, contextmanager
++from contextvars import copy_context
++from functools import partial
++
++import pytest
++
++from beta_engine.core import sport_arithmetic
++from beta_engine.domain.matches import stamina
++from beta_engine.domain.players.sport_rng_v3 import world_stream
++from beta_engine.experiment_gen2 import (
++    active_read,
++    archive_workers,
++    closed_seasons,
++    edition_inspection,
++    finals_ahead,
++    inspection_workers,
++    load_readers,
++    match_rng,
++    runtime_l5,
++    snapshot_scan,
++)
++from beta_engine.experiment_gen2.l5store import L5Store
++
++MATH = "sport-math.v3.candidate.1"
++
++
++def _generated(folder, **contract):
++    """A short real career with closed matches."""
++    from beta_engine.experiment_gen2 import native_creation
++    from tools.make_gen2_recovery_depth import generate
++
++    before = dict(os.environ)
++    with pytest.MonkeyPatch.context() as patch:
++        patch.setattr(native_creation, "create", partial(native_creation.create, **contract))
++        try:
++            generate(folder, last=12)  # enough closed events for the children of an Admin read
++        finally:
++            os.environ.clear()
++            os.environ.update(before)
++    return folder / "source.sqlite"
++
++
++@pytest.fixture(scope="module")
++def path(tmp_path_factory):
++    """A career with its own random numbers and its own arithmetic."""
++    return _generated(tmp_path_factory.mktemp("children") / "career", weekly_rng="sport-rng.v3", numerics=MATH)
++
++
++@pytest.fixture(scope="module")
++def ordinary_path(tmp_path_factory):
++    """The same career under the default contract, played with the ordinary functions."""
++    return _generated(tmp_path_factory.mktemp("children") / "ordinary")
++
++
++@contextmanager
++def _opened(path, monkeypatch):
++    for name in ("G2_L5", "G2_INCR", "G2_K27"):
++        monkeypatch.setenv(name, "1")
++    with closing(sqlite3.connect(path)) as db:
++        (header,) = db.execute("SELECT header FROM l5_revisions ORDER BY sequence DESC LIMIT 1").fetchone()
++    header = json.loads(header)
++    run, branch = header["run_id"], header["branch_id"]
++    with (closing(L5Store(path, run_id=run)) as store,
++          closing(runtime_l5.L5Runtime.open(store, run, branch)) as rt):
++        yield rt
++
++
++@pytest.fixture
++def career(path, monkeypatch):
++    with _opened(path, monkeypatch) as rt:
++        yield rt
++
++
++@pytest.fixture
++def ordinary(ordinary_path, monkeypatch):
++    with _opened(ordinary_path, monkeypatch) as rt:
++        yield rt
++
++
++def _policy():
++    return match_rng.current_stream(), sport_arithmetic._ops.get() is not None
++
++
++def test_every_child_uses_the_arithmetic_of_the_career(career, monkeypatch):
++    source = archive_workers.archive_of(career)
++    assert source.stream == world_stream(career.world) and source.stream.numerics == MATH
++    assert _policy() == (None, False)
++    inside = []
++
++    def look(*_):
++        inside.append(_policy())
++        return ()
++
++    def in_a_child():
++        load_readers._start(source)
++        look()
++        for scope in reversed(load_readers._scopes):
++            scope.__exit__(None, None, None)
++        load_readers._store.close()
++
++    monkeypatch.setattr(load_readers, "end_with_parent", lambda: None)
++    copy_context().run(in_a_child)
++    monkeypatch.setattr(archive_workers, "validated_match_ids", look)
++    with pytest.raises(KeyError):  # this stand-in has read nothing
++        archive_workers.validated_row(source, "digest")
++    assert inside == [(source.stream, True)] * 2
++
++
++def test_every_reader_hands_the_stream_of_the_career_to_its_children(career, monkeypatch):
++    sources = []
++
++    class Stop(Exception):
++        pass
++
++    def started(source, *_):
++        sources.append(source)
++        raise Stop
++
++    class Context:
++        Pipe = staticmethod(multiprocessing.Pipe)
++
++        @staticmethod
++        def Process(*, args, **_):
++            started(*args)
++
++    monkeypatch.setattr(archive_workers, "_readers", lambda *_: 2)
++    monkeypatch.setattr(archive_workers, "_Verdicts", started)
++    with pytest.raises(Stop):
++        archive_workers.absent_events(career, (), None)
++
++    monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_READERS", "load")
++    monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_FACTS", "1")
++    monkeypatch.setenv("SQUASH_GEN2_FINALS_DIRECT_EVENTS", "0")
++    monkeypatch.setattr(archive_workers, "MIN_EVENTS", 0)
++    monkeypatch.setattr(load_readers, "_suggested", lambda *_: ({}, {}))
++    monkeypatch.setattr(load_readers, "_children", lambda: 1)
++    monkeypatch.setattr(load_readers, "_LoadReaders", started)
++    with pytest.raises(Stop):
++        load_readers._started(career, tuple)
++
++    owner = career.run_id, career.branch_id
++    ahead = finals_ahead.FinalsAhead()
++    ahead._waiting = {"digest": owner}
++    monkeypatch.setattr(finals_ahead.multiprocessing, "get_context", lambda _: Context)
++    with pytest.raises(Stop):
++        ahead._start(career, owner)
++
++    assert sources == [archive_workers.archive_of(career)] * 3
++    assert sources[0].stream is not None
++
++
++def test_a_real_child_validates_closed_events_like_this_process(career):
++    source = archive_workers.archive_of(career)
++    digests = list(career.closed["cp.events"].element_digests(career.store))
++    with match_rng.active_match_rng(stream=source.stream):
++        expected = {digest: archive_workers.validated_match_ids(source, career.store, digest) for digest in digests}
++    assert sum(map(len, expected.values())) > 20
++    readers = load_readers._LoadReaders(source, dict.fromkeys(digests, "segment"), {"segment": {"no such match"}}, 1)
++    try:
++        answers = {digest: future.result(120) for digest, future in tuple(readers.futures.items())}
++    finally:
++        readers.stop()
++    assert {digest: answer[0] for digest, answer in answers.items()} == expected
++
++
++@pytest.fixture
++def validated_with(monkeypatch):
++    """The stream and arithmetic of every stamina check, the part of a match that recomputes most."""
++    seen, power = set(), stamina._power
++
++    def recorded(*args):
++        seen.add(_policy())
++        return power(*args)
++
++    monkeypatch.setattr(stamina, "_power", recorded)
++    return seen
++
++
++def _source_of_children(rt, ids, events, monkeypatch):
++    """What an Admin read gives its children, without starting them."""
++    sources = []
++    with monkeypatch.context() as patch:
++        for name, value in (("_workers", 2), ("_fine_readers", 2), ("reader_limit", 2), ("_tree_room", 2)):
++            patch.setattr(inspection_workers, name, lambda *_, value=value, **__: value)
++        patch.setattr(inspection_workers, "run_segments", lambda source, *_: sources.append(source))
++        assert inspection_workers.parallel_rows(rt, ids, events) is None
++    (source,) = sources
++    return source
++
++
++@pytest.mark.parametrize("contract", ["career", "ordinary"])
++def test_admin_history_uses_the_arithmetic_of_the_career(contract, request, validated_with, monkeypatch):
++    rt = request.getfixturevalue(contract)
++    stream = world_stream(rt.world)
++    assert (stream is not None) is (contract == "career")
++    expected = {(stream, stream is not None)}
++    editions = edition_inspection._directory(rt, "tour.editions")
++    events = edition_inspection._directory(rt, "cp.events")
++    ids = edition_inspection._identities(rt, editions)
++    source = _source_of_children(rt, ids, events, monkeypatch)
++    assert source.stream == stream
++
++    validated_with.clear()  # opening has validated the open part
++    with monkeypatch.context() as patch:
++        patch.setattr(inspection_workers, "_workers", lambda: 1)
++        here = edition_inspection._project_tail(rt, editions, events)
++    assert here and validated_with == expected
++
++    validated_with.clear()
++    _, rows = inspection_workers._worker(source, (0, events))  # the code of a child
++    assert rows == here and validated_with == expected
++    assert _policy() == (None, False)
++    assert inspection_workers.run_segments(source, [(0, events)], 1) == here  # a real one
++
++
++def _expected(rt):
++    stream = world_stream(rt.world)
++    return {(stream, stream is not None)}
++
++
++@pytest.mark.parametrize("contract", ["career", "ordinary"])
++def test_the_cooperative_admin_read_uses_the_arithmetic_of_the_career(contract, request, validated_with, monkeypatch):
++    rt = request.getfixturevalue(contract)
++    editions = edition_inspection._directory(rt, "tour.editions")
++    events = edition_inspection._directory(rt, "cp.events")
++    ids = edition_inspection._identities(rt, editions)
++    between, sources = set(), []
++
++    async def read():
++        session, reader = active_read.ActiveRead(rt), edition_inspection.EditionInspection()
++        token = active_read._snapshot(rt, session.version)
++
++        async def watch():  # other requests of this process run between two events
++            while True:
++                between.add(_policy())
++                await asyncio.sleep(0)
++
++        other = asyncio.create_task(watch())
++        try:
++            await active_read._preload(rt, reader, session.version, token, session)
++        finally:
++            other.cancel()
++        monkeypatch.setattr(inspection_workers, "_workers", lambda: 2)
++        monkeypatch.setattr(inspection_workers, "run_segments", lambda source, *_: sources.append(source))
++        monkeypatch.setattr(active_read, "_locate", lambda *_: (0, events))
++        assert await active_read._parallel_prefix(rt, ids, events) is None
++        (eid, digest), *_ = ids.items()
++        row = await active_read._lookup(rt, eid, digest, session.version, token)
++        monkeypatch.setattr(active_read, "_group_requested", lambda *_: {(0, events): {
++            eid: (index, digest) for index, (eid, digest) in enumerate(ids.items())} | {"another": (99, "digest")}})
++        assert await active_read._shared_rows(rt, session.version, token, ()) == {}
++        assert row == reader.rows[eid]
++        return reader.rows
++
++    monkeypatch.setattr(inspection_workers, "_workers", lambda: 1)
++    ordinary_read = edition_inspection._project_tail(rt, editions, events)
++    validated_with.clear()
++    rows = asyncio.run(read())
++    assert rows == ordinary_read
++    assert validated_with == _expected(rt) and between == {(None, False)}
++    assert [source.stream for source in sources] == [world_stream(rt.world)] * 3
++
++
++def test_the_check_of_a_week_boundary_uses_the_arithmetic_of_the_career(career, validated_with, monkeypatch):
++    """A segment that begins inside a week is decoded once before its reader refuses it."""
++    events = edition_inspection._directory(career, "cp.events")
++    slot = next(digest for digest in events
++                if getattr(edition_inspection._event(career, digest), "accepted", ()))
++    ids = edition_inspection._identities(career, edition_inspection._directory(career, "tour.editions"))
++    monkeypatch.setattr(inspection_workers, "_keyed_segments", lambda *_: [(1, (slot,), ("match",))])
++    monkeypatch.setattr(closed_seasons, "_owners", lambda *_: ids.keys())
++    projection = edition_inspection._Projection(career, ids)
++    for refused in (lambda: closed_seasons._selected_rows(career, ids, events) == {},
++                    lambda: not edition_inspection._scan(projection, (slot,), require_boundary=True),
++                    lambda: not asyncio.run(snapshot_scan.scan(projection, (slot,), None, require_boundary=True))):
++        validated_with.clear()
++        assert refused()
++        assert validated_with == _expected(career)
++
++
++def test_no_source_of_children_can_forget_the_arithmetic():
++    with pytest.raises(TypeError, match="stream"):
++        inspection_workers._Source("path", "run", "branch", (), {})
++
++
++def _quick(_=None):
++    pass
++
++
++def _large(size):
++    return b"x" * size
++
++
++def _load_readers():
++    readers = load_readers._LoadReaders(None, {}, {}, 1)
++    return readers.pool, readers.stop
++
++
++def _verdicts():
++    readers = archive_workers._Verdicts(None, (), 1).__enter__()
++    return readers.pool, readers._stop
++
++
++@pytest.mark.parametrize("start", [_load_readers, _verdicts])
++def test_a_child_that_ends_in_the_middle_of_an_answer_never_blocks_the_stop(start, monkeypatch):
++    monkeypatch.setattr(load_readers, "_start", _quick)
++    for _ in range(3):
++        pool, stop = start()
++        pool.submit(_large, 1).result(60)
++        pool.submit(_large, 2**28)
++        writer = pool._result_queue._writer
++        assert pool._result_queue._reader.poll(60)  # the answer has begun, and is far too large to be complete
++        ending = threading.Thread(target=stop, daemon=True)
++        ending.start()
++        ending.join(20)
++        blocked = ending.is_alive()
++        if blocked:  # let this process end after the failure
++            writer.close()
++            ending.join(20)
++        assert not blocked
++    assert not multiprocessing.active_children()

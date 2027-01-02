@@ -1,0 +1,442 @@
+diff --git a/src/beta_engine/experiment_gen2/archive_workers.py b/src/beta_engine/experiment_gen2/archive_workers.py
+index 518ebb73d..c09ffeb28 100644
+--- a/src/beta_engine/experiment_gen2/archive_workers.py
++++ b/src/beta_engine/experiment_gen2/archive_workers.py
+@@ -1,8 +1,8 @@
+ """Strict validation of archived events in read-only child processes (opt-in).
+ 
+ A long career must validate many archived slots to find a few Finals matches.
+-Children open their own read-only connection, authenticate each text, build and
+-validate the same strict model and check its owner. They return only the IDs of
++Children open their own read-only connection, authenticate each text, validate
++it with the same strict models and check its owner. They return only the IDs of
+ the matches of a valid event. The parent skips an event without a wanted match
+ and reads every other event itself, so it never accepts foreign model data, and
+ every failure is raised by the ordinary serial path at the same position.
+@@ -16,7 +16,7 @@ from concurrent.futures import ProcessPoolExecutor, wait
+ from contextlib import closing
+ from dataclasses import dataclass
+ 
+-from beta_engine.experiment_gen2 import history_lookup
++from beta_engine.experiment_gen2 import history_lookup, slot_parts
+ from beta_engine.experiment_gen2.inspection_budget import (
+     STALL_SECONDS,
+     end_process,
+@@ -29,11 +29,11 @@ from beta_engine.experiment_gen2.l5store import L5Store
+ 
+ # A child pays for its imports first. Few events are faster in the parent.
+ MIN_EVENTS = 24
+-# A child used up to 0.9 GiB in S2 W6. Admit two with a margin for larger slots,
+-# so that a long career stays below the 8 GiB product limit.
+ MAX_CHILDREN = 2
+-CHILD_MIB = 2048
+-# Meanwhile the parent can hold such a slot as well, plus its texts.
++# A child validates one match after the other (slot_parts.py) and held at most 430 MiB
++# in ten FAX seasons. The rest is a margin, also for the rare slot it validates as a whole.
++CHILD_MIB = 640
++# Meanwhile the parent can hold a complete slot, plus its texts.
+ PARENT_MIB = 2560
+ 
+ 
+@@ -57,9 +57,11 @@ def validated_event(source, store, digest):
+ 
+     with paused_cyclic_gc():
+         text = history_lookup.read(_Sink(store), digest)
+-        accepted = history_lookup._accepted(source, text, _event_model)
+-        match_ids = tuple(match.match_id for match in accepted)
+-        del accepted
++        match_ids = slot_parts.match_ids(source, text, _event_model)
++        if match_ids is None:  # no slot with matches, or it is not valid
++            accepted = history_lookup._accepted(source, text, _event_model)
++            match_ids = tuple(match.match_id for match in accepted)
++            del accepted
+     return match_ids, history_lookup.named_editions(text)
+ 
+ 
+diff --git a/src/beta_engine/experiment_gen2/finals_ahead.py b/src/beta_engine/experiment_gen2/finals_ahead.py
+index 4b5fa8a03..734989728 100644
+--- a/src/beta_engine/experiment_gen2/finals_ahead.py
++++ b/src/beta_engine/experiment_gen2/finals_ahead.py
+@@ -7,7 +7,7 @@ once a transition closed them, so one child process can do the same work earlier
+ 
+ * After a Save, the events of newly closed segments with a direct-entry Edition
+   go to one read-only child (see archive_workers.py). It authenticates the text,
+-  builds the same strict model and checks its owner. It returns only match IDs
++  validates it with the same strict models and checks its owner. It returns only match IDs
+   and the digest of the stored bytes.
+ * Admission learns these answers as archive facts (see archive_facts.py). It
+   still reads every row, proves again that it holds this text and decodes each event with
+@@ -44,7 +44,7 @@ from beta_engine.experiment_gen2.inspection_budget import (
+ )
+ 
+ FLAG = "SQUASH_GEN2_FINALS_AHEAD"
+-CHILD_MIB = 1536  # such a child used up to 0.9 GiB
++CHILD_MIB = archive_workers.CHILD_MIB
+ PARENT_MIB = 1536  # what the simulating process may still grow meanwhile
+ TREE_MIB = 8192
+ 
+diff --git a/src/beta_engine/experiment_gen2/history_lookup.py b/src/beta_engine/experiment_gen2/history_lookup.py
+index 9b74853c2..71fa91893 100644
+--- a/src/beta_engine/experiment_gen2/history_lookup.py
++++ b/src/beta_engine/experiment_gen2/history_lookup.py
+@@ -12,6 +12,7 @@ from itertools import islice
+ from beta_engine.experiment_gen2.archive_facts import archive_facts
+ from beta_engine.experiment_gen2.l5store import digest_text, packed_digest
+ from beta_engine.experiment_gen2.ledger import G2IntegrityError
++from beta_engine.experiment_gen2.slot_parts import match_ids as match_ids_by_parts
+ from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
+ 
+ # Opt-in ``1|verify``: a Replay audit uses the grouped Finals read and the Entry
+@@ -639,8 +640,10 @@ def _fact_texts(rt, elements, remaining, select_model, facts, *, named_only):
+         body = rt.store._read_blob_body(digest)
+         with paused_cyclic_gc():
+             text = rt.store._inflate(digest, body)
+-            accepted = _accepted(rt, text, select_model)
+-            return tuple(record.match_id for record in accepted), packed_digest(body), named_editions(text)
++            match_ids = match_ids_by_parts(rt, text, select_model)
++            if match_ids is None:  # no slot with matches, or it is not valid
++                match_ids = tuple(record.match_id for record in _accepted(rt, text, select_model))
++            return match_ids, packed_digest(body), named_editions(text)
+ 
+     readers = rt.store.load_readers if select_model is _event_model else None
+     wanted = frozenset(remaining)
+diff --git a/src/beta_engine/experiment_gen2/load_readers.py b/src/beta_engine/experiment_gen2/load_readers.py
+index 477f86af0..efe0ae240 100644
+--- a/src/beta_engine/experiment_gen2/load_readers.py
++++ b/src/beta_engine/experiment_gen2/load_readers.py
+@@ -8,8 +8,8 @@ that means a complete strict validation of nearly all slots of the season, about
+ hands these events of *all* past Finals to a few read-only processes when the
+ verification starts, while the loading process does everything else:
+ 
+-* The child reads the row, authenticates its text, builds the same strict model
+-  and checks its owner, exactly as the loading process would (archive_workers.py).
++* The child reads the row, authenticates its text, validates it with the same strict
++  models, one match after the other (slot_parts.py), and checks its owner (archive_workers.py).
+   It returns the match IDs and the digest of the stored bytes it has read.
+ * The loading process learns them as archive facts (archive_facts.py). It still
+   decodes and validates each wanted match itself, with everything in its event
+@@ -46,7 +46,7 @@ from beta_engine.experiment_gen2.inspection_budget import (
+ from beta_engine.experiment_gen2.l5store import L5Store
+ 
+ MAX_CHILDREN = 3
+-CHILD_MIB = 1280
++CHILD_MIB = archive_workers.CHILD_MIB
+ PARENT_MIB = 2048  # what the loading process may still grow meanwhile
+ TREE_MIB = 8192
+ 
+diff --git a/src/beta_engine/experiment_gen2/slot_parts.py b/src/beta_engine/experiment_gen2/slot_parts.py
+new file mode 100644
+index 000000000..52bc63e5b
+--- /dev/null
++++ b/src/beta_engine/experiment_gen2/slot_parts.py
+@@ -0,0 +1,89 @@
++"""The strict validation of one large slot, one match after the other.
++
++A slot of a tournament week holds up to about 80 complete matches. Building all
++their models at once needs about 650 MB, although a reader that only wants to
++know which matches a valid slot contains keeps nothing of them. Here every match
++is validated by its own strict model and dropped, the rest of the slot by the
++strict slot model, and the checks of the slot over its matches by its own
++validator, which looks only at the five identity fields of a match.
++
++It accepts nothing that the complete validation would refuse. The text is
++``{"accepted":[`` + matches + the rest. When each piece between two commas is a
++complete JSON value and the text without the pieces is a complete document with
++an empty ``accepted``, then the whole text is, by the JSON grammar, exactly this
++document with exactly these matches. Where the text was cut does not matter for
++that. Only a second member ``accepted`` in the rest could replace the first one,
++so a rest that might contain one is left to the complete validation. The parser
++also limits the nesting, so a match is read two levels deep, as inside its slot.
++
++``None`` means "not decided here", also for everything invalid: the caller then
++validates the complete text, which reports the failure as always.
++"""
++
++import re
++from functools import cache
++
++from beta_engine.experiment_gen2.ledger import G2IntegrityError
++
++# What ``GlobalSlot.canonical_evidence`` reads of an accepted match. A test compares it with the source.
++_IDENTITY = ("match_id", "run_id", "branch_id", "week", "source_checkpoint_fingerprint")
++
++
++# A canonical text escapes only control characters by number, none of the letters of "accepted".
++_SECOND = re.compile(r'"accepted"|\\u00[67]')
++
++
++@cache
++def _nested(match_model):
++    from pydantic import TypeAdapter
++
++    return TypeAdapter(tuple[tuple[match_model]])
++
++
++def _pieces(text, start, end):
++    from beta_engine.experiment_gen2.history_lookup import _MATCH_START
++
++    while start < end:
++        stop = text.find("}," + _MATCH_START, start, end)
++        stop = end if stop < 0 else stop + 1
++        yield text[start:stop]
++        start = stop + 1
++
++
++def _identity(text, match_model):
++    (match,), = _nested(match_model).validate_json(f"[[{text}]]")
++    return match_model.model_construct(**{name: getattr(match, name) for name in _IDENTITY})
++
++
++def _validated(owner, text, select_model):
++    from beta_engine.domain.players.calendar_continuation_match import (
++        CalendarContinuationMatch,
++    )
++    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
++    from beta_engine.experiment_gen2 import history_lookup as lookup
++
++    start = len(lookup._ACCEPTED)
++    end = text.find(lookup._ACCEPTED_END)
++    if end < 0 or not text.startswith(lookup._ACCEPTED + lookup._MATCH_START):
++        return None
++    rest = text[end:]
++    if _SECOND.search(rest):
++        return None
++    slot = lookup.decode_event(lookup._ACCEPTED + rest, select_model)
++    if type(slot) is not GlobalSlot or slot.accepted:
++        return None
++    lookup.owned(owner, slot)
++    accepted = tuple(_identity(piece, CalendarContinuationMatch) for piece in _pieces(text, start, end))
++    slot.model_copy(update={"accepted": accepted}).canonical_evidence()
++    return tuple(match.match_id for match in accepted)
++
++
++def match_ids(owner, text, select_model):
++    """The match IDs of a valid slot of this Run and Branch, None if this is not the way to find out."""
++    from beta_engine.experiment_gen2.history_lookup import _own_memos
++
++    try:
++        with _own_memos():
++            return _validated(owner, text, select_model)
++    except (ValueError, TypeError, KeyError, AttributeError, StopIteration, G2IntegrityError):
++        return None
+diff --git a/tests/experiment_gen2/test_gen2_finals_ahead.py b/tests/experiment_gen2/test_gen2_finals_ahead.py
+index 9c4230c56..b90cbf913 100644
+--- a/tests/experiment_gen2/test_gen2_finals_ahead.py
++++ b/tests/experiment_gen2/test_gen2_finals_ahead.py
+@@ -451,14 +451,14 @@ def test_room_is_counted_only_without_other_helpers(monkeypatch):
+         pass
+ 
+     children = []
+-    monkeypatch.setattr(inspection_budget, "resident_mib", lambda: 5000)
++    monkeypatch.setattr(inspection_budget, "resident_mib", lambda: 5900)
+     monkeypatch.setattr(finals_ahead, "reader_limit", lambda **_: 2)
+     monkeypatch.setattr(inspection_budget.multiprocessing, "active_children", lambda: children)
+     assert finals_ahead._room()
+     children.append(Helper())
+     assert not finals_ahead._room()
+     inspection_budget.register_helper(children[0], 100)  # a match worker counts with its size
+-    assert inspection_budget.held_mib() == 5100 and finals_ahead._room()
++    assert inspection_budget.held_mib() == 6000 and finals_ahead._room()
+     inspection_budget.register_helper(children[0], 200)
+     assert not finals_ahead._room()
+ 
+diff --git a/tests/experiment_gen2/test_load_readers.py b/tests/experiment_gen2/test_load_readers.py
+index 39a9e9937..088f1ed75 100644
+--- a/tests/experiment_gen2/test_load_readers.py
++++ b/tests/experiment_gen2/test_load_readers.py
+@@ -264,7 +264,7 @@ def test_nothing_starts_without_its_conditions(career, child, monkeypatch, chang
+ 
+ def test_children_fit_beside_the_load(monkeypatch):
+     monkeypatch.setattr(load_readers, "other_helpers", list)
+-    for held, limit, expected in ((400, 4, 3), (400, 2, 1), (400, 1, 0), (4000, 4, 1), (5000, 4, 0), (None, 4, 0)):
++    for held, limit, expected in ((400, 4, 3), (400, 2, 1), (400, 1, 0), (4900, 4, 1), (5600, 4, 0), (None, 4, 0)):
+         monkeypatch.setattr(load_readers, "held_mib", lambda held=held: held)
+         monkeypatch.setattr(load_readers, "reader_limit", lambda limit=limit, **_: limit)
+         assert load_readers._children() == expected
+diff --git a/tests/experiment_gen2/test_slot_parts.py b/tests/experiment_gen2/test_slot_parts.py
+new file mode 100644
+index 000000000..03aa44e99
+--- /dev/null
++++ b/tests/experiment_gen2/test_slot_parts.py
+@@ -0,0 +1,181 @@
++"""One match after the other: the same answer for a valid slot, and never an answer for an invalid one."""
++
++import copy
++import inspect
++import json
++import re
++from types import SimpleNamespace
++
++import pytest
++
++from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
++from beta_engine.experiment_gen2 import archive_workers, history_lookup, slot_parts
++from beta_engine.experiment_gen2.edition_inspection import _directory
++from beta_engine.experiment_gen2.runtime_l5 import _event_model
++from tests.support.gen2_short_career import archive_of, career, path  # noqa: F401
++
++
++def canonical(value):
++    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
++
++
++@pytest.fixture
++def slots(career):  # noqa: F811
++    """Texts of real closed slots, those with a group and with the most matches among them."""
++    texts = [career.store.get_blob(digest) for digest in _directory(career, "cp.events")]
++    texts = [text for text in texts if text.startswith(history_lookup._ACCEPTED + history_lookup._MATCH_START)]
++    owner = SimpleNamespace(run_id=career.run_id, branch_id=career.branch_id)
++    return owner, texts
++
++
++def parts(owner, text):
++    return slot_parts.match_ids(owner, text, _event_model)
++
++
++def whole(owner, text):
++    try:
++        return tuple(match.match_id for match in history_lookup._accepted(owner, text, _event_model))
++    except Exception:
++        return None
++
++
++def test_every_real_slot_has_the_same_matches(slots):
++    owner, texts = slots
++    counts = set()
++    for text in texts:
++        found = parts(owner, text)
++        assert found is not None and found == whole(owner, text)
++        counts.add(len(found))
++    assert max(counts) > 1
++    assert parts(SimpleNamespace(run_id=owner.run_id, branch_id="another"), texts[0]) is None
++
++
++def _changes(slot):
++    """Single changes of the slot outside its matches, and of the first level of its matches."""
++    def walk(value, path=()):
++        yield path
++        if isinstance(value, dict):
++            for key in value:
++                yield from walk(value[key], (*path, key))
++        elif isinstance(value, list) and value:
++            for index in {len(value) - 1}:
++                yield from walk(value[index], (*path, index))
++
++    rest = {key: value for key, value in slot.items() if key not in ("accepted", "players", "authorities")}
++    yield from (path for path in walk(rest) if path)
++    for field in ("players", "authorities"):
++        yield from ((field, *path) for path in walk(slot[field][:1]) if len(path) in (1, 2))
++    for index in range(len(slot["accepted"])):
++        yield from (("accepted", index, key) for key in slot["accepted"][index])
++
++
++def _changed(slot, path, new):
++    slot = copy.deepcopy(slot)
++    place = slot
++    for step in path[:-1]:
++        place = place[step]
++    if new == "remove":
++        del place[path[-1]]
++    else:
++        old = place[path[-1]]
++        place[path[-1]] = (None if new == "null" else old[:-1] if isinstance(old, (list, str)) and old
++                           else old + 1 if type(old) is int else "x")
++    return slot
++
++
++@pytest.mark.parametrize("new", ["remove", "null", "other"])
++def test_a_changed_slot_is_never_valid_only_in_parts(slots, new):
++    owner, texts = slots
++    small = min((text for text in texts if len(json.loads(text)["accepted"]) > 1), key=len)
++    slot, refused, valid = json.loads(small), 0, 0
++    assert canonical(slot) == small
++    for path_ in _changes(slot):
++        text = canonical(_changed(slot, path_, new))
++        found = parts(owner, text)
++        if found is None:
++            refused += 1
++        else:
++            valid += 1
++            assert found == whole(owner, text), path_
++    assert refused > 30
++
++
++def test_the_checks_over_all_matches_are_kept(slots):
++    owner, texts = slots
++    small = min((text for text in texts if len(json.loads(text)["accepted"]) > 1), key=len)
++    slot = json.loads(small)
++    first, second = slot["accepted"][:2]
++    wrong = {
++        "twice": {**slot, "accepted": [first, first, *slot["accepted"][1:]]},
++        "order": {**slot, "accepted": [second, first, *slot["accepted"][2:]]},
++        "unscheduled": {**slot, "scheduled": [row for row in slot["scheduled"] if row["match_id"] != first["match_id"]]},
++        "inherited": {**slot, "inherited_match_ids": [first["match_id"]]},
++        "snapshot": {**slot, "source_health_fingerprint": "0" * 64},
++    }
++    for name, value in wrong.items():
++        assert parts(owner, canonical(value)) is None, name
++        assert whole(owner, canonical(value)) is None, name
++    # A slot whose later matches are not played yet is valid, the same in both ways.
++    fewer = canonical({**slot, "accepted": [second]})
++    assert parts(owner, fewer) == whole(owner, fewer) == (second["match_id"],)
++
++
++def test_a_cut_text_is_exactly_the_whole_text(slots):
++    owner, texts = slots
++    text = min((text for text in texts if len(json.loads(text)["accepted"]) > 1), key=len)
++    cut, end = text.index("}," + history_lookup._MATCH_START) + 1, text.index(history_lookup._ACCEPTED_END)
++    first = text[len(history_lookup._ACCEPTED):cut]
++    broken = {
++        "no comma": text[:cut] + text[cut + 1:], "comma at the end": text[:end] + "," + text[end:],
++        "half a match": text[:cut - 1] + text[cut:], "text after": text + "x", "no end": text[:-1],
++        "no authorities": text[:end], "between": text[:cut] + "," + text[cut:],
++        "nested": text[:cut - 1] + ',"zz":[' + first + "]}" + text[cut:],
++    }
++    for name, value in broken.items():
++        assert parts(owner, value) is None and whole(owner, value) is None, name
++    # A repeated member replaces the first one, so these are not decided here.
++    for value in ('"accepted":[]', '"accepted" : []', '"\\u0061ccepted":[]'):
++        assert parts(owner, text[:-1] + "," + value + "}") is None
++
++
++@pytest.mark.parametrize("depth", [150, 196, 197, 198, 199, 200, 201, 250])
++def test_the_nesting_of_a_match_is_limited_as_in_its_slot(slots, depth):
++    owner, texts = slots
++    text = min((text for text in texts if len(json.loads(text)["accepted"]) > 1), key=len)
++    deep = "[" * depth + "]" * depth
++    start = len(history_lookup._ACCEPTED)
++    # Neither a member that is repeated later nor an unknown one in the result is refused for itself.
++    repeated = text[:start] + history_lookup._MATCH_START + deep + "," + text[start + 1:]
++    unknown = text.replace('"result":{', '"result":{"zz":' + deep + ",", 1)
++    for value in (repeated, unknown):
++        assert parts(owner, value) == whole(owner, value)
++
++
++def test_a_control_character_in_a_name_is_no_second_member(slots):
++    owner, texts = slots
++    slot = json.loads(min(texts, key=len))
++    slot["authorities"][0]["edition"]["name"] += "\x01"
++    text = canonical(slot)
++    assert "\\u0001" in text and not slot_parts._SECOND.search(text[text.index(history_lookup._ACCEPTED_END):])
++    assert parts(owner, text) == whole(owner, text)
++
++
++def test_it_knows_what_the_slot_reads_of_a_match():
++    source = inspect.getsource(GlobalSlot.canonical_evidence)
++    used = set(re.findall(r"\bm\.(\w+)", source))
++    assert used == set(slot_parts._IDENTITY)
++    # Every other loop over the matches of the slot reads one of them as well.
++    assert source.count("self.accepted") == 5
++
++
++def test_the_readers_use_it_and_report_failures_of_the_whole_slot(career, slots, monkeypatch):  # noqa: F811
++    source, digests = archive_of(career), _directory(career, "cp.events")
++    expected = {digest: archive_workers.validated_event(source, career.store, digest) for digest in digests}
++    decoded, original = [], history_lookup._accepted
++    monkeypatch.setattr(history_lookup, "_accepted", lambda *args: decoded.append(args) or original(*args))
++    for digest in digests:
++        assert archive_workers.validated_event(source, career.store, digest) == expected[digest]
++    assert len(decoded) == len(digests) - len(slots[1])  # only week boundaries and slots without a match
++    monkeypatch.setattr(slot_parts, "match_ids", lambda *_: None)
++    for digest in digests:
++        assert archive_workers.validated_event(source, career.store, digest) == expected[digest]

@@ -1,0 +1,870 @@
+diff --git a/src/beta_engine/application/calendar_tour_evidence.py b/src/beta_engine/application/calendar_tour_evidence.py
+index d1a4db44e..481dea305 100644
+--- a/src/beta_engine/application/calendar_tour_evidence.py
++++ b/src/beta_engine/application/calendar_tour_evidence.py
+@@ -5,6 +5,7 @@ from beta_engine.domain.rankings.calendar_terminal_result import (
+     result_activation_ordinal,
+ )
+ from beta_engine.domain.tournaments.calendar_tour import edition_results
++from beta_engine.domain.tournaments.inspection_inputs import terminal_awards
+ from beta_engine.domain.tournaments.native_cross_week import is_cross_week
+ 
+ 
+@@ -32,7 +33,8 @@ def _group_tie_decisions(edition_id, slots):
+ def project_edition(authority, event, slots):
+     """Check the played fingerprint and the original draw before exposing either projection."""
+     results = edition_results(authority, event)
+-    awards = (event.ranking_awards if event.schema_version == "native_canonical_tournament_result.v2"
++    # edition_results has just compared this fingerprint with the played event.
++    awards = (terminal_awards(event, authority.tournament_fingerprint) if event.schema_version == "native_canonical_tournament_result.v2"
+               else event.prepared_awards)
+     decisions = _group_tie_decisions(authority.edition.edition_id, slots)
+     return {
+diff --git a/src/beta_engine/domain/tournaments/calendar_tour.py b/src/beta_engine/domain/tournaments/calendar_tour.py
+index 7376e3a78..bc7d0a9e8 100644
+--- a/src/beta_engine/domain/tournaments/calendar_tour.py
++++ b/src/beta_engine/domain/tournaments/calendar_tour.py
+@@ -56,6 +56,7 @@ from beta_engine.domain.calendar.prestart_week import PrestartWeek
+ from beta_engine.domain.tournaments.opening_main import public_opening_notices
+ from beta_engine.domain.tournaments.prestart_entry import canonical_announcement_week
+ from beta_engine.domain.tournaments.configured_qmain import BINDING_SCHEMA, CONFIGURED_BINDINGS, CROSS_BINDING_SCHEMA, PADDED_BINDING_SCHEMA, saved_result_validity
++from beta_engine.domain.tournaments.inspection_inputs import terminal_awards
+ from beta_engine.domain.tournaments.native_canonical_knockout import (
+     NativeCanonicalDrawBinding, is_canonical_edition,
+     saved_ranked_point_table, validate_ranked_publication_week,
+@@ -786,7 +787,7 @@ def edition_results(authority, event):
+         published = CalendarRankingWeek(season_index=target.season_index, week=target.season_week)
+         completed = ranking_week(event.week)
+         results = []
+-        for award in event.ranking_awards:
++        for award in terminal_awards(event, played_fingerprint):
+             results.append(canonical_award_result(
+                 authority, award, edition_id=event.tournament_id, completed=completed, published=published,
+             ))
+diff --git a/src/beta_engine/domain/tournaments/inspection_inputs.py b/src/beta_engine/domain/tournaments/inspection_inputs.py
+index 843388a45..9d02585b3 100644
+--- a/src/beta_engine/domain/tournaments/inspection_inputs.py
++++ b/src/beta_engine/domain/tournaments/inspection_inputs.py
+@@ -27,29 +27,54 @@ class TerminalDigests:
+     One played Edition is fingerprinted by its last slot, by Preview and
+     Execute of its confirmation and by Preview and Execute of the next
+     publication. Unlike the guards of ``inspection_inputs`` this memo may
+-    outlive a command, so it never holds, or trusts, an object or an identity:
+-    every use snapshots the whole event again and compares the SHA-256 of
++    outlive a command, so it never holds a match and never trusts an object or
++    an identity: every use snapshots the whole event again and compares the SHA-256 of
+     everything except the matches and of each match, in order. Any nested
+     mutation, reorder, addition or removal misses and takes the ordinary full
+     encoding. Both are digests of the exact canonical bytes, or for a match of
+     the complete binary content that the ``guard`` of the caller writes.
+ 
+-    It is not a validation proof: all terminal, feeder, authority and award
+-    checks still run. Only fixed-size digests are retained, for a bounded
+-    number of Editions. ``verify`` recomputes every hit in full.
++    It is not a validation proof: all terminal, feeder and authority checks
++    still run. Only fixed-size digests are retained, for a bounded number of
++    Editions. ``verify`` recomputes every hit in full.
++
++    The point awards of a finished Edition are a pure function of the same
++    content, and so are the checks made while they are put together. They are
++    kept under its digest and the guards of its matches, with a digest of each
++    award, and only with guards that separate every type and value. A live career
++    (``own_awards``) publishes the very events it has played, which keep their
++    first calculation. It uses that as it does without this memo, because the
++    comparison would read every match of every finished Edition once more.
+     """
+ 
+-    def __init__(self, *, limit=128, verify=False):
++    def __init__(self, *, limit=128, verify=False, own_awards=False):
+         self.limit = limit
+         self.verify = verify
++        self.own_awards = own_awards
+         self.hits = self.misses = 0
+         self._entries = OrderedDict()
++        self._awards = OrderedDict()  # complete content -> (awards, their guards)
+ 
+     def __len__(self):
+         return len(self._entries)
+ 
+     def clear(self):
+         self._entries.clear()
++        self._awards.clear()
++
++    def awards(self, key, build):
++        """``build()`` for the event whose complete current content has this key."""
++        awards, guards = self._awards.get(key, (None, None))
++        if awards is None or tuple(map(_canonical_guard, awards)) != guards:
++            awards = tuple(build())
++            guards = tuple(map(_canonical_guard, awards))
++            self._awards[key] = (awards, guards)
++        elif self.verify and tuple(map(_canonical_guard, build())) != guards:
++            raise ValueError("Remembered awards differ from their complete rebuild")
++        self._awards.move_to_end(key)
++        while len(self._awards) > self.limit:
++            self._awards.popitem(last=False)
++        return awards
+ 
+     @staticmethod
+     def key(data):
+@@ -395,7 +420,9 @@ def tournament_digest(event):
+     cache = _current()
+     if cache is None:
+         return None
+-    if model_writer() is not None and _plain_result(event):
++    # What a memo keeps may be used by a later command. Every use compares the
++    # complete current matches, also without the compiled encoder.
++    if (model_writer() is not None or cache.get("terminal_digests") is not None) and _plain_result(event):
+         return _exact_tournament_digest(event, cache)
+     remaining = cache.get("remaining")
+     verified = {}
+@@ -412,6 +439,32 @@ def tournament_digest(event):
+     return result
+ 
+ 
++def terminal_awards(event, digest):
++    """``event.ranking_awards``, where ``digest`` is the fingerprint the caller has just read from it."""
++    cache = _current() or {}
++    memo = cache.get("terminal_digests")
++    if memo is None or not _plain_result(event) or (memo.own_awards and "ranking_awards" in vars(event)):
++        return event.ranking_awards
++    # Like the calculation itself, read the rest of the event and compare every
++    # match again after the digest was read. Equal texts can still come from
++    # values of other types, so awards are kept only where every match has a
++    # guard of its complete content.
++    key = hashlib.sha256(digest.encode())
++    key.update(memo.key(event.model_dump(mode="json", exclude={"matches"})))
++    for row in event.matches:
++        text = match_digest(row)
++        guard = cache["matches"][id(row)][1] if text is not None else None
++        if guard is None or id(row) not in cache.get("exact_guards", ()) or guard.hex() == text:
++            return event.ranking_awards
++        key.update(guard)
++    # The property keeps its first result on the event. Awards that somebody has
++    # changed there must not come back as a new calculation.
++    awards = memo.awards(key.digest(), lambda: type(event).ranking_awards.func(event))
++    if memo.own_awards:
++        vars(event)["ranking_awards"] = awards  # where the property keeps its result
++    return awards
++
++
+ def _exact_tournament_digest(event, cache):
+     """``tournament_digest`` with 32-byte guards and optional reuse across commands."""
+     memo = cache.get("terminal_digests")
+@@ -422,6 +475,9 @@ def _exact_tournament_digest(event, cache):
+         known = memo.find(key, event.matches, _match_guard)
+     if known is None or memo.verify:
+         rows = ()
++        # A guard is another reading than the text. Only a match that is the same
++        # before and after it has a digest that belongs to its guard.
++        guards = tuple(map(_match_guard, event.matches)) if "match_guard" in cache else None
+ 
+         def write(digest):
+             nonlocal rows
+@@ -430,7 +486,10 @@ def _exact_tournament_digest(event, cache):
+         result = _stream_event(event, write, data=data)
+         if known is not None and known[:2] != (result, rows):
+             raise ValueError("Remembered terminal digest differs from its complete encoding")
+-        guards = tuple(map(_match_guard, event.matches)) if "match_guard" in cache else rows
++        if guards is None:
++            guards = rows
++        elif tuple(map(_match_guard, event.matches)) != guards:
++            raise ValueError("Match changed during tournament verification")
+         if memo is not None:
+             memo.remember(key, result, rows, guards)
+     else:
+diff --git a/src/beta_engine/experiment_gen2/content_guard.py b/src/beta_engine/experiment_gen2/content_guard.py
+index 20b066d83..87da56195 100644
+--- a/src/beta_engine/experiment_gen2/content_guard.py
++++ b/src/beta_engine/experiment_gen2/content_guard.py
+@@ -14,8 +14,9 @@ A match with anything but declared fields of ordinary models gets no guard, and
+ the caller proves its canonical text as before.
+ 
+ ``SQUASH_GEN2_CONTENT_GUARD=1`` enables it where the compiled extension offers
+-it. ``verify`` also builds the canonical text at every use and fails if one
+-guard ever stands for two different texts.
++it. A Replay uses it without the switch, ``0`` returns to the texts. ``verify``
++also builds the canonical text at every use and fails if one guard ever stands
++for two different texts.
+ """
+ 
+ import hashlib
+@@ -50,9 +51,9 @@ class ContentGuard:
+         return guard
+ 
+ 
+-def configured_guard(current=None):
+-    """The guard of the current switch, or None."""
+-    mode = os.environ.get(FLAG)
++def configured_guard(current=None, *, default=None):
++    """The guard of the current switch, or of ``default`` without one, or None."""
++    mode = os.environ.get(FLAG) or default
+     if mode not in {"1", "verify"}:
+         return None
+     if current is not None and current.verify == (mode == "verify"):
+diff --git a/src/beta_engine/experiment_gen2/internal.py b/src/beta_engine/experiment_gen2/internal.py
+index fa721ddc0..10c244148 100644
+--- a/src/beta_engine/experiment_gen2/internal.py
++++ b/src/beta_engine/experiment_gen2/internal.py
+@@ -155,6 +155,19 @@ def _open_private_report(parser, path):
+         parser.error("--report-file must be a new writable local file")
+ 
+ 
++def _audit_settings(environ):
++    """The settings of an independent Replay, unless a switch is named one by one.
++
++    The proof of a career does not depend on how the career was played, so the
++    profile is left out. What is set here changes only when unused memory is
++    looked for and how finished matches lie in memory, never a value.
++    """
++    performance_profile.leave_out(environ)
++    for name in ("SQUASH_GEN2_STEP_GC_PAUSE", "SQUASH_GEN2_COMPACT_HISTORY"):
++        if not environ.get(name):
++            environ[name] = "1"
++
++
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     subcommands = parser.add_subparsers(dest="action", required=True)
+@@ -592,8 +605,7 @@ def main():
+ 
+     database = args.database.resolve(strict=True)
+     if args.action == "audit":
+-        # The proof of a career does not depend on how the career was played.
+-        performance_profile.leave_out(os.environ)
++        _audit_settings(os.environ)
+         configure_internal_runtime()
+         from beta_engine.experiment_gen2.l5audit import replay_audit
+         from beta_engine.experiment_gen2.l5store import L5Store
+diff --git a/src/beta_engine/experiment_gen2/runtime_l5.py b/src/beta_engine/experiment_gen2/runtime_l5.py
+index 472bf8f9d..5dd877545 100644
+--- a/src/beta_engine/experiment_gen2/runtime_l5.py
++++ b/src/beta_engine/experiment_gen2/runtime_l5.py
+@@ -187,7 +187,7 @@ def acc_fold(acc, digests):
+ 
+ 
+ def _step_collector():
+-    """Opt-in: no automatic cyclic collection between the start and the end of a step.
++    """Opt-in, and set by ``internal audit``: no automatic cyclic collection between the start and the end of a step.
+ 
+     A step builds millions of acyclic frozen models. The automatic collections
+     walk all of them again and again and find almost nothing. Reference counting
+@@ -472,15 +472,21 @@ class L5Runtime(L2Runtime):
+         return self
+ 
+     def _terminal_digests(self):
+-        """Opt-in digests of terminal results, reused only for equal current content."""
+-        mode = os.environ.get("SQUASH_GEN2_TERMINAL_DIGEST_REUSE")
++        """Digests of terminal results, reused only for equal current content.
++
++        Opt-in for a live career. A Replay always keeps them: it publishes the
++        same finished Editions again at every Week Transition, and what it
++        keeps it has calculated itself. ``0`` calculates each one again.
++        """
++        mode = os.environ.get("SQUASH_GEN2_TERMINAL_DIGEST_REUSE") or ("1" if self._replay else None)
+         if mode not in {"1", "verify"}:
+             return None
+         memo = self._terminal_digest_memo
+         if mode == "verify" and getattr(self._native_writer, "model", None) is None:
+             raise RuntimeError("Requested verification requires the compiled model encoder")
+-        if memo is None or memo.verify != (mode == "verify"):
+-            memo = self._terminal_digest_memo = TerminalDigests(verify=mode == "verify")
++        wanted = {"verify": mode == "verify", "own_awards": not self._replay}
++        if memo is None or any(getattr(memo, name) != value for name, value in wanted.items()):
++            memo = self._terminal_digest_memo = TerminalDigests(**wanted)
+         return memo
+ 
+     def _draw_plans(self):
+@@ -493,10 +499,12 @@ class L5Runtime(L2Runtime):
+         return self._draw_plan_memo
+ 
+     def _match_guard(self):
+-        """Opt-in binary guards of terminal matches, see content_guard.py. A Replay compares texts."""
+-        if self._replay:
+-            return None
+-        self._content_guard = configured_guard(self._content_guard)
++        """Binary guards of terminal matches, see content_guard.py.
++
++        Opt-in for a live career. A Replay uses them wherever the compiled
++        extension is present, and otherwise compares the canonical texts.
++        """
++        self._content_guard = configured_guard(self._content_guard, default="1" if self._replay else None)
+         return self._content_guard
+ 
+     def _ready_field_sets(self):
+diff --git a/tests/experiment_gen2/test_gen2_content_guard.py b/tests/experiment_gen2/test_gen2_content_guard.py
+index 585864f59..1083e9453 100644
+--- a/tests/experiment_gen2/test_gen2_content_guard.py
++++ b/tests/experiment_gen2/test_gen2_content_guard.py
+@@ -141,17 +141,29 @@ def test_every_class_of_a_finished_match_is_covered():
+     assert codec.encode(calendar) is None  # only a guard reads dataclasses
+ 
+ 
+-def test_a_replay_compares_the_canonical_texts(monkeypatch):
++def test_a_replay_uses_the_guard_unless_told_otherwise(monkeypatch):
+     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+ 
+-    monkeypatch.setenv(content_guard.FLAG, "1")
++    monkeypatch.delenv(content_guard.FLAG, raising=False)
+     rt = object.__new__(L5Runtime)
+-    rt._replay = False
+-    assert rt._match_guard() is not None
+-    rt._replay = True
++    for replay in (False, True):
++        rt._replay = replay
++        assert (rt._match_guard() is not None) == replay
++    monkeypatch.setenv(content_guard.FLAG, "0")
+     assert rt._match_guard() is None
+ 
+ 
++def test_a_value_that_its_field_does_not_declare_gets_no_guard():
++    from decimal import Decimal
++
++    from beta_engine.domain.matches.models import MatchResult
++
++    table, _ = class_table(native, MatchResult)
++    match = _matches(1)[0]
++    path = next(path for path, value in _places(match, []) if type(value) is float)
++    assert native.content_bytes(table, _changed(match, path, Decimal("1.5"))) is None
++
++
+ def test_switch_and_verification(monkeypatch):
+     monkeypatch.delenv(content_guard.FLAG, raising=False)
+     assert content_guard.configured_guard() is None
+diff --git a/tests/experiment_gen2/test_gen2_terminal_awards.py b/tests/experiment_gen2/test_gen2_terminal_awards.py
+new file mode 100644
+index 000000000..e37a98b3f
+--- /dev/null
++++ b/tests/experiment_gen2/test_gen2_terminal_awards.py
+@@ -0,0 +1,196 @@
++"""``edition_results`` of a real finished ranked Edition with kept digests and awards."""
++import hashlib
++from contextlib import nullcontext
++from types import SimpleNamespace
++
++import pytest
++
++from beta_engine.application import calendar_tour_evidence
++from beta_engine.domain.tournaments import calendar_tour
++from beta_engine.domain.tournaments import inspection_inputs as inputs
++from beta_engine.domain.tournaments.native_canonical_knockout import (
++    NativeCanonicalDrawBinding,
++    NativeCanonicalRoundSchedule,
++    NativeCanonicalTournamentResult,
++)
++from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
++from tests.application import test_canonical_knockout_feeders as feeders
++
++
++@pytest.fixture(scope="module")
++def text(tmp_path_factory):
++    source = feeders.fax_inputs.fax_source.__wrapped__(tmp_path_factory)
++    ranking = feeders.fax_inputs.ranking_snapshot(feeders.fax_inputs.PLAYERS)
++    plan, matches, *_ = feeders.played(feeders.feeder_plan(source, ranking, 24, authored_points=True))
++    draw, given = plan.source.draw, plan.source.draw_input
++    main = draw.main.bracket_size.bit_length() - 1
++    qualification = draw.qualification_brackets[0].bracket_size.bit_length() - 1
++    return NativeCanonicalTournamentResult(
++        schema_version="native_canonical_tournament_result.v2",
++        run_id=draw.run_id, branch_id=draw.branch_id, tournament_id=draw.event_id,
++        week=matches[-1].week, command_id="c", source_saved_head=plan.source_saved_revision_id,
++        source_checkpoint_fingerprint="0" * 64, seed=1, operator_label="o", audit_reason="r",
++        request_fingerprint="1" * 64, edition_authority_fingerprint="2" * 64,
++        entrant_ids=tuple(sorted((*given.direct_main_player_ids, *given.wild_card_player_ids,
++                                  *given.qualification_player_ids))),
++        matches=tuple(sorted(matches, key=lambda m: m.match_id)), draw=draw,
++        binding=NativeCanonicalDrawBinding.from_plan(plan, NativeCanonicalRoundSchedule(
++            qualification=tuple(range(1, qualification + 1)),
++            main=tuple(range(qualification + 1, qualification + 1 + main)))),
++    ).model_dump_json()
++
++
++def content(record):
++    """A guard of the content that is not its canonical text, like the compiled one."""
++    return hashlib.sha256(b"content" + inputs.dumped_bytes(record)).digest()
++
++
++@pytest.fixture
++def event(text):
++    return lambda: NativeCanonicalTournamentResult.model_validate_json(text)
++
++
++@pytest.fixture
++def results(monkeypatch, event):
++    monkeypatch.setattr(calendar_tour, "is_canonical_edition", lambda _: True)
++    first = event()
++    authority = SimpleNamespace(
++        tournament_fingerprint=first.fingerprint, execution_fingerprint=first.edition_authority_fingerprint,
++        canonical_binding=first.binding, draw=first.draw,
++        edition=SimpleNamespace(ranked=True, fingerprint="3" * 64, week=first.week, validity_weeks=61),
++    )
++
++    def read(value, memo=None):
++        with inputs.inspection_inputs(terminal_digests=memo, match_guard=content) if memo is not None else nullcontext():
++            return calendar_tour.edition_results(authority, value)
++
++    read.authority = authority
++    return read
++
++
++def test_kept_awards_give_the_same_results_as_a_complete_calculation(results, event, monkeypatch):
++    expected = results(event())
++    assert len(expected) > 30 and sum(row.main_points for row in expected) > 0
++    memo, built = inputs.TerminalDigests(), []
++    original = NativeCanonicalTournamentResult.ranking_awards.func
++    monkeypatch.setattr(NativeCanonicalTournamentResult.ranking_awards, "func",
++                        lambda value: built.append(1) or original(value))
++    same = event()
++    assert results(same, memo) == results(same, memo) == results(event(), memo) == expected
++    assert (len(built), memo.misses, memo.hits) == (1, 1, 2)
++
++
++def test_a_page_after_the_edition_uses_the_awards_of_its_results(results, event, monkeypatch):
++    monkeypatch.setattr(calendar_tour_evidence, "is_cross_week", lambda _: False)
++    results.authority.edition.__dict__.update(edition_id="e", schema_version="calendar_tournament_edition.v4")
++    expected, _ = calendar_tour_evidence.project_edition(results.authority, event(), ())
++    assert len({row["stage"] for row in expected["results"]}) > 3
++    built, original = [], NativeCanonicalTournamentResult.ranking_awards.func
++    monkeypatch.setattr(NativeCanonicalTournamentResult.ranking_awards, "func",
++                        lambda value: built.append(1) or original(value))
++    memo = inputs.TerminalDigests()
++    results(event(), memo)
++    with inputs.inspection_inputs(terminal_digests=memo, match_guard=content):
++        assert calendar_tour_evidence.project_edition(results.authority, event(), ())[0] == expected
++    assert len(built) == 1
++
++
++def test_changed_awards_are_calculated_again_even_on_the_same_edition(results, event):
++    expected, memo, value = results(event()), inputs.TerminalDigests(), event()
++    value.ranking_awards[0].__dict__["ranking_points_awarded"] = 9999
++    assert results(value, memo) == expected
++    (awards, _), = memo._awards.values()
++    awards[0].__dict__["ranking_points_awarded"] = 9999
++    assert results(value, memo) == results(event(), memo) == expected
++
++
++def test_a_live_career_reads_each_match_once_for_an_event_with_its_own_awards(results, event):
++    """The guard of a match is a complete reading, and W52 publishes all finished Editions again every week."""
++    reads = []
++
++    def counted(value):
++        reads.append(id(value))
++        return content(value)
++
++    def cost(memo, value):
++        reads.clear()
++        with inputs.inspection_inputs(terminal_digests=memo, match_guard=counted):
++            found = calendar_tour.edition_results(results.authority, value)
++        return found, len(reads) / len(value.matches)
++
++    live, replay, value = inputs.TerminalDigests(own_awards=True), inputs.TerminalDigests(), event()
++    expected, _ = cost(live, value)
++    cost(replay, value)
++    assert cost(live, value) == (expected, 1)
++    assert cost(replay, value) == (expected, 2)
++    assert cost(live, event())[0] == expected  # another copy of the event uses the kept awards
++    sets, winner = value.matches[0].result.sets_won, value.matches[0].result.winner_player_id
++    sets[winner] += 1
++    with pytest.raises(ValueError, match="differs from its exact terminal source"):
++        cost(live, value)
++
++
++@pytest.mark.parametrize("own", [True, False])
++def test_only_a_replay_calculates_awards_apart_from_the_event(own):
++    rt = object.__new__(L5Runtime)
++    rt._replay, rt._native_writer = not own, None
++    with pytest.MonkeyPatch.context() as patch:
++        patch.setenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", "1")
++        memo = rt._terminal_digests()
++        assert memo.own_awards is own and rt._terminal_digests() is memo
++        rt._replay = own
++        assert rt._terminal_digests().own_awards is not own
++
++
++@pytest.mark.parametrize("moment", ["digest", "awards"])
++def test_a_score_changed_only_for_a_moment_is_refused(moment, results, event, monkeypatch):
++    memo, value = inputs.TerminalDigests(), event()
++    expected = results(value, memo)
++    assert results(value, memo) == expected and memo.hits == 1
++    sets, winner = value.matches[0].result.sets_won, value.matches[0].result.winner_player_id
++    if moment == "digest":  # already there when the digest is read
++        sets[winner] += 1
++        with pytest.raises(ValueError, match="differs from its exact terminal source"):
++            results(value, memo)
++        sets[winner] -= 1
++    else:
++        def changed(*args):
++            sets[winner] += 1
++            try:
++                return inputs.terminal_awards(*args)
++            finally:
++                sets[winner] -= 1
++
++        with monkeypatch.context() as patch, pytest.raises(ValueError, match="Match changed"):
++            patch.setattr(calendar_tour, "terminal_awards", changed)
++            results(value, memo)
++    assert results(value, memo) == expected
++
++
++def test_points_changed_after_the_digest_was_read_are_refused_with_warm_awards(results, event, monkeypatch):
++    memo, value = inputs.TerminalDigests(), event()
++    expected = results(value, memo)
++    table = value.binding.source_event.ranking_points_table
++    stage = next(iter(table))
++
++    def changed(*args):
++        table[stage] += 1000
++        try:
++            return inputs.terminal_awards(*args)
++        finally:
++            table[stage] -= 1000
++
++    with monkeypatch.context() as patch, pytest.raises(ValueError):
++        patch.setattr(calendar_tour, "terminal_awards", changed)
++        results(value, memo)
++    assert results(value, memo) == expected
++
++
++def test_a_changed_match_is_refused_with_warm_digests(results, event):
++    memo, value = inputs.TerminalDigests(), event()
++    results(value, memo)
++    result = value.matches[0].result
++    result.__dict__["winner_player_id"], result.__dict__["loser_player_id"] = (
++        result.loser_player_id, result.winner_player_id)
++    with pytest.raises(ValueError, match="differs from its exact terminal source"):
++        results(value, memo)
+diff --git a/tests/experiment_gen2/test_gen2_terminal_digest_reuse.py b/tests/experiment_gen2/test_gen2_terminal_digest_reuse.py
+index 52b70a5c5..29188e70a 100644
+--- a/tests/experiment_gen2/test_gen2_terminal_digest_reuse.py
++++ b/tests/experiment_gen2/test_gen2_terminal_digest_reuse.py
+@@ -1,4 +1,7 @@
+ """Cross-command terminal digests answer only for equal, freshly hashed content."""
++import hashlib
++from decimal import Decimal
++from functools import cached_property
+ from types import SimpleNamespace
+ 
+ import pytest
+@@ -214,8 +217,110 @@ def test_without_the_direct_encoder_digests_are_the_same(missing, encoder, monke
+     memo = inputs.TerminalDigests()
+     assert digest(memo, value) == expected
+     assert dumped_bytes(value) == direct(value)
+-    # Remembering needs guards that are cheaper than the encoding itself.
+-    assert len(memo) == int(missing == "declined")
++    assert len(memo) == 1
++    assert digest(memo, value.model_copy(deep=True)) == expected and memo.hits == 1
++
++
++@pytest.fixture
++def ordinary(monkeypatch):
++    """A process without the compiled encoder, like a plain ``internal audit``."""
++    monkeypatch.setattr(canonical_records, "_process_writer", None)
++    scoped_writer.set(None)
++
++
++@pytest.mark.parametrize("change", [
++    lambda e: e.matches[1].points["Hráč"].reverse(),
++    lambda e: e.matches[1].points["Hráč"].__setitem__(0, 0.0),
++    lambda e: e.seeds.reverse(),
++])
++def test_without_the_encoder_a_mutation_never_returns_the_old_digest(change, ordinary):
++    memo = inputs.TerminalDigests()
++    value = event(row(11), row(9))
++    before = digest(memo, value)
++    change(value)
++    after = digest(memo, value)
++    assert after == (full(value), [full(r) for r in value.matches])
++    assert after[0] != before[0] and memo.hits == 0
++    with inputs.inspection_inputs(terminal_digests=memo, **GUARD):
++        inputs.tournament_digest(value)
++        value.matches[0].points["Hráč"].append(1.0)
++        with pytest.raises(ValueError, match="Match changed"):
++            inputs.match_digest(value.matches[0])
++
++
++def test_without_the_encoder_values_that_json_text_merges_still_miss(monkeypatch, ordinary):
++    monkeypatch.setattr(calendar_continuation_match, "CalendarContinuationMatch", Score)
++    memo = inputs.TerminalDigests()
++    for value in (None, float("nan"), float("inf"), float("-inf")):
++        digest(memo, Event.model_construct(owner="x", seeds=[], matches=(Score.model_construct(points=[value]),)))
++    assert (memo.hits, memo.misses) == (0, 4)
++
++
++def test_without_the_encoder_and_without_a_memo_nothing_changes(ordinary, monkeypatch):
++    monkeypatch.setattr(inputs, "_exact_tournament_digest", None)
++    value = event(row(11), row(9))
++    assert digest(None, value) == (full(value), [full(r) for r in value.matches])
++
++
++@pytest.mark.parametrize("with_encoder", [False, True])
++def test_a_value_of_another_type_that_looks_equal_never_hits(with_encoder, monkeypatch):
++    if not with_encoder:
++        scoped_writer.set(None)
++    memo, value = inputs.TerminalDigests(), event(row(11), row(9))
++    before = digest(memo, value)
++    points = value.matches[0].points["Hráč"]
++    points[2] = Decimal(points[2])
++    with pytest.warns(UserWarning):
++        assert digest(memo, value)[0] == full(value) != before[0]
++    assert memo.hits == 0
++    points[2] = float(points[2])
++    assert digest(memo, value) == before
++
++
++def test_awards_are_not_kept_where_only_texts_are_compared(awarded):
++    GUARD["match_guard"] = None
++    memo = inputs.TerminalDigests()
++    for _ in range(2):
++        assert awarded(memo, finished(row(11))) == finished(row(11)).ranking_awards
++    assert memo.hits == 1 and not memo._awards and len(BUILT) == 4
++
++
++def test_a_match_changed_between_its_digest_and_the_kept_awards_is_refused(awarded):
++    memo, value = inputs.TerminalDigests(), finished(row(11), row(9))
++    first = awarded(memo, value)
++    points = value.matches[1].points["Hráč"]
++    with inputs.inspection_inputs(terminal_digests=memo, **GUARD):
++        digest_ = inputs.tournament_digest(value)
++        points.append(4.0)
++        with pytest.raises(ValueError, match="Match changed"):
++            inputs.terminal_awards(value, digest_)
++    points.pop()
++    assert awarded(memo, value) == first
++
++
++@pytest.mark.parametrize("moment", ["before", "after"])
++def test_a_match_changed_between_its_text_and_its_guard_is_not_remembered(moment, awarded, monkeypatch):
++    memo, value, original = inputs.TerminalDigests(), finished(row(11), row(9)), inputs._digest_matches
++
++    def encode(*args):
++        if moment == "before":
++            value.matches[1].points["Hráč"].append(4.0)
++        rows = original(*args)
++        if moment == "after":
++            value.matches[1].points["Hráč"].append(4.0)
++        return rows
++
++    with monkeypatch.context() as patch, pytest.raises(ValueError, match="Match changed"):
++        patch.setattr(inputs, "_digest_matches", encode)
++        awarded(memo, value)
++    assert not len(memo) and not memo._awards
++    assert digest(memo, value)[0] == full(value)
++
++
++def test_awards_are_bounded_also_without_room_for_any(awarded):
++    memo = inputs.TerminalDigests(limit=0)
++    assert awarded(memo, finished(row(11))) == finished(row(11)).ranking_awards
++    assert not memo._awards
+ 
+ 
+ def test_guard_stays_comparable_when_the_encoder_leaves_the_scope():
+@@ -264,3 +369,119 @@ def test_runtime_flag_is_opt_in_and_head_reload_starts_a_new_epoch(monkeypatch):
+         rt._terminal_digests()
+     rt._native_writer = SimpleNamespace(model=lambda value: None)
+     assert rt._terminal_digests().verify and rt._terminal_digests() is not memo
++
++
++class Awarded(Event, frozen=True):
++    """Counts how often its awards are put together. Like the real one it keeps the first result."""
++
++    @cached_property
++    def ranking_awards(self):
++        BUILT.append(self.owner)
++        return tuple(Row(points={self.owner: [sum(row.points["Hráč"])]}) for row in self.matches)
++
++
++BUILT = []
++
++
++def content(record):
++    """A guard that is not the canonical text, for a process without the compiled extension."""
++    return hashlib.sha256(b"content" + direct(record)).digest()
++
++
++@pytest.fixture
++def awarded(monkeypatch, guard):
++    if guard is None:
++        GUARD["match_guard"] = content
++    monkeypatch.setattr(native_canonical_knockout, "NativeCanonicalTournamentResult", Awarded)
++    BUILT.clear()
++
++    def read(memo, value):
++        with inputs.inspection_inputs(terminal_digests=memo, **GUARD):
++            return inputs.terminal_awards(value, inputs.tournament_digest(value))
++
++    return read
++
++
++def finished(*rows, owner="run/branch"):
++    return Awarded(owner=owner, matches=rows, seeds=[])
++
++
++@pytest.mark.parametrize("verify", [False, True])
++def test_awards_of_equal_content_are_put_together_once(awarded, verify):
++    memo = inputs.TerminalDigests(verify=verify)
++    value = finished(row(11), row(9))
++    first = awarded(memo, value)
++    assert awarded(memo, value) == awarded(memo, finished(row(11), row(9))) == first
++    assert len(BUILT) == 1 + 2 * verify
++    assert first == finished(row(11), row(9)).ranking_awards
++    memo.clear()
++    BUILT.clear()
++    assert awarded(memo, value) == first and len(BUILT) == 1
++
++
++@pytest.mark.parametrize("encoder_missing", [False, True])
++def test_awards_follow_every_change_of_the_edition_and_of_themselves(awarded, encoder_missing):
++    if encoder_missing:
++        scoped_writer.set(None)
++    memo = inputs.TerminalDigests()
++    value = finished(row(11), row(9))
++    first = awarded(memo, value)
++    value.matches[1].points["Hráč"].append(4.0)
++    expected = finished(row(11), row(9, 4.0)).ranking_awards
++    changed = awarded(memo, value)
++    assert changed == expected != first
++    changed[0].points["run/branch"][0] = 99.0  # a caller that writes into what it was given
++    assert awarded(memo, value) == awarded(memo, finished(row(11), row(9, 4.0))) == expected
++
++
++def test_awards_changed_on_the_edition_itself_do_not_come_back(awarded):
++    memo = inputs.TerminalDigests()
++    value, equal = finished(row(11)), finished(row(11))
++    value.ranking_awards[0].points["run/branch"][0] = 99.0
++    assert awarded(memo, value) == awarded(memo, equal) == finished(row(11)).ranking_awards
++
++
++def test_wrong_remembered_awards_are_found_by_verification(awarded):
++    memo = inputs.TerminalDigests(verify=True)
++    value = finished(row(11))
++    awarded(memo, value)
++    (key, _), = memo._awards.items()
++    memo._awards[key] = ((other := row(1)),), (inputs._canonical_guard(other),)
++    with pytest.raises(ValueError, match="Remembered awards"):
++        awarded(memo, value)
++
++
++def test_awards_that_cannot_be_put_together_are_refused_every_time(awarded, monkeypatch):
++    def refuse(self):
++        raise ValueError("not finished")
++
++    broken = cached_property(refuse)
++    broken.__set_name__(Awarded, "ranking_awards")
++    monkeypatch.setattr(Awarded, "ranking_awards", broken)
++    memo = inputs.TerminalDigests()
++    for _ in range(2):
++        with pytest.raises(ValueError, match="not finished"):
++            awarded(memo, finished(row(11)))
++    assert not memo._awards
++
++
++def test_awards_without_a_memo_or_of_another_schema_are_not_kept(awarded):
++    class Other(Awarded, frozen=True):
++        pass
++
++    memo = inputs.TerminalDigests()
++    other = Other(owner="x", matches=(row(1),), seeds=[])
++    assert awarded(None, finished(row(1))) and awarded(memo, other) == awarded(memo, other)
++    assert len(BUILT) == 2 and not memo._awards
++
++
++def test_a_replay_keeps_its_own_digests_unless_told_otherwise(monkeypatch):
++    rt = object.__new__(L5Runtime)
++    rt._replay = True
++    monkeypatch.delenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", raising=False)
++    memo = rt._terminal_digests()
++    assert memo is rt._terminal_digests() and not memo.verify
++    monkeypatch.setenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", "")
++    assert memo is rt._terminal_digests()
++    monkeypatch.setenv("SQUASH_GEN2_TERMINAL_DIGEST_REUSE", "0")
++    assert rt._terminal_digests() is None
+diff --git a/tests/experiment_gen2/test_performance_profile.py b/tests/experiment_gen2/test_performance_profile.py
+index 6d71433c0..80b12a8f0 100644
+--- a/tests/experiment_gen2/test_performance_profile.py
++++ b/tests/experiment_gen2/test_performance_profile.py
+@@ -101,6 +101,20 @@ def test_a_profile_can_be_repeated_replaced_and_left_out():
+     assert environ == _full({"DRAW_PLAN_REUSE": "0"})
+ 
+ 
++def test_an_audit_leaves_the_profile_out_and_only_saves_memory():
++    from beta_engine.experiment_gen2.internal import _audit_settings
++
++    settings = {"SQUASH_GEN2_STEP_GC_PAUSE": "1", "SQUASH_GEN2_COMPACT_HISTORY": "1"}
++    environ = {profile.PROFILE: "fast"}
++    profile.apply(environ)
++    assert len(environ) > 10
++    _audit_settings(environ)
++    assert environ == settings
++    environ = {"SQUASH_GEN2_COMPACT_HISTORY": "0", "SQUASH_GEN2_STEP_GC_PAUSE": ""}
++    _audit_settings(environ)
++    assert environ == {**settings, "SQUASH_GEN2_COMPACT_HISTORY": "0"}
++
++
+ @pytest.mark.pr_critical
+ @pytest.mark.parametrize("wrong", [
+     {"PROFILE": "quick"}, {"PROFILE": "1"},
+diff --git a/tests/experiment_gen2/test_replay_segments.py b/tests/experiment_gen2/test_replay_segments.py
+index e9b4b876f..c4ca39b82 100644
+--- a/tests/experiment_gen2/test_replay_segments.py
++++ b/tests/experiment_gen2/test_replay_segments.py
+@@ -12,6 +12,7 @@ import time
+ from concurrent.futures import ProcessPoolExecutor
+ from concurrent.futures.process import BrokenProcessPool
+ from contextlib import closing
++from decimal import Decimal
+ from pathlib import Path
+ from unittest.mock import patch
+ 
+@@ -183,9 +184,53 @@ def exercise(source, work):
+         damaged = forged({len(chain) - 3})
+         with pytest.raises(G2IntegrityError, match=chain[-3][0]):
+             replay(damaged, 2)
++    changed_matches(path, run, branch, chain)
+     return single
+ 
+ 
++def changed_matches(path, run, branch, chain):
++    """A match changed only while the results of its known Edition are read is refused at once."""
++    from beta_engine.domain.tournaments import calendar_tour, inspection_inputs
++    from beta_engine.experiment_gen2 import l5audit
++    from beta_engine.experiment_gen2.l5store import L5Store
++
++    def score(match):
++        return match.result.sets_won, match.result.winner_player_id, lambda value: value + 1
++
++    def kind(match):
++        return match.result.stamina_log.transitions[0].__dict__, "elapsed_seconds", lambda value: Decimal(str(value))
++
++    def replay(change):
++        original, done, used = calendar_tour.edition_results, [], []
++
++        def results(authority, event):
++            memo = (inspection_inputs._current() or {}).get("terminal_digests")
++            known = memo is not None and authority.tournament_fingerprint in {row[0] for row in memo._entries.values()}
++            if used or not known:
++                return original(authority, event)
++            place, key, new = change(event.matches[0])
++            hits, old = memo.hits, place[key]
++            place[key] = new(old)
++            try:
++                return original(authority, event)
++            finally:
++                place[key] = old
++                used.append(memo.hits - hits)
++
++        with closing(L5Store(path, run_id=run)) as store, patch.object(calendar_tour, "edition_results", results):
++            try:
++                l5audit.replay_range(store, run, branch, branch, chain, 0, len(chain) - 1,
++                                     progress=lambda count, _: done.append(count))
++            except (ValueError, RuntimeError) as error:
++                return used, len(done), str(error)
++        return used, len(done), None
++
++    for change in (score, kind):
++        used, done, error = replay(change)
++        assert used == [0] and 0 < done < len(chain) - 1, (change.__name__, used, done)
++        assert "differs from its exact terminal source" in error
++
++
+ @pytest.mark.smoke
+ def test_replay_segments_of_a_real_career():
+     subprocess.run([sys.executable, "-m", "tests.experiment_gen2.test_replay_segments"], check=True)

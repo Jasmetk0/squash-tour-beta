@@ -1,0 +1,248 @@
+diff --git a/src/beta_engine/api/gen2_managed_history.py b/src/beta_engine/api/gen2_managed_history.py
+index d5a92366a..47084dfd1 100644
+--- a/src/beta_engine/api/gen2_managed_history.py
++++ b/src/beta_engine/api/gen2_managed_history.py
+@@ -21,14 +21,14 @@ from beta_engine.application.calendar_tour_season_summary import (
+ from beta_engine.domain.rankings.calendar_official import (
+     CalendarOfficialRankingSnapshot,
+ )
+-from beta_engine.domain.tournaments.calendar_global_slots import completed_tournaments
+ from beta_engine.domain.tournaments.calendar_tour import (
+     CalendarEditionAuthority,
+     CalendarTourTransition,
+ )
+ from beta_engine.experiment_gen2 import closed_seasons, history_lookup, saved_reader
+-from beta_engine.experiment_gen2.edition_inspection import _directory, _project_tail
++from beta_engine.experiment_gen2.edition_inspection import _closed_week, _directory, _project_tail
+ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
++from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
+ 
+ MAX_ROWS = 30
+ VIEWS = ("editions", "seasons", "players", "results", "matches", "publications", "player-rankings",
+@@ -205,8 +205,9 @@ def _read_played(probe, edition_id):
+     authority = probe.history_edition(edition_id)
+     if authority is None or not authority.result_confirmed:
+         raise ValueError("Edition is absent or not confirmed at this Saved position")
+-    for event in (*probe.cp.tournaments, *completed_tournaments(probe.cp.events, edition_ids=(edition_id,))):
+-        if event.tournament_id == edition_id:
++    # Only this Edition: every other one of the window would be fingerprinted again for each page.
++    with _closed_week(), active_writer(configured_writer(probe.sink.store)):
++        for event in probe.cp.tournaments_for((edition_id,)):
+             return project_edition(authority, event, probe.cp.events)[0]
+     if saved_reader.enabled():
+         return closed_seasons.closed_edition(probe, edition_id)
+diff --git a/src/beta_engine/experiment_gen2/active_read.py b/src/beta_engine/experiment_gen2/active_read.py
+index c195ea9f5..02b5645e7 100644
+--- a/src/beta_engine/experiment_gen2/active_read.py
++++ b/src/beta_engine/experiment_gen2/active_read.py
+@@ -261,7 +261,7 @@ async def _parallel_prefix(rt, ids, events):
+     count = workers._workers()
+     if count < 2:
+         return None
+-    parts = workers._segments(rt, events)
++    parts = workers.reader_parts(rt, events)
+     if len(parts) < 3:
+         return None
+     source = workers._Source(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity, ids)
+diff --git a/src/beta_engine/experiment_gen2/closed_seasons.py b/src/beta_engine/experiment_gen2/closed_seasons.py
+index dc5aa8eaf..d9089b54f 100644
+--- a/src/beta_engine/experiment_gen2/closed_seasons.py
++++ b/src/beta_engine/experiment_gen2/closed_seasons.py
+@@ -17,13 +17,11 @@ from beta_engine.application.calendar_tour_evidence import (
+     append_contributions,
+     counted_sources,
+ )
+-from beta_engine.domain.tournaments.calendar_global_slots import (
+-    global_replay_projection_scope,
+-)
+ from beta_engine.experiment_gen2 import inspection_workers as workers
+ from beta_engine.experiment_gen2 import sealed_matches
+ from beta_engine.experiment_gen2.edition_inspection import (
+     EditionInspection,
++    _closed_week,
+     _decode_event,
+     _directory,
+     _event,
+@@ -36,6 +34,7 @@ from beta_engine.experiment_gen2.edition_inspection import (
+ from beta_engine.experiment_gen2.history_lookup import read_all, without_other_matches
+ from beta_engine.experiment_gen2.l5store import u_text
+ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
++from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
+ from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
+ 
+ FLAG = "SQUASH_GEN2_HISTORY_ON_DEMAND"
+@@ -141,14 +140,14 @@ def _selected_rows(runtime, ids, events):
+     sealed = _sealed_rows(runtime, ids, parts, promised) if len(ids) == 1 and sealed_matches.mode() else None
+     if sealed and sealed_matches.mode() == "1":
+         return sealed
+-    rows = _strict_rows(runtime, ids, parts, whole)
++    rows = _strict_rows(runtime, ids, parts, whole, few=len(promised) < workers.FEW_MATCHES)
+     if sealed and sealed != rows:
+         raise G2IntegrityError("Sealed matches differ from their strict decoding")
+     return rows
+ 
+ 
+-def _strict_rows(runtime, ids, parts, whole):
+-    rows = workers.segment_rows(runtime, ids, parts) if whole else None
++def _strict_rows(runtime, ids, parts, whole, *, few):
++    rows = workers.segment_rows(runtime, ids, parts) if whole and not few else None
+     if rows is not None:
+         return rows
+     projection = _Projection(runtime, ids)
+@@ -165,8 +164,9 @@ def _absent(ids, rows):
+ 
+ def _window_rows(runtime, ids):
+     projection = _Projection(runtime, ids)
+-    with global_replay_projection_scope():
+-        projection.add(runtime.cp.tournaments, runtime.cp.events)
++    # Without the other tournaments of the window: each would be fingerprinted again for every click.
++    with _closed_week(), active_writer(configured_writer(runtime.sink.store)):
++        projection.add(runtime.cp.tournaments_for(ids), runtime.cp.events)
+     return projection.rows
+ 
+ 
+diff --git a/src/beta_engine/experiment_gen2/inspection_workers.py b/src/beta_engine/experiment_gen2/inspection_workers.py
+index 648095d58..875f52b9c 100644
+--- a/src/beta_engine/experiment_gen2/inspection_workers.py
++++ b/src/beta_engine/experiment_gen2/inspection_workers.py
+@@ -35,6 +35,8 @@ PARENT_GROWTH_MIB = 256
+ WEEKLY_MIB = 1280  # an ordinary weekly reader, as reader_limit() budgets it
+ CHAIN_MIB = 1920  # measured at the end of a second FAX season: about 1,880 MiB per reader
+ POLL_SECONDS = 1.0
++# A reader first imports the whole engine, which takes as long as reading about 40 matches.
++FEW_MATCHES = 64
+ _progress = None  # in a reader: the counter it shares with the parent
+ 
+ 
+@@ -123,10 +125,26 @@ def _keyed_segments(runtime, events):
+     return parts
+ 
+ 
++def few_matches(parts):
++    """Whether this process reads ``(start, digests, keys)`` sooner than readers start.
++
++    Counts of events say little: every week has its marker, played or not. The
++    keys are hints for the time only. Without them a close of several events
++    may hold any number of matches.
++    """
++    played = sum(key.startswith("match:") for _, _, keys in parts for key in keys)
++    return played < FEW_MATCHES and (played > 0 or all(len(values) < 2 for _, values, _ in parts))
++
++
+ def _segments(runtime, events):
+     return [(start, values) for start, values, _ in _keyed_segments(runtime, events)]
+ 
+ 
++def reader_parts(runtime, events):
++    """The same parts, or none where readers are not worth their start."""
++    return () if few_matches(_keyed_segments(runtime, events)) else _segments(runtime, events)
++
++
+ def _collect(chunks):
+     result = {}
+     for chunk in chunks:
+@@ -211,7 +229,7 @@ def parallel_rows(runtime, ids, events):
+     give_way(runtime.store)
+     if _workers() < 2:
+         return None
+-    return segment_rows(runtime, ids, _segments(runtime, events))
++    return segment_rows(runtime, ids, reader_parts(runtime, events))
+ 
+ 
+ def segment_rows(runtime, ids, parts):
+diff --git a/tests/api/test_gen2_closed_seasons.py b/tests/api/test_gen2_closed_seasons.py
+index 0d8ae0b2e..f4b6e7984 100644
+--- a/tests/api/test_gen2_closed_seasons.py
++++ b/tests/api/test_gen2_closed_seasons.py
+@@ -556,6 +556,37 @@ def test_live_evidence_is_projected_again_for_any_change_but_the_confirmation(mo
+ 
+ 
+ @pytest.mark.pr_critical
++def test_one_edition_in_the_window_never_reads_the_others(monkeypatch):
++    """Each tournament of the window costs a fingerprint of all its matches, so only the wanted one is asked for."""
++    from beta_engine.api import gen2_managed_history
++
++    class Checkpoint:
++        events = ()
++
++        @property
++        def tournaments(self):
++            raise AssertionError("every tournament of the window was read")
++
++        def tournaments_for(self, ids):
++            asked.append(set(ids))
++            return tuple(SimpleNamespace(tournament_id=eid) for eid in ids)
++
++    asked, shown = [], []
++    runtime = SimpleNamespace(
++        cp=Checkpoint(), sink=SimpleNamespace(store=None),
++        history_edition=lambda eid: SimpleNamespace(result_confirmed=True))
++    projection = SimpleNamespace(
++        rows={}, add=lambda events, slots: shown.extend(event.tournament_id for event in events), join_split=lambda: None)
++    monkeypatch.setattr(closed_seasons, "_Projection", lambda *_: projection)
++    for module in (closed_seasons, gen2_managed_history):
++        monkeypatch.setattr(module, "configured_writer", lambda store: None)
++    monkeypatch.setattr(gen2_managed_history, "project_edition", lambda authority, event, slots: (event.tournament_id, ()))
++
++    closed_seasons._window_rows(runtime, {"wanted": "digest"})
++    assert shown == ["wanted"] and gen2_managed_history._read_played(runtime, "wanted") == "wanted"
++    assert asked == [{"wanted"}, {"wanted"}]
++
++
+ def test_segment_keys_select_and_never_replace_the_complete_check(monkeypatch):
+     # The names of this history stand for no stored Edition, which a sealed page would read first.
+     monkeypatch.delenv("SQUASH_GEN2_SEALED_MATCHES", raising=False)
+diff --git a/tests/api/test_gen2_inspection_workers.py b/tests/api/test_gen2_inspection_workers.py
+index 6dc621650..ff918bd20 100644
+--- a/tests/api/test_gen2_inspection_workers.py
++++ b/tests/api/test_gen2_inspection_workers.py
+@@ -92,6 +92,36 @@ def test_spawned_readers_authenticate_payloads_and_never_see_drafts(tmp_path, mo
+             L5Store.inspection_reader(store.path, store.run_id, (-1, -1))
+ 
+ 
++def test_a_long_season_with_few_matches_is_read_without_spawning(tmp_path, monkeypatch):
++    """52 weekly markers and one small tournament once started four readers for nine matches."""
++    monkeypatch.setattr(workers, "_workers", lambda: 4)
++    started = []
++    monkeypatch.setattr(workers, "run_segments", lambda source, parts, count: started.append(parts) or {})
++    for played, expected in ((9, None), (workers.FEW_MATCHES - 1, None), (workers.FEW_MATCHES, {})):
++        with closing(L5Store(tmp_path / f"{played}.sqlite", create=True)) as store:
++            sequence = ClosedSeq("cp.events")
++            for week in range(52):
++                values = [f'{{"schema_version":"calendar_native_sporting_week.v1","i":{week}}}']
++                keys = []
++                if week == 4:
++                    values.append('{"accepted":[]}')
++                    keys = [f"match:event:{i}" for i in range(played)]
++                sequence.append(store, [store.put_blob(v) for v in values], keys, start=sequence.base)
++            runtime = SimpleNamespace(run_id="run", branch_id="branch", store=store, stream=None,
++                                      closed={"cp.events": sequence}, sink=_Sink(store))
++            events = tuple(sequence.element_digests(store))
++            assert workers.parallel_rows(runtime, {}, events) == expected
++            with pytest.raises(G2IntegrityError, match="segments differ"):
++                workers.parallel_rows(runtime, {}, events[::-1])
++    assert len(started) == 1 and len(started[0]) == 52
++
++
++def test_an_unknown_amount_of_matches_counts_as_much():
++    week, slots = (0, ("a",), ()), (1, ("b", "c"), ())
++    assert workers.few_matches([week]) and not workers.few_matches([week, slots])
++    assert workers.few_matches([week, (1, ("b", "c"), ("cmd:x", "match:e:1"))])
++
++
+ @pytest.mark.pr_critical
+ def test_tournament_and_award_hash_exact_original_bytes_and_owner():
+     from beta_engine.domain.run_packages import canonical_hash
+diff --git a/tests/experiment_gen2/test_sealed_matches.py b/tests/experiment_gen2/test_sealed_matches.py
+index 398954745..6698e00bb 100644
+--- a/tests/experiment_gen2/test_sealed_matches.py
++++ b/tests/experiment_gen2/test_sealed_matches.py
+@@ -44,7 +44,7 @@ def test_a_confirmed_edition_is_shown_by_its_fingerprint_or_decoded_strictly(tmp
+     monkeypatch.setattr(runtime_l2, "SHARE", True)
+     monkeypatch.setattr(sealed_matches, "_known", {})
+     strict, real_strict = [], closed_seasons._strict_rows
+-    monkeypatch.setattr(closed_seasons, "_strict_rows", lambda *args: strict.append(1) or real_strict(*args))
++    monkeypatch.setattr(closed_seasons, "_strict_rows", lambda *args, **few: strict.append(1) or real_strict(*args, **few))
+     with (closing(L5Store(career.database, run_id=career.run)) as store,
+           closing(L5Runtime(store, career.run, career.source)) as runtime):
+         runtime._load_head(semantic=True)

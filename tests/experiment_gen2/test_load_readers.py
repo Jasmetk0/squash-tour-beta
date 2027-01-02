@@ -330,11 +330,11 @@ def test_a_child_gives_no_answer_about_another_file(career, monkeypatch):
 
     def validated(source, store, digest):
         store.read_trace[digest] = b"packed"
-        return ("m",)
+        return ("m",), frozenset({"cup"})
 
-    monkeypatch.setattr(archive_workers, "validated_match_ids", validated)
+    monkeypatch.setattr(archive_workers, "validated_event", validated)
     monkeypatch.setattr(load_readers, "_store", store)
-    assert load_readers._validated("d") == (("m",), b"packed")
+    assert load_readers._validated("d") == (("m",), b"packed", frozenset({"cup"}))
 
     def replaced():
         raise G2IntegrityError("The career file was replaced")

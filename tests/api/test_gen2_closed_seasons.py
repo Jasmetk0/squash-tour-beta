@@ -590,6 +590,7 @@ def test_one_edition_in_the_window_never_reads_the_others(monkeypatch):
 def test_segment_keys_select_and_never_replace_the_complete_check(monkeypatch):
     # The names of this history stand for no stored Edition, which a sealed page would read first.
     monkeypatch.delenv("SQUASH_GEN2_SEALED_MATCHES", raising=False)
+    monkeypatch.delenv("SQUASH_GEN2_ARCHIVE_FACTS", raising=False)  # nor is there an open career to remember for
     week, slot = '{"week":1}', '{"accepted":[],"scheduled":["%s"]}'
     texts = {"w1": week, "a": slot % "cup", "b": slot % "cup-b", "w2": '{"week":2}', "c": slot % "other"}
     segments = [(("w1", "a", "b"), ("cmd:1", "match:cup:main:R1-N1", "match:cup-b:R1-N1")),
@@ -607,7 +608,9 @@ def test_segment_keys_select_and_never_replace_the_complete_check(monkeypatch):
 
     monkeypatch.setattr(closed_seasons, "_event", lambda _, digest: None)
     monkeypatch.setattr(closed_seasons, "_scan", scan)
-    monkeypatch.setattr(closed_seasons, "read_all", lambda sink, digests: (sink.get_blob(d) for d in digests))
+    monkeypatch.setattr(closed_seasons, "read_all",
+                        lambda sink, digests, raw=False: (
+                            sink.get_blob(d).encode() if raw else sink.get_blob(d) for d in digests))
     monkeypatch.setattr(inspection_workers, "segment_rows", lambda *_: None)
     full = []
 

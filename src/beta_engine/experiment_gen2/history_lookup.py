@@ -32,24 +32,25 @@ def read(sink, digest):
     return text
 
 
-def read_all(sink, digests):
-    """``read`` of every digest in order, authenticating persisted texts slightly ahead."""
+def read_all(sink, digests, *, raw=False):
+    """``read`` of every digest in order, authenticating persisted texts slightly ahead. ``raw`` leaves them bytes."""
     digests = tuple(digests)
     if len(digests) < 2 or sink.pending:
         for digest in digests:
-            yield read(sink, digest)
+            text = read(sink, digest)
+            yield text.encode() if raw else text
         return
     with contextlib.closing(sink.store.iter_utf8_bytes(digests)) as stream:
-        for _, raw in stream:
-            text = raw.decode()
-            del raw  # these texts can exceed 100 MB, keep one form of it
-            yield text
+        for _, body in stream:
+            text = [body if raw else body.decode()]
+            del body  # these texts can exceed 100 MB, keep one form of it, and none once the consumer drops it
+            yield text.pop()
 
 
-def read_unknown(rt, digests, known, facts):
+def read_unknown(rt, digests, known, facts, *, raw=False):
     """``(digest, text)`` in order. A row whose text is known only proves it again, its text is None."""
     digests = tuple((digest, known(digest)) for digest in digests)
-    with contextlib.closing(read_all(rt.sink, [digest for digest, skip in digests if not skip])) as texts:
+    with contextlib.closing(read_all(rt.sink, [digest for digest, skip in digests if not skip], raw=raw)) as texts:
         for digest, skip in digests:
             if skip:
                 facts.prove_row(rt.store, digest)
@@ -568,6 +569,32 @@ def split_slot(text, fields):
     return _ACCEPTED, kept, text[end:]
 
 
+def slot_editions(text):
+    """The Editions whose rounds a slot text or its bytes belong to, or None where this is not plain.
+
+    Only the end of the text is read, after the last match. A valid slot has these
+    authorities nowhere else. For any other text the answer may be wrong, so it
+    only ever decides what is worth decoding.
+    """
+    raw = isinstance(text, bytes)
+    end = _ACCEPTED_END.encode() if raw else _ACCEPTED_END
+    cut = text.rfind(end)
+    if cut < 0 or not text.startswith(_ACCEPTED.encode() if raw else _ACCEPTED):
+        return None
+    rest = text[cut + len(end) - 1:]
+    try:
+        authorities, _ = json.JSONDecoder().raw_decode(rest.decode() if raw else rest)
+        return frozenset(authority["edition"]["edition_id"] for authority in authorities) or None
+    except (ValueError, KeyError, TypeError, RecursionError):
+        return None  # Strict decoding judges it.
+
+
+def named_editions(text):
+    """The Editions a strictly validated event text is about, none for a boundary between two weeks, None if unclear."""
+    # ``decode_event`` validated a text with this beginning as such a boundary.
+    return frozenset() if text.startswith('{"advance":') else slot_editions(text)
+
+
 def without_other_matches(text, fields):
     """A slot text, already authenticated, whose ``accepted`` keeps only the matches with one of ``fields``.
 
@@ -611,8 +638,9 @@ def _fact_texts(rt, elements, remaining, select_model, facts, *, named_only):
     def validate(digest):
         body = rt.store._read_blob_body(digest)
         with paused_cyclic_gc():
-            accepted = _accepted(rt, rt.store._inflate(digest, body), select_model)
-            return tuple(record.match_id for record in accepted), packed_digest(body)
+            text = rt.store._inflate(digest, body)
+            accepted = _accepted(rt, text, select_model)
+            return tuple(record.match_id for record in accepted), packed_digest(body), named_editions(text)
 
     readers = rt.store.load_readers if select_model is _event_model else None
     wanted = frozenset(remaining)
@@ -633,9 +661,10 @@ def _fact_texts(rt, elements, remaining, select_model, facts, *, named_only):
         for digest in elements:
             here = facts.wanted_in_event(rt, select_model, digest, remaining)
             if here is None and readers is not None and (answer := readers.answer(digest, validate)) is not None:
-                match_ids, packed = answer
+                match_ids, packed, editions = answer
                 facts.learn_event(rt, select_model, digest, match_ids)
                 facts.learn_packed(digest, packed)
+                facts.learn_editions(digest, editions)
                 here = facts.wanted_in_event(rt, select_model, digest, remaining)
             if here is None:
                 yield digest, text_of(digest), True
@@ -759,6 +788,7 @@ def grouped_matches(rt, match_ids, select_model, *, named_only=False):
                 accepted = _accepted(rt, text, select_model)
                 if facts is not None and whole:
                     facts.learn_event(rt, select_model, digest, (record.match_id for record in accepted))
+                    facts.learn_editions(digest, named_editions(text))
                 for record in accepted:
                     if record.match_id in remaining:
                         if direct == "verify" and not _names(text, (record.match_id,)):

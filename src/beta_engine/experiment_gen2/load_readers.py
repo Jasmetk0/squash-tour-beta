@@ -71,12 +71,12 @@ def _start(source):
 
 
 def _validated(digest):
-    """In a child: ``(match IDs, digest of the stored bytes)`` of a valid event, otherwise None."""
+    """In a child: ``(match IDs, digest of the stored bytes, Editions)`` of a valid event, otherwise None."""
     try:
         _store.read_trace = {}
-        match_ids = archive_workers.validated_match_ids(_source, _store, digest)
+        match_ids, editions = archive_workers.validated_event(_source, _store, digest)
         _store.assert_same_file()
-        return match_ids, _store.read_trace[digest]
+        return match_ids, _store.read_trace[digest], editions
     except Exception:  # the loading process repeats this event and reports its failure
         return None
 
@@ -165,8 +165,8 @@ class _LoadReaders:
         except Exception as failure:
             self.lost(failure)
             return None
-        if (type(answer) is not tuple or len(answer) != 2 or type(answer[0]) is not tuple
-                or type(answer[1]) is not bytes):
+        if (type(answer) is not tuple or len(answer) != 3 or type(answer[0]) is not tuple
+                or type(answer[1]) is not bytes or type(answer[2]) not in (frozenset, type(None))):
             return None
         return answer
 

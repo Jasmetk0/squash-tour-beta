@@ -31,7 +31,7 @@ from beta_engine.experiment_gen2.edition_inspection import (
     _row,
     _scan,
 )
-from beta_engine.experiment_gen2.history_lookup import read_all, without_other_matches
+from beta_engine.experiment_gen2.history_lookup import read_all, read_unknown, slot_editions, without_other_matches
 from beta_engine.experiment_gen2.l5store import u_text
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
@@ -65,21 +65,73 @@ def _editions(keys):
     return {key[len(_MATCH):].partition(":")[0] for key in keys if key.startswith(_MATCH)}
 
 
-def _mentioning(texts, ids):
-    """Leave out played slots that never name a requested Edition, and the matches of other Editions.
+_WEEK = object()  # a proven row that is known to be the marker between two weeks
 
-    Every byte is still read against its digest. Week boundaries and all
-    other event shapes stay, and so does each slot that names an Edition.
-    The exact fingerprint of the played Edition is checked afterwards.
+
+class _Slots:
+    """The events of some segments that matter for the requested Editions.
+
+    Left out are played slots of other Editions, and the matches of other
+    Editions. Every row is still read against its digest. Week boundaries and all
+    other event shapes stay, and so does each slot of a requested Edition. The
+    exact fingerprint of the played Edition is checked afterwards, and an Edition
+    with a missing slot has no row here, so the complete closed prefix decides.
+    A slot of another Edition is not validated here, also if it is invalid and
+    names a requested one somewhere (``verify`` still decodes each that does).
+
+    A row is only proven by its stored bytes, without unpacking its text again, where
+    this open career already knows what that text is about (archive_facts.py): from
+    the strict validation of past Finals, or because it was read here before.
     """
-    names = tuple(u_text(eid) for eid in ids)
-    # Match IDs begin with their Edition.
-    fields = tuple(f'"match_id":{name[:-1]}:' for name in names)
-    for text in texts:
-        if not text.startswith('{"accepted":'):
-            yield text
-        elif any(name in text for name in names):
-            yield without_other_matches(text, fields)
+
+    def __init__(self, runtime, ids, digests):
+        from beta_engine.experiment_gen2.archive_facts import archive_facts
+
+        self.runtime, self.ids, self.digests = runtime, ids, digests
+        self.facts = archive_facts(runtime)
+
+    def _known(self, digest):
+        about = self.facts.editions(digest)
+        return about is not None and about.isdisjoint(self.ids)
+
+    def _bodies(self):
+        if self.facts is not None:
+            return read_unknown(self.runtime, self.digests, self._known, self.facts, raw=True)
+        return read_all(self.runtime.sink, self.digests, raw=True)
+
+    def __iter__(self):
+        names = tuple(u_text(eid) for eid in self.ids)
+        # Match IDs begin with their Edition.
+        fields = tuple(f'"match_id":{name[:-1]}:' for name in names)
+        with closing(self._bodies()) as bodies:
+            for digest, body in bodies if self.facts is not None else zip(self.digests, bodies, strict=True):
+                if body is None:
+                    if not self.facts.editions(digest):
+                        yield _WEEK
+                elif not body.startswith(b'{"accepted":'):
+                    yield digest, body.decode()
+                else:
+                    about = slot_editions(body)
+                    if self.facts is not None:
+                        self.facts.learn_editions(digest, about)
+                    if about is None or self.facts is not None and self.facts.verify:
+                        wanted = any(name.encode() in body for name in names)
+                    else:
+                        wanted = not about.isdisjoint(self.ids)
+                    if wanted:
+                        text = body.decode()
+                        del body  # both can exceed 100 MB
+                        text = without_other_matches(text, fields)
+                        yield digest, text
+
+    def load(self, _, item, roster):
+        if item is _WEEK:
+            return None
+        digest, text = item
+        event = _decode_event(text, roster)
+        if event is None and self.facts is not None:
+            self.facts.learn_editions(digest, frozenset())
+        return event
 
 
 def _sealed_texts(sink, digests, ids, missing):
@@ -151,10 +203,16 @@ def _strict_rows(runtime, ids, parts, whole, *, few):
     if rows is not None:
         return rows
     projection = _Projection(runtime, ids)
+    digests = [digest for _, values in parts for digest in values]
     # The decoded slots are acyclic, and one Edition has only a few of them: do not trace them again and again.
     pause = paused_cyclic_gc() if len(ids) == 1 else nullcontext()
-    with pause, closing(read_all(runtime.sink, [digest for _, values in parts for digest in values])) as texts:
-        _scan(projection, texts if whole else _mentioning(texts, ids), load=lambda _, text, roster: _decode_event(text, roster))
+    if whole:
+        with pause, closing(read_all(runtime.sink, digests)) as texts:
+            _scan(projection, texts, load=lambda _, text, roster: _decode_event(text, roster))
+    else:
+        slots = _Slots(runtime, ids, digests)
+        with pause, closing(iter(slots)) as events:
+            _scan(projection, events, load=slots.load)
     return projection.rows
 
 

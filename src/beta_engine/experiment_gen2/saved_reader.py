@@ -16,7 +16,9 @@ this module, so nothing can be restored, forked or simulated from it.
 
 A kept reader is bound to the file, the Branch HEAD and both SQLite change
 counters. Any write, also one by this process, discards it. At most one is
-kept, and the Admin drops it before a command.
+kept, and the Admin drops it before a command. When moving to another older
+revision of the same unchanged position and owner, the reader may lend its
+strictly decoded events to the replacement. Commands do not take this loan.
 
 Two pages of one Edition need the same evidence, for example its results and its
 matches. ``shown`` keeps a few such values under the same binding.
@@ -93,6 +95,18 @@ def drop(runtime):
         _close(kept[1])
 
 
+def _replaced(runtime, key):
+    """Collect a local decode loan, then close the preceding reader before loading."""
+    kept = runtime.kept_reader
+    try:
+        # A change in the file position or owner ends the previous reader's loan.
+        previous = kept[1] if kept is not None and kept[0][:3] == key[:3] else None
+        return strict_events.events_beside(runtime, previous)
+    finally:
+        del kept
+        drop(runtime)
+
+
 def _close(probe):
     probe.close()
     probe.cp_hash = probe.receipt_ids = None  # free the history now, without a cyclic collection
@@ -148,11 +162,12 @@ def load_shown(runtime, head, *, ancestor=False):
     runtime.shown_facts = facts
 
 
-def _open(runtime, sporting, pointer, saved):
+def _open(runtime, sporting, pointer, saved, decoded):
     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
     probe.borrows_heap = probe.display_only = True
     probe.shown_facts = {}
-    probe.decoded_before = strict_events.events_of(runtime)
+    probe.decoded_before = decoded
+    del decoded  # release the unused events when the target window is narrowed
     try:
         probe._load_head(semantic=True, head=saved)
     except BaseException:
@@ -176,8 +191,8 @@ def saved_reader(runtime, sporting, pointer, saved):
     key = (_position(runtime), sporting, pointer, saved)
     kept = runtime.kept_reader
     if kept is None or kept[0] != key:
-        drop(runtime)
-        kept = runtime.kept_reader = key, _open(runtime, sporting, pointer, saved)
+        del kept  # no local reference may keep the previous full reader alive
+        kept = runtime.kept_reader = key, _open(runtime, sporting, pointer, saved, _replaced(runtime, key))
     try:
         yield kept[1]
         if _position(runtime) != key[0]:

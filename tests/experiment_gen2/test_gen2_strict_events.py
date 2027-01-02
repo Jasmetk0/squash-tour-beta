@@ -3,6 +3,7 @@
 import json
 import os
 import sqlite3
+import weakref
 from contextlib import closing
 from functools import partial
 from types import SimpleNamespace
@@ -208,6 +209,85 @@ def test_a_page_of_an_older_revision_decodes_nothing_again(career, decodes, monk
         saved_reader.drop(rt)
         with runtime_l5.historical_reader(rt, rt.branch_id, rt.pointer_id, target, semantic=True) as strict:
             assert decodes and shown == _window(strict)
+
+
+def test_older_positions_lend_to_another_reader_only(career, decodes, monkeypatch, tmp_path):
+    """No events are available from the active player's window in this witness."""
+    from beta_engine.experiment_gen2 import saved_reader
+
+    monkeypatch.setenv(saved_reader.FLAG, "1")
+    results = []
+    for mode in ("off", "process"):
+        monkeypatch.setenv(verified_heads.FLAG, mode)
+        path = tmp_path / f"older-{mode}.sqlite"
+        with closing(sqlite3.connect(career.path)) as db, closing(sqlite3.connect(path)) as copy:
+            db.backup(copy)
+        with closing(L5Store(path, run_id=career.run)) as store, _opened(career, store) as rt:
+            rt.strictly_decoded = None
+            newer, older, oldest = (_ancestor(rt, back) for back in (1, 2, 4))
+            pages, counts = [], []
+            for target in (newer, older, oldest, older):
+                decodes.clear()
+                left = None if rt.kept_reader is None else weakref.ref(rt.kept_reader[1])
+                with saved_reader.saved_reader(rt, rt.branch_id, rt.pointer_id, target) as reader:
+                    pages.append(_window(reader))
+                    size = len(reader.windows["cp.events"].digests)
+                    del reader
+                counts.append(len(decodes))
+                assert left is None or left() is None or mode == "off"
+            oldest_size = len(pages[2][3])
+            assert counts[0] and counts[1:] == ([0, 0, size - oldest_size] if mode == "process" else
+                                                [size, oldest_size, size])
+            saved_reader.drop(rt)
+            assert rt.kept_reader is None
+            results.append(pages)
+    assert results[0] == results[1]
+
+
+@pytest.mark.parametrize("damage", ["memory", "text"])
+def test_an_older_position_never_hides_damage_behind_the_last_one(career, decodes, monkeypatch, damage):
+    from beta_engine.experiment_gen2 import saved_reader
+
+    monkeypatch.setenv(saved_reader.FLAG, "1")
+    with closing(L5Store(career.path, run_id=career.run)) as store, _opened(career, store) as rt:
+        rt.strictly_decoded = None
+        newer, older = _ancestor(rt, 1), _ancestor(rt, 2)
+        with saved_reader.saved_reader(rt, rt.branch_id, rt.pointer_id, newer) as reader:
+            event = next(e for e in reader.windows["cp.events"].objs if getattr(e, "accepted", ()))
+            window = reader.windows["cp.events"]
+            digest = next(digest for digest, obj in zip(window.digests, window.objs, strict=True) if obj is event)
+            del window
+        decodes.clear()
+        if damage == "memory":
+            object.__setattr__(event, "accepted", event.accepted[:-1])
+            with saved_reader.saved_reader(rt, rt.branch_id, rt.pointer_id, older) as reader:
+                shown = _window(reader)
+            assert len(decodes) == 1
+            with runtime_l5.historical_reader(rt, rt.branch_id, rt.pointer_id, older, semantic=True) as strict:
+                assert shown == _window(strict)
+        else:
+            store.db.execute("UPDATE l5_blobs SET body=x'00' WHERE digest=?", (digest,))
+            with pytest.raises(G2IntegrityError), saved_reader.saved_reader(rt, rt.branch_id, rt.pointer_id, older):
+                pass
+            assert rt.kept_reader is None
+
+
+def test_adjacent_event_loans_use_only_one_field_set_proof(monkeypatch):
+    active, previous = object(), object()
+    shared, unrelated = object(), object()
+    live_event, prior_event, duplicate = object(), object(), object()
+    loans = {active: ({"both": live_event}, shared),
+             previous: ({"both": duplicate, "prior": prior_event}, shared)}
+    monkeypatch.setattr(strict_events, "events_of", loans.get)
+    combined = strict_events.events_beside(active, previous)
+    assert combined == ({"both": live_event, "prior": prior_event}, shared)
+    assert loans[active][0] == {"both": live_event}  # the lenders retain their maps
+    assert loans[previous][0] == {"both": duplicate, "prior": prior_event}
+    loans[previous] = loans[previous][0], unrelated
+    assert strict_events.events_beside(active, previous) is loans[active]
+    loans[active] = None
+    assert strict_events.events_beside(active, previous) is loans[previous]
+    assert strict_events.events_beside(active, None) is None
 
 
 @pytest.mark.parametrize("damage", ["UPDATE l5_blobs SET body=x'00' WHERE digest=?", "DELETE FROM l5_blobs WHERE digest=?"])

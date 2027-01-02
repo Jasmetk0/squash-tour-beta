@@ -80,6 +80,25 @@ def lend(career, rt):
     _kept = None if loan is None else (career, loan)
 
 
+def events_beside(rt, reader=None):
+    """Offer strictly decoded events of two readers, under one field-set proof.
+
+    The caller has already checked that the previous reader belongs to the
+    same unchanged position and owner. Different field-set tables cannot be
+    merged: a target runtime retains only one such table and its integrity
+    proof. In that case keep the original live loan.
+    """
+    live = events_of(rt)
+    if reader is None:
+        return live
+    previous = events_of(reader)
+    if live is None:
+        return previous
+    if previous is None or previous[1] is not live[1]:
+        return live
+    return {**previous[0], **live[0]}, live[1]
+
+
 def kept(career):
     owner, loan = _kept or (career, None)
     if owner != career:

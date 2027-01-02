@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from beta_engine.api import gen2_managed_history as history
-from beta_engine.experiment_gen2 import native_qmain, saved_reader, verified_heads
+from beta_engine.experiment_gen2 import native_qmain, saved_reader, strict_events, verified_heads
 from beta_engine.experiment_gen2.internal import configure_internal_runtime
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 from tests.api.test_gen2_native_qmain_season_campaign import (
@@ -191,6 +191,52 @@ def test_any_write_error_or_drop_ends_the_kept_reader(tmp_path, monkeypatch):
         with (pytest.raises(G2ConflictError, match="transaction"),
               saved_reader.saved_reader(runtime, "sport", "branch", ("older", "root"))):
             pass
+
+
+@pytest.mark.pr_critical
+def test_previous_reader_loan_is_local_to_the_unchanged_position_and_owner(tmp_path, monkeypatch):
+    path = tmp_path / "probe.db"
+    runtime, db, head, _, _ = _fake(monkeypatch, path)
+    calls = []
+    monkeypatch.setattr(strict_events, "events_beside",
+                        lambda active, previous: calls.append((active, previous)))
+
+    def read(revision, *, pointer="branch"):
+        with saved_reader.saved_reader(runtime, "sport", pointer, (revision, "root")) as reader:
+            return reader
+
+    with closing(db), closing(sqlite3.connect(path)) as other:
+        first = read("first")
+        assert calls[-1] == (runtime, None)
+        second = read("second")
+        assert calls[-1] == (runtime, first)
+        assert read("second") is second and len(calls) == 2
+
+        with other:
+            other.execute("INSERT INTO probe VALUES (1)")
+        read("third")
+        assert calls[-1] == (runtime, None)
+        with db:
+            db.execute("INSERT INTO probe VALUES (2)")
+        read("fourth")
+        assert calls[-1] == (runtime, None)
+        read("fifth", pointer="fork")
+        assert calls[-1] == (runtime, None)
+        head[0] = "later"
+        read("sixth", pointer="fork")
+        assert calls[-1] == (runtime, None)
+        saved_reader.drop(runtime)
+        read("seventh", pointer="fork")
+        assert calls[-1] == (runtime, None)
+
+        # A failed attempt to collect a loan closes the old reader too.
+        def failed_loan(active, previous):
+            raise G2IntegrityError("invalid loan")
+
+        monkeypatch.setattr(strict_events, "events_beside", failed_loan)
+        with pytest.raises(G2IntegrityError, match="invalid loan"):
+            read("eighth", pointer="fork")
+        assert runtime.kept_reader is None
 
 
 @pytest.mark.pr_critical

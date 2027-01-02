@@ -1,0 +1,276 @@
+name: U2 2498 single Linux trial
+run-name: U2 2498 pinned 10c5753e
+on:
+  push:
+    branches: ['lab/phase2-U2-native-streaming']
+    paths: ['.github/workflows/u2-2498-10c5753e.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  laboratory:
+    if: >-
+      github.repository == 'Jasmetk0/squash-tour-beta' &&
+      github.ref == 'refs/heads/lab/phase2-U2-native-streaming' &&
+      github.event.before == '10c5753e39f3a3315c765b16b1c4797bd7b620c3' &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      PIN: '10c5753e39f3a3315c765b16b1c4797bd7b620c3'
+      ENGINE: '836e2281ea38ac667b2d9be35febacff4c8d0d9d'
+      XREF: '5d4b5d905272a063625f0c1383f2cf9d913aaf51'
+      UREF: '5dfa8ff8b2110d96994c2e48b497f939a05f2aa2'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      CXX: g++
+    steps:
+      - name: Reserve reporting time
+        run: |
+          echo "STOP_AT=$(( $(date +%s) + 3300 ))" >> "$GITHUB_ENV"
+          mkdir -m 700 "$RUNNER_TEMP/aggregate" "$RUNNER_TEMP/private"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '10c5753e39f3a3315c765b16b1c4797bd7b620c3'
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Verify candidate, baseline and fixture builder
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$PIN"
+          test "$(git rev-parse 'HEAD^{tree}')" = 6c186bb4e03347a921b326a91d881f184410f184
+          test "$(git rev-parse "$ENGINE^{tree}")" = c59a7ef99aed073cdfe46702d142c142903c6a73
+          test "$(git rev-parse "$XREF^{tree}")" = 87df09a60a327cc1e6411f201a120199c200c226
+          git cat-file -e "$XREF:experiments/phase2_x_storage/corpus.py"
+          test "$(git rev-parse HEAD:experiments/phase2_u_lossless_footprint)" = "$(git rev-parse "$UREF:experiments/phase2_u_lossless_footprint")"
+          test -z "$(git status --porcelain)"
+          git worktree add --detach "$RUNNER_TEMP/i1" "$ENGINE"
+          test "$(df -Pk "$RUNNER_TEMP" | awk 'END {print $4}')" -ge 4194304
+          {
+            git rev-parse HEAD 'HEAD^{tree}' "$ENGINE" "$XREF" "$UREF"
+            uname -srmo
+            g++ --version || true
+            clang++ --version || true
+            python -B -c 'import sys,sqlite3,zlib; print(sys.version,sqlite3.sqlite_version,zlib.ZLIB_RUNTIME_VERSION)'
+            df -Pk "$RUNNER_TEMP"
+            free -m
+          } | tee "$RUNNER_TEMP/aggregate/environment.txt"
+          cat > "$RUNNER_TEMP/driver.py" <<'PY'
+          """Single-use orchestration. Only aggregate outputs leave this runner."""
+          import json, os, resource, shutil, subprocess, sys, time
+          from pathlib import Path
+
+          os.umask(0o077)
+          repo = Path(os.environ["GITHUB_WORKSPACE"])
+          tmp = Path(os.environ["RUNNER_TEMP"])
+          out, scratch, engine = tmp/"aggregate", tmp/"private", tmp/"i1"
+          u2 = repo/"experiments/phase2_u2_native_streaming"
+          u = u2.parent/"phase2_u_lossless_footprint"
+          d, lib = scratch/"generated", scratch/"u2.so"
+          os.chdir(engine)
+          os.environ.update(TMPDIR=str(scratch), GIT_OPTIONAL_LOCKS="0",
+                            PYTHONPATH=f"{u}:{engine}/src:{engine}")
+          for name in ("U_NATIVE", "U_ENCODER", "U2_LIBRARY", "PYTHONOPTIMIZE"):
+              os.environ.pop(name, None)
+          resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+          py = [sys.executable, "-B"]
+          deadline = int(os.environ["STOP_AT"])
+
+          def record(name, code, duration):
+              line = f"{name}\t{code}\t{duration}"
+              print("U2_EXIT", line, flush=True)
+              with (out/"exits.tsv").open("a") as log:
+                  print(line, file=log)
+
+          def cap():
+              for key, n in [(resource.RLIMIT_AS, 2048 << 20), (resource.RLIMIT_FSIZE, 512 << 20)]:
+                  resource.setrlimit(key, (n, resource.getrlimit(key)[1]))
+
+          def diagnostic(path, native=False):
+              # Compiler diagnostics contain no input fixtures. Never print DB records.
+              for line in path.read_text(errors="replace").splitlines()[-65:]:
+                  if native or line.startswith(("  File ", "Traceback", "Ran ", "FAIL", "ERROR", "OK", "WARNING: Requirement", "    Expected sha256", "         Got")):
+                      print("U2_LOG", line[:420])
+                  elif "Error:" in line or "Exception:" in line:
+                      print("U2_ERROR", line.split(":", 1)[0][:80], line.partition(":")[2].split("{")[0][:200])
+
+          def execute(name, seconds, cmd, *, bounded=False, env=None, native=False):
+              seconds = min(seconds, int(deadline - time.time()))
+              if seconds < 1:
+                  record(name, "NOT_RUN_TIME", 0)
+                  raise SystemExit(124)
+              print("U2_START", name, "budget_s", seconds, flush=True)
+              start = time.monotonic()
+              stdout, stderr = scratch/(name+".out"), scratch/(name+".err")
+              with stdout.open("xb") as so, stderr.open("xb") as se:
+                  proc = subprocess.run(["timeout", "-k", "10s", str(seconds), *cmd],
+                                        stdout=so, stderr=se, env=env, preexec_fn=cap if bounded else None)
+              code = proc.returncode
+              record(name, code, round(time.monotonic()-start, 3))
+              if code or native or name in ("python", "native", "counters", "bench-tests", "offline-52", "offline-61"):
+                  diagnostic(stderr, native)
+              if name == "compilers" and stdout.stat().st_size:
+                  report = json.loads(stdout.read_text())
+                  print("U2_COMPILERS", json.dumps(report))
+                  (out/"compilers.json").write_text(json.dumps(report, indent=2))
+                  if not code and (report.get("status") != "PASS" or report.get("cross_build") != "PASS"
+                                   or any(report[c]["status"] != "PASS" for c in ("g++", "clang++"))):
+                      raise RuntimeError("Both toolchains, ASan/UBSan and cross-build parity required")
+              if code:
+                  raise SystemExit(code if code > 0 else 128-code)
+              if name == "compilers" and not stdout.stat().st_size:
+                  raise RuntimeError("Missing compiler evidence")
+              return stdout
+
+          def codec():
+              # The pre-fixture checks from reproduce.sh check, GCC/Clang first.
+              execute("compilers", 900, [*py, u2/"decoder/check.py"], native=True)
+              execute("syntax", 30, [*py, "-c",
+                  "from pathlib import Path; import sys\nfor p in Path(sys.argv[1]).rglob('*.py'): compile(p.read_bytes(), str(p), 'exec')", u2])
+              execute("python", 240, [*py, u2/"test_codec.py"], bounded=True)
+              execute("build", 120, ["g++", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-pedantic",
+                  "-O3", "-fPIC", "-shared", "-fvisibility=hidden", u2/"encoder/encode.cpp",
+                  u2/"decoder/decode.cpp", "-lz", "-o", lib], bounded=True, native=True)
+              for name, seconds, source in [("native", 240, "test_codec.py"), ("counters", 60, "encoder/test_profile.py"),
+                                            ("bench-tests", 210, "bench/test_bench.py")]:
+                  execute(name, seconds, [*py, u2/source], bounded=True, env=dict(os.environ, U2_LIBRARY=str(lib)))
+
+          def fixtures():
+              execute("locked-dependencies", 240, [*py, "-m", "pip", "install", "--disable-pip-version-check",
+                  "--only-binary=:all:", "--require-hashes", "-r", ".github/requirements/fast-ci-linux.lock.txt"])
+              execute("pip-check", 30, [*py, "-m", "pip", "check"])
+              execute("sqlite-dbstat", 10, [*py, "-c",
+                  "import sqlite3; sqlite3.connect(':memory:').execute('SELECT * FROM dbstat LIMIT 1')"])
+              d.mkdir()
+              for w in (61, 52):
+                  result = execute(f"fixture-{w}", 600, [*py, u/"fixtures.py", d, str(w)], bounded=True)
+                  counts = json.loads(result.read_text())
+                  print("U2_FIXTURE", w, {k: counts[k] for k in ("population", "matches", "rallies")})
+              receipt = execute("receipts", 30, ["sha256sum", d/"w61.sqlite", d/"w52.sqlite"])
+              for w, row in zip((61, 52), receipt.read_text().splitlines(), strict=True):
+                  sha = row.split()[0]
+                  print("U2_RECEIPT", w, sha)
+                  (out/f"sha{w}.txt").write_text(sha)
+                  src = d/f"w{w}.sqlite"
+                  execute(f"plan-{w}", 630, [*py, u2/"transcode.py", "plan", src, sha])
+                  env = dict(os.environ, U2_FIXTURE=str(src), U2_RECEIPT=sha, U2_LIBRARY=str(lib))
+                  execute(f"offline-{w}", 930, [*py, u2/"test_offline.py"], env=env)
+
+          def summarize(name, path):
+              data = json.loads(path.read_text())
+              if name.startswith("proof-"):
+                  result = data["result"]
+                  data = {**data, "result": {k: result[k] for k in ("point", "continuation")}}
+                  print("U2_ORIGIN", name, json.dumps({k: data["origin"]["data"][k] for k in
+                      ("kind", "matches", "rallies", "branches", "closed_source_bytes", "raw_bytes")}))
+                  print("U2_PROOF", name, json.dumps(data["result"]))
+              elif name.startswith("paired-"):
+                  print("U2_PAIRED", name, json.dumps(data["result"]["summary"]))
+                  for mode in ("stock", "wide", "adaptive"):
+                      samples = [o[p]["sampled_peaks"] for o in data["result"]["observations"]
+                                 if o["mode"] == mode for p in ("pack", "unpack")]
+                      print("U2_OFFLINE_PEAKS", name, mode, {k: max(x.get(k, 0) for x in samples)
+                            for k in ("tree_rss_kib", "tree_pss_kib", "allocated_work_bytes")})
+              elif name.startswith("profile-"):
+                  for obs in data["observations"]:
+                      print("U2_PROFILE", name, obs["mode"], json.dumps(obs["profile"]["codec_counters"]))
+              else:
+                  for mode, stats in data["summary"].items():
+                      print("U2_BENCH", name, mode, json.dumps(stats))
+                  peaks = {key: max(o["sampled_peaks"].get(key, 0) for o in data["observations"])
+                           for key in ("tree_rss_kib", "tree_pss_kib")}
+                  print("U2_PEAKS", name, peaks)
+                  if name.startswith(("heldout-", "train-")):
+                      if min(peaks.values()) <= 0 or peaks["tree_rss_kib"] >= 2048 * 1024:
+                          raise RuntimeError("Insufficient sampling or headroom to increase size")
+              (out/(name+".json")).write_text(json.dumps(data, sort_keys=True, allow_nan=False))
+
+          def phase(action, size=None):
+              key = action if not size else f"{action}-{size}"
+              remaining = int(deadline-time.time())
+              minimum = {"proof": 1, "timing": 180, "profile": 120, "1": 60, "32": 120, "100": 240}
+              free = shutil.disk_usage(scratch).free
+              print("U2_BUDGET", key, remaining, free, flush=True)
+              if action != "proof" and (remaining < minimum[size or action] or free < 4096 << 20):
+                  record(key, "NOT_RUN_BUDGET", 0)
+                  (out/"budget-stop.txt").write_text(key)
+                  return
+              root = scratch/key
+              root.mkdir()
+              env = dict(os.environ, TMPDIR=str(root), D=str(d),
+                         SHA61=(out/"sha61.txt").read_text(), SHA52=(out/"sha52.txt").read_text())
+              command = ["bash", u2/"reproduce.sh", action]
+              if size:
+                  command.append(size)
+              completed = set()
+              try:
+                  execute(key, remaining, command, env=env)
+              finally:
+                  for ledger in root.glob("u2.*/exits.tsv"):
+                      for row in ledger.read_text().splitlines():
+                          name, code = row.split()
+                          record(key+"/"+name, code, "-")
+                          if code != "0":
+                              diagnostic(ledger.parent/(name+".stderr"), name == "build")
+                          elif name != "build":
+                              summarize(name, ledger.parent/(name+".stdout"))
+                              completed.add(name)
+              if size:
+                  split = "train" if size == "1" else "heldout"
+                  expected = {f"{split}-{size}-{c}" for c in ("wide", "adaptive")}
+              else:
+                  labels = ["codec", "paired"] if action == "timing" else [action]
+                  expected = {f"{label}-{w}" for label in labels for w in (61, 52)}
+              if completed != expected:
+                  raise RuntimeError(f"Missing reports: {expected-completed}")
+              execute(key+"-unchanged", 30, ["sha256sum", "--check", scratch/"receipts.out"])
+
+          if sys.argv[1] == "codec":
+              codec()
+          elif sys.argv[1] == "fixtures":
+              fixtures()
+          elif not (out/"budget-stop.txt").exists():
+              phase(*sys.argv[1:])
+          else:
+              record("-".join(sys.argv[1:]), "NOT_RUN_BUDGET", 0)
+          PY
+      - name: GCC and Clang C++17, ASan, UBSan, differential and unit tests
+        run: python -u -B "$RUNNER_TEMP/driver.py" codec
+      - name: Locked I1 dependencies, tiny W61 and W52 fixtures, offline tests
+        run: python -u -B "$RUNNER_TEMP/driver.py" fixtures
+      - name: Reconstruction, original-root Replay, Fork, Restore and Save
+        run: python -u -B "$RUNNER_TEMP/driver.py" proof
+      - name: Paired codec and offline conversion
+        run: python -u -B "$RUNNER_TEMP/driver.py" timing
+      - name: Separate CPU and memory profiles
+        run: python -u -B "$RUNNER_TEMP/driver.py" profile
+      - name: Synthetic training 1 MiB
+        run: python -u -B "$RUNNER_TEMP/driver.py" synthetic 1
+      - name: Synthetic held-out 32 MiB
+        run: python -u -B "$RUNNER_TEMP/driver.py" synthetic 32
+      - name: Synthetic held-out 100 MiB
+        run: python -u -B "$RUNNER_TEMP/driver.py" synthetic 100
+      - name: Show exit ledger even on failure
+        if: always()
+        run: |
+          echo '### U2 2498 · phase / exit code / elapsed seconds' >> "$GITHUB_STEP_SUMMARY"
+          if test -f "$RUNNER_TEMP/aggregate/exits.tsv"; then
+            sed 's/^/    /' "$RUNNER_TEMP/aggregate/exits.tsv" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Retain aggregate evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: u2-2498-10c5753e
+          path: ${{ runner.temp }}/aggregate/
+          retention-days: 7
+          if-no-files-found: warn

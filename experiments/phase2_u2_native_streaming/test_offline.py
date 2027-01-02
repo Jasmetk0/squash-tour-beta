@@ -74,6 +74,25 @@ class Generated(unittest.TestCase):
     def pack(self, mode="wide", **kwargs):
         return t.convert(self.src, self.dest, self.receipt, self.codec, mode=mode, **kwargs)
 
+    def test_candidate_matches_full_selection(self):
+        # Compare both decisions and exact stored bytes with the pre-budget rule.
+        for mode in ("wide", "adaptive"):
+            for raw in (b"x"*1024, b'{"value":10001,"f_hash":"abc"}'*200,
+                        b"".join(b'{"seq":%d,"time":%d,"score":%d}' %
+                                 (i, i*19, i % 11) for i in range(1200))):
+                original = zlib.compress(raw, 6)
+                full = b"U" + self.codec.encode(raw, mode)
+                expected = ((full, "transformed") if len(full) < len(original)
+                            else (original, "size"))
+                self.assertEqual(s.select(self.codec, raw, original, mode), expected)
+                value, _ = expected
+                self.assertEqual(s.unpack_body(Codec(), s.digest(raw), value, mode),
+                                 (raw, original))
+                for other in (lzma.compress(raw), zlib.compress(raw, 1)):
+                    if other != original:
+                        self.assertEqual(s.select(self.codec, raw, other, mode),
+                                         (other, "envelope"))
+
     def test_resume_and_strict_proof(self):
         with self.assertRaises(InterruptedError):
             self.pack(stop_after=t.BATCH+1)

@@ -68,5 +68,19 @@
     "paired-61",
     "paired-52"
   ],
-  "recommendation": "stock"
+  "recommendation": "stock",
+  "subsequentCandidate": {
+    "checkpoint": "CP-U2-012",
+    "scope": "Bound native output after envelope verification",
+    "native": "NOT RUN",
+    "python": "NOT RUN",
+    "lengthModel": {
+      "execution": "isolated V8, no zlib or native library",
+      "checked": 170350,
+      "saved": 68140,
+      "fallback": 102210
+    },
+    "baseline": "10c5753e39f3a3315c765b16b1c4797bd7b620c3",
+    "measuredSpeedup": null
+  }
 }

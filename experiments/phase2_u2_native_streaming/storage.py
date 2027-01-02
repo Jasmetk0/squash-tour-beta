@@ -170,11 +170,12 @@ def select(codec, raw, original, mode):
         return original, "stock" if mode == "stock" else "small"
     if original.startswith(account.stock.XZ_MAGIC) or zlib.compress(raw, 6) != original:
         return original, "envelope"
-    frame = b"U" + codec.encode(raw, mode)
-    if len(frame) >= len(original):
+    frame = codec.encode_candidate(raw, mode, len(original))
+    if frame is None:
         return original, "size"
-    require(codec.decode(frame[1:], len(raw)) == raw, "writer round trip")
-    return frame, "transformed"
+    require(len(frame) + 1 < len(original), "non-saving candidate")
+    require(codec.decode(frame, len(raw)) == raw, "writer round trip")
+    return b"U" + frame, "transformed"
 
 
 class GraphBudget(account.References):

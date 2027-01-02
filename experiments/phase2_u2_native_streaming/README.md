@@ -4,7 +4,8 @@
 The owner approved one Ubuntu 24.04 job. The authorization has been used.
 [Results](RESULTS.md) · [exit ledger and measurements](evidence/actions-53292610624.json)
 · [resume](RESUME.md) · [format](FORMAT.md) · [live checkpoints](https://github.com/Jasmetk0/squash-tour-beta/issues/2498#issuecomment-8293203934).
-No later change is covered by that run. Do not retry it.
+The subsequent [bounded selection candidate](RESUME.md) has no Python or native
+execution evidence. Do not retry the workflow.
 
 ## Reproduction on a dedicated Linux Codex Cloud executor
 

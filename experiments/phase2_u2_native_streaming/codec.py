@@ -17,6 +17,10 @@ FIELD = re.compile(rb'("[a-zA-Z0-9_]{1,63}":)("[a-zA-Z0-9._:/-]{0,192}"|[a-z0-9.
 U = Path(__file__).resolve().parents[1] / "phase2_u_lossless_footprint"
 
 
+class _NoSaving(Exception):
+    """Stop only a private candidate whose complete frame cannot beat stock."""
+
+
 def require(ok, reason="invalid frame"):
     if not ok:
         raise ValueError(reason)
@@ -156,12 +160,14 @@ class Codec:
                     native_build=self.lib.u2_zlib_build().decode() if self.lib else None,
                     native_runtime=self.lib.u2_zlib_runtime().decode() if self.lib else None)
 
-    def _pack(self, data, strategy):
+    def _pack(self, data, strategy, remaining=None):
         if not self.lib:
             return reference(data, strategy)
         n = len(data)
-        cap = n + n // 1024 + 32
-        used = ct.c_size_t()
+        full = n + n // 1024 + 32
+        cap = full if remaining is None else min(full, remaining)
+        require(cap > 0, "empty encoder buffer")
+        used = ct.c_size_t(cap + 1)  # Require the ABI to report zero on no_space.
         args = (data, n, self.scratch, cap, ct.byref(used), strategy)
         if self.profile:
             fields = (ct.c_uint64 * 8)()
@@ -169,9 +175,16 @@ class Codec:
             for k, v in zip(("scan_ns", "selection_ns", "separation_ns", "compress_ns",
                              "fields", "distinct_per_block", "zlib_calls"), fields):
                 self.counters[k] += v
-            self.counters[f"choice_{fields[7]}"] += 1
+            if rc == 0:
+                self.counters[f"choice_{fields[7]}"] += 1
         else:
             rc = self.lib.u2_encode(*args)
+        # The existing ABI tries all eligible representations before returning
+        # no_space. A full-size refusal or a dirty length is still an error.
+        if rc == 6 and cap < full and used.value == 0:
+            if self.profile:
+                self.counters["no_saving"] += 1
+            raise _NoSaving
         require(rc == 0 and 0 < used.value <= cap, f"encoder error {rc}")
         return self.scratch[:used.value]
 
@@ -194,23 +207,59 @@ class Codec:
 
     def encode_stream(self, reader, size, mode):
         """Yield header and members. Blocking exact-read source, one object through EOF."""
+        yield from self._encode_parts(reader, size, mode, None)
+
+    def _encode_parts(self, reader, size, mode, remaining):
         require(type(size) is int and 0 <= size <= MAX_RAW)
         require(mode in ("wide", "adaptive"))
         sample = b""
         if mode == "adaptive":
             sample = _get(reader, min(65536, size))
             code = _adaptive_width(sample, size)
-            yield b"UA1" + LENGTH.pack(size) + bytes([code])
+            header = b"UA1" + LENGTH.pack(size) + bytes([code])
         else:
             code = 2
-            yield b"UC4" + LENGTH.pack(size)
-        for n in _blocks(size, WIDTHS[code]):
+            header = b"UC4" + LENGTH.pack(size)
+        width = WIDTHS[code]
+        if remaining is not None:
+            count = max(1, (size + width - 1) // width)
+            remaining -= len(header) + count * LENGTH.size
+        yield header
+        for n in _blocks(size, width):
+            if remaining is not None and remaining <= 0:
+                raise _NoSaving
             data = sample + _get(reader, n - len(sample))
             sample = b""
-            packed = self._pack(data, 2 if mode == "adaptive" else 0)
+            packed = self._pack(data, 2 if mode == "adaptive" else 0, remaining)
+            if remaining is not None:
+                remaining -= len(packed)
             yield LENGTH.pack(len(packed))
             yield packed
         require(reader.read(1) == b"", "surplus input")
+
+    def encode_candidate(self, raw, mode, stock_size, *, on_width=None):
+        """Return a whole frame without the outer marker, or None if it cannot win."""
+        require(type(raw) is bytes and len(raw) <= MAX_RAW)
+        require(type(stock_size) is int and stock_size > 0)
+        require(mode in ("wide", "adaptive", "legacy"))
+        # Reserve one byte for the outer U marker and one for strict savings.
+        # Reference and legacy arms keep their independent full-frame decision.
+        if self.lib and mode != "legacy":
+            parts = self._encode_parts(io.BytesIO(raw), len(raw), mode, stock_size - 2)
+            header = next(parts)
+            if on_width is not None and mode == "adaptive":
+                on_width(header[7])
+            try:
+                frame = b"".join((header, *parts))
+            except _NoSaving:
+                return None
+            require(len(frame) <= MAX_FRAME and len(frame) + 1 < stock_size,
+                    "encoder exceeded candidate budget")
+            return frame
+        frame = self.encode(raw, mode)
+        if on_width is not None and mode == "adaptive":
+            on_width(frame[7])
+        return frame if len(frame) + 1 < stock_size else None
 
     def decode_stream(self, reader, size, *, mode=None):
         require(type(size) is int and 0 <= size <= MAX_RAW)

@@ -19,7 +19,14 @@ class Reference:
     def encode(raw, mode):
         if mode == "stock":
             return zlib.compress(raw, 6)
-        return b"larger-than-stock/" + raw
+        raise AssertionError("unexpected full-frame trial")
+
+    @staticmethod
+    def encode_candidate(raw, mode, stock_size, *, on_width):
+        if mode != "adaptive" or stock_size != len(zlib.compress(raw, 6)):
+            raise AssertionError("expected verified stock budget")
+        on_width(0)
+        return None
 
 
 class BenchTests(unittest.TestCase):
@@ -60,6 +67,7 @@ class BenchTests(unittest.TestCase):
         ):
             trial.visit("slot", corpus.digest(data), data, original)
             self.assertEqual(trial.counts["reason_" + reason], 1)
+        self.assertEqual(trial.counts["trial_width_code_0"], 1)
         self.assertEqual(trial.counts["fallback_records"], 3)
         self.assertEqual(trial.counts["stored_bytes"], trial.counts["stock_bytes"])
         self.assertEqual(trial.counts["stored_bytes"], trial.counts["fallback_stock_bytes"])

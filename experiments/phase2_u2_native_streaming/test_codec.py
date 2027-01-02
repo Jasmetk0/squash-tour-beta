@@ -1,4 +1,5 @@
 """No engine or compiler required. U2_LIBRARY adds cross-reader byte tests."""
+import ctypes as ct
 import io
 import json
 from pathlib import Path
@@ -61,6 +62,66 @@ class Blocks(unittest.TestCase):
             block = raw[:WIDTHS[-1]]
             for strategy in range(3):
                 self.assertEqual(self.c._pack(block, strategy), reference(block, strategy))
+
+    def test_strict_storage_budget(self):
+        # The stock size is deliberately varied to hit either side of a tie.
+        # Compare actual bytes, including member widths and length words.
+        for raw in (b"", b"x" * 300, b'{"value":10001,"f_hash":"abc"}' * 200,
+                    b"\xff" * (WIDTHS[0]+1), b"x" * (WIDTHS[-1]+1)):
+            for mode in ("wide", "adaptive"):
+                full = self.ref.encode(raw, mode)
+                for codec in (self.ref, self.c):
+                    for extra in (0, 1, 2):
+                        with self.subTest(n=len(raw), mode=mode, extra=extra):
+                            codes = []
+                            selected = codec.encode_candidate(
+                                raw, mode, len(full)+extra, on_width=codes.append)
+                            self.assertEqual(selected, full if extra == 2 else None)
+                            self.assertEqual(codes, [full[7]] if mode == "adaptive" else [])
+        raw = b'{"x":0}' * 100
+        self.assertIsNone(self.c.encode_candidate(raw, "wide", 1))
+        with self.assertRaises(ValueError):
+            self.c.encode_candidate(raw, "wide", True)
+
+    @unittest.skipUnless(os.getenv("U2_LIBRARY"), "requires a native profile build")
+    def test_profiled_capacity_refusal(self):
+        raw = b"x"*256
+        for mode in ("wide", "adaptive"):
+            c = Codec(os.environ["U2_LIBRARY"], profile=True)
+            full = self.ref.encode(raw, mode)
+            self.assertIsNone(c.encode_candidate(raw, mode, len(full)+1))
+            self.assertEqual(c.counters["no_saving"], 1)
+            self.assertEqual(c.counters["zlib_calls"], 1)
+            self.assertNotIn("choice_0", c.counters)
+            self.assertEqual(c.encode_candidate(raw, mode, len(full)+2), full)
+            self.assertEqual(c.counters["choice_0"], 1)
+            self.assertEqual(c.counters["no_saving"], 1)
+
+    def test_candidate_budget_status(self):
+        # Exercise the native-call boundary even on a compiler-free host.
+        class Stub:
+            code, used = 6, 0
+
+            def u2_encode(self, data, n, dst, cap, used, strategy):
+                self.cap = cap
+                if self.used is not None:
+                    ct.cast(used, ct.POINTER(ct.c_size_t))[0] = self.used
+                return self.code
+
+        c = Codec()
+        c.lib = stub = Stub()
+        raw = b"x"*256
+        for mode, overhead in (("wide", 13), ("adaptive", 14)):
+            self.assertIsNone(c.encode_candidate(raw, mode, 32))
+            self.assertEqual(stub.cap, 32-overhead)
+        for code, used, size in ((4, 0, 32), (5, 0, 32), (6, 1, 32),
+                                 (6, None, 32), (6, 0, 4096), (0, 0, 32), (0, 40, 32)):
+            stub.code, stub.used = code, used
+            with self.assertRaises(ValueError):
+                c.encode_candidate(raw, "adaptive", size)
+        stub.code, stub.used = 6, 0
+        with self.assertRaises(ValueError):
+            c.encode(raw, "wide")
 
     def test_reject(self):
         raw = b'{"score":11}' * 30

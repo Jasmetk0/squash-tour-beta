@@ -1,4 +1,42 @@
-# U2 · CP-U2-011 · Linux job complete · integration HOLD
+# U2 · next execution · integration HOLD
+
+## CP-U2-012 · bounded frame selection · Python/native checks NOT RUN
+
+[Measured revision](https://github.com/Jasmetk0/squash-tour-beta/commit/10c5753e39f3a3315c765b16b1c4797bd7b620c3) and
+[evidence commit](https://github.com/Jasmetk0/squash-tour-beta/commit/395b840565450f191aa2f4dd253ae0f14469744a)
+precede this change. The single approved job is spent. Integration HOLD.
+
+The observed failure to meet the write target motivated a candidate for
+`storage.select` and the in-memory benchmark. After checking the original
+envelope, the selector reserves the U marker, one byte of strict savings,
+the actual UC4/UA1 header and every length word. Each native call receives
+the remaining allowance capped by the existing per-block maximum. It can
+still try all eligible layouts in order. A smaller output limit can avoid
+copying or completing losing trials, especially literal members. It does
+not remove the adaptive deflates or prove lower elapsed time.
+
+Only status 6 with an explicitly zeroed length at a reduced capacity
+selects stock. A full-size refusal, inconsistent length or other failure
+stops conversion. No partial candidate is returned. The generic stream API,
+C ABI, persisted grammar, reader and independent verification stay in place.
+A single-block stock envelope cannot be treated as a native literal on the
+basis of matching version strings alone.
+
+The length-only [model](encoder/check_budget.cjs) checked 170,350 cases
+in isolated V8. 68,140 retained a frame and 102,210 retained stock, with
+identical choices and ties to the unbounded length calculation. This
+covers neither zlib nor the Python binding. No follow-up runtime claim.
+
+On a permitted remote Linux shell follow the README with separate pristine
+I1, U and X pins. Run `check` then `proof` before `timing`, `profile`
+and the size ladder. Compare against `10c5753e` on identical input receipts
+on the same machine. Check exact frames, selection counts, width counts,
+stock envelopes, typed inventories, full traces and the work of losing trials.
+Discard the optimization if it changes a winner or fails to improve the
+trade-off. For the measured implementation use a separate detached checkout
+of `10c5753e`. No workflow rerun or owner-machine testing.
+
+## CP-U2-011 · Linux job complete
 
 [Run 53292610624](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/53292610624) completed successfully.
 The one Actions exception is spent. No rerun, additional CI, PR, merge,

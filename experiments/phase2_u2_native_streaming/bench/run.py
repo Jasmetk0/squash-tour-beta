@@ -101,6 +101,9 @@ class Trial:
         self.selected = hashlib.sha256()
         self.probes = []
 
+    def _trial_width(self, code):
+        self.counts[f"trial_width_code_{code}"] += 1
+
     def choose(self, raw, original):
         # Common write comparison starts from canonical bytes. Store a stock copy
         # on incompatible envelopes. Include the regeneration charge in both arms.
@@ -111,11 +114,11 @@ class Trial:
             return "baseline", original
         if len(raw) < 256:
             return "small", original
-        proposed = self.codec.encode(raw, self.mode)
-        if self.mode == "adaptive" and proposed.startswith(b"UA1"):
-            self.counts[f"trial_width_code_{proposed[7]}"] += 1
-        if len(proposed) + 1 >= len(original):
+        proposed = self.codec.encode_candidate(raw, self.mode, len(original),
+                                               on_width=self._trial_width)
+        if proposed is None:
             return "size", original
+        require(len(proposed) + 1 < len(original), "non-saving candidate")
         return "selected", b"U" + proposed
 
     def read(self, record):

@@ -36,7 +36,7 @@ import threading
 import time
 import weakref
 from collections import deque
-from contextlib import contextmanager, nullcontext
+from contextlib import contextmanager, nullcontext, suppress
 from types import SimpleNamespace
 
 from beta_engine.core import DeterministicRng
@@ -51,6 +51,7 @@ from beta_engine.experiment_gen2.inspection_budget import (
     other_helpers,
     reader_limit,
     register_helper,
+    resident_mib,
 )
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.match_rng import FLAG as RNG_FLAG, active_match_rng
@@ -59,11 +60,15 @@ from beta_engine.experiment_gen2.native_encoding import active_writer, configure
 
 FLAG = "SQUASH_GEN2_MATCH_WORKERS"
 MAX_CHILDREN = 4
-CHILD_MIB = 192  # such a child held up to 65 MiB, shared pages included, before large slots of long careers
-PARENT_MIB = 1536  # what the simulating process may still grow
+CHILD_MIB = 128  # such a child held up to 65 MiB, shared pages included
+FREE_MIB = 512  # to leave free at least
+GROWN_MIB = 3072  # from season 3 on the simulating process holds this much and hardly grows any more
+PARENT_MIB = 1536  # what it may still grow before that
 TREE_MIB = 8192
 MATCH_SECONDS = 60.0  # a match takes about a tenth of a second
+TRANSFER_SECONDS = 10.0  # one message takes milliseconds once its first bytes are there
 QUEUE = 2  # matches of one child: the one it plays and the next
+AHEAD = 8  # the same after a Preview. The user looks at it for a moment and nobody hands out more
 _READY = b"ready"
 _GRAPH, _PICKLE = b"g", b"p"  # the form of an answer, after the fingerprint of its result
 
@@ -98,12 +103,15 @@ def _serve(connection):
     tasks = queue.SimpleQueue()
     # Always reading, so that the parent never waits for a match to hand out the next.
     threading.Thread(target=_receive, args=(connection, tasks), daemon=True).start()
+    # An answer is larger than the pipe. The child goes on playing while nobody reads it.
+    answers = queue.SimpleQueue()
     with active_writer(writer), active_match_rng():
         try:
             connection.send_bytes(_READY + _signature(codec))
+            threading.Thread(target=_send, args=(connection, answers), daemon=True).start()
             while (task := tasks.get()) is not None:
                 reply = _packed(codec, _play(*pickle.loads(task)))
-                connection.send_bytes(hashlib.sha256(reply).digest() + reply)
+                answers.put(hashlib.sha256(reply).digest() + reply)
                 del task, reply
         except OSError:
             return
@@ -114,7 +122,19 @@ def _receive(connection, tasks):
         while True:
             tasks.put(connection.recv_bytes())
     except (EOFError, OSError):
-        tasks.put(None)
+        try:  # nobody wants the rest
+            while True:
+                tasks.get_nowait()
+        except queue.Empty:
+            tasks.put(None)
+
+
+def _send(connection, answers):
+    try:
+        while True:
+            connection.send_bytes(answers.get())
+    except OSError:  # the parent is gone, which ``_receive`` notices too
+        return
 
 
 class _Turn:
@@ -143,8 +163,22 @@ class _Child:
         self.queue = deque()  # (turn, index), answered in this order
         self.since = 0.0  # when the first of them could start
 
+    @contextmanager
+    def _transfer(self):
+        """End a child that stands still inside a message: the pipe itself has no time limit."""
+        timer = threading.Timer(TRANSFER_SECONDS, self.process.kill)
+        timer.daemon = True
+        with suppress(RuntimeError):  # no thread to spare: play on without the limit
+            timer.start()
+        try:
+            yield  # the end of the child ends the transfer as a failure
+        finally:
+            timer.cancel()
+
     def request(self, turn, index):
-        self.connection.send_bytes(pickle.dumps(turn.tasks[index], pickle.HIGHEST_PROTOCOL))
+        message = pickle.dumps(turn.tasks[index], pickle.HIGHEST_PROTOCOL)
+        with self._transfer():
+            self.connection.send_bytes(message)
         if not self.queue:
             self.since = time.monotonic()
         self.queue.append((turn, index))
@@ -152,11 +186,14 @@ class _Child:
     def reply(self):
         """The bytes of the first requested match, or None for the greeting of a new child."""
         if not self.ready:
-            if self.connection.recv_bytes() != _READY + _signature(graph_codec(MatchResult)):
+            with self._transfer():
+                greeting = self.connection.recv_bytes()
+            if greeting != _READY + _signature(graph_codec(MatchResult)):
                 raise OSError("Unexpected greeting")
             self.ready = True
             return None
-        message = self.connection.recv_bytes()
+        with self._transfer():
+            message = self.connection.recv_bytes()
         digest, reply = message[:32], message[32:]
         if hashlib.sha256(reply).digest() != digest:
             raise OSError("Damaged answer")
@@ -194,12 +231,17 @@ class MatchWorkers:
 
     def begin(self, slot, items, prepare, *, stream=None):
         """Let the children start with a previewed slot. ``play`` takes over exactly this slot."""
-        self._begun = None
-        prepared = [prepare(slot, item) for item in items]
-        turn = _Turn(_tasks(items, prepared, stream))
+        known = self._take_begun(slot, items, stream)
+        if known is not None:  # the same Preview once more keeps what the children have played
+            prepared, turn = known
+        else:
+            prepared = [prepare(slot, item) for item in items]
+            turn = _Turn(_tasks(items, prepared, stream))
+        for child in self.children:
+            child.since = time.monotonic()  # nobody listened since the last Preview
         try:
-            self._greet()
-            self._request(turn)
+            self._listen(answers=known is None)
+            self._request(turn, AHEAD)
         except BaseException:
             self.close()  # a request may be half written
             raise
@@ -207,16 +249,23 @@ class MatchWorkers:
 
     def play(self, slot, items, prepare, *, stream=None, **options):
         """``(index, prepared inputs, result)`` of every match as it arrives, or None without a child."""
-        begun, self._begun = self._begun, None
+        known = self._take_begun(slot, items, stream)
         if not self.children:
             return None
-        if (begun is not None and begun[0] is slot and begun[4] == stream and len(begun[1]) == len(items)
-                and all(known is item for known, item in zip(begun[1], items, strict=True))):
-            _, _, prepared, turn, _ = begun
+        if known is not None:
+            prepared, turn = known
         else:
             prepared = [prepare(slot, item) for item in items]
             turn = _Turn(_tasks(items, prepared, stream))
         return ((index, prepared[index], result) for index, result in self._run(turn, **options))
+
+    def _take_begun(self, slot, items, stream):
+        """``(prepared inputs, turn)`` of the last Preview if it was exactly this slot. It counts once."""
+        begun, self._begun = self._begun, None
+        if (begun is not None and begun[0] is slot and begun[4] == stream and len(begun[1]) == len(items)
+                and all(known is item for known, item in zip(begun[1], items, strict=True))):
+            return begun[2], begun[3]
+        return None
 
     def _run(self, turn, *, verify=False, history=None, fingerprints=None):
         """``(index, result)`` as the matches end. ``fingerprints`` receives those from children.
@@ -252,15 +301,16 @@ class MatchWorkers:
         if isinstance(history, CompactHistory):
             history.finished(finished)
 
-    def _greet(self):
-        """Take the greetings of new children, never an answer."""
+    def _listen(self, *, answers):
+        """Take the greetings of new children and, if asked, the answers that nobody wants any more."""
         for child in tuple(self.children):
-            if not child.ready and child.connection.poll():
+            while (child in self.children and (not child.ready or answers and child.queue)
+                    and child.connection.poll()):
                 self._take(child, None)
 
-    def _request(self, turn):
+    def _request(self, turn, depths=QUEUE):
         """Keep every child busy: one match to play and the next one behind it."""
-        for depth in range(QUEUE):
+        for depth in range(depths):
             for child in tuple(self.children):
                 if turn.waiting and child.ready and len(child.queue) <= depth:
                     index = turn.waiting.popleft()
@@ -350,8 +400,10 @@ def _count():
     held = held_mib()
     if held is None:
         return 0
+    # Other helpers are part of the tree, but they are no growth this process has behind it.
+    reserve = max(FREE_MIB, min(PARENT_MIB, GROWN_MIB - (resident_mib() or 0)))
     room = (TREE_MIB - PARENT_MIB - held) // CHILD_MIB
-    count = min(MAX_CHILDREN, room, reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB))
+    count = min(MAX_CHILDREN, room, reader_limit(worker_mib=CHILD_MIB, reserve_mib=reserve))
     return count if count >= 2 else 0  # one child would only take turns with this process
 
 
@@ -375,7 +427,8 @@ def prepare(rt):
                 return  # their memory is not known, a later slot asks again
             if _WORKERS is not None:
                 _WORKERS.close()
-            _WORKERS = MatchWorkers(_count(), _settings())
+            count = _count()
+            _WORKERS = MatchWorkers(count, _settings()) if count else None  # a later slot asks again
         except Exception as failure:
             _WORKERS = None
             logging.getLogger(__name__).warning(

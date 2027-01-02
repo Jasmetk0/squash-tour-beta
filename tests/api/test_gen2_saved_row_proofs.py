@@ -348,23 +348,134 @@ def test_a_season_can_use_workers_without_lending_its_other_inputs_to_one_editio
     traced = []
     project = closed_seasons._project
 
-    def observe(career, ids, events):
+    def observe(career, ids, events, **kwargs):
         traced.append((tuple(ids), career.store.read_trace is not None))
-        return project(career, ids, events)
+        return project(career, ids, events, **kwargs)
 
     monkeypatch.setattr(closed_seasons, "_project", observe)
     detail = reader.detail(runtime, edition_id=first)
     season = reader.detail(runtime, season_index=0)
     assert season["edition_evidence"][first] == detail["edition_evidence"][first]
     assert traced == [((first,), True), ((first, second), False)]
+    saved = saved_sport_history(runtime, runtime.head_id, kind="matches", edition_id=first)
     _fault(runtime.store, reader.catalog[second][0])
     assert reader.detail(runtime, edition_id=first) == detail
+    assert saved_sport_history(runtime, runtime.head_id, kind="matches", edition_id=first) == saved
     with pytest.raises(G2IntegrityError):
         reader.detail(runtime, season_index=0)
     with pytest.raises(G2IntegrityError):
         reader.detail(runtime, edition_id=second)
     assert reader.detail(runtime, edition_id=first) == detail
     assert runtime.store.read_trace is None
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("separate_reader", [False, True])
+def test_repeat_season_proves_all_selected_rows_without_projecting_again(_opened, monkeypatch, separate_reader):
+    from beta_engine.experiment_gen2 import archive_facts
+
+    monkeypatch.setenv(archive_facts.FLAG, "1")
+    runtime = _opened.career
+    reader = closed_seasons.ClosedSeasons()
+    reader.attach(runtime, {"edition_evidence": {}})
+    first, second = reader.catalog
+    calls = []
+    strict = closed_seasons._strict_rows
+
+    def project(career, ids, parts, whole, *, few):
+        calls.append(tuple(ids))
+        if not separate_reader:
+            return strict(career, ids, parts, whole, few=few)
+        # Real projection on a distinct read-only connection. No parent trace,
+        # no inherited proofs of the slots and no change to the worker budget.
+        from beta_engine.experiment_gen2 import edition_inspection, inspection_workers
+
+        source = inspection_workers._Source(
+            career.store.path, career.run_id, career.branch_id, career.store.file_identity,
+            ids, career.native_qmain, stream=edition_inspection.sporting_stream(career),
+        )
+        selected = parts[0][0], tuple(d for _, values in parts for d in values)
+        _, rows = inspection_workers._worker(source, selected)
+        return rows
+
+    monkeypatch.setattr(closed_seasons, "_strict_rows", project)
+    expected = reader.detail(runtime, season_index=0)
+    assert set(expected["edition_evidence"]) == {first, second}
+    # The first visit could have been wholly delegated. The caller has no
+    # right to infer a proof from a previous connection or a complete result.
+    runtime.store.archive_facts = None
+    last = _slot(runtime, reader, expected["edition_evidence"][second]["matches"][-1:])
+    for digest in (last, reader.catalog[second][0], runtime.closed["tour.editions"].segments(runtime.store)[0],
+                   runtime.closed["cp.events"].segments(runtime.store)[0]):
+        _fault(runtime.store, digest)
+        for _ in range(2):
+            with pytest.raises(G2IntegrityError):
+                reader.detail(runtime, season_index=0)
+        runtime.store.db.execute("DROP VIEW temp.l5_blobs")
+        assert reader.detail(runtime, season_index=0) == expected
+    assert runtime.store.read_trace is None and calls == [(first, second)]
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("path", ["off", "verify", "tail", "window"])
+def test_season_reuse_excludes_validation_and_incomplete_selection(_opened, monkeypatch, path):
+    from beta_engine.experiment_gen2 import archive_facts
+
+    runtime = _opened.career
+    reader = closed_seasons.ClosedSeasons()
+    reader.attach(runtime, {"edition_evidence": {}})
+    ids = {eid: item[0] for eid, item in reader.catalog.items()}
+    rows = closed_seasons._project(runtime, ids, reader.events)
+    first, second = ids
+    monkeypatch.setenv(archive_facts.FLAG, {"off": "0", "verify": "verify"}.get(path, "1"))
+    calls = []
+    strict = closed_seasons._strict_rows
+
+    def select(*args, **kwargs):
+        calls.append(True)
+        return {first: rows[first]} if path in ("tail", "window") else strict(*args, **kwargs)
+
+    monkeypatch.setattr(closed_seasons, "_strict_rows", select)
+    if path == "window":
+        def held(_, missing):
+            assert missing == {second: ids[second]}
+            return {second: rows[second]}
+
+        monkeypatch.setattr(closed_seasons, "_window_rows", held)
+    expected = reader.detail(runtime, season_index=0)
+    assert expected["edition_evidence"] == {eid: json.loads(rows[eid][0]) for eid in ids}
+    assert reader.detail(runtime, season_index=0) == expected
+    assert len(calls) == 2
+
+
+@pytest.mark.pr_critical
+def test_restored_season_and_its_draft_cannot_supply_a_saved_season(_opened, monkeypatch):
+    from beta_engine.experiment_gen2 import archive_facts
+
+    monkeypatch.setenv(archive_facts.FLAG, "1")
+    runtime = _opened.career
+    reader = closed_seasons.ClosedSeasons()
+    calls = []
+    strict = closed_seasons._strict_rows
+
+    def select(*args, **kwargs):
+        calls.append(runtime.head_id)
+        return strict(*args, **kwargs)
+
+    monkeypatch.setattr(closed_seasons, "_strict_rows", select)
+    original = reader.detail(runtime, season_index=0)
+    assert reader.detail(runtime, season_index=0) == original
+    _restore_before_close(runtime)
+    assert reader.detail(runtime, season_index=0) is None
+    _execute_close(runtime, reader)
+    draft = reader.detail(runtime, season_index=0)
+    assert reader.detail(runtime, season_index=0) == draft
+    with reader.append_scope(runtime):
+        runtime.save("another-close")
+    saved = reader.detail(runtime, season_index=0)
+    assert saved["edition_evidence"] == draft["edition_evidence"] == original["edition_evidence"]
+    assert reader.detail(runtime, season_index=0) == saved
+    assert calls == [original["saved_head_revision_id"], "before-close", "before-close", "another-close"]
 
 
 @pytest.mark.pr_critical

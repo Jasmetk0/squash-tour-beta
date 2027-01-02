@@ -177,7 +177,7 @@ def _sealed_rows(runtime, ids, parts, promised):
     return projection.rows
 
 
-def _selected_rows(runtime, ids, events):
+def _selected_rows(runtime, ids, events, *, season_sources=None):
     """Rows found through segment keys. A key is a hint: a missing row proves nothing."""
     parts, whole, promised = [], True, []
     for start, values, keys in workers._keyed_segments(runtime, events):
@@ -199,6 +199,10 @@ def _selected_rows(runtime, ids, events):
     rows = _strict_rows(runtime, ids, parts, whole, few=len(promised) < workers.FEW_MATCHES)
     if sealed and sealed != rows:
         raise G2IntegrityError("Sealed matches differ from their strict decoding")
+    if season_sources is not None and len(ids) > 1 and rows.keys() == ids.keys():
+        # Record the full set of inputs the parent must verify on reuse,
+        # including those read on separate connections.
+        season_sources.extend(digest for _, values in parts for digest in values)
     return rows
 
 
@@ -267,11 +271,11 @@ def _window_rows(runtime, ids):
     return projection.rows
 
 
-def _project(runtime, ids, events):
+def _project(runtime, ids, events, *, season_sources=None):
     """Strict evidence of exactly these closed Editions, in their given order."""
     if not ids:
         return {}
-    rows = _selected_rows(runtime, ids, events)
+    rows = _selected_rows(runtime, ids, events, season_sources=season_sources)
     missing = _absent(ids, rows)
     if missing:
         # A closed Edition can keep its matches in the active window, as long
@@ -372,6 +376,7 @@ class ClosedSeasons(EditionInspection):
         self.catalog = {}  # edition ID: (authority digest, public row), in closing order
         self.offered = []  # (authority, projection) of Editions that just left the live Tour
         self.last_proof = None  # one Edition projected from this exact persisted event prefix
+        self.last_season = None  # at most one complete selection of archived segments
 
     def offer(self, authority, projection):
         """The projection that the last overview made from the live objects of one Edition."""
@@ -427,6 +432,7 @@ class ClosedSeasons(EditionInspection):
         self.install(runtime, version, editions, events, rows)
         self.catalog = catalog
         self.last_proof = None
+        self.last_season = None
 
     def _season(self, season_index):
         return [eid for eid, (_, row) in self.catalog.items() if row["week"]["season_index"] == season_index]
@@ -447,23 +453,46 @@ class ClosedSeasons(EditionInspection):
             self.last_proof = eid, row, reads
         return row
 
+    def _archived_season(self, runtime, ids):
+        """Reuse only a complete archived season at this exact Saved position.
+
+        A projection completed from the window or the full prefix has other
+        inputs. It never supplies a selection. The parent proves every body
+        before reuse, inflating any it has not verified itself.
+        """
+        facts = archive_facts.archive_facts(runtime)
+        if facts is None or facts.verify:
+            return _project(runtime, ids, self.events)
+        key = runtime.head_id, runtime.head_root, tuple(ids.items())
+        if self.last_season is not None and self.last_season[0] == key:
+            _, rows, sources = self.last_season
+            if _directory(runtime, "cp.events") != self.events:
+                raise G2IntegrityError("Closed events differ from the open history")
+            for digest in sources:
+                facts.prove_row(runtime.store, digest)
+            return rows
+        events = []
+        rows = _project(runtime, ids, self.events, season_sources=events)
+        self.last_season = (key, rows, (*ids.values(), *events)) if events else None
+        return rows
+
     def _load(self, runtime, wanted):
-        store = getattr(runtime, "store", None)
-        if store is not None:
-            # The catalogue can outlive a physical read fault. _project checks
-            # the event segments, but it takes the authority digests from us.
-            if _directory(runtime, "tour.editions") != self.editions:
-                raise G2IntegrityError("Closed Editions differ from the open catalogue")
-            pending = getattr(runtime.sink, "pending", None) or getattr(runtime, "pending", None)
-            if len(wanted) == 1 and not pending:
-                self.rows[wanted[0]] = self._single(runtime, wanted[0])
-                return
-        # A Draft may mix pending and persisted bodies. Multi-Edition requests
-        # may use workers whose reads cannot be traced on this connection.
-        # Project both directly, without treating earlier rows as proofs.
-        ids = {eid: self.catalog[eid][0] for eid in wanted if store is not None or eid not in self.rows}
-        if ids:
+        if getattr(runtime, "store", None) is None:
+            missing = {eid: self.catalog[eid][0] for eid in wanted if eid not in self.rows}
+            if missing:
+                self.rows.update(_project(runtime, missing, self.events))
+            return
+        # A physical read fault can appear after the catalogue was built.
+        if _directory(runtime, "tour.editions") != self.editions:
+            raise G2IntegrityError("Closed Editions differ from the open catalogue")
+        ids = {eid: self.catalog[eid][0] for eid in wanted}
+        if getattr(runtime.sink, "pending", None) or getattr(runtime, "pending", None):
+            # A Draft may mix pending and persisted bodies.
             self.rows.update(_project(runtime, ids, self.events))
+        elif len(wanted) == 1:
+            self.rows[wanted[0]] = self._single(runtime, wanted[0])
+        elif wanted:
+            self.rows.update(self._archived_season(runtime, ids))
 
     def _refresh(self, runtime, version):
         self._synchronize(runtime, version)

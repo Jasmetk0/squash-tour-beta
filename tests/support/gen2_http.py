@@ -103,9 +103,11 @@ def with_history(view, read):
     return {**view, "edition_evidence": {**evidence, **view["edition_evidence"]}, "contributions": contributions}
 
 
-def full_view(url):
-    """``with_history`` of the current overview."""
-    return with_history(call("GET", url, 200), lambda query: call("GET", f"{url}/closed-history?{query}", 200))
+def full_view(url, *, overview=None):
+    """Resolve closed results against this exact overview, or fetch the current one."""
+    if overview is None:
+        overview = call("GET", url, 200)
+    return with_history(overview, lambda query: call("GET", f"{url}/closed-history?{query}", 200))
 
 
 def save_request(view):

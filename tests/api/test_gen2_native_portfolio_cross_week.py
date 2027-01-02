@@ -8,7 +8,7 @@ from beta_engine.experiment_gen2.native_entry_portfolio import (
     CROSS_KIND, CrossWeekPortfolioEdition, _check_pair, reviewed_package,
 )
 from tests.api.test_gen2_native_entry_portfolio import finish_due
-from tests.support.gen2_http import run_cli
+from tests.support.gen2_http import full_view, run_cli
 from tests.support.gen2_native import NativeCareer, NativeScenario
 
 
@@ -83,7 +83,7 @@ def test_actual_cross_week_automatic_portfolio_plays_qualification_and_main(tmp_
             tour.step("next-slot", f"cross-qualification-{slot}")
             tour.save()
         tour.step("transition", "publish-ordinary-open-cross-main")
-        main_week = tour.save()
+        main_week = full_view(tour.url, overview=tour.save())
         evidence_a = main_week["edition_evidence"][a]
         assert len(evidence_a["matches"]) == 6 and len(evidence_a["results"]) == 7
         assert all(m["rally_count"] for m in evidence_a["matches"])
@@ -96,7 +96,7 @@ def test_actual_cross_week_automatic_portfolio_plays_qualification_and_main(tmp_
         tour.step("confirm-result", "confirm-cross", edition_id=b)
         tour.save()
         tour.step("transition", "publish-cross")
-        published = tour.save()
+        published = full_view(tour.url, overview=tour.save())
     evidence_b = published["edition_evidence"][b]
     assert len(evidence_b["matches"]) == 6 and len(evidence_b["results"]) == 7
     assert all(m["rally_count"] for m in evidence_b["matches"])

@@ -115,7 +115,7 @@ def test_native_w52_cross_week_qmain_retains_actual_q_winner_over_transition_and
 
     with career.serve() as tour:
         same_sporting_state(tour.view(), published)
-        closed_matches = {m["match_id"]: m for m in tour.view()["edition_evidence"][event]["matches"]}
+        closed_matches = {m["match_id"]: m for m in tour.full_view()["edition_evidence"][event]["matches"]}
         assert closed_matches == matches
         assert tour.lineage()["native_root_revision_id"] == career.root
 

@@ -15,7 +15,7 @@ from beta_engine.experiment_gen2.native_post_draw_repair import (
 from beta_engine.experiment_gen2.native_post_draw_repair import STAGE as POST_DRAW_STAGE
 from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.experiment_gen2.test_native_finals_reservation import later_season_document
-from tests.support.gen2_http import call, run_cli, with_history
+from tests.support.gen2_http import call, full_view, run_cli
 from tests.support.gen2_native import NativeCareer
 from tests.support.wc_reserve_authority_support import (
     NativeCareerConfig,
@@ -298,7 +298,7 @@ def _create_q16_rwc_qbye_career(tmp_path: Path) -> NativeCareer:
 
 def _published_results(tour, published, edition_id: str):
     """Resolve deferred evidence against the exact position returned by Save."""
-    history = with_history(published, lambda query: call("GET", f"{tour.url}/closed-history?{query}", 200))
+    history = full_view(tour.url, overview=published)
     return history["edition_evidence"][edition_id]["results"]
 
 

@@ -58,6 +58,7 @@ import json
 import os
 import sqlite3
 import time
+from functools import partial
 from threading import RLock
 from types import SimpleNamespace
 from typing import NamedTuple
@@ -101,6 +102,7 @@ from beta_engine.experiment_gen2.ledger import (
 )
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc, with_paused_cyclic_gc
 from beta_engine.experiment_gen2.prepared_application import share_application
+from beta_engine.experiment_gen2.schedule_reuse import ScheduleReuse
 from beta_engine.experiment_gen2.runtime_l2 import (
     TOUR_SEQS,
     TOUR_SUMMARY,
@@ -415,6 +417,7 @@ class L5Runtime(L2Runtime):
     _terminal_digest_memo = None
     _content_guard = None
     _draw_plan_memo = None
+    _schedule_reuse = None  # see schedule_reuse.py
     _week_text = None
     _entry_evidence = None  # see entry_evidence.py
     _field_sets = None  # see compact_history.py and shared_field_sets.py
@@ -495,6 +498,15 @@ class L5Runtime(L2Runtime):
             self._draw_plan_memo = DrawPlans(verify=mode == "verify")
         return self._draw_plan_memo
 
+    def _kept_schedule(self):
+        """The last slot schedule, under the switch of the Draw plans it is made from."""
+        plans = self._draw_plans()
+        if plans is None:
+            return None
+        if self._schedule_reuse is None or self._schedule_reuse.verify != plans.verify:
+            self._schedule_reuse = ScheduleReuse(verify=plans.verify)
+        return self._schedule_reuse
+
     def _match_guard(self):
         """Opt-in binary guards of terminal matches, see content_guard.py. A Replay compares texts."""
         if self._replay:
@@ -518,7 +530,7 @@ class L5Runtime(L2Runtime):
         Other existing memo families keep their original lifetime rules.
         """
         self._prepared_application = self._week_text = self._entry_evidence = self._field_sets = None
-        self._draw_plan_memo = None
+        self._draw_plan_memo = self._schedule_reuse = None
         memo = getattr(self, "_terminal_digest_memo", None)
         if memo is not None:
             memo.clear()
@@ -1033,8 +1045,9 @@ class L5Runtime(L2Runtime):
 
         A page asks for the next slot and for both kinds of transition blockers,
         and each of them needs the plans, sources and terminal digests again.
-        Every use still digests its complete current input. What outlives the
-        read are the opt-in memos of the commands, under their own switches.
+        Every use of a plan still digests its complete current input. What outlives
+        the read are the opt-in memos of the commands, under their own switches, and
+        the last slot schedule for the very same objects, see schedule_reuse.py.
         """
         with (inspection_inputs(draws=128, match_guard_budget=64 * 1024 * 1024,
                                 terminal_digests=self._terminal_digests(),
@@ -1119,6 +1132,17 @@ class L5Runtime(L2Runtime):
 
             stack.enter_context(mock.patch.object(global_slots, "appended_checkpoint_fingerprint",
                                                   lambda previous, successor: successor.fingerprint))
+            schedule = self._kept_schedule()
+            if schedule is not None:
+                import beta_engine.application.calendar_global_slot_service as slot_service
+                import beta_engine.domain.tournaments.native_cross_week as cross_week
+
+                for module in (global_slots, slot_service):
+                    stack.enter_context(mock.patch.object(
+                        module, "next_schedule", partial(schedule.next_schedule, module.next_schedule)))
+                stack.enter_context(mock.patch.object(
+                    cross_week, "due_qualification_complete",
+                    partial(schedule.qualification_complete, cross_week.due_qualification_complete)))
             original_played = GlobalCompetitionCheckpoint.played_continuations.fget
 
             def l5_played(checkpoint):
@@ -1864,6 +1888,8 @@ class L5Runtime(L2Runtime):
         computed encodings, never sporting evidence or authenticated state."""
         import sys
 
+        if self._schedule_reuse is not None:
+            self._schedule_reuse.prune(getattr(self, "state", None), self.cp)
         super()._prune_scope()
         if self._persist is None:
             return
@@ -2587,6 +2613,7 @@ class L5Runtime(L2Runtime):
         self._digests = {}
         self._ranking_results = {}
         self.public_admissions = {}  # command -> (portfolio, row digest, public part)
+        self.shown_applications = self._schedule_reuse = None
 
 
 # ==================================================================== K-23 validators

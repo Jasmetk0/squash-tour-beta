@@ -2,9 +2,10 @@
 
 import json
 import os
-import shutil
+import sqlite3
 import subprocess
 import sys
+from contextlib import closing
 
 import pytest
 
@@ -83,7 +84,9 @@ def _read(career, tmp_path, *, confirmed="-", reads="all", **switches):
     database = tmp_path / "read.sqlite"
     for old in tmp_path.glob("read.sqlite*"):
         old.unlink()
-    shutil.copyfile(career.database, database)
+    # On Windows the server of the test ends at once and leaves its last Saves in the write-ahead log.
+    with closing(sqlite3.connect(career.database)) as played, closing(sqlite3.connect(database)) as copy:
+        played.backup(copy)
     done = subprocess.run([sys.executable, "-c", _READ, str(database), career.run, career.source, confirmed, reads],
                           env=env, text=True, capture_output=True, timeout=120)
     assert done.returncode == 0, done.stderr[-2000:]

@@ -10,6 +10,7 @@ fingerprint. Run each version alone on the machine and in both orders (ABBA).
 
 ``PAUSE=1,0.5,1`` waits so many seconds after the Preview, after the Execute and after
 the Save, as somebody who reads the page. These pauses are not in the times.
+``START=100000`` numbers commands and Saves from there, for a career that already holds ``c0``, ``c1`` ...
 """
 
 import itertools
@@ -21,6 +22,7 @@ import types
 
 STEPS = ("preview", "execute", "page_after_execute", "save", "page_after_save")
 PAUSES = [float(part) for part in os.environ.get("PAUSE", "0,0,0").split(",")]
+START = int(os.environ.get("START", "0"))
 
 
 def _action(view, index, week, runtime, last_week):
@@ -87,7 +89,7 @@ def _session(database, run_id, branch_id, last_week, put, *, play):
         player = Player(client, app, f"/admin/runs/{run_id}/branches/{branch_id}/calendar-tour")
         view, _ = player.call("get")
         put(kind="open" if play else "reopen", s=round(time.perf_counter() - started, 3))
-        for index in itertools.count() if play else ():
+        for index in itertools.count(START) if play else ():
             runtime = app.state.gen2
             action = _action(view, index, view["state"]["week"], runtime, last_week)
             if action is None:
@@ -104,7 +106,7 @@ def play(database, run_id, branch_id, last_week, log):
 
     configure_internal_runtime()
     # Save names every revision with a random uuid4, and that name enters all later fingerprints.
-    names = itertools.count(1)
+    names = itertools.count(START + 1)
     admin.uuid4 = lambda: types.SimpleNamespace(hex=f"{next(names):032x}")
     with open(log, "w", encoding="utf-8") as stream:
         def put(**row):

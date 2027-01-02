@@ -35,10 +35,10 @@ case "$2:${3:-}" in
     v3math:) expected=c8ffc7a9cc028fb75b67f09deb1f6c078556718a ;;
     helpers:) expected=ac935967535e67ec93ce9fca18ba5c6eae40460f ;;
     all:) expected=19aed68047d24d867cd9ade2a937e730fe6c914d ;;
-    core:switch) expected=275e4d9acbad5490e5f3a6c73e5fa7cd7cb68833 ;;
-    v3math:switch) expected=0e7912374c743580f8ac7f8747b1e502845f0df6 ;;
-    helpers:switch) expected=5ca3735318ea1a123fdaa590f789dee539744fe4 ;;
-    all:switch) expected=4fcdda06da2075cbb17ad0ee234d379f2cd9ff67 ;;
+    core:switch) expected=26880765858dbbb09fc0d9f3a02860f2785e629e ;;
+    v3math:switch) expected=da954c60da8e58913174b7b247d2950525c00372 ;;
+    helpers:switch) expected=8a9307c4cc657294ef20047c54ce19075a39e5a7 ;;
+    all:switch) expected=57857da244784163e0f5c8413c6aaff0512ceebc ;;
 esac
 found=$(git rev-parse 'HEAD^{tree}')
 [ "$found" = "$expected" ] || { echo "tree $found, expected $expected" >&2; exit 1; }

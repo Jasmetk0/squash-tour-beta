@@ -17,6 +17,6 @@ cd "$1"
 git apply --index --whitespace=error "$SETS/patches/branch_switch.diff"
 git commit --quiet --no-verify -m "Gen II: fast change of the Branch, Fork and Restore"
 found=$(git rev-parse 'HEAD^{tree}')
-expected=b389ed1854e3e1b677bafef06280c549d6a14667
+expected=88e14191de20849ef1e70b646b6f8e7794197a23
 [ "$found" = "$expected" ] || { echo "tree $found, expected $expected" >&2; exit 1; }
 echo "$found"

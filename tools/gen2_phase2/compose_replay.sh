@@ -3,7 +3,7 @@
 #
 #     sh tools/gen2_phase2/compose_replay.sh NEW_FOLDER [BASE]
 #
-# BASE is 18059f227 (default) or a commit with the tree b389ed185 of compose_branch_switch.sh.
+# BASE is 18059f227 (default) or a commit with the tree 88e14191d of compose_branch_switch.sh.
 # CP-035 (finished tournaments are digested once, every match is still compared completely at every
 # use), CP-036 (memory of the audit, last repair of kept awards) and CP-038 (live play keeps its speed).
 # Left out on purpose: the faster C++ reading of CP-039 (patches/replay_cpp.diff, needs a new build of
@@ -17,7 +17,7 @@ git worktree add --quiet --detach "$1" "${2:-18059f227caa99467b5bb76c3fd728f2d42
 cd "$1"
 case "$(git rev-parse 'HEAD^{tree}')" in
     132903d993dbc2f822ea815be4cbe1b3b983711f) expected=864dca18d8956b8bca985614bb5f3fcac8663edc ;;
-    b389ed1854e3e1b677bafef06280c549d6a14667) expected=6db90708c2c702a36780715565de7f289b2fd2b3 ;;
+    88e14191de20849ef1e70b646b6f8e7794197a23) expected=315f4151a0fdc15b62d5bf765a77e0617bfcee22 ;;
     *) echo "unknown base tree" >&2; exit 1 ;;
 esac
 git apply --index --whitespace=error "$SETS/patches/replay.diff"

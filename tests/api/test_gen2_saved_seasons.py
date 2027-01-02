@@ -196,7 +196,7 @@ def test_an_append_reads_only_the_new_transitions(store):
     assert store.counters.blobs_read - reads - carried == carried + 4  # the four known closed rows
 
 
-def test_an_execute_that_leaves_the_head_alone_reads_nothing_again(store):
+def test_an_execute_that_leaves_the_head_alone_rechecks_the_saved_directory(store):
     rt = _head(store, "saved", 5)
     reader = SavedSeasons()
     assert reader.project(rt, ()) == (0, 1)
@@ -207,16 +207,45 @@ def test_an_execute_that_leaves_the_head_alone_reads_nothing_again(store):
             store.db.execute("CREATE TABLE IF NOT EXISTS draft_rows (x)")
             store.db.execute("INSERT INTO draft_rows VALUES (1)")
 
-    reads = store.counters.blobs_read
     for _ in range(2):
         _appended(reader, rt, lambda: rt, write=draft)
+        reads = store.counters.blobs_read
         assert reader.project(rt, ()) == (0, 1)
-    assert store.counters.blobs_read == reads
+        assert store.counters.blobs_read > reads  # a successful append does not prove the Saved directory
     with store.db:  # nobody vouches for a write before the append, although the head is the same
         store.db.execute("UPDATE l5_blobs SET body=zeroblob(4) WHERE digest=?", (digest,))
     _appended(reader, rt, lambda: rt, write=draft)
     with pytest.raises(G2IntegrityError):
         reader.project(rt, ())
+
+
+@pytest.mark.parametrize("part", ("closed", "window"))
+def test_same_head_execute_does_not_vouch_for_changed_saved_transition(store, part):
+    rt = _head(store, "saved", 5)
+    reader = SavedSeasons()
+    assert reader.project(rt, ()) == (0, 1)
+    old_head = (rt.head_id, rt.head_root)
+    digest = (
+        rt.closed[NAME].element_digests(store)[0]
+        if part == "closed"
+        else digest_text(u_text(rt.signed.transitions[0].model_dump(mode="json")))
+    )
+
+    def draft():
+        with store.db:
+            store.db.execute("CREATE TABLE IF NOT EXISTS draft_rows (x)")
+            store.db.execute("INSERT INTO draft_rows VALUES (1)")
+            # Simulate an integrity failure during an otherwise successful local append.
+            store.db.execute("UPDATE l5_blobs SET body=zeroblob(4) WHERE digest=?", (digest,))
+
+    _appended(reader, rt, lambda: rt, write=draft)
+    assert (rt.head_id, rt.head_root) == old_head
+    assert reader.holds(rt)
+    changes = store.db.total_changes
+    for _ in range(2):
+        with pytest.raises(G2IntegrityError):
+            reader.project(rt, ())
+        assert store.db.total_changes == changes
 
 
 @pytest.mark.parametrize("case", ("before", "failed", "external", "restored"))

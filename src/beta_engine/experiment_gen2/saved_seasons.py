@@ -79,10 +79,9 @@ def _closed_indices(runtime, known):
 class SavedSeasons:
     """One immutable prefix result per Admin connection. Never cache draft data.
 
-    There is one transition for every past week. ``carry`` keeps what the single
-    transitions said across the successful append of this Admin. An Execute
-    leaves the Saved head alone, so the whole result stays. After a Save the
-    directory of the new head is proven again.
+    There is one transition for every past week. Each Execute and Save ends the
+    result, but ``carry`` keeps what the single transitions said across the
+    successful append of this Admin. The directory is proven again every time.
     """
 
     def __init__(self):
@@ -109,9 +108,6 @@ class SavedSeasons:
             return  # the append is already committed; only the kept rows are lost
         if source[:-1] == before[:-1]:
             self.source = source
-            key = self._key(runtime)
-            if self.key == (*key[:-1], before[-1]):  # the same head, read just before this append
-                self.key = key
 
     @staticmethod
     def _key(runtime):

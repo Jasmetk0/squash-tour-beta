@@ -1,0 +1,103 @@
+# Temporary: one targeted Windows/MSVC acceptance of the candidate "fast change of the Branch, Fork and
+# Restore" (CP-067, CP-068). It starts only with the first push to its own branch, runs once on one runner
+# and belongs to no quality gate. Never merge it.
+name: Gen II Branch change acceptance (temporary)
+
+on:
+  push:
+    branches: ['claude/project-thread-326ldy-branch-acceptance']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gen2-branch-acceptance
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    if: github.event.created && github.run_attempt == 1
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      CANDIDATE: b389ed1854e3e1b677bafef06280c549d6a14667
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: The parent commit is exactly the candidate, this one adds only the acceptance
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $tree = git rev-parse 'HEAD^1^{tree}'
+          if ($tree -ne $env:CANDIDATE) { throw "Parent tree $tree" }
+          $changed = (git diff --name-status HEAD^1 HEAD) -join '|' -replace "`t", ' '
+          $expected = 'A .github/workflows/gen2-branch-acceptance.yml|A tools/gen2_phase2/switch_acceptance.py|A tools/gen2_phase2/switch_acceptance_tests.py'
+          if ($changed -ne $expected) { throw "Changed: $changed" }
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, BuildNumber, TotalVisibleMemorySize, FreePhysicalMemory | ConvertTo-Json -Compress
+          Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors | ConvertTo-Json -Compress
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install the locked Windows wheels
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $venv = Join-Path $env:RUNNER_TEMP "venv"
+          python -m venv $venv
+          $scripts = Join-Path $venv "Scripts"
+          & "$scripts\python.exe" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/windows-preview-win-amd64.lock.txt
+          & "$scripts\python.exe" -m pip check
+          Add-Content -Path $env:GITHUB_PATH -Value $scripts -Encoding utf8
+      - name: Build the module with MSVC, check it and import it
+        id: build
+        timeout-minutes: 6
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+          $env:PYTHONPATH = 'src;.'
+          python -c "import sys; from beta_engine.experiment_gen2.native_module import native_module; m = native_module(); print(sys.version, m.__file__.rsplit('\\', 1)[-1], sorted(n for n in dir(m) if not n.startswith('_')))"
+      - name: Tests without a profile
+        id: off
+        timeout-minutes: 11
+        run: python tools/gen2_phase2/switch_acceptance_tests.py . "$env:RUNNER_TEMP/tests/off.json" off
+      - name: Tests with the profile fast
+        id: fast
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 11
+        run: python tools/gen2_phase2/switch_acceptance_tests.py . "$env:RUNNER_TEMP/tests/fast.json" fast
+      - name: Real managed app, four legs of one career, kill, restart and Replay
+        id: career
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 20
+        run: |
+          python tools/gen2_phase2/switch_acceptance.py . "$env:RUNNER_TEMP/career"
+          $code = $LASTEXITCODE
+          if (Test-Path "$env:RUNNER_TEMP/career/summary.json") { Get-Content "$env:RUNNER_TEMP/career/summary.json" }
+          exit $code
+      - name: Tests with the profile fast-verify
+        id: verify
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 13
+        run: python tools/gen2_phase2/switch_acceptance_tests.py . "$env:RUNNER_TEMP/tests/verify.json" fast-verify
+      - name: Tests with the profile fast and without the module
+        id: python
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 11
+        run: |
+          Remove-Item src/beta_engine/experiment_gen2/_g2_canonical*.pyd
+          python tools/gen2_phase2/switch_acceptance_tests.py . "$env:RUNNER_TEMP/tests/python.json" python
+      - name: Verdict
+        if: always()
+        run: |
+          $outcomes = [ordered]@{ build = '${{ steps.build.outcome }}'; off = '${{ steps.off.outcome }}'; fast = '${{ steps.fast.outcome }}'; career = '${{ steps.career.outcome }}'; verify = '${{ steps.verify.outcome }}'; python = '${{ steps.python.outcome }}' }
+          $outcomes | ConvertTo-Json -Compress
+          $left = git status --porcelain --untracked-files=no
+          if ($left) { throw "Changed by the tests: $left" }
+          if (@($outcomes.Values | Where-Object { $_ -ne 'success' }).Count) { throw 'NOT ACCEPTED' }
+          'ACCEPTED'

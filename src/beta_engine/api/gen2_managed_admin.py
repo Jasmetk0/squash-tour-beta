@@ -197,6 +197,12 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
     archive_service = ManagedPortableArchiveService(registry, root, coordinator=coordinator)
     job_manager = PortableArchiveJobManager(root)
 
+    def discard_viewer():
+        # A standalone Viewer can be the last owner of a frozen heap. While
+        # an Admin Tour stays open, only that Tour may return it to the GC.
+        active = app.state.active
+        strict_events.forget(release=not (active and hasattr(active[1].state, "gen2")))
+
     @asynccontextmanager
     async def lifespan(app):
         app.state.recovery_report = archive_service.recover_startup(recover_creations=True)
@@ -226,7 +232,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                     await _activate(opened, opened.run.run_id, opened.run.branch_id, tour=True)
                 yield
             finally:
-                strict_events.forget()
+                discard_viewer()
                 # Import workers may be awaiting a replacement lease on this loop.
                 await anyio.to_thread.run_sync(job_manager.close)
 
@@ -238,7 +244,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         if not allowed(request, host, origin):
             return Response(status_code=403)
         if request.method == "POST":
-            strict_events.forget()  # a command, for example an import, gets the memory
+            discard_viewer()  # a command, for example an import, gets the memory
         response = await next_handler(request)
         response.headers.update({
             "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
@@ -416,7 +422,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 raise HTTPException(409, "Verified Viewer publication is unavailable") from exc
             finally:
                 if not published or app.state.active is not None:
-                    strict_events.forget()
+                    discard_viewer()
 
     @app.get(BASE + "/runs/{run_id}/branches")
     async def branches(run_id: str):
@@ -459,6 +465,20 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         return canonical_hash([runtime.run_id, runtime.pointer_id, runtime.head_id, runtime.head_root,
                                runtime.draft_version, runtime.draft_link, runtime.tour_fingerprint])
 
+    @asynccontextmanager
+    async def replacing_child(handed):
+        app.state.active = None
+        try:
+            await app.state.lifespan.aclose()
+            yield
+        except BaseException:
+            # The previous owner skipped unfreeze for us. Opening the file
+            # can fail before the new runtime or even its store exists.
+            if handed:
+                strict_events.release_heap()
+            await app.state.lifespan.aclose()
+            raise
+
     async def _activate(opened, run_id, branch_id, *, tour):
         key = (run_id, branch_id, opened.file_identity)
         active = app.state.active
@@ -473,27 +493,26 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 decoded = strict_events.handed_over(active[1].state.gen2)  # another Branch of the same career
             elif tour:
                 decoded = strict_events.kept(strict_events.career_of(opened, opened.sporting_run_id))  # the Viewer
-            strict_events.forget()
-            active = app.state.active = None
-            await app.state.lifespan.aclose()
-            ledger_run_id = opened.sporting_run_id
-            if opened.run.package_key == _REVIEWED_FAX:
-                child = create_gen2_admin_app(
-                    opened.path, ledger_run_id, branch_id, fax_w3_review=reviewed_fax.review,
+            strict_events.forget(release=not tour)
+            del active
+            async with replacing_child(decoded is not None):
+                ledger_run_id = opened.sporting_run_id
+                if opened.run.package_key == _REVIEWED_FAX:
+                    child = create_gen2_admin_app(
+                        opened.path, ledger_run_id, branch_id, fax_w3_review=reviewed_fax.review,
+                    )
+                else:
+                    child = create_gen2_admin_app(opened.path, ledger_run_id, branch_id)
+                    child.state.decoded = decoded
+                del decoded
+                await app.state.lifespan.enter_async_context(child.router.lifespan_context(child))
+                runtime = child.state.gen2 if tour else child.state.manual
+                if runtime.store.file_identity != opened.file_identity:
+                    raise G2ConflictError("Managed file changed during open")
+                opened_version = (
+                    runtime.store.db.execute("PRAGMA data_version").fetchone()[0] if tour else None
                 )
-            else:
-                child = create_gen2_admin_app(opened.path, ledger_run_id, branch_id)
-                child.state.decoded = decoded
-            del decoded
-            await app.state.lifespan.enter_async_context(child.router.lifespan_context(child))
-            runtime = child.state.gen2 if tour else child.state.manual
-            if runtime.store.file_identity != opened.file_identity:
-                await app.state.lifespan.aclose()
-                raise G2ConflictError("Managed file changed during open")
-            opened_version = (
-                runtime.store.db.execute("PRAGMA data_version").fetchone()[0] if tour else None
-            )
-            app.state.active = (key, child, opened_version)
+                app.state.active = (key, child, opened_version)
         return app.state.active[1]
 
     career = create_managed_career_asgi(

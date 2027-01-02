@@ -456,6 +456,16 @@ class L5Runtime(L2Runtime):
     def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None, decoded=None):
         self = cls(store, run_id, branch_id, pointer=pointer)
         self.decoded_before = decoded
+        try:
+            self._open_saved(semantic=semantic, recover=recover)
+        except BaseException:
+            # The caller cannot close a runtime it never received. In particular,
+            # a journal error can occur after the Saved heap has been frozen.
+            self.close()
+            raise
+        return self
+
+    def _open_saved(self, *, semantic, recover):
         self._semantic = semantic
         started = time.perf_counter()
         self._load_head(semantic=semantic)
@@ -463,6 +473,7 @@ class L5Runtime(L2Runtime):
         if WRITE_GATE:
             from beta_engine.experiment_gen2.l5audit import verification_status
 
+            store, run_id = self.store, self.run_id
             self.verification = verification_status(store, run_id, self.pointer_id, (self.head_id, self.head_root))
             own = (store.path, run_id, self.pointer_id, self.head_id, self.head_root) in _SESSION_VERIFIED
             self._write_ok = self.verification["status"] == "audited" or own
@@ -472,7 +483,6 @@ class L5Runtime(L2Runtime):
             self.recovery = self._recover_draft()
             if self.recovery:
                 self.recovery_saved_identity = (self.head_id, self.head_root)
-        return self
 
     def _terminal_digests(self):
         """Opt-in digests of terminal results, reused only for equal current content."""
@@ -2584,6 +2594,7 @@ class L5Runtime(L2Runtime):
 
             saved_reader.drop(self)
         super().close()
+        self.decoded_before = None
         # They refer back to this runtime. Without them it goes when its owner drops
         # it, and the collection before the next load does not walk its history.
         self.cp_hash = self.receipt_ids = None

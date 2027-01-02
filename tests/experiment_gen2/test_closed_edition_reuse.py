@@ -60,12 +60,13 @@ def test_the_second_opening_unpacks_only_the_slots_of_the_edition(opened, monkey
 
 
 def test_validated_events_of_past_finals_need_no_unpacking_at_all(opened):
-    career, facts = opened.career, archive_facts.archive_facts(opened.career)
+    runtime = opened.career
+    facts = archive_facts.archive_facts(runtime)
     expected = {edition: opened(edition) for edition in opened.editions}
     facts._editions.clear()
-    source = archive_of(career)
+    source = archive_of(runtime)
     for digest in opened.events:  # as a child does
-        facts.learn_editions(digest, archive_workers.validated_event(source, career.store, digest)[1])
+        facts.learn_editions(digest, archive_workers.validated_event(source, runtime.store, digest)[1])
     assert facts._editions == about(opened)
     for edition in opened.editions:
         assert opened(edition) == expected[edition]
@@ -117,15 +118,15 @@ def test_verify_unpacks_everything(opened, monkeypatch):
 
 
 def test_several_editions_in_one_request(opened):
-    career, facts_of = opened.career, archive_facts.archive_facts
+    runtime = opened.career
     expected = {edition: opened(edition) for edition in opened.editions}
-    authorities = {json.loads(career.store.get_blob(digest))["edition"]["edition_id"]: digest
-                   for digest in _directory(career, "tour.editions")}
+    authorities = {json.loads(runtime.store.get_blob(digest))["edition"]["edition_id"]: digest
+                   for digest in _directory(runtime, "tour.editions")}
     for ids in ({}, dict(list(authorities.items())[:2]), authorities):
         for warm in (False, True):
             if not warm:
-                facts_of(career)._editions.clear()
-            assert closed_seasons._project(career, ids, opened.events) == {eid: expected[eid] for eid in ids}
+                archive_facts.archive_facts(runtime)._editions.clear()
+            assert closed_seasons._project(runtime, ids, opened.events) == {eid: expected[eid] for eid in ids}
 
 
 def test_the_editions_of_a_slot_come_from_its_end():

@@ -15,7 +15,7 @@ from beta_engine.experiment_gen2.native_post_draw_repair import (
 from beta_engine.experiment_gen2.native_post_draw_repair import STAGE as POST_DRAW_STAGE
 from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.experiment_gen2.test_native_finals_reservation import later_season_document
-from tests.support.gen2_http import call, run_cli
+from tests.support.gen2_http import call, run_cli, with_history
 from tests.support.gen2_native import NativeCareer
 from tests.support.wc_reserve_authority_support import (
     NativeCareerConfig,
@@ -296,6 +296,12 @@ def _create_q16_rwc_qbye_career(tmp_path: Path) -> NativeCareer:
     return create_native_career(tmp_path, doc, "l5-rwc-qbye", config=NativeCareerConfig(players=42))
 
 
+def _published_results(tour, published, edition_id: str):
+    """Resolve deferred evidence against the exact position returned by Save."""
+    history = with_history(published, lambda query: call("GET", f"{tour.url}/closed-history?{query}", 200))
+    return history["edition_evidence"][edition_id]["results"]
+
+
 def _play_fork_and_audit_repaired(career: NativeCareer, edition_id: str, wc_ids: list[str]) -> None:
     forked = career.fork(branch="timeline-2", revision="fork-repaired-play")
     assert forked["revision_id"] == "fork-repaired-play"
@@ -309,7 +315,7 @@ def _play_fork_and_audit_repaired(career: NativeCareer, edition_id: str, wc_ids:
         fork_tour.save()
         fork_tour.step("transition", f"open-w{completion_week + 1}-points")
         published = fork_tour.save()
-        result_players = {row["player_id"] for row in fork_tour.full_view()["edition_evidence"][edition_id]["results"]}
+        result_players = {row["player_id"] for row in _published_results(fork_tour, published, edition_id)}
         assert wc_ids[0] not in result_players and wc_ids[1] not in result_players
         assert len(result_players) == 34
     assert career.audit(branch="timeline-2")["head"] == published["saved_head_revision_id"]
@@ -433,8 +439,8 @@ def test_l5_post_draw_post_q_lucky_loser_and_late_main_bye_through_finals(tmp_pa
 
         tour.step("transition", "open-w10-finals-cutoff")
         published = tour.save()
-        finished = tour.full_view()["edition_evidence"]["synthetic-portfolio-a"]
-        ed_a_results = {row["player_id"]: row for row in finished["results"]}
+        results = _published_results(tour, published, "synthetic-portfolio-a")
+        ed_a_results = {row["player_id"]: row for row in results}
         assert direct_main[0] not in ed_a_results
         assert direct_main[1] not in ed_a_results
         assert ed_a_results[ll_player]["main_points"] > 0

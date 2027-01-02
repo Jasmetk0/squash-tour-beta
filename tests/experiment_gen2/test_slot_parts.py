@@ -52,33 +52,33 @@ def test_every_real_slot_has_the_same_matches(slots):
 
 def _changes(slot):
     """Single changes of the slot outside its matches, and of the first level of its matches."""
-    def walk(value, path=()):
-        yield path
+    def walk(value, keys=()):
+        yield keys
         if isinstance(value, dict):
             for key in value:
-                yield from walk(value[key], (*path, key))
+                yield from walk(value[key], (*keys, key))
         elif isinstance(value, list) and value:
             for index in {len(value) - 1}:
-                yield from walk(value[index], (*path, index))
+                yield from walk(value[index], (*keys, index))
 
     rest = {key: value for key, value in slot.items() if key not in ("accepted", "players", "authorities")}
-    yield from (path for path in walk(rest) if path)
+    yield from (keys for keys in walk(rest) if keys)
     for field in ("players", "authorities"):
-        yield from ((field, *path) for path in walk(slot[field][:1]) if len(path) in (1, 2))
+        yield from ((field, *keys) for keys in walk(slot[field][:1]) if len(keys) in (1, 2))
     for index in range(len(slot["accepted"])):
         yield from (("accepted", index, key) for key in slot["accepted"][index])
 
 
-def _changed(slot, path, new):
+def _changed(slot, keys, new):
     slot = copy.deepcopy(slot)
     place = slot
-    for step in path[:-1]:
+    for step in keys[:-1]:
         place = place[step]
     if new == "remove":
-        del place[path[-1]]
+        del place[keys[-1]]
     else:
-        old = place[path[-1]]
-        place[path[-1]] = (None if new == "null" else old[:-1] if isinstance(old, (list, str)) and old
+        old = place[keys[-1]]
+        place[keys[-1]] = (None if new == "null" else old[:-1] if isinstance(old, (list, str)) and old
                            else old + 1 if type(old) is int else "x")
     return slot
 

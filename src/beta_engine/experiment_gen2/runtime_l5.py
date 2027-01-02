@@ -2295,7 +2295,7 @@ class L5Runtime(L2Runtime):
 
     # ================================================================ fork / restore
     @contextlib.contextmanager
-    def _clean_branch_write(self, *, checked_version=None):
+    def _clean_branch_write(self, *, checked_version, operation="Restore"):
         """Recheck the source under the same writer lock as publication.
 
         An Execute in a different process can add an unsaved journal without
@@ -2309,8 +2309,8 @@ class L5Runtime(L2Runtime):
             self._check_head()
             if db.execute("SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (self.pointer_id,)).fetchone():
                 raise G2ConflictError("Another Working Draft is open on this Branch")
-            if checked_version is not None and db.execute("PRAGMA data_version").fetchone() != checked_version:
-                raise G2ConflictError("Saved history changed during Restore verification")
+            if db.execute("PRAGMA data_version").fetchone() != checked_version:
+                raise G2ConflictError(f"Saved history changed during {operation} verification")
             store.read_header(self.run_id, self.head_id, self.head_root)
             yield
             store.assert_same_file()
@@ -2330,18 +2330,21 @@ class L5Runtime(L2Runtime):
         store, db = self.store, self.store.db
         source_id, source_root = (self.head_id, self.head_root)
         source = self.header
+        checked_version = db.execute("PRAGMA data_version").fetchone()
+        if (target_saved is not None or reviewed_version is not None) and reviewed_version != checked_version[0]:
+            raise G2ConflictError("Saved history changed since Fork review")
         if target_saved is not None:
-            current_version = db.execute("PRAGMA data_version").fetchone()[0]
-            if reviewed_version != current_version:
-                raise G2ConflictError("Saved history changed since Fork review")
             selected = next(((rid, root, h) for rid, root, h in store.authenticated_lineage(
                 self.run_id, self.pointer_id, expected_head=(self.head_id, self.head_root),
             ) if (rid, root) == target_saved), None)
             if selected is None:
                 raise G2ConflictError("Fork target is not an authenticated Saved ancestor")
             source_id, source_root, source = selected
-            if (source_id, source_root) != (self.head_id, self.head_root):
-                self._verify_ancestor((source_id, source_root), semantic=True)
+
+        # An unchanged pointer does not prove that the window on disk is
+        # still readable. Check even the current HEAD before copying it and
+        # bind that check to the writer lock, as Restore does.
+        self._verify_ancestor((source_id, source_root), semantic=True)
 
         owner = source["branch_id"]
         change = {"forked_from_pointer": owner, "forked_from_revision_id": source_id,
@@ -2352,7 +2355,7 @@ class L5Runtime(L2Runtime):
                   "parent_revision_id": source_id, "parent_root": source_root, "kind": "g2_ledger_fork",
                   "steps": [], "fork": {"sporting_branch_id": self.branch_id, "source_pointer": owner},
                   "change_summary": change}
-        with self._clean_branch_write(checked_version=None if reviewed_version is None else (reviewed_version,)):
+        with self._clean_branch_write(checked_version=checked_version, operation="Fork"):
             if db.execute("SELECT 1 FROM l5_branches WHERE branch_id=?", (new_pointer_id,)).fetchone():
                 raise ValueError("Branch pointer already exists")
             if target_saved is not None:

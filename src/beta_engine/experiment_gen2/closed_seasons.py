@@ -10,6 +10,7 @@ of it, and nothing here is persisted.
 
 import json
 import os
+import weakref
 from contextlib import closing, contextmanager, nullcontext
 
 from beta_engine.application.calendar_tour_evidence import (
@@ -29,6 +30,7 @@ from beta_engine.experiment_gen2.edition_inspection import (
     _project_tail,
     _Projection,
     _read,
+    _row,
     _scan,
 )
 from beta_engine.experiment_gen2.history_lookup import read_all, without_other_matches
@@ -242,7 +244,17 @@ def saved_part(runtime, name, build, source):
 
 
 def closed_edition(runtime, edition_id):
-    """Strict evidence of one closed Edition of any opened Saved revision."""
+    """Strict evidence of one closed Edition of any opened Saved revision.
+
+    The open career asks its own cache first, which survives a Save but no other
+    write. A reader of an older revision has no such cache.
+    """
+    history = getattr(runtime, "closed_history", None)
+    history = history() if history is not None else None
+    if history is not None:
+        text = history.evidence(runtime, edition_id)
+        if text is not None:
+            return json.loads(text)
     segment = runtime._segment_element("tour.editions", "ed:" + edition_id)
     for digest in segment["elements"] if segment is not None else ():
         if json.loads(_read(runtime, digest))["edition"]["edition_id"] == edition_id:
@@ -256,6 +268,26 @@ class ClosedSeasons(EditionInspection):
     def __init__(self):
         super().__init__()
         self.catalog = {}  # edition ID: (authority digest, public row), in closing order
+        self.offered = []  # (authority, projection) of Editions that just left the live Tour
+
+    def offer(self, authority, projection):
+        """The projection that the last overview made from the live objects of one Edition."""
+        self.offered.append((authority, projection))
+
+    def _adopt(self, runtime, catalog):
+        """Rows of offered Editions that this very career has just closed.
+
+        The closed authority names the exact fingerprint of the matches, which
+        the projection was checked against. So an equal digest means an equal
+        row, and the Edition is not decoded from the archive once more.
+        """
+        rows = {}
+        for authority, (evidence, results) in self.offered:
+            eid = authority.edition.edition_id
+            if (authority.result_confirmed and eid in catalog and eid not in self.catalog
+                    and runtime.digest_of(authority) == catalog[eid][0]):
+                rows[eid] = _row(evidence, results)
+        return rows
 
     def _read_catalog(self, runtime, editions, known):
         catalog = dict(known)
@@ -269,6 +301,12 @@ class ClosedSeasons(EditionInspection):
 
     def _synchronize(self, runtime, version):
         """Follow the closed directories. Rows survive only an append by this Admin."""
+        try:
+            self._follow(runtime, version)
+        finally:
+            self.offered = []  # only the overview that no longer showed them may adopt them
+
+    def _follow(self, runtime, version):
         same = self._same_source(runtime, version)
         if (same and runtime.closed["tour.editions"].base == len(self.editions)
                 and runtime.closed["cp.events"].base == len(self.events)):
@@ -277,7 +315,8 @@ class ClosedSeasons(EditionInspection):
         events = _directory(runtime, "cp.events")
         extends = same and self._extends(editions, events)
         catalog = self._read_catalog(runtime, editions, self.catalog if extends else {})
-        self.install(runtime, version, editions, events, self.rows if extends else {})
+        rows = {**self.rows, **self._adopt(runtime, catalog)} if extends else {}
+        self.install(runtime, version, editions, events, rows)
         self.catalog = catalog
 
     def _season(self, season_index):
@@ -289,6 +328,22 @@ class ClosedSeasons(EditionInspection):
 
     def _refresh(self, runtime, version):
         self._synchronize(runtime, version)
+        runtime.closed_history = weakref.ref(self)  # the Admin owns it and frees it before a Restore
+
+    def evidence(self, runtime, edition_id):
+        """Verified evidence text of one closed Edition, or ``None`` when this cache cannot answer.
+
+        After any write but an append of this Admin only the next overview
+        reads the catalogue again. Until then a page depends on its own Edition alone.
+        """
+        with self._unchanged(runtime) as version:
+            if not self._same_source(runtime, version):
+                return None
+            self._synchronize(runtime, version)
+            if edition_id not in self.catalog:
+                return None
+            self._load(runtime, [edition_id])
+            return self.rows[edition_id][0]
 
     def _compact(self, runtime, wanted):
         counted = counted_sources(runtime.state)

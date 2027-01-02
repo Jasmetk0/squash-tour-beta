@@ -71,7 +71,7 @@ def test_kept_reader_serves_equal_pages_and_never_outlives_a_write(tmp_path, mon
         monkeypatch.setenv(saved_reader.FLAG, "1")
         proofs.clear()
         assert _pages(runtime, head, second_group[0]) == expected[head]
-        assert set(runtime.shown_facts) == {("played", second_group[0])}
+        assert set(runtime.shown_facts) == {"listed-entry-editions", ("played", second_group[0])}
         assert runtime.kept_reader is None  # the open career itself answered
         assert _pages(runtime, old, first_group[1]) == expected[old]
         reader = runtime.kept_reader[1]
@@ -299,6 +299,8 @@ def test_a_viewer_page_uses_the_open_career_only_for_its_own_saved_head(monkeypa
     payload = {"run": {"viewer_branch_id": "main"}}
 
     class Loaded:
+        borrows_heap = False
+
         def __init__(self, store, run, branch):
             assert (store, run, branch) == ("reader", "run", "main")
             self.payload = payload
@@ -324,7 +326,8 @@ def test_a_viewer_page_uses_the_open_career_only_for_its_own_saved_head(monkeypa
     def page(open_career, target=head):
         loaded.clear()
         kept.clear()
-        opened = SimpleNamespace(run=SimpleNamespace(run_id="run", branch_id="main"), career=open_career)
+        opened = SimpleNamespace(run=SimpleNamespace(run_id="run", branch_id="main"), career=open_career,
+                                 path="career.sqlite")
         with viewer._viewer_probe(opened, "reader", head, target) as probe:
             return probe
 

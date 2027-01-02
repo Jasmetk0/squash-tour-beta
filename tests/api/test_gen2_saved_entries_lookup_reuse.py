@@ -4,7 +4,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from beta_engine.api.gen2_saved_entries import _edition_position, published_entries
+from beta_engine.api.gen2_saved_entries import (
+    ShownEditions,
+    _edition_position,
+    published_entries,
+)
 from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from tests.experiment_gen2.test_portfolio_inspection_lookups import _case
@@ -106,3 +110,33 @@ def test_a_published_slot_without_its_saved_decision_is_refused(monkeypatch):
         published_entries(probe)
     rows, _ = published_entries(probe, latest.edition_id)  # that Edition does not depend on the lost one
     assert [row["player_id"] for row in rows] == ["latest-published-applicant"]
+
+
+def test_a_kept_position_proves_the_listed_publications_once_and_any_other_position_again(monkeypatch):
+    probe, earlier, latest, stored, calls, _, a, b, _ = _public_case(monkeypatch)
+    probe.has_history_receipt = stored.__contains__
+    probe.shown_facts = None  # no kept reader: every page proves its rows
+    expected = published_entries(probe)[0]
+    listed = ShownEditions(probe)
+    calls.clear()
+    assert listed[:] == listed[:] == expected
+    assert calls[a] == 2
+
+    probe.shown_facts = {}
+    first = ShownEditions(probe)[:]
+    assert first == expected
+    first[0]["name"] = "changed by a page"
+    calls.clear()
+    assert ShownEditions(probe)[:] == expected
+    assert a not in calls  # the older decision is not read again
+
+    assert ShownEditions(probe)[:1] == expected[:1]  # another page proves its own rows
+    assert calls[a] == 1
+    assert ShownEditions(probe)[2:] == []
+
+    del stored[a]
+    assert ShownEditions(probe)[:] == expected
+    probe.shown_facts = {}  # another revision, or in the Admin any write, ends what the reader keeps
+    for _ in range(2):  # and a refusal is never kept
+        with pytest.raises(G2IntegrityError, match="no exact Saved history"):
+            ShownEditions(probe)[:]

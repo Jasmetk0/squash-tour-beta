@@ -67,7 +67,7 @@ from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.domain.tournaments.inspection_inputs import DrawPlans, TerminalDigests, inspection_inputs
 from beta_engine.experiment_gen2 import (
-    archive_facts, closed_ranking, finals_ahead, history_lookup, k27, match_workers, verified_heads,
+    archive_facts, closed_ranking, finals_ahead, history_lookup, k27, match_workers, strict_events, verified_heads,
 )
 from beta_engine.experiment_gen2.compact_history import (
     CompactHistory, configured_history, live_slot_results, share_result_names,
@@ -252,10 +252,11 @@ class Window:
 
 
 @contextlib.contextmanager
-def historical_reader(runtime, sporting, pointer, head, *, semantic):
+def historical_reader(runtime, sporting, pointer, head, *, semantic, decoded=None):
     """Own a single disposable reader over the caller's authenticated ancestor."""
     probe = type(runtime)(runtime.store, runtime.run_id, sporting, pointer=pointer)
     probe.borrows_heap = True
+    probe.decoded_before = decoded
     try:
         probe._load_head(semantic=semantic, head=head)
         yield probe
@@ -421,7 +422,8 @@ class L5Runtime(L2Runtime):
     kept_reader = None  # (key, reader) of saved_reader.py
     shown_facts = shown_at = None  # values of its pages and the position they belong to
     saved_parts = None  # (source, parts) of closed_seasons.saved_part
-    _decoded_before = None  # events a Restore has just decoded, see restore()
+    decoded_before = None  # events for the next load, see strict_events.py
+    strictly_decoded = None  # of the last load
 
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
         from beta_engine.experiment_gen2 import runtime_l2
@@ -451,8 +453,9 @@ class L5Runtime(L2Runtime):
 
     # ================================================================ open
     @classmethod
-    def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None):
+    def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None, decoded=None):
         self = cls(store, run_id, branch_id, pointer=pointer)
+        self.decoded_before = decoded
         self._semantic = semantic
         started = time.perf_counter()
         self._load_head(semantic=semantic)
@@ -530,6 +533,8 @@ class L5Runtime(L2Runtime):
     def _load_head(self, *, semantic, head=None):
         self._discard_retained_terminal_projections()
         self._half_adopted = False  # Everything below is decoded again from the store.
+        # Lent events are the same objects as before a Restore, so what was derived from them would be found again.
+        self._persist = None
         with self._adopting(durable=True):
             self._load_saved_head(semantic=semantic, head=head)
 
@@ -787,13 +792,20 @@ class L5Runtime(L2Runtime):
 
         cls = GlobalCompetitionCheckpoint
         root = self._strict(self.store.get_blob(manifest["root_cp"]), cls.model_fields["competition_root"].annotation)
-        decoded, sets = self._decoded_before or ({}, None)
+        (decoded, sets), self.decoded_before = self.decoded_before or ({}, None), None
         if sets is not None:
             self._field_sets = sets  # it owns the name sets which these events share
+        for digest in decoded.keys() - part["window"]:  # its lender has closed or holds them itself
+            del decoded[digest]
         field_sets = self._ready_field_sets()
         events = []
         for digest, raw in self.store.iter_utf8_bytes(part["window"]):
-            event = decoded.get(digest)
+            event, encoded = decoded.get(digest), None
+            if event is not None:
+                encoded = (utf8(self._canonical_text(event)) if self._native_writer is None
+                           else self._decoded_event_bytes(event))
+                if encoded != raw:
+                    event = encoded = None
             # Most of this graph stays live until the next closing. Avoid
             # repeatedly scanning it as the window grows. Re-enter the shared
             # pause at each event so long loads service its collection budget.
@@ -813,7 +825,8 @@ class L5Runtime(L2Runtime):
             if self._native_writer is not None:
                 # Re-encode the validated event while it is still in the CPU
                 # caches. The opening fingerprint continues the same chain.
-                self.cp_hash.extend(events, encode=self._decoded_event_bytes)
+                self.cp_hash.extend(events, encode=self._decoded_event_bytes if encoded is None
+                                    else lambda _, encoded=encoded: encoded)
         frame = manifest["frame"]
         cp = cls.model_construct(**{k: frame[k] for k in ("schema_version", "run_id", "branch_id")},
                                  competition_root=root, events=tuple(events))
@@ -821,6 +834,7 @@ class L5Runtime(L2Runtime):
             validator.func(cp)
         self._remember(root, manifest["root_cp"])
         self.windows["cp.events"] = Window(part["base"], part["closed_acc"], events, part["window"])
+        strict_events.decoded(self, events, part["window"])
         return cp
 
     def _decode_tour(self, manifest, parts):
@@ -1011,6 +1025,22 @@ class L5Runtime(L2Runtime):
         with (_STEP_LOCK, _step_collector(), active_writer(self._native_writer),
               active_match_rng(replay=self._replay, stream=world_stream(getattr(self, "world", None))),
               super()._step_scope(), self._l5_patches()):
+            yield
+
+    @contextlib.contextmanager
+    def inspection_scope(self):
+        """The scope of one page read: like a command, it derives each Draw plan of an open Edition once.
+
+        A page asks for the next slot and for both kinds of transition blockers,
+        and each of them needs the plans, sources and terminal digests again.
+        Every use still digests its complete current input. What outlives the
+        read are the opt-in memos of the commands, under their own switches.
+        """
+        with (inspection_inputs(draws=128, match_guard_budget=64 * 1024 * 1024,
+                                terminal_digests=self._terminal_digests(),
+                                match_guard=self._match_guard(),
+                                draw_plans=self._draw_plans()),
+              self._step_scope(), self._patches({})):
             yield
 
     @contextlib.contextmanager
@@ -2107,7 +2137,7 @@ class L5Runtime(L2Runtime):
         return {"status": "recovered", "entries": len(rows)}
 
     def _repeat_draft(self, requests):
-        """Execute the journaled requests again; on a failure return it and keep only the Saved HEAD."""
+        """Execute the journaled requests again; on a failure return its text and keep only the Saved HEAD."""
         self._replaying_draft = True
         try:
             for request in requests:
@@ -2115,7 +2145,7 @@ class L5Runtime(L2Runtime):
                     self.execute(request, journal=False)
                 except Exception as exc:  # noqa: BLE001 - recovery reports, never trusts
                     self._load_head(semantic=self._semantic)
-                    return exc
+                    return str(exc)  # the exception refers to frames which refer to this runtime
             return None
         finally:
             self._replaying_draft = False
@@ -2362,6 +2392,7 @@ class L5Runtime(L2Runtime):
         """
         with historical_reader(
             self, self.branch_id, self.pointer_id, found, semantic=semantic,
+            decoded=strict_events.events_of(self),
         ) as probe:
             if "k27" in probe.summary:
                 k27.audit_history(probe)
@@ -2397,14 +2428,12 @@ class L5Runtime(L2Runtime):
             root = store.put_revision(header)
             store.move_branch(self.run_id, self.pointer_id, revision_id, root, expected=(self.head_id, self.head_root))
             store.read_header(self.run_id, revision_id, root)
-        # The committed content is read and proven again. An event whose stored
-        # text has not changed since the reader above validated it is not parsed
-        # twice. The checkpoint fingerprint still encodes and hashes each one.
-        self._decoded_before = decoded
+        # The committed content is read and proven again, see strict_events.py.
+        self.decoded_before = decoded
         try:
             self._load_head(semantic=semantic)
         finally:
-            self._decoded_before = None
+            self.decoded_before = None
         return {"revision_id": revision_id, "root": root, "sequence": header["sequence"]}
 
     # ================================================================ history (lazy, bounded)
@@ -2552,6 +2581,9 @@ class L5Runtime(L2Runtime):
 
             saved_reader.drop(self)
         super().close()
+        # They refer back to this runtime. Without them it goes when its owner drops
+        # it, and the collection before the next load does not walk its history.
+        self.cp_hash = self.receipt_ids = None
         self._digests = {}
         self._ranking_results = {}
         self.public_admissions = {}  # command -> (portfolio, row digest, public part)

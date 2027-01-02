@@ -10,7 +10,7 @@ import pytest
 
 from tests.api.test_gen2_managed_profiles import _operate
 from tests.support.gen2_http import run_cli
-from tests.support.gen2_managed import call, create, route, serve_managed
+from tests.support.gen2_managed import call, create, played_evidence, route, serve_managed
 from tools.gen2_managed_auto_runner import (
     Control,
     ManagedTour,
@@ -63,7 +63,7 @@ def test_native_auto_entry_resume_real_cli_reopen_ranking_and_full_replay(tmp_pa
         assert [x["action"] for x in finish["steps"]] == ["confirm-result", "transition"]
         published = call(client, "GET", url, 200).json()
         edition = play["edition_id"]
-        results = published["edition_evidence"][edition]
+        results = played_evidence(client, url, published, edition)
         assert len(results["results"]) == 7
         assert all(m["rally_count"] for m in results["matches"])
         counted = [row for player in published["state"]["rankings"][-1]["rows"]

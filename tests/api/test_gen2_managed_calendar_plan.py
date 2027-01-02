@@ -1,6 +1,6 @@
 """Reviewed calendar authoring through normal managed HTTP and SQLite."""
 
-from tests.support.gen2_managed import call, route, serve_managed
+from tests.support.gen2_managed import call, played_evidence, route, serve_managed
 
 BASE = "/admin/gen2"
 PLAN = "synthetic-w52-plan-v1-s05-x10"
@@ -130,8 +130,10 @@ def test_extended_calendar_plays_every_owned_edition_and_replays(tmp_path):
         final, _ = inspection()
         assert final["saved"] and final["state"]["week"]["week"] == 14
         points = {}
+        evidence = {source["edition_id"]: played_evidence(client, url, final, source["edition_id"])
+                    for source in all_editions}
         for source in all_editions:
-            authority = final["edition_evidence"][source["edition_id"]]
+            authority = evidence[source["edition_id"]]
             assert len(authority["matches"]) == 6 and all(item["rally_count"] for item in authority["matches"])
             winner = next(item["winner_player_id"] for item in authority["matches"] if item["slot"] == 2)
             assert any(winner in (item["player_a_id"], item["player_b_id"])
@@ -148,6 +150,8 @@ def test_extended_calendar_plays_every_owned_edition_and_replays(tmp_path):
         cold = call(client, "GET", url, 200).json()
         assert cold["saved_head_revision_id"] == final["saved_head_revision_id"]
         assert cold["state"] == final["state"] and cold["edition_evidence"] == final["edition_evidence"]
+        assert cold.get("deferred_history") == final.get("deferred_history")
+        assert {eid: played_evidence(client, url, cold, eid) for eid in evidence} == evidence
     (database,) = root.rglob("career.sqlite")
     audit = run_cli("audit", database, "--run", run["run_id"], "--branch", run["branch_id"])
     assert audit["anchor"] == "not-used" and audit["head"] == final["saved_head_revision_id"]

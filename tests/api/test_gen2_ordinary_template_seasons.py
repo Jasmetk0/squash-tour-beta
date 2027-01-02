@@ -86,7 +86,8 @@ def _play_and_publish(tour, item):
     tour.step("confirm-result", f"confirm-{eid}", edition_id=eid)
     tour.save()
     tour.step("transition", f"publish-{eid}")
-    return tour.save(), opened["state"]["rankings"][-1]
+    tour.save()
+    return tour.full_view(), opened["state"]["rankings"][-1]
 
 
 def _edition_totals(evidence, second_id):
@@ -151,13 +152,13 @@ def _counted(view, evidence, later, week):
 
 def _cross_expiry(career, before, earlier, evidence, later, *, branch=None):
     with career.serve(branch=branch) as tour:
-        resumed = tour.view()
+        resumed = tour.full_view()
         assert resumed["tour_fingerprint"] == before["tour_fingerprint"]
         assert _counted(resumed, evidence, later, 10) == earlier
         tour.step("transition", "expire-fork" if branch else "expire-source")
         after = tour.save()
     with career.serve(branch=branch) as tour:
-        cold = tour.view()
+        cold = tour.full_view()
         assert cold["saved_head_revision_id"] == after["saved_head_revision_id"]
         snapshot = _counted(cold, evidence, later, 11)
         assert snapshot.previous_fingerprint == earlier.fingerprint
@@ -171,7 +172,8 @@ def _expiry_recovery(career, view, request, later, draws):
         assert tour.view()["saved_head_revision_id"] == view["saved_head_revision_id"]
         for week in range(6, 11):
             tour.step("transition", f"retain-into-w{week}")
-            before = tour.save()
+            tour.save()
+        before = tour.full_view()
     earlier = _counted(before, evidence, later, 10)
     source = _cross_expiry(career, before, earlier, evidence, later)
     branch = "expiry-fork"
@@ -226,7 +228,7 @@ def test_two_actual_editions_entry_in_prior_season_and_padded_q(tmp_path, explic
         _check_results(final, evidence, later, retired_points)
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
-        _check_results(tour.view(), evidence, later, retired_points)
+        _check_results(tour.full_view(), evidence, later, retired_points)
     assert career.audit()["head"] == final["saved_head_revision_id"]
     _inspect(career, career.source, request, final, early_draw, late_draw)
     print(f"W52 rollover prior-season Entry editions=2 matches=20 publication=S2W5 "
@@ -335,7 +337,7 @@ def test_same_ordinary_template_plays_and_replays_on_native_w61(tmp_path):
     assert len(finished["matches"]) == 5 and len(matches) == 11
 
     with career.serve() as tour:
-        original = tour.view()
+        original = tour.full_view()
         assert original["saved_head_revision_id"] == finished["saved_head_revision_id"]
         _, counted = _assert_best_fifteen(original, {61: item}, matches, clock=clock, target=61)
         assert counted == {item.source.edition_id}
@@ -350,7 +352,7 @@ def test_same_ordinary_template_plays_and_replays_on_native_w61(tmp_path):
     )
     assert continued["matches"] == finished["matches"]
     with career.serve(branch=branch) as tour:
-        cold = tour.view()
+        cold = tour.full_view()
         assert cold["saved_head_revision_id"] == continued["saved_head_revision_id"]
         assert cold["edition_evidence"] == original["edition_evidence"]
         assert cold["state"]["rankings"][-1] == original["state"]["rankings"][-1]

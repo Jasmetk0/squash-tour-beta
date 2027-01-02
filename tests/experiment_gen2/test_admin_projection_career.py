@@ -62,7 +62,7 @@ def exercise(source, work):
     from tests.api.test_calendar_tour_flow import command
     from tests.api.test_gen2_admin_restore import _body, _digest, _restore, _rows
     from tests.api.test_gen2_closed_editions import _commit
-    from tests.support.gen2_http import call, serve
+    from tests.support.gen2_http import call, full_view, serve
 
     initial = _digest(source)
     db = work / "copy.sqlite"
@@ -163,17 +163,17 @@ def exercise(source, work):
 
     with server() as url:
         before = _rows(db)
-        first = call("GET", url, 200)
+        first = full_view(url)
         assert first["saved_head_revision_id"] == owner[0]
         assert first["edition_evidence"] == expected["edition_evidence"]
         assert first["contributions"] == expected["contributions"]
-        assert call("GET", url, 200) == first
+        assert full_view(url) == first
         path = url + "/saved-revisions/" + target
         review = call("GET", path + "/restore-preflight", 200)
         assert _rows(db) == before
         head = _restore(url, target, review)
         call("POST", path + "/restore", 409, _body(review))
-        restored = call("GET", url, 200)
+        restored = full_view(url)
         assert restored["saved_head_revision_id"] == head
         assert latest not in restored["edition_evidence"]
         assert restored["edition_evidence"].keys() == first[
@@ -185,7 +185,7 @@ def exercise(source, work):
             for row in rows
         )
     with server() as url:
-        assert call("GET", url, 200) == restored
+        assert full_view(url) == restored
         due = restored["pending_auto_entry"]
         assert due["stage"] == "finals-admission"
         saved = _commit(
@@ -195,7 +195,7 @@ def exercise(source, work):
             ),
         )
         assert saved["pending_auto_entry"]["stage"] == "finals-draw"
-        assert latest not in saved["edition_evidence"]
+        assert latest not in full_view(url)["edition_evidence"]
     with server() as url:
         reopened = call("GET", url, 200)
         assert reopened == {**saved, "draft_version": reopened["draft_version"]}

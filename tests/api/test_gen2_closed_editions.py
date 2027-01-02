@@ -9,6 +9,7 @@ import pytest
 from tests.api.test_calendar_global_slots import copy_database
 from tests.api.test_calendar_tour_flow import command, inspect
 from tests.api.test_gen2_internal import TOUR, call, gen2_save, invoke, serve
+from tests.support.gen2_http import full_view
 from tests.api.test_saved_revision_history_api import ApiServer
 
 
@@ -47,7 +48,8 @@ def _publish(database):
         assert {k: len(v["matches"]) for k, v in evidence.items()} == {"parallel-a": 3, "parallel-b": 3}
         assert len(view["contributions"]) == 8
         assert {r["status"] for rows in view["contributions"].values() for r in rows} == {"awaiting_activation"}
-        published = _step(url, view, "transition", "close-week")
+        _step(url, view, "transition", "close-week")
+        published = full_view(url)
         assert published["state"]["editions"] == []
         assert published["edition_evidence"] == evidence
         assert len(published["contributions"]) == 8
@@ -80,11 +82,12 @@ def test_closed_editions_survive_publication_save_and_restart(prepared_slots, tm
     saved = _publish(target)
     with serve(target, "--run", "run", "--branch", "branch") as (base, _):
         url = base + TOUR
-        reopened = call("GET", url, 200)
+        reopened = full_view(url)
         assert reopened["saved_head_revision_id"] == saved["saved_head_revision_id"]
         for key in ("edition_evidence", "contributions", "checkpoint_fingerprint"):
             assert reopened[key] == saved[key]
-        later = _step(url, reopened, "transition", "next-week")
+        _step(url, reopened, "transition", "next-week")
+        later = full_view(url)
         assert later["edition_evidence"] == saved["edition_evidence"]
         assert later["contributions"] == saved["contributions"]
         _corrupt_closed_edition(target)

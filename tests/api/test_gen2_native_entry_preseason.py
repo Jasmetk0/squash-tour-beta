@@ -62,7 +62,9 @@ def test_prior_season_entry_uses_absolute_dates_not_season_week_labels(width, of
 
 
 @pytest.mark.pr_critical
-def test_actual_w61_generic_portfolio_entry_survives_season_transition_and_play(tmp_path):
+def test_actual_w61_generic_portfolio_entry_survives_season_transition_and_play(tmp_path, monkeypatch):
+    # Every private Entry decision is checked. Reading on demand leaves them out of the receipts.
+    monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "0")
     scenario = NativeScenario(population=48, width=61, offset=37)
     clock = RunCalendar.from_metadata(scenario.calendar)
     doc = preseason_document(clock)

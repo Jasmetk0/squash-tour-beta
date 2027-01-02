@@ -309,7 +309,7 @@ def _play_fork_and_audit_repaired(career: NativeCareer, edition_id: str, wc_ids:
         fork_tour.save()
         fork_tour.step("transition", f"open-w{completion_week + 1}-points")
         published = fork_tour.save()
-        result_players = {row["player_id"] for row in published["edition_evidence"][edition_id]["results"]}
+        result_players = {row["player_id"] for row in fork_tour.full_view()["edition_evidence"][edition_id]["results"]}
         assert wc_ids[0] not in result_players and wc_ids[1] not in result_players
         assert len(result_players) == 34
     assert career.audit(branch="timeline-2")["head"] == published["saved_head_revision_id"]
@@ -433,7 +433,8 @@ def test_l5_post_draw_post_q_lucky_loser_and_late_main_bye_through_finals(tmp_pa
 
         tour.step("transition", "open-w10-finals-cutoff")
         published = tour.save()
-        ed_a_results = {row["player_id"]: row for row in published["edition_evidence"]["synthetic-portfolio-a"]["results"]}
+        finished = tour.full_view()["edition_evidence"]["synthetic-portfolio-a"]
+        ed_a_results = {row["player_id"]: row for row in finished["results"]}
         assert direct_main[0] not in ed_a_results
         assert direct_main[1] not in ed_a_results
         assert ed_a_results[ll_player]["main_points"] > 0

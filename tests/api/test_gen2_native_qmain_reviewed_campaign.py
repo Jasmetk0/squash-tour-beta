@@ -27,12 +27,13 @@ def test_reviewed_template_graph_plays_eight_actual_editions_and_reopens(tmp_pat
                 assert not hashes.intersection(r["match_id"] for r in matches)
                 hashes.update(r["match_id"] for r in matches)
     with career.serve() as tour:
-        next_year = advance_to(tour, 1, 1)
+        advance_to(tour, 1, 1)
+        next_year = tour.full_view()
         assert next_year["saved_completed_seasons"] == [0]
         assert set(_points(next_year)) == {(pid, eid) for eid, rows in by_edition.items() for pid in rows}
         assert sum(len(row["matches"]) for row in next_year["edition_evidence"].values()) == len(hashes) == 79
     with career.serve() as tour:
-        cold = tour.view()
+        cold = tour.full_view()
         same_sporting_state(cold, next_year)
         assert cold["saved_head_revision_id"] == next_year["saved_head_revision_id"]
     audit = career.audit()

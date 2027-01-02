@@ -70,7 +70,9 @@ def _play(career, branch):
 
 
 @pytest.mark.smoke
-def test_fork_preserves_positive_turn_pro_evidence_and_unranked_tokens(tmp_path):
+def test_fork_preserves_positive_turn_pro_evidence_and_unranked_tokens(tmp_path, monkeypatch):
+    # The next state of every player is checked. Reading on demand leaves it out of the Preview.
+    monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "0")
     career = NativeScenario(population=64, width=4, seed=802).create(tmp_path / "fork.sqlite")
     assert career.opening["command"]["weekly_rng"] == "logical-week.v2"
     child = "same-sport"

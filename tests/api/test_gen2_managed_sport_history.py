@@ -17,7 +17,7 @@ from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.experiment_gen2 import saved_reader
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from tests.support.gen2_http import run_cli, save_request
-from tests.support.gen2_managed import call, create, route, serve_managed
+from tests.support.gen2_managed import call, create, played_evidence, route, serve_managed
 
 POS = "X-Gen2-Managed-Snapshot"
 EDITION = "synthetic-neutral-w52"
@@ -174,6 +174,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
             _change(client, url, f"slot-{slot}", "next-slot")
         _change(client, url, "confirm", "confirm-result", edition_id=EDITION)
         state = _change(client, url, "w5", "transition")
+        evidence = played_evidence(client, url, state, EDITION)
         final_id = state["saved_head_revision_id"]
         saved = f"{url}/saved-revisions/{final_id}"
 
@@ -206,7 +207,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         matches = read(saved, f"/sport-history?kind=matches&edition_id={EDITION}")["rows"]
         assert len(matches) == 9
         assert Counter(m["match_id"] for m in matches) == Counter(
-            m["match_id"] for m in state["edition_evidence"][EDITION]["matches"]
+            m["match_id"] for m in evidence["matches"]
         )
         by_match = {m["match_id"]: m for m in matches}
         first_id = next(m["match_id"] for m in matches if m["slot"] == 1)
@@ -240,7 +241,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         read(old_match, params(first_id, later_id), 409)
         read(early, params(first_id), 409)
         results = read(saved, f"/sport-history?kind=results&edition_id={EDITION}")["rows"]
-        expected = state["edition_evidence"][EDITION]["results"]
+        expected = evidence["results"]
         assert [{k: v for k, v in row.items() if k != "display_name"} for row in results] == expected
         assert sum(r["stage"] == "champion" for r in results) == 1
         assert read(saved, "/sport-history?kind=seasons")["rows"] == []
@@ -445,7 +446,7 @@ def test_saved_player_results_native_unranked_group_after_restart(tmp_path):
     # disposable ordinary native L5 Tour through actual HTTP instead, and call
     # the same production Saved projection in an independent cold process.
     from tests.api.test_gen2_native_sporting import _package, _save, _step
-    from tests.support.gen2_http import call as native_call, serve
+    from tests.support.gen2_http import call as native_call, full_view, serve
 
     source = tmp_path / "source.json"
     source.write_text(json.dumps(_package()), encoding="utf-8")
@@ -476,7 +477,7 @@ def test_saved_player_results_native_unranked_group_after_restart(tmp_path):
         _save(url)
         _step(url, "transition", "after-group")
         confirmed = _save(url)
-        (match,) = confirmed["edition_evidence"][event]["matches"]
+        (match,) = full_view(url)["edition_evidence"][event]["matches"]
         winner = match["winner_player_id"]
         assert winner in players and match["rally_count"] > 0
         assert all(r["points"] == 0 for r in confirmed["state"]["rankings"][-1]["rows"])

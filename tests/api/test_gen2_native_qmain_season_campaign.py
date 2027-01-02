@@ -133,7 +133,8 @@ def test_native_w52_recurring_qmain_to_s3_with_real_expiry_and_older_saved_resto
         fields_s1 = _approve_pair(tour, 0, _advance_to(tour, 0, 2))
         _advance_to(tour, 0, 4)
         _play_and_confirm_pair(tour, fields_s1)
-        first = _advance_to(tour, 0, 5)
+        _advance_to(tour, 0, 5)
+        first = tour.full_view()
         _check_award_set(first, fields_s1)
         first_saved = first["saved_head_revision_id"]
 
@@ -141,7 +142,8 @@ def test_native_w52_recurring_qmain_to_s3_with_real_expiry_and_older_saved_resto
         still_valid = _advance_to(tour, 1, 4)
         assert still_valid["saved_completed_seasons"] == [0]
         assert _counted(still_valid) == _counted(first)
-        old_expires = _advance_to(tour, 1, 5)
+        _advance_to(tour, 1, 5)
+        old_expires = tour.full_view()
         # One deliberately staggered week: prior W5 publication is now exactly
         # 52 weeks old; the new W5 Main has not yet been played or published.
         assert _counted(old_expires) == {}
@@ -155,7 +157,8 @@ def test_native_w52_recurring_qmain_to_s3_with_real_expiry_and_older_saved_resto
         _play_and_confirm_pair(tour, fields_s2)
         second = _advance_to(tour, 1, 6)
         _check_award_set(second, fields_s2)
-        season3 = _advance_to(tour, 2, 2)
+        _advance_to(tour, 2, 2)
+        season3 = tour.full_view()
         season3_head = season3["saved_head_revision_id"]
         assert season3["saved_completed_seasons"] == [0, 1]
         assert _counted(season3) == _counted(second)
@@ -163,7 +166,7 @@ def test_native_w52_recurring_qmain_to_s3_with_real_expiry_and_older_saved_resto
         assert matches == {event: 6 for group in GROUPS for event in group}
 
     with career.serve() as tour:
-        same_sporting_state(tour.view(), season3)
+        same_sporting_state(tour.full_view(), season3)
         assert tour.view()["saved_completed_seasons"] == [0, 1]
         assert tour.lineage()["total_count"] > 104
         assert tour.lineage()["native_root_revision_id"] == career.root
@@ -173,7 +176,7 @@ def test_native_w52_recurring_qmain_to_s3_with_real_expiry_and_older_saved_resto
     career.fork(branch=child, revision="campaign-s3-fork")
     with career.serve(branch=child) as tour:
         restored_head = tour.restore(first_saved)["saved_revision"]["revision_id"]
-        same_sporting_state(tour.view(), first)
+        same_sporting_state(tour.full_view(), first)
         assert _counted(tour.view()) == _counted(first)
     with career.serve(branch=child) as tour:
         assert tour.view()["saved_head_revision_id"] == restored_head

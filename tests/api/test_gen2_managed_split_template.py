@@ -1,7 +1,7 @@
 """Managed HTTP creation, real play and cold Replay of an allowlisted compiled template."""
 from tests.api.test_gen2_managed_auto_runner import invoke
 from tests.support.gen2_http import run_cli
-from tests.support.gen2_managed import call, create, route, serve_managed
+from tests.support.gen2_managed import call, create, played_evidence, route, serve_managed
 
 PROFILE = "synthetic-w52-phase-entry-v1"
 EVENT = "synthetic-managed-phase"
@@ -52,7 +52,7 @@ def test_managed_split_template_reopens_after_draw_and_replays(tmp_path):
         assert finale["reason"] == "target_reached"
         view = call(client, "GET", url, 200).json()
         assert view["saved"] and view["saved_head_revision_id"] == finale["saved_head"]
-        evidence = view["edition_evidence"][EVENT]
+        evidence = played_evidence(client, url, view, EVENT)
         matches = evidence["matches"]
         assert len(matches) == 11 and all(item["rally_count"] for item in matches)
         assert len(evidence["results"]) == 12

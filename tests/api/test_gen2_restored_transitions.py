@@ -21,6 +21,7 @@ from tests.api.test_calendar_population_sporting_checkpoint import restore
 from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour, tour_url
 from tests.api.test_gen2_internal import TOUR, call, gen2_save, invoke, serve
 from tests.api.test_saved_revision_history_api import ApiServer, _request
+from tests.support.gen2_http import with_history
 
 pytestmark = pytest.mark.smoke
 OWNER = ("--run", "run", "--branch", "branch")
@@ -143,7 +144,7 @@ def test_migrate_restored_saved_v2_and_publish_week(tmp_path, monkeypatch):
                 assert current["next_slot"]["remaining"] == 4
             else:
                 assert current["saved_head_revision_id"] == heads[-1]
-                _assert_sporting_parity(current, expected[len(heads) - 1][1])
+                _assert_sporting_parity(_opened(url, current), expected[len(heads) - 1][1])
                 assert call("POST", url + "/execute", 201, requests[-1][0]) == requests[-1][1]
             for action, name, eid in phase:
                 reference_result, reference_saved = expected[len(heads)]
@@ -159,20 +160,20 @@ def test_migrate_restored_saved_v2_and_publish_week(tmp_path, monkeypatch):
                 # not the opaque command/receipt identity of the other store.
                 live = call("GET", url, 200)
                 assert not live["saved"]
-                _assert_sporting_parity(live, reference_saved)
+                _assert_sporting_parity(_opened(url, live), reference_saved)
                 head = gen2_save(url, live)
                 assert head not in (restored_head, *heads)
                 heads.append(head)
                 requests.append((reviewed, result))
                 current = call("GET", url, 200)
                 assert current["saved_head_revision_id"] == head and current["saved"]
-                _assert_sporting_parity(current, reference_saved)
+                _assert_sporting_parity(_opened(url, current), reference_saved)
 
     with serve(gen2, *OWNER) as (base, _):
         url = base + TOUR
         current = call("GET", url, 200)
         assert current["saved"] and current["saved_head_revision_id"] == heads[-1]
-        _assert_sporting_parity(current, expected[-1][1])
+        _assert_sporting_parity(_opened(url, current), expected[-1][1])
         for reviewed, result in requests:
             assert call("POST", url + "/execute", 201, reviewed) == result
         assert call("GET", url, 200) == current
@@ -189,6 +190,8 @@ def test_migrate_restored_saved_v2_and_publish_week(tmp_path, monkeypatch):
 
 
 def test_migrate_restored_saved_v2_and_publish_season(tmp_path, monkeypatch):
+    # The complete receipt of the transition is compared with the stock engine. Reading on demand leaves it out.
+    monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "0")
     monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
     source = tmp_path / "restored-stock.sqlite"
     gen2 = tmp_path / "new-gen2.sqlite"
@@ -382,6 +385,11 @@ def _assert_retained_season(view):
     ranking = view["state"]["rankings"][-1]
     assert ranking["policy"]["best_n"] == 15
     assert sorted(row["points"] for row in ranking["rows"]) == [30, 30, 30, 30, 60, 60, 100, 100]
+
+
+def _opened(url, view):
+    """Gen II may only list finished tournaments, the stock engine always shows them."""
+    return with_history(view, lambda query: call("GET", f"{url}/closed-history?{query}", 200))
 
 
 def _assert_sporting_parity(actual, expected):

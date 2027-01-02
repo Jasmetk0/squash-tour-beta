@@ -336,7 +336,6 @@ class ClosedSeasons(EditionInspection):
         super().__init__()
         self.catalog = {}  # edition ID: (authority digest, public row), in closing order
         self.offered = []  # (authority, projection) of Editions that just left the live Tour
-        self.awaiting_archive = set()  # live rows still awaiting their first persisted detail
         self.last_proof = None  # one Edition projected from this exact persisted event prefix
 
     def offer(self, authority, projection):
@@ -392,7 +391,6 @@ class ClosedSeasons(EditionInspection):
         rows = {**self.rows, **adopted} if extends else {}
         self.install(runtime, version, editions, events, rows)
         self.catalog = catalog
-        self.awaiting_archive = self.awaiting_archive.union(adopted) if extends else set()
         self.last_proof = None
 
     def _season(self, season_index):
@@ -401,8 +399,9 @@ class ClosedSeasons(EditionInspection):
     def _single(self, runtime, eid, *, checked=()):
         """Only this one persisted projection can be reused in either direction.
 
-        A Saved read alone never fills the Admin's rows or acknowledges a live
-        offer. Its first Admin detail must still prove the stored inputs.
+        Live offers and Draft projections can populate the overview without
+        ever reading a stored slot. Even after Save they are not proofs.
+        A season's other Editions must never become inputs to a single page.
         """
         if self.last_proof is not None and self.last_proof[0] == eid:
             _, row, reads = self.last_proof
@@ -415,18 +414,21 @@ class ClosedSeasons(EditionInspection):
 
     def _load(self, runtime, wanted):
         store = getattr(runtime, "store", None)
-        missing = {eid: self.catalog[eid][0] for eid in wanted
-                   if eid not in self.rows or (store is not None and eid in self.awaiting_archive)}
-        if not missing:
-            return
-        persisted = store is not None and not getattr(runtime.sink, "pending", None)
-        if len(wanted) == 1 and persisted:
-            projected = {wanted[0]: self._single(runtime, wanted[0])}
-        else:
-            projected = _project(runtime, missing, self.events)
-        self.rows.update(projected)
-        if persisted:
-            self.awaiting_archive.difference_update(projected)
+        if store is not None:
+            # The catalogue can outlive a physical read fault. _project checks
+            # the event segments, but it takes the authority digests from us.
+            if _directory(runtime, "tour.editions") != self.editions:
+                raise G2IntegrityError("Closed Editions differ from the open catalogue")
+            pending = getattr(runtime.sink, "pending", None) or getattr(runtime, "pending", None)
+            if len(wanted) == 1 and not pending:
+                self.rows[wanted[0]] = self._single(runtime, wanted[0])
+                return
+        # A Draft may mix pending and persisted bodies. Multi-Edition requests
+        # may use workers whose reads cannot be traced on this connection.
+        # Project both directly, without treating earlier rows as proofs.
+        ids = {eid: self.catalog[eid][0] for eid in wanted if store is not None or eid not in self.rows}
+        if ids:
+            self.rows.update(_project(runtime, ids, self.events))
 
     def _refresh(self, runtime, version):
         self._synchronize(runtime, version)

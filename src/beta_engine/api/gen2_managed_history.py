@@ -198,7 +198,7 @@ def _summary(edition):
 
 
 def _played(probe, edition_id):
-    return saved_reader.shown(probe, ("played", edition_id), lambda: _read_played(probe, edition_id))
+    return saved_reader.shown_verified(probe, ("played", edition_id), lambda: _read_played(probe, edition_id))
 
 
 def _read_played(probe, edition_id):

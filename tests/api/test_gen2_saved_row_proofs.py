@@ -9,6 +9,7 @@ import pytest
 
 from beta_engine.api.gen2_managed_history import saved_sport_history
 from beta_engine.api.gen2_managed_viewer import viewer_entries
+from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
 from beta_engine.experiment_gen2 import closed_seasons, saved_reader
 from beta_engine.experiment_gen2.l5store import L5Store
@@ -169,6 +170,109 @@ def test_first_detail_after_live_adoption_must_read_the_saved_slot(_opened):
     assert runtime.store.read_trace is None
     runtime.store.db.execute("DROP VIEW temp.l5_blobs")
     assert reader.detail(runtime, edition_id=EDITION)["edition_evidence"] == {EDITION: live}
+
+
+def _close_in_draft(runtime, reader):
+    """Reopen the last pre-close revision and Execute without offering a live projection."""
+    chain = runtime.store.authenticated_lineage(
+        runtime.run_id, runtime.pointer_id, expected_head=(runtime.head_id, runtime.head_root)
+    )
+    target = next(rid for rid, _, header in chain
+                  if not runtime.store.get_json(header["summary"])["closed"]["tour.editions"]["base"])
+    runtime.restore(target, "before-close")
+    assert runtime.state.week.week == 9
+    command = CalendarTourCommand(
+        action="transition", command_id="close-in-draft", operator_label="Admin", audit_reason="row proof",
+        expected_saved_head=runtime.head_id, expected_checkpoint_fingerprint=runtime.cp_fp,
+        expected_tour_fingerprint=runtime.tour_fingerprint,
+    )
+    preview = runtime.preview_payload(command)
+    with reader.append_scope(runtime):
+        runtime.execute({"command": preview["command"], "explicit_confirmation": True,
+                         "expected_preview_fingerprint": preview["preview_fingerprint"]})
+    assert runtime.pending and runtime.sink.pending
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("selection", [{"edition_id": EDITION}, {"season_index": 0}], ids=["edition", "season"])
+def test_first_persisted_detail_after_draft_must_prove_the_archive(_opened, selection):
+    runtime = _opened.career
+    reader = closed_seasons.ClosedSeasons()
+    _close_in_draft(runtime, reader)
+    draft = reader.detail(runtime, **selection)["edition_evidence"]
+    assert len(draft[EDITION]["matches"]) == 6
+    with reader.append_scope(runtime):
+        runtime.save("after-close")
+    assert not runtime.pending and not runtime.sink.pending
+    digest = _slot(runtime, reader, draft[EDITION]["matches"])
+    _fault(runtime.store, digest)
+    for _ in range(2):
+        with pytest.raises(G2IntegrityError):
+            reader.detail(runtime, **selection)
+    assert runtime.store.read_trace is None
+    runtime.store.db.execute("DROP VIEW temp.l5_blobs")
+    result = reader.detail(runtime, **selection)
+    assert result["saved_head_revision_id"] == "after-close"
+    assert result["edition_evidence"] == draft
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("surface", ["saved", "edition", "season"])
+@pytest.mark.parametrize("damage", ["slot", "authority", "tour.editions", "cp.events"])
+def test_repeated_detail_rechecks_the_archived_inputs(_opened, surface, damage):
+    runtime = _opened.career
+    reader = closed_seasons.ClosedSeasons()
+    reader.attach(runtime, {"edition_evidence": {}})
+
+    def page():
+        if surface == "saved":
+            return saved_sport_history(runtime, runtime.head_id, kind="matches", edition_id=EDITION)["rows"]
+        selection = {"edition_id": EDITION} if surface == "edition" else {"season_index": 0}
+        return reader.detail(runtime, **selection)["edition_evidence"][EDITION]["matches"]
+
+    expected = page()
+    assert len(expected) == 6 and page() == expected
+    if damage == "slot":
+        digest = _slot(runtime, reader, expected)
+    elif damage == "authority":
+        digest = reader.catalog[EDITION][0]
+    else:
+        digest = runtime.closed[damage].segments(runtime.store)[0]
+    _fault(runtime.store, digest)
+    for _ in range(2):
+        with pytest.raises(G2IntegrityError):
+            page()
+    assert runtime.store.read_trace is None
+    runtime.store.db.execute("DROP VIEW temp.l5_blobs")
+    assert page() == expected
+
+
+@pytest.mark.pr_critical
+def test_a_season_can_use_workers_without_lending_its_other_inputs_to_one_edition(_opened, monkeypatch):
+    runtime = _opened.career
+    reader = closed_seasons.ClosedSeasons()
+    reader.attach(runtime, {"edition_evidence": {}})
+    first, second = reader.catalog
+    traced = []
+    project = closed_seasons._project
+
+    def observe(career, ids, events):
+        traced.append((tuple(ids), career.store.read_trace is not None))
+        return project(career, ids, events)
+
+    monkeypatch.setattr(closed_seasons, "_project", observe)
+    detail = reader.detail(runtime, edition_id=first)
+    season = reader.detail(runtime, season_index=0)
+    assert season["edition_evidence"][first] == detail["edition_evidence"][first]
+    assert traced == [((first,), True), ((first, second), False)]
+    _fault(runtime.store, reader.catalog[second][0])
+    assert reader.detail(runtime, edition_id=first) == detail
+    with pytest.raises(G2IntegrityError):
+        reader.detail(runtime, season_index=0)
+    with pytest.raises(G2IntegrityError):
+        reader.detail(runtime, edition_id=second)
+    assert reader.detail(runtime, edition_id=first) == detail
+    assert runtime.store.read_trace is None
 
 
 @pytest.mark.pr_critical

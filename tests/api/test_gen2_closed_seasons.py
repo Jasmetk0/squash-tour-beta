@@ -81,6 +81,7 @@ def _damage(database, run, branch, chosen):
 
 @pytest.mark.smoke
 def test_closed_editions_are_read_when_opened_and_equal_the_full_history(tmp_path, monkeypatch):
+    monkeypatch.setenv(closed_seasons.FLAG, "0")
     career = _campaign_root(tmp_path)
     old, recent = GROUPS
     with career.serve() as tour:
@@ -138,7 +139,7 @@ def test_closed_editions_are_read_when_opened_and_equal_the_full_history(tmp_pat
         for _ in range(2):
             assert "does not inflate" in str(_history(tour, 409, edition_id=old[0]))
             _history(tour, 409, season_index=0)
-    monkeypatch.delenv(closed_seasons.FLAG)
+    monkeypatch.setenv(closed_seasons.FLAG, "0")
     with career.serve() as tour:
         call("GET", tour.url, 409)
 
@@ -187,7 +188,7 @@ def test_matches_held_in_the_active_window_do_not_read_the_whole_career(tmp_path
         reopened = tour.view()
         assert reopened["edition_evidence"] == saved["edition_evidence"]
         assert reopened["deferred_history"] == saved["deferred_history"]
-    monkeypatch.delenv(closed_seasons.FLAG)
+    monkeypatch.setenv(closed_seasons.FLAG, "0")
     with career.serve() as tour:
         assert "does not inflate" in str(call("GET", tour.url, 409))
 

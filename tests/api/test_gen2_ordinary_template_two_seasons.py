@@ -25,7 +25,7 @@ def _selection():
 
 def _check_saved(career, evidence, schedule, matches, target):
     with career.serve() as tour:
-        view = tour.view()
+        view = tour.full_view()
         assert view["saved_head_revision_id"] == evidence["saved_head_revision_id"]
         assert view["tour_fingerprint"] == evidence["tour_fingerprint"]
         return _assert_best_fifteen(view, schedule, matches, clock=HORIZON, target=target)

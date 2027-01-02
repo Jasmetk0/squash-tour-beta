@@ -2,7 +2,7 @@
 
 from tests.api.test_gen2_managed_auto_runner import invoke
 from tests.support.gen2_http import run_cli
-from tests.support.gen2_managed import call, create, route, serve_managed
+from tests.support.gen2_managed import call, create, played_evidence, route, serve_managed
 
 PROFILE = "synthetic-w52-entry-portfolio-v1"
 
@@ -36,7 +36,7 @@ def test_managed_cli_can_play_two_owned_portfolio_editions(tmp_path):
         view = call(client, "GET", url, 200).json()
         assert view["saved"] and view["saved_head_revision_id"] == finale["saved_head"]
         for edition in editions:
-            evidence = view["edition_evidence"][edition]
+            evidence = played_evidence(client, url, view, edition)
             assert len(evidence["matches"]) == 6 and all(item["rally_count"] for item in evidence["matches"])
             assert len(evidence["results"]) == 7
     (database,) = root.rglob("career.sqlite")

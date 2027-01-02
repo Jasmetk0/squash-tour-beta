@@ -107,6 +107,7 @@ def _parity(actual, expected):
 def test_gen2_http_restore_review_cache_and_competing_writer(tmp_path, monkeypatch):
     monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
     monkeypatch.setenv("SQUASH_GEN2_READ_V2", "1")
+    monkeypatch.delenv("SQUASH_GEN2_PROFILE", raising=False)  # the engine refuses both together
     source = tmp_path / "source.sqlite"
     gen2 = tmp_path / "gen2.sqlite"
     race = tmp_path / "race.sqlite"

@@ -78,6 +78,36 @@ def call(method, url, expected, body=None):
     return result
 
 
+def with_history(view, read):
+    """The overview with the finished tournaments that the server only lists, each season opened as in the Admin.
+
+    ``read(query)`` asks ``/closed-history`` of the same server. Without reading
+    on demand the overview holds all of them itself and stays as it is.
+    """
+    if "deferred_history" not in view:
+        return view
+    evidence, contributions = {}, {}
+    for season in view["deferred_history"]["seasons"]:
+        part = read(f"season_index={season['season_index']}")
+        for key in ("saved_head_revision_id", "draft_version", "checkpoint_fingerprint", "tour_fingerprint"):
+            assert part[key] == view[key], key
+        listed = [row["edition_id"] for row in season["editions"]]
+        assert part["editions"] == season["editions"] and sorted(part["edition_evidence"]) == sorted(listed)
+        assert not evidence.keys() & part["edition_evidence"].keys()
+        evidence.update(part["edition_evidence"])
+        for player, rows in part["contributions"].items():
+            contributions.setdefault(player, []).extend(rows)
+    assert not evidence.keys() & view["edition_evidence"].keys()
+    for player, rows in view["contributions"].items():
+        contributions.setdefault(player, []).extend(rows)
+    return {**view, "edition_evidence": {**evidence, **view["edition_evidence"]}, "contributions": contributions}
+
+
+def full_view(url):
+    """``with_history`` of the current overview."""
+    return with_history(call("GET", url, 200), lambda query: call("GET", f"{url}/closed-history?{query}", 200))
+
+
 def save_request(view):
     return {
         "expected_draft_version": view["draft_version"],

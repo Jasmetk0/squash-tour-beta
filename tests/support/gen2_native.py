@@ -15,7 +15,7 @@ import subprocess
 import sys
 from urllib.parse import quote
 
-from tests.support.gen2_http import call, run_cli, save_request, serve_process
+from tests.support.gen2_http import call, full_view, run_cli, save_request, serve_process
 
 
 @dataclass(frozen=True, slots=True)
@@ -196,6 +196,10 @@ class NativeTour:
 
     def view(self):
         return call("GET", self.url, 200)
+
+    def full_view(self):
+        """The overview with every finished tournament, also where the server only lists them."""
+        return full_view(self.url)
 
     def lineage(self):
         """Read the normal newest page; scenario-specific tests may paginate."""

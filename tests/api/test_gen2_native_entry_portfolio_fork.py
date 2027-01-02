@@ -11,7 +11,9 @@ def _next(tour):
     return due, result, tour.save()
 
 
-def test_restore_child_between_portfolio_slots_and_replay_without_touching_parent(tmp_path):
+def test_restore_child_between_portfolio_slots_and_replay_without_touching_parent(tmp_path, monkeypatch):
+    # The complete private decisions are compared. Reading on demand leaves them out of the receipts.
+    monkeypatch.setenv("SQUASH_GEN2_HISTORY_ON_DEMAND", "0")
     career = entry_career(tmp_path, population=24)
     with career.serve() as original:
         for week in range(1, 4):

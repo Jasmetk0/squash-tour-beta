@@ -38,6 +38,7 @@ def _pointer(path, branch):
 def test_gen2_http_fork_history_restore_and_source_isolation(tmp_path, monkeypatch):
     monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
     monkeypatch.setenv("SQUASH_GEN2_READ_V2", "1")
+    monkeypatch.delenv("SQUASH_GEN2_PROFILE", raising=False)  # the engine refuses both together
     source, db, bad = (tmp_path / name for name in ("source.sqlite", "l5.sqlite", "bad.sqlite"))
     with ApiServer(database_url=f"sqlite:///{source}") as stock:
         ready(stock, 52, population=8)

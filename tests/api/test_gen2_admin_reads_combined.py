@@ -40,10 +40,8 @@ def switches(monkeypatch):
     monkeypatch.setattr(runtime_l2, "SHARE", True)
 
     def select(enabled):
-        for name in SWITCHES:
-            os.environ.pop(name, None)
-        if enabled:
-            os.environ.update(SWITCHES)
+        # An explicit "0" also holds under a profile, which fills in only what is missing.
+        os.environ.update(SWITCHES if enabled else dict.fromkeys(SWITCHES, "0"))
 
     yield select
     os.environ.clear()

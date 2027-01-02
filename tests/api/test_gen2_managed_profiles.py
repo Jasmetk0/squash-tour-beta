@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from tests.support.gen2_http import run_cli, save_request
-from tests.support.gen2_managed import call, create, route, serve_managed
+from tests.support.gen2_managed import call, create, played_evidence, route, serve_managed
 from tests.support.gen2_native_qmain import published_professionals
 
 SNAPSHOT = "X-Gen2-Managed-Snapshot"
@@ -89,7 +89,7 @@ def test_preserves_previous_admission_hash_and_plays_second_managed_draw(tmp_pat
         _save(client, url)
         _operate(client, url, "w5", "transition")
         published = _save(client, url)
-        evidence = published["edition_evidence"][edition]
+        evidence = played_evidence(client, url, published, edition)
         assert len(evidence["matches"]) == 6 and len(evidence["results"]) == 7
         assert all(m["rally_count"] > 0 for m in evidence["matches"])
         winner = next(m["winner_player_id"] for m in evidence["matches"] if m["slot"] == 2)
@@ -148,7 +148,7 @@ def test_padded_profile_is_a_managed_playable_career_with_paginated_official_his
         _save(client, url)
         _operate(client, url, "w5", "transition")
         state = _save(client, url)
-        evidence = state["edition_evidence"][event]
+        evidence = played_evidence(client, url, state, event)
         assert len(evidence["matches"]) == 20
         assert all(m["rally_count"] for m in evidence["matches"])
         qualifiers = {m["winner_player_id"] for m in evidence["matches"] if m["slot"] == 2}

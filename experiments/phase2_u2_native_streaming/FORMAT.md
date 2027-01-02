@@ -57,3 +57,44 @@ Without a compiler, codec.py uses independent Python separation/trial logic
 and the pinned U Python mask reader. Unset U_ENCODER and U_NATIVE.
 Deflate bytes can vary by build. Equality and original-envelope tests must
 be rerun on each build. No cross-version compatibility presumption.
+
+## Private .u2 SQLite container
+
+A new file uses I1 SCHEMA_L5, substituting u2_bodies for l5_blobs, plus
+three reserved TEXT key/value rows in l5_meta. u2.profile is u2.i1.v1/
+followed by stock, wide or adaptive. u2.source is the SHA-256 of the original
+closed SQLite file and u2.inventory is the exact CP-005 typed logical
+[inventory](../phase2_u_lossless_footprint/FORMAT.md). Digests use lowercase
+hex. Neither physical page placement nor implicit rowid is a logical field.
+Original revision sequences, roots, branch identities, locator values, table
+types, metadata and original stored envelopes all enter the inventory.
+No other reserved keys, schema extensions, sidecars or drafts are accepted.
+Old .ulab inputs are explicitly rejected. Use U with its original receipt.
+
+Leave stock bodies alone or replace them with a single ASCII U followed by
+a UC4 (wide) or UA1 (adaptive) frame. This discriminator cannot begin a stock
+zlib or XZ stream. No frame is allowed in stock. Preserve unreferenced bodies,
+objects shorter than 256 raw bytes and non-reproducible envelopes. Only install
+a frame when strictly smaller including discriminator and after exact decode.
+A transformed object must reproduce the original level-6 zlib byte string.
+Incompatible zlib builds that fail the inventory cannot publish a recovery.
+The trusted outer file SHA-256 receipt must be kept independently. This is
+integrity checking of exclusive generated copies, without signatures.
+
+## Manifest and checkpoints
+
+A private .idx has one origin(engine, file_sha, bytes, inventory, profile,
+original_sha) and a WITHOUT ROWID objects table keyed by canonical SHA-256.
+Each entry records raw_bytes, envelope_sha, envelope_bytes, frame_sha,
+frame_bytes and transformed. The frame includes its optional discriminator.
+The point reader requires a separately verified frame_sha plus the digest.
+It returns lengths and identities only. It makes no claim about other records.
+
+For a new output name N, .N.stage/ contains owner.json (source receipt,
+direction, mode, typed inventory, stage version and zlib versions) and a
+private copy with a DELETE journal. Resume explicitly under the same binding.
+A committed prefix of 16-row transactions is reread and compared with original
+bytes in key order. Refuse gaps, extra keys, wrong mode, broken checkpoints or
+a second active writer. Validate the entire comparison before hard-linking to
+a previously absent name. A crash can leave private state, including a partial
+initial marker. Use a fresh name on marker failure. No power-loss guarantee.

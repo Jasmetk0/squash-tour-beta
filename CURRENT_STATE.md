@@ -1,3 +1,15 @@
+# CP-086 · Windows targeted runtime acceptance · 2 January 2027
+
+The [CP-086 report](docs/testing/GEN2_CP086_WINDOWS_20270102.md) records the exact commits,
+red controls, fixes, remaining limitations and machine-readable evidence for #2476.
+The original candidate 3ed7e9b81 resolves the four profile failures but **fails** the wider
+checks for repeat reads and held slots. The corrected runtime 93314ab0b on
+`codex/2476-cp086-windows` passed the targeted Windows checks (1130 pytest executions,
+11 explicit skips). The report separates same-input W52 reads, browser checks, FAX
+Fork/Restore and root Replay, 66 switches and the 45-step W78 comparison. The first
+season projection remains slow. CP-087 and CP-088 have separate bases and evidence.
+**HOLD for integration and release.** No merge decision, full-suite result or change to gates.
+
 # Gen II central integration candidate · 27 December 2026 · local HOLD
 
 The [P0 acceptance plan for #2478](docs/testing/GEN2_P0_2478_ACCEPTANCE.md)

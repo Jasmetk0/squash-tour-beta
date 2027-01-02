@@ -1,5 +1,7 @@
 """No engine or compiler required. U2_LIBRARY adds cross-reader byte tests."""
 import io
+import json
+from pathlib import Path
 import os
 import unittest
 import zlib
@@ -26,6 +28,20 @@ class Blocks(unittest.TestCase):
     def setUp(self):
         self.ref = Codec()
         self.c = Codec(os.getenv("U2_LIBRARY"))
+
+    def test_independent_wire_vectors(self):
+        path = Path(__file__).parent / "evidence" / "vectors.json"
+        for test in json.loads(path.read_text()):
+            frame = bytes.fromhex(test["frame"])
+            self.assertTrue(frame.startswith(test["tag"].encode()))
+            for codec in (self.ref, self.c):
+                with self.subTest(case=test["name"], tag=test["tag"]):
+                    if test["expected"] is None:
+                        with self.assertRaises(ValueError):
+                            codec.decode(frame, test["size"])
+                    else:
+                        self.assertEqual(codec.decode(frame, test["size"]),
+                                         bytes.fromhex(test["expected"]))
 
     def test_exact(self):
         for raw in cases():

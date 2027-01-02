@@ -1,0 +1,458 @@
+{
+  "schema": "u2.derived.1",
+  "measuredBy": "U CP-005",
+  "u2Runtime": "NOT RUN",
+  "source": {
+    "52": "8985b3a6ed9d2257ea9be31e099b129a233e16f48ca9e263e1d586f5b65022db",
+    "61": "90b526e6d5a7c56ccc0a36ed444b8146ae1b4072be910a7d20f173c9292168ee"
+  },
+  "w61Environment": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "python": "3.11.16",
+    "sqlite": "3.53.1",
+    "zlib": "1.3.2",
+    "cgroup": {
+      "cpu.max": "400000 100000",
+      "memory.max": "17179869184"
+    },
+    "kernel": "6.18.64"
+  },
+  "sizes": {
+    "52": {
+      "stock": 5431296,
+      "wide": 3780608,
+      "saving": 1650688,
+      "fraction": 0.303922,
+      "bodySaving": 1668323,
+      "pageAndMetadataSaving": -17635,
+      "extraBytesTo25pct": 0
+    },
+    "61": {
+      "stock": 897024,
+      "wide": 692224,
+      "saving": 204800,
+      "fraction": 0.228311,
+      "bodySaving": 207725,
+      "pageAndMetadataSaving": -2925,
+      "extraBytesTo25pct": 19456
+    }
+  },
+  "wall_ms": {
+    "W61_encode": {
+      "control": {
+        "n": 2,
+        "median": 24.457617,
+        "variance": 11.697099
+      },
+      "a": {
+        "n": 4,
+        "median": 23.260882,
+        "variance": 0.978359
+      },
+      "b": {
+        "n": 4,
+        "median": 203.551689,
+        "variance": 969.943727
+      },
+      "ratioOfMedians": 8.750816,
+      "quartetRatios": [
+        9.966031,
+        7.951541
+      ],
+      "deltaTo110pctMs": 177.964719
+    },
+    "W61_read_one": {
+      "control": {
+        "n": 2,
+        "median": 8.662597,
+        "variance": 5.137455
+      },
+      "a": {
+        "n": 4,
+        "median": 7.454283,
+        "variance": 0.171461
+      },
+      "b": {
+        "n": 4,
+        "median": 12.566146,
+        "variance": 4.982021
+      },
+      "ratioOfMedians": 1.685762,
+      "quartetRatios": [
+        1.427075,
+        1.949907
+      ],
+      "deltaTo110pctMs": 4.366435
+    },
+    "W61_read_three": {
+      "control": {
+        "n": 2,
+        "median": 14.128828,
+        "variance": 9.80078
+      },
+      "a": {
+        "n": 4,
+        "median": 13.079054,
+        "variance": 0.431784
+      },
+      "b": {
+        "n": 4,
+        "median": 15.355298,
+        "variance": 0.983313
+      },
+      "ratioOfMedians": 1.174037,
+      "quartetRatios": [
+        1.208038,
+        1.158744
+      ],
+      "deltaTo110pctMs": 0.968339
+    },
+    "W61_decode": {
+      "control": {
+        "n": 2,
+        "median": 15.31807,
+        "variance": 0.270606
+      },
+      "a": {
+        "n": 4,
+        "median": 16.551221,
+        "variance": 0.832418
+      },
+      "b": {
+        "n": 4,
+        "median": 20.130792,
+        "variance": 0.425624
+      },
+      "ratioOfMedians": 1.216272,
+      "quartetRatios": [
+        1.255349,
+        1.151722
+      ],
+      "deltaTo110pctMs": 1.924449
+    },
+    "W61_reconstruct": {
+      "control": {
+        "n": 2,
+        "median": 1484.790605,
+        "variance": 2170.785782
+      },
+      "a": {
+        "n": 4,
+        "median": 1459.473537,
+        "variance": 1158.585299
+      },
+      "b": {
+        "n": 4,
+        "median": 1574.634645,
+        "variance": 10702.647196
+      },
+      "ratioOfMedians": 1.078906,
+      "quartetRatios": [
+        1.035394,
+        1.107239
+      ],
+      "deltaTo110pctMs": -30.786246
+    },
+    "W52_encode": {
+      "control": {
+        "n": 2,
+        "median": 73.340089,
+        "variance": 4.037567
+      },
+      "a": {
+        "n": 4,
+        "median": 72.703871,
+        "variance": 64.091434
+      },
+      "b": {
+        "n": 4,
+        "median": 83.020679,
+        "variance": 88.733138
+      },
+      "ratioOfMedians": 1.141902,
+      "quartetRatios": [
+        1.146091,
+        1.135718
+      ],
+      "deltaTo110pctMs": 3.046421
+    },
+    "W52_one": {
+      "control": {
+        "n": 2,
+        "median": 582.112417,
+        "variance": 2877.008945
+      },
+      "a": {
+        "n": 4,
+        "median": 604.701885,
+        "variance": 729.127549
+      },
+      "b": {
+        "n": 4,
+        "median": 582.070366,
+        "variance": 169.524363
+      },
+      "ratioOfMedians": 0.962574,
+      "quartetRatios": [
+        0.931306,
+        1.008631
+      ],
+      "deltaTo110pctMs": -83.101707
+    },
+    "W52_four": {
+      "control": {
+        "n": 2,
+        "median": 467.744294,
+        "variance": 687.348331
+      },
+      "a": {
+        "n": 4,
+        "median": 460.086662,
+        "variance": 297.067865
+      },
+      "b": {
+        "n": 4,
+        "median": 433.544469,
+        "variance": 656.578644
+      },
+      "ratioOfMedians": 0.94231,
+      "quartetRatios": [
+        1.008489,
+        0.933343
+      ],
+      "deltaTo110pctMs": -72.550859
+    },
+    "W52_pythonVsNative": {
+      "control": {
+        "n": 2,
+        "median": 235.739803,
+        "variance": 388.131925
+      },
+      "a": {
+        "n": 4,
+        "median": 223.60608,
+        "variance": 29.700513
+      },
+      "b": {
+        "n": 4,
+        "median": 84.500084,
+        "variance": 63.593893
+      },
+      "ratioOfMedians": 0.377897,
+      "quartetRatios": [
+        0.378142,
+        0.407316
+      ],
+      "deltaTo110pctMs": -161.466604
+    }
+  },
+  "cpu_ms": {
+    "W61_encode": {
+      "control": {
+        "n": 2,
+        "median": 24.444309,
+        "variance": 11.668894
+      },
+      "a": {
+        "n": 4,
+        "median": 23.059528,
+        "variance": 1.368198
+      },
+      "b": {
+        "n": 4,
+        "median": 203.471029,
+        "variance": 797.081861
+      },
+      "ratioOfMedians": 8.823729,
+      "quartetRatios": [
+        9.834355,
+        8.10369
+      ],
+      "deltaTo110pctMs": 178.105548
+    },
+    "W61_read_one": {
+      "control": {
+        "n": 2,
+        "median": 8.665308,
+        "variance": 5.139064
+      },
+      "a": {
+        "n": 4,
+        "median": 7.456349,
+        "variance": 0.166357
+      },
+      "b": {
+        "n": 4,
+        "median": 12.2843,
+        "variance": 4.412391
+      },
+      "ratioOfMedians": 1.647495,
+      "quartetRatios": [
+        1.427047,
+        1.913556
+      ],
+      "deltaTo110pctMs": 4.082316
+    },
+    "W61_read_three": {
+      "control": {
+        "n": 2,
+        "median": 14.128635,
+        "variance": 9.770278
+      },
+      "a": {
+        "n": 4,
+        "median": 13.066108,
+        "variance": 0.573978
+      },
+      "b": {
+        "n": 4,
+        "median": 15.359312,
+        "variance": 0.983336
+      },
+      "ratioOfMedians": 1.175508,
+      "quartetRatios": [
+        1.230426,
+        1.167669
+      ],
+      "deltaTo110pctMs": 0.986593
+    },
+    "W61_decode": {
+      "control": {
+        "n": 2,
+        "median": 15.331435,
+        "variance": 0.28675
+      },
+      "a": {
+        "n": 4,
+        "median": 16.213944,
+        "variance": 1.098593
+      },
+      "b": {
+        "n": 4,
+        "median": 20.135391,
+        "variance": 0.424856
+      },
+      "ratioOfMedians": 1.241856,
+      "quartetRatios": [
+        1.255228,
+        1.185406
+      ],
+      "deltaTo110pctMs": 2.300053
+    },
+    "W61_reconstruct": {
+      "control": {
+        "n": 2,
+        "median": 1466.555692,
+        "variance": 2668.837599
+      },
+      "a": {
+        "n": 4,
+        "median": 1441.58672,
+        "variance": 1138.578664
+      },
+      "b": {
+        "n": 4,
+        "median": 1560.138399,
+        "variance": 10571.221742
+      },
+      "ratioOfMedians": 1.082237,
+      "quartetRatios": [
+        1.039096,
+        1.110024
+      ],
+      "deltaTo110pctMs": -25.606993
+    },
+    "W52_encode": {
+      "control": {
+        "n": 2,
+        "median": 73.34749,
+        "variance": 4.066824
+      },
+      "a": {
+        "n": 4,
+        "median": 72.713431,
+        "variance": 64.131881
+      },
+      "b": {
+        "n": 4,
+        "median": 83.008244,
+        "variance": 67.045099
+      },
+      "ratioOfMedians": 1.141581,
+      "quartetRatios": [
+        1.145861,
+        1.119863
+      ],
+      "deltaTo110pctMs": 3.02347
+    },
+    "W52_one": {
+      "control": {
+        "n": 2,
+        "median": 582.102547,
+        "variance": 2878.005997
+      },
+      "a": {
+        "n": 4,
+        "median": 603.182889,
+        "variance": 617.422726
+      },
+      "b": {
+        "n": 4,
+        "median": 582.068459,
+        "variance": 169.541606
+      },
+      "ratioOfMedians": 0.964995,
+      "quartetRatios": [
+        0.938365,
+        1.008758
+      ],
+      "deltaTo110pctMs": -81.432719
+    },
+    "W52_four": {
+      "control": {
+        "n": 2,
+        "median": 466.264313,
+        "variance": 582.94379
+      },
+      "a": {
+        "n": 4,
+        "median": 460.08286,
+        "variance": 296.998657
+      },
+      "b": {
+        "n": 4,
+        "median": 433.503538,
+        "variance": 590.738039
+      },
+      "ratioOfMedians": 0.942229,
+      "quartetRatios": [
+        1.005338,
+        0.933354
+      ],
+      "deltaTo110pctMs": -72.587608
+    },
+    "W52_pythonVsNative": {
+      "control": {
+        "n": 2,
+        "median": 235.566512,
+        "variance": 397.39618
+      },
+      "a": {
+        "n": 4,
+        "median": 223.168523,
+        "variance": 28.589588
+      },
+      "b": {
+        "n": 4,
+        "median": 84.319452,
+        "variance": 39.937127
+      },
+      "ratioOfMedians": 0.377829,
+      "quartetRatios": [
+        0.377327,
+        0.400312
+      ],
+      "deltaTo110pctMs": -161.165923
+    }
+  }
+}

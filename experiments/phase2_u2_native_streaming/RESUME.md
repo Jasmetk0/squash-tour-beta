@@ -1,4 +1,20 @@
-# RESUME · U2 · PARTIAL / integration HOLD
+# U2 · CP-U2-011 · Linux job complete · integration HOLD
+
+[Run 53292610624](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/53292610624) completed successfully.
+The one Actions exception is spent. No rerun, additional CI, PR, merge,
+production migration, full-season simulation or owner-PC execution.
+The original head `10c5753e39f3a3315c765b16b1c4797bd7b620c3` is the tested
+candidate. [Results](RESULTS.md) and [exit ledger](evidence/actions-53292610624.json)
+record the Ubuntu 24.04 boundaries and both regenerated input receipts.
+
+Both variants passed the U oracle on I1. Retain stock. UC4 is the preferred
+research baseline for cold data. Any subsequent implementation must prove
+byte equality and repeat the same paired measurements on a permitted cloud
+executor before claiming an improvement. The procedure below remains the
+reproduction reference. Status and pending work in it refer to CP-U2-008.
+
+## Historical handoff
+
 
 [Issue #2498](https://github.com/Jasmetk0/squash-tour-beta/issues/2498) ·
 [latest head, tree and checkpoints](https://github.com/Jasmetk0/squash-tour-beta/issues/2498#issuecomment-8293203934) ·

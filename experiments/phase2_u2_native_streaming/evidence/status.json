@@ -11,8 +11,8 @@
   },
   "integration": "HOLD",
   "lab": "PARTIAL",
-  "runtime": "NOT RUN",
-  "blocker": "No remote shell attached to this session. Local execution and Actions excluded.",
+  "runtime": "PASS on 10c5753e, Linux W61/W52 generated fixtures only",
+  "blocker": "Single approved Actions job consumed. No automatic retries. Further Linux execution requires a cloud shell or separate authorization.",
   "evidence": {
     "v8": {
       "input": "GitHub readback",
@@ -37,70 +37,36 @@
       "exitCode": null
     },
     "historicalPairs": "baseline.json",
-    "hypotheses": "capacity.json"
+    "hypotheses": "capacity.json",
+    "actions": {
+      "checkout": "10c5753e39f3a3315c765b16b1c4797bd7b620c3",
+      "workflow": "8b73e1af0e26f3ef8ab6ff7ca3f0c7d131d5cbca",
+      "job": 165040248393,
+      "result": "SUCCESS",
+      "exits": 49,
+      "nonzero": 0,
+      "log": "actions-53292610624.json",
+      "scope": "Small regenerated X/I1 fixtures and synthetic 1/32/100 MiB. No season execution."
+    }
   },
   "pending": [
-    {
-      "name": "python",
-      "status": "NOT RUN",
-      "exitCode": null
-    },
-    {
-      "name": "gcc",
-      "status": "NOT RUN",
-      "exitCode": null
-    },
-    {
-      "name": "clang",
-      "status": "NOT RUN",
-      "exitCode": null
-    },
-    {
-      "name": "asan",
-      "status": "NOT RUN",
-      "exitCode": null
-    },
-    {
-      "name": "ubsan",
-      "status": "NOT RUN",
-      "exitCode": null
-    },
-    {
-      "name": "crossBuild",
-      "status": "NOT RUN",
-      "exitCode": null
-    },
-    {
-      "name": "offline",
-      "status": "NOT RUN",
-      "exitCode": null
-    },
-    {
-      "name": "continuation",
-      "status": "NOT RUN",
-      "exitCode": null
-    },
-    {
-      "name": "timing",
-      "status": "NOT RUN",
-      "exitCode": null
-    },
-    {
-      "name": "profile",
-      "status": "NOT RUN",
-      "exitCode": null
-    },
-    {
-      "name": "synthetic",
-      "status": "NOT RUN",
-      "exitCode": null
-    },
     {
       "name": "msvc",
       "status": "NOT RUN",
       "exitCode": null
     }
   ],
-  "newBenchmarkSamples": [],
+  "newBenchmarkSamples": [
+    "codec-61",
+    "codec-52",
+    "train-1-wide",
+    "train-1-adaptive",
+    "heldout-32-wide",
+    "heldout-32-adaptive",
+    "heldout-100-wide",
+    "heldout-100-adaptive",
+    "paired-61",
+    "paired-52"
+  ],
   "recommendation": "stock"
 }

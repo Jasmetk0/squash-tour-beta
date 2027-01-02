@@ -1,10 +1,10 @@
 # U2 · Offline lossless history laboratory · #2498
 
-**PARTIAL · integration HOLD. Keep stock.** The C++17 and Python sources,
-offline converter and measurement tools are here. The runtime evidence
-[ledger](RESULTS.md) separates historical U results, executed JS checks and
-the pending Linux runs. [Resume](RESUME.md) · [Format](FORMAT.md) ·
-[Integration boundaries](INTEGRATION.md) · [Live checkpoint](https://github.com/Jasmetk0/squash-tour-beta/issues/2498#issuecomment-8293203934)
+**Single Linux run PASS on `10c5753e` · integration HOLD. Keep stock.**
+The owner approved one Ubuntu 24.04 job. The authorization has been used.
+[Results](RESULTS.md) · [exit ledger and measurements](evidence/actions-53292610624.json)
+· [resume](RESUME.md) · [format](FORMAT.md) · [live checkpoints](https://github.com/Jasmetk0/squash-tour-beta/issues/2498#issuecomment-8293203934).
+No later change is covered by that run. Do not retry it.
 
 ## Reproduction on a dedicated Linux Codex Cloud executor
 

@@ -34,6 +34,8 @@ Profil se mění jen restartem. Do kariéry se nezapisuje a stejnou kariéru lze
 3. **Nezávislý Replay profil nepoužívá.** Příkaz `audit` a nástroje pro kontrolu a měření Replaye ho
    zahodí. Přepínače nastavené jednotlivě se v nich dál uplatní.
 4. Bez nativního modulu běží `fast` v Pythonu, se stejnými výsledky a pomaleji. `fast-verify` skončí chybou.
+   Počítá s větší pamětí: první otevření kariéry FAX uprostřed druhé sezony vyžaduje bez modulu 4,2 GiB
+   místo 2,4 GiB. Stejné množiny názvů polí sdílí i Python, slučování stejných hodnot umí jen modul.
 5. Profil nejde spojit s `SQUASH_GEN2_READ_V2=1`.
 
 ## Složení

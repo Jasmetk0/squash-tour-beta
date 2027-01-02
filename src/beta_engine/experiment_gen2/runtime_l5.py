@@ -2329,27 +2329,31 @@ class L5Runtime(L2Runtime):
             db.rollback()
             raise
 
-    def fork(self, new_pointer_id, revision_id, *, display_name=None, target_saved=None,
-             reviewed_version=None, managed_receipt=None):
-        """Create a new pointer on the clean HEAD or an exact authenticated ancestor."""
+    def _require_clean_source(self, operation):
+        # Refuse before a disposable reader can acquire or publish a proof.
+        if self._replay:
+            raise G2ConflictError("A replay audit runtime cannot edit a Branch")
         self._require_executable_reference()
         self._reject_unverified_draft_writes()
         if self.pending:
-            raise ValueError("Fork requires a clean Working Draft")
+            raise ValueError(f"{operation} requires a clean Working Draft")
         self._check_head()
+
+    def fork(self, new_pointer_id, revision_id, *, display_name=None, target_saved=None,
+             reviewed_version=None, managed_receipt=None):
+        """Create a new pointer on the clean HEAD or an exact authenticated ancestor."""
+        self._require_clean_source("Fork")
         store, db = self.store, self.store.db
-        source_id, source_root = (self.head_id, self.head_root)
-        source = self.header
+        head = self.head_id, self.head_root
         checked_version = db.execute("PRAGMA data_version").fetchone()
         if (target_saved is not None or reviewed_version is not None) and reviewed_version != checked_version[0]:
             raise G2ConflictError("Saved history changed since Fork review")
-        if target_saved is not None:
-            selected = next(((rid, root, h) for rid, root, h in store.authenticated_lineage(
-                self.run_id, self.pointer_id, expected_head=(self.head_id, self.head_root),
-            ) if (rid, root) == target_saved), None)
-            if selected is None:
-                raise G2ConflictError("Fork target is not an authenticated Saved ancestor")
-            source_id, source_root, source = selected
+        target = head if target_saved is None else target_saved
+        chain = store.authenticated_lineage(self.run_id, self.pointer_id, expected_head=head)
+        selected = next((row for row in chain if row[:2] == target), None)
+        if selected is None:
+            raise G2ConflictError("Fork target is not an authenticated Saved ancestor")
+        source_id, source_root, source = selected
 
         # An unchanged pointer does not prove that the window on disk is
         # still readable. Check even the current HEAD before copying it and
@@ -2417,11 +2421,7 @@ class L5Runtime(L2Runtime):
     def restore(self, target_revision_id, revision_id, *, previous_viewer_branch_id=None,
                 restored_viewer_branch_id=None, semantic=True, expected_data_version=None):
         """Restore ANY Saved ancestor: its header carries its complete window and closed summary."""
-        self._require_executable_reference()
-        self._reject_unverified_draft_writes()
-        if self.pending:
-            raise ValueError("Restore requires a clean Working Draft")
-        self._check_head()
+        self._require_clean_source("Restore")
         checked_version = self.store.db.execute("PRAGMA data_version").fetchone()
         if expected_data_version is not None and checked_version != (expected_data_version,):
             raise G2ConflictError("Saved history changed since Restore review")
@@ -2589,12 +2589,12 @@ class L5Runtime(L2Runtime):
         return 0
 
     def close(self):
+        self.decoded_before = None
         if self.kept_reader is not None or self.shown_facts is not None:
             from beta_engine.experiment_gen2 import saved_reader
 
             saved_reader.drop(self)
         super().close()
-        self.decoded_before = None
         # They refer back to this runtime. Without them it goes when its owner drops
         # it, and the collection before the next load does not walk its history.
         self.cp_hash = self.receipt_ids = None

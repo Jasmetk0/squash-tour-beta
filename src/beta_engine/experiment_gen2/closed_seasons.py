@@ -13,6 +13,7 @@ import os
 import weakref
 from contextlib import closing, contextmanager, nullcontext
 
+from beta_engine.experiment_gen2 import archive_facts
 from beta_engine.application.calendar_tour_evidence import (
     append_contributions,
     counted_sources,
@@ -22,7 +23,6 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
 )
 from beta_engine.experiment_gen2 import inspection_workers as workers
 from beta_engine.experiment_gen2 import sealed_matches
-from beta_engine.experiment_gen2.archive_facts import prove_reads, record_reads
 from beta_engine.experiment_gen2.edition_inspection import (
     EditionInspection,
     _decode_event,
@@ -344,7 +344,7 @@ class ClosedSeasons(EditionInspection):
         if len(wanted) == 1 and persisted:
             # A season read or a Draft may have used other inputs. Keep the
             # dependencies of just the last single-Edition projection.
-            with record_reads(runtime.store) as reads:
+            with archive_facts.record_reads(store) as reads:
                 projected = _project(runtime, missing, self.events)
             self.last_proof = wanted[0], reads
         else:
@@ -369,12 +369,12 @@ class ClosedSeasons(EditionInspection):
             self._synchronize(runtime, version)
             if edition_id not in self.catalog:
                 return None
-            with record_reads(runtime.store) as checked:
+            with archive_facts.record_reads(runtime.store) as checked:
                 if (_saved_authority(runtime, edition_id) != self.catalog[edition_id][0]
                         or _directory(runtime, "cp.events") != self.events):
                     raise G2IntegrityError("Saved Edition differs from the open history")
             if self.last_proof is not None and self.last_proof[0] == edition_id:
-                prove_reads(runtime.store, self.last_proof[1], already_read=checked)
+                archive_facts.prove_reads(runtime.store, self.last_proof[1], already_read=checked)
             else:
                 self._load(runtime, [edition_id], saved=True)
             return self.rows[edition_id][0]

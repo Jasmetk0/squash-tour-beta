@@ -16,7 +16,7 @@ def _steps(projection, pending):
     rt = projection.runtime
     writer = configured_writer(rt.sink.store)
     while True:
-        with history._closed_week(), active_writer(writer):
+        with history.sporting_scope(rt), history._closed_week(), active_writer(writer):
             week = []
             for digest in pending:
                 event = history._event(rt, digest)
@@ -45,8 +45,10 @@ async def scan(projection, digests, check, *, require_boundary=False):
     verify the read position every time the event loop returns control.
     """
     pending = iter(digests)
-    if require_boundary and history._event(projection.runtime, next(pending)) is not None:
-        return False
+    if require_boundary:
+        with history.sporting_scope(projection.runtime):
+            if history._event(projection.runtime, next(pending)) is not None:
+                return False
     scope = Context()
     steps = _steps(projection, pending)
     try:

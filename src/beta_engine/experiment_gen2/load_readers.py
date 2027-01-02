@@ -8,8 +8,8 @@ that means a complete strict validation of nearly all slots of the season, about
 hands these events of *all* past Finals to a few read-only processes when the
 verification starts, while the loading process does everything else:
 
-* The child reads the row, authenticates its text, builds the same strict model
-  and checks its owner, exactly as the loading process would (archive_workers.py).
+* The child reads the row, authenticates its text, validates it with the same strict
+  models, one match after the other (slot_parts.py), and checks its owner (archive_workers.py).
   It returns the match IDs and the digest of the stored bytes it has read.
 * The loading process learns them as archive facts (archive_facts.py). It still
   decodes and validates each wanted match itself, with everything in its event
@@ -46,7 +46,7 @@ from beta_engine.experiment_gen2.inspection_budget import (
 from beta_engine.experiment_gen2.l5store import L5Store
 
 MAX_CHILDREN = 3
-CHILD_MIB = 1280
+CHILD_MIB = archive_workers.CHILD_MIB
 PARENT_MIB = 2048  # what the loading process may still grow meanwhile
 TREE_MIB = 8192
 

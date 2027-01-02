@@ -264,7 +264,7 @@ def test_nothing_starts_without_its_conditions(career, child, monkeypatch, chang
 
 def test_children_fit_beside_the_load(monkeypatch):
     monkeypatch.setattr(load_readers, "other_helpers", list)
-    for held, limit, expected in ((400, 4, 3), (400, 2, 1), (400, 1, 0), (4000, 4, 1), (5000, 4, 0), (None, 4, 0)):
+    for held, limit, expected in ((400, 4, 3), (400, 2, 1), (400, 1, 0), (4900, 4, 1), (5600, 4, 0), (None, 4, 0)):
         monkeypatch.setattr(load_readers, "held_mib", lambda held=held: held)
         monkeypatch.setattr(load_readers, "reader_limit", lambda limit=limit, **_: limit)
         assert load_readers._children() == expected

@@ -208,6 +208,7 @@ def _read_played(probe, edition_id):
     # Only this Edition: every other one of the window would be fingerprinted again for each page.
     with _closed_week(), active_writer(configured_writer(probe.sink.store)):
         for event in probe.cp.tournaments_for((edition_id,)):
+            closed_seasons.verify_window_sources(probe, (event,))
             return project_edition(authority, event, probe.cp.events)[0]
     if saved_reader.enabled():
         return closed_seasons.closed_edition(probe, edition_id)

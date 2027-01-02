@@ -4,11 +4,13 @@ import json
 import weakref
 from contextlib import closing
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
 from beta_engine.api.gen2_managed_history import saved_sport_history
 from beta_engine.api.gen2_managed_viewer import viewer_entries
+from beta_engine.api.gen2_managed_viewer_results import viewer_edition_scores
 from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
 from beta_engine.experiment_gen2 import closed_seasons, saved_reader
@@ -172,8 +174,7 @@ def test_first_detail_after_live_adoption_must_read_the_saved_slot(_opened):
     assert reader.detail(runtime, edition_id=EDITION)["edition_evidence"] == {EDITION: live}
 
 
-def _close_in_draft(runtime, reader):
-    """Reopen the last pre-close revision and Execute without offering a live projection."""
+def _restore_before_close(runtime):
     chain = runtime.store.authenticated_lineage(
         runtime.run_id, runtime.pointer_id, expected_head=(runtime.head_id, runtime.head_root)
     )
@@ -181,6 +182,9 @@ def _close_in_draft(runtime, reader):
                   if not runtime.store.get_json(header["summary"])["closed"]["tour.editions"]["base"])
     runtime.restore(target, "before-close")
     assert runtime.state.week.week == 9
+
+
+def _execute_close(runtime, reader):
     command = CalendarTourCommand(
         action="transition", command_id="close-in-draft", operator_label="Admin", audit_reason="row proof",
         expected_saved_head=runtime.head_id, expected_checkpoint_fingerprint=runtime.cp_fp,
@@ -193,12 +197,100 @@ def _close_in_draft(runtime, reader):
     assert runtime.pending and runtime.sink.pending
 
 
+def _window_input(runtime, damage):
+    if damage == "authority":
+        return runtime.digest_of(runtime.history_edition(EDITION))
+    # Take the last owning slot. A partial read of the first match cannot prove it.
+    return next(runtime.digest_of(event) for event in reversed(runtime.cp.events)
+                if any(item.edition_id == EDITION for item in getattr(event, "scheduled", ())))
+
+
+@pytest.mark.pr_critical
+def test_shared_slot_is_proved_once_for_either_owner_and_never_for_a_bystander():
+    a, b = [SimpleNamespace(edition=SimpleNamespace(edition_id=eid)) for eid in ("A", "B")]
+    events = [SimpleNamespace(authorities=(a, b)), SimpleNamespace(tournament_id="B"), SimpleNamespace()]
+    runtime = SimpleNamespace(windows={
+        "tour.editions": SimpleNamespace(objs=[a, b], digests=["a", "b"]),
+        "cp.events": SimpleNamespace(objs=events, digests=["shared", "follow-up", "week"]),
+    })
+    assert list(closed_seasons._window_digests(runtime, {"A"})) == ["a", "shared"]
+    assert list(closed_seasons._window_digests(runtime, {"B"})) == ["b", "shared", "follow-up"]
+    assert list(closed_seasons._window_digests(runtime, {"A", "B"})) == ["a", "b", "shared", "follow-up"]
+    assert not list(closed_seasons._window_digests(runtime, {"C"}))
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("surface", ["saved", "viewer"])
+@pytest.mark.parametrize("damage", ["slot", "authority"])
+def test_played_window_source_is_checked_after_restore(_opened, surface, damage):
+    runtime = _opened.career
+    _restore_before_close(runtime)
+
+    def read(eid):
+        if surface == "viewer":
+            return viewer_edition_scores(_opened, revision_id=runtime.head_id, edition_id=eid)
+        return saved_sport_history(runtime, runtime.head_id, kind="matches", edition_id=eid)
+
+    other = "synthetic-portfolio-b"
+    expected, unrelated = read(EDITION), read(other)
+    assert len(expected["rows"]) == len(unrelated["rows"]) == 6
+    _fault(runtime.store, _window_input(runtime, damage))
+    with pytest.raises(G2IntegrityError):
+        read(EDITION)
+    saved_reader.drop(runtime)
+    # A first read cannot use pre-decoded window data alone. Only A is damaged.
+    assert read(other) == unrelated
+    with pytest.raises(G2IntegrityError):
+        read(EDITION)
+    assert runtime.store.read_trace is None
+    runtime.store.db.execute("DROP VIEW temp.l5_blobs")
+    assert read(EDITION) == expected
+
+
+@pytest.mark.pr_critical
+def test_saved_window_reader_never_inherits_a_later_draft(_opened):
+    runtime = _opened.career
+    _restore_before_close(runtime)
+    digest = _window_input(runtime, "slot")
+
+    def read():
+        return viewer_edition_scores(_opened, revision_id=runtime.head_id, edition_id=EDITION)
+
+    expected = read()
+    _execute_close(runtime, closed_seasons.ClosedSeasons())
+    assert runtime.state.week.week == 10 and runtime.signed.week.week == 9
+    assert read() == expected
+    _fault(runtime.store, digest)
+    with pytest.raises(G2IntegrityError):
+        read()
+    assert runtime.store.read_trace is None
+    runtime.store.db.execute("DROP VIEW temp.l5_blobs")
+    assert read() == expected and runtime.pending and runtime.sink.pending
+
+
+@pytest.mark.pr_critical
+def test_window_projection_authenticates_the_held_slots(_opened):
+    runtime = _opened.career
+    _restore_before_close(runtime)
+    # Directly exercise the projection used when a cross-week draw holds the
+    # events of another, already closed Edition in the active window.
+    ids = {EDITION: _window_input(runtime, "authority")}
+    rows = closed_seasons._window_rows(runtime, ids)
+    assert len(json.loads(rows[EDITION][0])["matches"]) == 6
+    _fault(runtime.store, _window_input(runtime, "slot"))
+    with pytest.raises(G2IntegrityError):
+        closed_seasons._window_rows(runtime, ids)
+    runtime.store.db.execute("DROP VIEW temp.l5_blobs")
+    assert closed_seasons._window_rows(runtime, ids) == rows
+
+
 @pytest.mark.pr_critical
 @pytest.mark.parametrize("selection", [{"edition_id": EDITION}, {"season_index": 0}], ids=["edition", "season"])
 def test_first_persisted_detail_after_draft_must_prove_the_archive(_opened, selection):
     runtime = _opened.career
     reader = closed_seasons.ClosedSeasons()
-    _close_in_draft(runtime, reader)
+    _restore_before_close(runtime)
+    _execute_close(runtime, reader)
     draft = reader.detail(runtime, **selection)["edition_evidence"]
     assert len(draft[EDITION]["matches"]) == 6
     with reader.append_scope(runtime):

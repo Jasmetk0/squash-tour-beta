@@ -224,11 +224,43 @@ def _absent(ids, rows):
     return {eid: digest for eid, digest in ids.items() if eid not in rows}
 
 
+def _window_digests(runtime, wanted):
+    """Use the authenticated window, never a new encoding of a live object."""
+    editions = runtime.windows["tour.editions"]
+    for row, digest in zip(editions.objs, editions.digests, strict=True):
+        if row.edition.edition_id in wanted:
+            yield digest
+    events = runtime.windows["cp.events"]
+    for event, digest in zip(events.objs, events.digests, strict=True):
+        if (getattr(event, "tournament_id", None) in wanted
+                or any(a.edition.edition_id in wanted for a in getattr(event, "authorities", ()))):
+            yield digest
+
+
+def verify_window_sources(runtime, tournaments):
+    """Recheck only the Saved rows used by these completed tournaments.
+
+    A shared slot is proved as a whole. Projection still receives every
+    original event. A Draft can have an incomplete slot not yet on disk.
+    """
+    if (not tournaments or getattr(runtime, "store", None) is None
+            or runtime.pending or runtime.sink.pending):
+        return
+    facts = archive_facts.archive_facts(runtime)
+    for digest in _window_digests(runtime, {t.tournament_id for t in tournaments}):
+        if facts is None:
+            archive_facts.prove_row(runtime.store, digest, None)
+        else:
+            facts.prove_row(runtime.store, digest)
+
+
 def _window_rows(runtime, ids):
     projection = _Projection(runtime, ids)
     # Without the other tournaments of the window: each would be fingerprinted again for every click.
     with _closed_week(), active_writer(configured_writer(runtime.sink.store)):
-        projection.add(runtime.cp.tournaments_for(ids), runtime.cp.events)
+        tournaments = runtime.cp.tournaments_for(ids)
+        verify_window_sources(runtime, tournaments)
+        projection.add(tournaments, runtime.cp.events)
     return projection.rows
 
 

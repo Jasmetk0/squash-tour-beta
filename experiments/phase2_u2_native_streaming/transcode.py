@@ -185,11 +185,11 @@ def convert(source, dest, receipt, codec, *, mode=None, resume=False,
     t = time.perf_counter_ns()
     with reader(source, not packing) as src:
         info = scan(src, not packing, codec)
+        known = roles(source, src) if packing else None
         if packing:
             info["mode"] = mode
-            audit = audit_stock(source)
+            audit = audit_stock(source, traversed=True)
             require(audit["raw_bytes"] == info["raw"], "raw totals")
-        known = roles(source, src) if packing else None
         binding = dict(schema="u2.stage.1", source=receipt, mode=info["mode"],
                        pack=packing, inventory=info["inventory"], build=codec.version())
         times["preflight"] = time.perf_counter_ns() - t
@@ -249,10 +249,10 @@ def manifest(source, receipt, dest, codec, disk):
         return dict(info, manifest_sha256=publish(path, dest, source, receipt))
 
 
-def inspect(source, key, frame_sha, codec):
+def inspect(source, key, frame_sha, envelope_sha, codec):
     # Requires an independently recorded frame receipt and known digest from the
     # verified manifest. No full-file hash or scan on this one-object path.
-    require(hex64(key) and hex64(frame_sha), "point receipts")
+    require(hex64(key) and hex64(frame_sha) and hex64(envelope_sha), "point receipts")
     packed = source.suffix == ".u2"
     with reader(source, packed, single=True) as db:
         table = physical("l5_blobs", packed)
@@ -260,6 +260,7 @@ def inspect(source, key, frame_sha, codec):
         require(row and digest(row[0]) == frame_sha, "point identity")
         mode = meta(db, packed).get("u2.profile", PROFILE+"stock")[len(PROFILE):]
         raw, original = unpack_body(codec, key, row[0], mode)
+        require(digest(original) == envelope_sha, "point envelope")
         return dict(digest=key, raw_bytes=len(raw), frame_bytes=len(row[0]),
                     envelope_sha=digest(original), envelope_bytes=len(original),
                     transformed=row[0].startswith(b"U"), scope="one body only")
@@ -277,6 +278,7 @@ def main():
         if action == "inspect":
             sub.add_argument("digest")
             sub.add_argument("frame_sha")
+            sub.add_argument("envelope_sha")
         else:
             sub.add_argument("receipt")
         if action in ("scan", "pack", "unpack"):
@@ -292,7 +294,7 @@ def main():
     codec = Codec(a.library)
     disk = a.disk_mib * MIB
     if a.action == "inspect":
-        result = inspect(a.source, a.digest, a.frame_sha, codec)
+        result = inspect(a.source, a.digest, a.frame_sha, a.envelope_sha, codec)
     elif a.action == "scan":
         result = manifest(a.source, a.receipt, a.dest, codec, disk)
     elif a.action == "plan":

@@ -23,8 +23,11 @@ RAW_TOTAL = 1024 * MIB
 BLOBS = 120000
 ROWS = 200000
 REV = 2048
-# Work charged as raw bytes for each full pass, plus conservatively bounded
-# repeated graph visits. Separate wall and address-space limits in the CLI.
+META = 16 * MIB
+VISITS = 2_000_000
+GRAPH_BYTES = 128 * MIB
+# Admission proxy for body and revision work. Repeated graph visits have
+# separate counters, CPU, wall and address-space limits.
 WORK = 64 * 1024 * MIB
 ORDER = {
     "l5_blobs": "digest", "l5_branches": "branch_id", "l5_drafts": "branch_id,seq",
@@ -117,7 +120,7 @@ def reader(path, packed, *, single=False):
         layout(db, packed)
         if not single:
             require(db.execute("PRAGMA integrity_check").fetchone() == ("ok",), "integrity")
-            total = 0
+            total = -len(EXTRA) if packed else 0
             for name in ORDER:
                 table = physical(name, packed)
                 count, = db.execute(f"SELECT count(*) FROM {table}").fetchone()
@@ -129,8 +132,15 @@ def reader(path, packed, *, single=False):
                     require(count == 0, "pending drafts")
                 if name == "l5_revisions":
                     require(0 < count <= REV, "history budget")
-            require(db.execute("SELECT count(*) FROM l5_branches").fetchone()[0] > 0,
-                    "no branches")
+            require(0 < db.execute("SELECT count(*) FROM l5_branches").fetchone()[0] <= REV,
+                    "branch count")
+            for table in ("l5_revisions", "l5_branches", "l5_meta"):
+                fields = [r[1] for r in db.execute(f"PRAGMA table_info({table})")]
+                lengths = "+".join(f"coalesce(length(cast({f} AS blob)),0)" for f in fields)
+                query = f"SELECT coalesce(sum({lengths}),0) FROM {table}"
+                size, = db.execute(query).fetchone()
+                require(size <= META + (1024 if packed and table == "l5_meta" else 0),
+                        "aggregate metadata budget")
         meta(db, packed)
         yield db
 
@@ -163,8 +173,29 @@ def select(codec, raw, original, mode):
     return frame, "transformed"
 
 
+class GraphBudget(account.References):
+    """Bound the role walk before U repeats it in its unmodified audit."""
+    def __init__(self, store):
+        super().__init__(store)
+        self.visits = self.metadata_bytes = self.segment_links = 0
+
+    def add(self, digest, name):
+        self.visits += 1
+        require(self.visits <= VISITS, "reference budget")
+        super().add(digest, name)
+
+    def metadata(self, digest, name):
+        doc = super().metadata(digest, name)
+        self.metadata_bytes += len(account.stock.u_text(doc).encode("utf8"))
+        require(self.metadata_bytes <= GRAPH_BYTES, "metadata expansion")
+        if name == "page":
+            self.segment_links += len(doc["segments"])
+            require(self.segment_links <= VISITS, "segment budget")
+        return doc
+
+
 def roles(path, db):
-    """Reuse CP-005's role traversal only after the independent stock audit."""
+    """The input is already preflighted for raw lengths and stock typed values."""
     run_id, = db.execute("SELECT value FROM l5_meta WHERE key='run_id'").fetchone()
     stat = path.stat()
     with closing(account.stock.L5Store.inspection_reader(
@@ -172,14 +203,17 @@ def roles(path, db):
         store.db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, FRAME + 4096)
         store.db.execute("PRAGMA trusted_schema=OFF")
         store.db.execute("PRAGMA query_only=ON")
-        refs = account.References(store)
+        refs = GraphBudget(store)
         for rid, root in store.db.execute("SELECT revision_id,root FROM l5_revisions"):
             refs.revision(store.read_header(run_id, rid, root))
             require(len(refs.names) <= BLOBS, "role budget")
         return refs.names
 
 
-def audit_stock(path):
+def audit_stock(path, *, traversed=False):
+    if not traversed:
+        with reader(path, False) as db:
+            roles(path, db)
     result = account.report(path)
     require(result["complete"] and result["unchanged"] and not result["logical"]["drafts"],
             "I1 graph/sequence/accounting")

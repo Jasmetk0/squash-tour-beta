@@ -87,7 +87,8 @@ A private .idx has one origin(engine, file_sha, bytes, inventory, profile,
 original_sha) and a WITHOUT ROWID objects table keyed by canonical SHA-256.
 Each entry records raw_bytes, envelope_sha, envelope_bytes, frame_sha,
 frame_bytes and transformed. The frame includes its optional discriminator.
-The point reader requires a separately verified frame_sha plus the digest.
+The point reader requires independently verified frame_sha and envelope_sha
+plus the canonical digest.
 It returns lengths and identities only. It makes no claim about other records.
 
 For a new output name N, .N.stage/ contains owner.json (source receipt,

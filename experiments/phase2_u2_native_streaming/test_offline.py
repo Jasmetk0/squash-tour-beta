@@ -116,13 +116,15 @@ class Generated(unittest.TestCase):
             key, frame, envelope = db.execute(
                 "SELECT digest,frame_sha,envelope_sha FROM objects WHERE transformed=1 LIMIT 1"
             ).fetchone()
-        one = t.inspect(self.dest, key, frame, self.codec)
+        one = t.inspect(self.dest, key, frame, envelope, self.codec)
         self.assertTrue(one["transformed"])
         self.assertEqual(one["envelope_sha"], envelope)
         with self.assertRaises(ValueError):
-            t.inspect(self.dest, key, "0"*64, self.codec)
+            t.inspect(self.dest, key, "0"*64, envelope, self.codec)
         with self.assertRaises(ValueError):
-            t.inspect(self.dest, "0"*64, frame, self.codec)
+            t.inspect(self.dest, key, frame, "0"*64, self.codec)
+        with self.assertRaises(ValueError):
+            t.inspect(self.dest, "0"*64, frame, envelope, self.codec)
 
     def test_fail_closed(self):
         self.pack()

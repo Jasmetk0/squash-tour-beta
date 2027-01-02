@@ -1,0 +1,1878 @@
+{
+  "date": "2027-01-02",
+  "platform": {
+    "system": "Windows 10 x64 build 19045",
+    "cpu": "Intel Core i7-9750H",
+    "logical_processors": 12,
+    "ram_gib_rounded": 16,
+    "python": "3.12.10",
+    "sqlite": "3.49.1",
+    "lock": ".github/requirements/windows-preview-win-amd64.lock.txt",
+    "tools": [
+      "git version 2.54.0.windows.1",
+      "ruff 0.12.10"
+    ],
+    "build": {
+      "local_replace": "blocked, WinError 2 (no vswhere or MSVC compiler)",
+      "check": "pass",
+      "import": "pass",
+      "artifact": 18423044666,
+      "existing_run": 53196098125,
+      "source_sha": "18059f227caa99467b5bb76c3fd728f2d42ea30a",
+      "zip_sha256": "cc1d3a63f568d16ff387c63a07827f6fb017eed029010f188bda13ee9177bd23",
+      "module": {
+        "module": "_g2_canonical.cp312-win_amd64.pyd",
+        "sha256": "2c03cd74fdd0e5158df2cfd7a860fa9ed8d9a6d2f41f3591ca955b0b2df393f4",
+        "sources": "667650b784118567fef4710c2cc56ef172214c2821bed720a69e2e94fa09bbe6"
+      }
+    }
+  },
+  "repository": "Jasmetk0/squash-tour-beta",
+  "issue": 2476,
+  "scope": "C1/C2, independent Windows acceptance. No combined runtime, hosted CI or release approval.",
+  "commits": {
+    "original": {
+      "sha": "4b05cb3725af662b9fc1dec57f4936d1adf1d7d3",
+      "tree": "88e14191de20849ef1e70b646b6f8e7794197a23"
+    },
+    "paired": {
+      "sha": "2d04fbbeb90aa300ec68a82c0df61d5cfab2e044",
+      "tree": "e92817eb41587749cda348529e6f89734b830c9d"
+    },
+    "runtime": {
+      "sha": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+      "tree": "e90523815b96ded000240317eefba9a55ea555d8"
+    },
+    "parent": {
+      "sha": "18059f227caa99467b5bb76c3fd728f2d42ea30a",
+      "tree": "132903d993dbc2f822ea815be4cbe1b3b983711f"
+    }
+  },
+  "repairs": [
+    {
+      "sha": "6004c1ecc13a1dd1f72b9442b7306fcd1a6ae0b4",
+      "tree": "1ce0a0b9dd0c8bbbe9a4e62f81342833193572b9",
+      "subject": "Gen II: verify the current Fork source and recheck its database version before publishing"
+    },
+    {
+      "sha": "9a69341a9473a7b34f810cbadb7a28564fda7754",
+      "tree": "04e47b378aca8e4c9b17480a8e952efc9b16c48f",
+      "subject": "Gen II: release the frozen heap after a rejected handover or the last Viewer read"
+    },
+    {
+      "sha": "4aa16aa888185f573930fde88bb28f4718332481",
+      "tree": "c5408106360a6dde6400daedc11daa484d003b19",
+      "subject": "Gen II: authenticate archived inputs before reusing page projections"
+    },
+    {
+      "sha": "2d04fbbeb90aa300ec68a82c0df61d5cfab2e044",
+      "tree": "e92817eb41587749cda348529e6f89734b830c9d",
+      "subject": "Gen II: pin Fork lineage and prove Restore and copy verification across profiles"
+    },
+    {
+      "sha": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+      "tree": "e90523815b96ded000240317eefba9a55ea555d8",
+      "subject": "Gen II: isolate Saved projections from the first Admin read in both directions"
+    }
+  ],
+  "history": {
+    "cp072": {
+      "tree": "b389ed1854e3e1b677bafef06280c549d6a14667",
+      "run": 53231554775,
+      "conclusion": "failure"
+    },
+    "cp078": {
+      "source": "f7f6ee6d4f34c11b41de5a5174381a715312ddaf",
+      "switch_acceptance_blob": "c4d6a5c0d5c9f64cf11a86ae2ba8cba40462ed9d",
+      "branch_switch_blob": "b9fae904c94d53766e4ce2eaef3893367ab5b2d9"
+    }
+  },
+  "profiles": {
+    "off": {
+      "SQUASH_GEN2_PROFILE": "off"
+    },
+    "fast": {
+      "SQUASH_GEN2_PROFILE": "fast"
+    },
+    "fast-verify": {
+      "SQUASH_GEN2_PROFILE": "fast-verify"
+    },
+    "python": {
+      "SQUASH_GEN2_PROFILE": "fast",
+      "SQUASH_GEN2_NATIVE": "0"
+    }
+  },
+  "test_runner": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "-o",
+    "addopts=",
+    "-rA",
+    "--tb=short",
+    "--basetemp",
+    "<new directory>",
+    "--junitxml",
+    "<new file>"
+  ],
+  "suites": [
+    {
+      "group": "page-off",
+      "sha": "4b05cb3725af662b9fc1dec57f4936d1adf1d7d3",
+      "tree": "88e14191de20849ef1e70b646b6f8e7794197a23",
+      "nodes": [
+        "tests/api/test_gen2_page_read_scope.py::test_a_page_builds_each_open_draw_once_and_stays_equal"
+      ],
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 117.014
+    },
+    {
+      "group": "page-fast",
+      "sha": "4b05cb3725af662b9fc1dec57f4936d1adf1d7d3",
+      "tree": "88e14191de20849ef1e70b646b6f8e7794197a23",
+      "nodes": [
+        "tests/api/test_gen2_page_read_scope.py::test_a_page_builds_each_open_draw_once_and_stays_equal"
+      ],
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 71.195
+    },
+    {
+      "group": "page-fast-verify",
+      "sha": "4b05cb3725af662b9fc1dec57f4936d1adf1d7d3",
+      "tree": "88e14191de20849ef1e70b646b6f8e7794197a23",
+      "nodes": [
+        "tests/api/test_gen2_page_read_scope.py::test_a_page_builds_each_open_draw_once_and_stays_equal"
+      ],
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 98.091
+    },
+    {
+      "group": "page-python",
+      "sha": "4b05cb3725af662b9fc1dec57f4936d1adf1d7d3",
+      "tree": "88e14191de20849ef1e70b646b6f8e7794197a23",
+      "nodes": [
+        "tests/api/test_gen2_page_read_scope.py::test_a_page_builds_each_open_draw_once_and_stays_equal"
+      ],
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 68.62
+    },
+    {
+      "group": "rc1-loans-fast",
+      "sha": "2d04fbbeb90aa300ec68a82c0df61d5cfab2e044",
+      "tree": "e92817eb41587749cda348529e6f89734b830c9d",
+      "nodes": [
+        "tests/experiment_gen2/test_gen2_strict_events.py",
+        "tests/api/test_gen2_managed_branch_switch.py",
+        "tests/api/test_gen2_handoff_lifetime.py",
+        "tests/api/test_gen2_admin_failed_start.py",
+        "tests/api/test_gen2_managed_released_career.py",
+        "tests/api/test_gen2_managed_admin.py::test_managed_intercepts_release_the_lease_on_cancel_and_retire_a_changed_runtime"
+      ],
+      "tests": 34,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 82.719
+    },
+    {
+      "group": "rc1-native-off",
+      "sha": "2d04fbbeb90aa300ec68a82c0df61d5cfab2e044",
+      "tree": "e92817eb41587749cda348529e6f89734b830c9d",
+      "nodes": [
+        "tests/experiment_gen2/test_native_module.py::test_the_current_build_is_used",
+        "tests/experiment_gen2/test_native_module.py::test_the_switch_leaves_out_a_good_build",
+        "tests/experiment_gen2/test_native_module.py::test_an_unsuitable_build_leaves_the_work_to_python",
+        "tests/experiment_gen2/test_native_module.py::test_every_source_change_changes_the_digest"
+      ],
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.46
+    },
+    {
+      "group": "rc1-workers-off",
+      "sha": "2d04fbbeb90aa300ec68a82c0df61d5cfab2e044",
+      "tree": "e92817eb41587749cda348529e6f89734b830c9d",
+      "nodes": [
+        "tests/api/test_gen2_inspection_workers.py",
+        "tests/api/test_gen2_inspection_integrity.py"
+      ],
+      "tests": 82,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 39.04
+    },
+    {
+      "group": "rc1-matrix-off",
+      "sha": "2d04fbbeb90aa300ec68a82c0df61d5cfab2e044",
+      "tree": "e92817eb41587749cda348529e6f89734b830c9d",
+      "nodes": [
+        "tests/api/test_gen2_page_read_scope.py::test_a_page_builds_each_open_draw_once_and_stays_equal",
+        "tests/api/test_gen2_saved_row_proofs.py",
+        "tests/api/test_gen2_fork_source_integrity.py",
+        "tests/api/test_gen2_handoff_lifetime.py::test_recovery_failure_after_decode_closes_the_rejected_runtime"
+      ],
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 101.72,
+      "page_test_seconds": 53.902
+    },
+    {
+      "group": "rc1-matrix-fast",
+      "sha": "2d04fbbeb90aa300ec68a82c0df61d5cfab2e044",
+      "tree": "e92817eb41587749cda348529e6f89734b830c9d",
+      "nodes": [
+        "tests/api/test_gen2_page_read_scope.py::test_a_page_builds_each_open_draw_once_and_stays_equal",
+        "tests/api/test_gen2_saved_row_proofs.py",
+        "tests/api/test_gen2_fork_source_integrity.py",
+        "tests/api/test_gen2_handoff_lifetime.py::test_recovery_failure_after_decode_closes_the_rejected_runtime"
+      ],
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 90.815,
+      "page_test_seconds": 52.805
+    },
+    {
+      "group": "rc1-matrix-fast-verify",
+      "sha": "2d04fbbeb90aa300ec68a82c0df61d5cfab2e044",
+      "tree": "e92817eb41587749cda348529e6f89734b830c9d",
+      "nodes": [
+        "tests/api/test_gen2_page_read_scope.py::test_a_page_builds_each_open_draw_once_and_stays_equal",
+        "tests/api/test_gen2_saved_row_proofs.py",
+        "tests/api/test_gen2_fork_source_integrity.py",
+        "tests/api/test_gen2_handoff_lifetime.py::test_recovery_failure_after_decode_closes_the_rejected_runtime"
+      ],
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 159.465,
+      "page_test_seconds": 81.107
+    },
+    {
+      "group": "rc1-matrix-python",
+      "sha": "2d04fbbeb90aa300ec68a82c0df61d5cfab2e044",
+      "tree": "e92817eb41587749cda348529e6f89734b830c9d",
+      "nodes": [
+        "tests/api/test_gen2_page_read_scope.py::test_a_page_builds_each_open_draw_once_and_stays_equal",
+        "tests/api/test_gen2_saved_row_proofs.py",
+        "tests/api/test_gen2_fork_source_integrity.py",
+        "tests/api/test_gen2_handoff_lifetime.py::test_recovery_failure_after_decode_closes_the_rejected_runtime"
+      ],
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 90.738,
+      "page_test_seconds": 51.205
+    },
+    {
+      "group": "rc2-matrix-off",
+      "sha": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+      "tree": "e90523815b96ded000240317eefba9a55ea555d8",
+      "nodes": [
+        "tests/api/test_gen2_page_read_scope.py::test_a_page_builds_each_open_draw_once_and_stays_equal",
+        "tests/api/test_gen2_saved_row_proofs.py"
+      ],
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 84.576,
+      "page_test_seconds": 48.945
+    },
+    {
+      "group": "rc2-matrix-fast",
+      "sha": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+      "tree": "e90523815b96ded000240317eefba9a55ea555d8",
+      "nodes": [
+        "tests/api/test_gen2_page_read_scope.py::test_a_page_builds_each_open_draw_once_and_stays_equal",
+        "tests/api/test_gen2_saved_row_proofs.py"
+      ],
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 75.527,
+      "page_test_seconds": 51.01
+    },
+    {
+      "group": "rc2-matrix-fast-verify",
+      "sha": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+      "tree": "e90523815b96ded000240317eefba9a55ea555d8",
+      "nodes": [
+        "tests/api/test_gen2_page_read_scope.py::test_a_page_builds_each_open_draw_once_and_stays_equal",
+        "tests/api/test_gen2_saved_row_proofs.py"
+      ],
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 110.158,
+      "page_test_seconds": 58.906
+    },
+    {
+      "group": "rc2-matrix-python",
+      "sha": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+      "tree": "e90523815b96ded000240317eefba9a55ea555d8",
+      "nodes": [
+        "tests/api/test_gen2_page_read_scope.py::test_a_page_builds_each_open_draw_once_and_stays_equal",
+        "tests/api/test_gen2_saved_row_proofs.py"
+      ],
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 86.379,
+      "page_test_seconds": 55.039
+    },
+    {
+      "group": "rc2-history-off",
+      "sha": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+      "tree": "e90523815b96ded000240317eefba9a55ea555d8",
+      "nodes": [
+        "tests/api/test_gen2_closed_seasons.py",
+        "tests/api/test_gen2_saved_reader.py",
+        "tests/api/test_gen2_saved_entries_lookup_reuse.py",
+        "tests/api/test_gen2_saved_seasons.py",
+        "tests/api/test_gen2_viewer_entry_integrity.py",
+        "tests/experiment_gen2/test_archive_facts.py"
+      ],
+      "tests": 66,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 193.904
+    },
+    {
+      "group": "rc2-restore-off",
+      "sha": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+      "tree": "e90523815b96ded000240317eefba9a55ea555d8",
+      "nodes": [
+        "tests/api/test_gen2_managed_fork.py",
+        "tests/api/test_gen2_branch_ownership.py",
+        "tests/api/test_gen2_admin_restore.py",
+        "tests/experiment_gen2/test_fax_four_w3_restore.py",
+        "tests/experiment_gen2/test_verified_heads.py"
+      ],
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 365.289
+    }
+  ],
+  "supplemental": {
+    "runtime": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+    "copies": {
+      "cp076": {
+        "patch_from": "18059f227caa99467b5bb76c3fd728f2d42ea30a",
+        "patch_to": "d292274979474a8139c8791b56a68da76034634e",
+        "file": "tests/api/test_gen2_closed_seasons.py",
+        "patched_test_blob": "d5cd146912b400872cccf33eb3a24faa6287f508"
+      },
+      "cp083": {
+        "source": "a55592e22325bf1a5cf6d4fbf179fadac92e2e34",
+        "file": "tests/api/test_gen2_saved_seasons.py",
+        "test_blob": "039c58c38df603fc9d97215906e217c6e4cdeee9"
+      }
+    },
+    "suites": [
+      {
+        "group": "rc2-supplement-fast",
+        "sha": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+        "tree": "e90523815b96ded000240317eefba9a55ea555d8",
+        "nodes": [
+          "work/acceptance/cp076rc2/tests/api/test_gen2_closed_seasons.py::test_closed_editions_are_read_when_opened_and_equal_the_full_history",
+          "work/acceptance/cp076rc2/tests/api/test_gen2_closed_seasons.py::test_matches_held_in_the_active_window_do_not_read_the_whole_career"
+        ],
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 96.261
+      },
+      {
+        "group": "rc2-supplement-fast-verify",
+        "sha": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+        "tree": "e90523815b96ded000240317eefba9a55ea555d8",
+        "nodes": [
+          "work/acceptance/cp076rc2/tests/api/test_gen2_closed_seasons.py::test_closed_editions_are_read_when_opened_and_equal_the_full_history",
+          "work/acceptance/cp076rc2/tests/api/test_gen2_closed_seasons.py::test_matches_held_in_the_active_window_do_not_read_the_whole_career"
+        ],
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 159.987
+      },
+      {
+        "group": "rc2-supplement-python",
+        "sha": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+        "tree": "e90523815b96ded000240317eefba9a55ea555d8",
+        "nodes": [
+          "work/acceptance/cp076rc2/tests/api/test_gen2_closed_seasons.py::test_closed_editions_are_read_when_opened_and_equal_the_full_history",
+          "work/acceptance/cp076rc2/tests/api/test_gen2_closed_seasons.py::test_matches_held_in_the_active_window_do_not_read_the_whole_career"
+        ],
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 104.164
+      },
+      {
+        "group": "rc2-transfer-off",
+        "sha": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+        "tree": "e90523815b96ded000240317eefba9a55ea555d8",
+        "nodes": [
+          "work/acceptance/cp083rc2/test_gen2_saved_seasons.py::test_an_execute_that_leaves_the_head_alone_rechecks_the_saved_directory",
+          "work/acceptance/cp083rc2/test_gen2_saved_seasons.py::test_same_head_execute_does_not_vouch_for_changed_saved_transition"
+        ],
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 2.462
+      }
+    ]
+  },
+  "read_child": {
+    "runtime": [
+      "2d04fbbeb90aa300ec68a82c0df61d5cfab2e044",
+      "fdb1d8a209068b067c368d9ee146e45782e489b8"
+    ],
+    "fixture": "page-off, confirmed=GROUPS[0][0]",
+    "same_all_fields": true,
+    "command_sha256": "c30ec7a9f06f56f06a4fdd77b36da9ff40e09c6eb7a38ead169c60d60e913a7c",
+    "checkpoint": "51dd688e3c6d3d0b488d4871b82706a16c2dc9b1fdfe608709a96cc2b54b221a",
+    "tour": "687bdfc050a886ff64090fc9fc1e398da7bbc845d09082558bd2cc8b0fe89ee6",
+    "profiles": [
+      "reference",
+      "off",
+      "fast",
+      "fast-verify",
+      "python"
+    ]
+  },
+  "exact_restore_w2": {
+    "sha": "2d04fbbeb90aa300ec68a82c0df61d5cfab2e044",
+    "source": "synthetic-w52-w4-v1",
+    "restore": {
+      "revision_id": "smoke-restore",
+      "sequence": 2,
+      "root": "36ff347e21b441ad355a7dae2d5cef652bc796332e55619b2eee8129e54c855c"
+    },
+    "checkpoint": "9d3db4b6ab7da1939b6f0791a0421f6cad1368d41fb68fb099bbbca9b22d9b63",
+    "tour": "9fcae257e40caad49780a465707636fa70c252b02a52903514ff3b7978e6fd96",
+    "decodes": {
+      "off": 2,
+      "fast": 0,
+      "fast-verify": 2,
+      "python": 1
+    },
+    "same_object": [
+      "fast"
+    ],
+    "discarded_loan_everywhere": true
+  },
+  "windows_application": {
+    "runtime": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+    "steps": 72,
+    "more": 4,
+    "off_profile_env_unset": true,
+    "system": "Windows 10",
+    "python": "3.12.10",
+    "processors": 12,
+    "compared_positions": 23,
+    "shown": "4b0b90f854d26ad4",
+    "replay": {
+      "parent": {
+        "seconds": 108.6,
+        "revisions": 81,
+        "steps": 80
+      },
+      "fork": {
+        "seconds": 88.9,
+        "revisions": 73,
+        "steps": 72
+      }
+    },
+    "legs": [
+      {
+        "leg": "off",
+        "seconds": {
+          "first open": 3.99,
+          "create the Fork": 4.3,
+          "open the Fork": 2.05,
+          "back to the parent": 2.59,
+          "the other Run": 1.9,
+          "the Fork again": 2.16,
+          "back again": 2.53,
+          "Restore": 5.56,
+          "the Fork last": 2.45,
+          "the parent last": 2.22,
+          "the Fork after the kill": 3.29,
+          "the parent after the kill": 2.27,
+          "the other Run after the kill": 1.78
+        },
+        "memory": [
+          {
+            "coverage": "root assigned before resume",
+            "working_sets_mib": 410,
+            "committed_mib": 430,
+            "processes": 1,
+            "working_sets_bytes": 430260224,
+            "committed_bytes": 450887680,
+            "processes_total": 1,
+            "processes_active": 0,
+            "samples": 148,
+            "exited_during_sampling": 0,
+            "largest_sample_gap_s": 0.6569999998901039,
+            "wall_s": 75.57799999997951,
+            "cpu_user_s": 64.546875,
+            "cpu_kernel_s": 4.328125,
+            "io_read_bytes": 205897284,
+            "io_write_bytes": 15019304,
+            "system_min_available_bytes": 3250966528,
+            "system_peak_sampled_commit_bytes": 23876882432,
+            "system_limit_at_peak_bytes": 31039041536
+          },
+          {
+            "coverage": "root assigned before resume",
+            "working_sets_mib": 316,
+            "committed_mib": 346,
+            "processes": 1,
+            "working_sets_bytes": 331337728,
+            "committed_bytes": 363073536,
+            "processes_total": 1,
+            "processes_active": 0,
+            "samples": 21,
+            "exited_during_sampling": 0,
+            "largest_sample_gap_s": 0.5160000000614673,
+            "wall_s": 10.702999999979511,
+            "cpu_user_s": 8.671875,
+            "cpu_kernel_s": 1.03125,
+            "io_read_bytes": 38157494,
+            "io_write_bytes": 496,
+            "system_min_available_bytes": 3944435712,
+            "system_peak_sampled_commit_bytes": 23645212672,
+            "system_limit_at_peak_bytes": 31039041536
+          }
+        ],
+        "stored": {
+          "revisions": 87,
+          "records": 1279,
+          "content": "d352c1b3c2bf269c"
+        }
+      },
+      {
+        "leg": "fast",
+        "seconds": {
+          "first open": 2.6,
+          "create the Fork": 3.19,
+          "open the Fork": 1.63,
+          "back to the parent": 1.95,
+          "the other Run": 1.29,
+          "the Fork again": 1.64,
+          "back again": 1.8,
+          "Restore": 4.07,
+          "the Fork last": 1.8,
+          "the parent last": 1.38,
+          "the Fork after the kill": 2.57,
+          "the parent after the kill": 1.37,
+          "the other Run after the kill": 1.27
+        },
+        "memory": [
+          {
+            "coverage": "root assigned before resume",
+            "working_sets_mib": 571,
+            "committed_mib": 534,
+            "processes": 5,
+            "working_sets_bytes": 598974464,
+            "committed_bytes": 559980544,
+            "processes_total": 13,
+            "processes_active": 0,
+            "samples": 79,
+            "exited_during_sampling": 0,
+            "largest_sample_gap_s": 0.5470000000204891,
+            "wall_s": 40.186999999918044,
+            "cpu_user_s": 42.21875,
+            "cpu_kernel_s": 4.90625,
+            "io_read_bytes": 258539959,
+            "io_write_bytes": 15010939,
+            "system_min_available_bytes": 3733835776,
+            "system_peak_sampled_commit_bytes": 23827537920,
+            "system_limit_at_peak_bytes": 31039041536
+          },
+          {
+            "coverage": "root assigned before resume",
+            "working_sets_mib": 280,
+            "committed_mib": 298,
+            "processes": 1,
+            "working_sets_bytes": 294092800,
+            "committed_bytes": 312610816,
+            "processes_total": 1,
+            "processes_active": 0,
+            "samples": 17,
+            "exited_during_sampling": 0,
+            "largest_sample_gap_s": 0.5160000000614673,
+            "wall_s": 8.577999999979511,
+            "cpu_user_s": 6.84375,
+            "cpu_kernel_s": 0.875,
+            "io_read_bytes": 38156685,
+            "io_write_bytes": 497,
+            "system_min_available_bytes": 3959746560,
+            "system_peak_sampled_commit_bytes": 23632117760,
+            "system_limit_at_peak_bytes": 31039041536
+          }
+        ],
+        "stored": {
+          "revisions": 87,
+          "records": 1279,
+          "content": "d352c1b3c2bf269c"
+        }
+      },
+      {
+        "leg": "fast-verify",
+        "seconds": {
+          "first open": 5.35,
+          "create the Fork": 6.05,
+          "open the Fork": 3.87,
+          "back to the parent": 4.51,
+          "the other Run": 1.93,
+          "the Fork again": 3.8,
+          "back again": 4.23,
+          "Restore": 9.31,
+          "the Fork last": 3.97,
+          "the parent last": 3.8,
+          "the Fork after the kill": 5.37,
+          "the parent after the kill": 3.93,
+          "the other Run after the kill": 1.87
+        },
+        "memory": [
+          {
+            "coverage": "root assigned before resume",
+            "working_sets_mib": 579,
+            "committed_mib": 539,
+            "processes": 5,
+            "working_sets_bytes": 607223808,
+            "committed_bytes": 564932608,
+            "processes_total": 13,
+            "processes_active": 0,
+            "samples": 196,
+            "exited_during_sampling": 0,
+            "largest_sample_gap_s": 0.5160000000614673,
+            "wall_s": 99.59400000004098,
+            "cpu_user_s": 101.25,
+            "cpu_kernel_s": 5.59375,
+            "io_read_bytes": 336095729,
+            "io_write_bytes": 15076698,
+            "system_min_available_bytes": 3735879680,
+            "system_peak_sampled_commit_bytes": 23834234880,
+            "system_limit_at_peak_bytes": 31039041536
+          },
+          {
+            "coverage": "root assigned before resume",
+            "working_sets_mib": 283,
+            "committed_mib": 298,
+            "processes": 1,
+            "working_sets_bytes": 296398848,
+            "committed_bytes": 312307712,
+            "processes_total": 1,
+            "processes_active": 0,
+            "samples": 30,
+            "exited_during_sampling": 0,
+            "largest_sample_gap_s": 0.5160000000614673,
+            "wall_s": 15.016000000061467,
+            "cpu_user_s": 12.625,
+            "cpu_kernel_s": 1.09375,
+            "io_read_bytes": 51882215,
+            "io_write_bytes": 504,
+            "system_min_available_bytes": 4000260096,
+            "system_peak_sampled_commit_bytes": 23653548032,
+            "system_limit_at_peak_bytes": 31039041536
+          }
+        ],
+        "stored": {
+          "revisions": 87,
+          "records": 1279,
+          "content": "d352c1b3c2bf269c"
+        }
+      },
+      {
+        "leg": "fast, Python",
+        "seconds": {
+          "first open": 3.05,
+          "create the Fork": 3.99,
+          "open the Fork": 1.9,
+          "back to the parent": 2.24,
+          "the other Run": 1.73,
+          "the Fork again": 1.96,
+          "back again": 2.15,
+          "Restore": 5.7,
+          "the Fork last": 2.06,
+          "the parent last": 1.92,
+          "the Fork after the kill": 2.99,
+          "the parent after the kill": 1.98,
+          "the other Run after the kill": 1.71
+        },
+        "memory": [
+          {
+            "coverage": "root assigned before resume",
+            "working_sets_mib": 597,
+            "committed_mib": 557,
+            "processes": 5,
+            "working_sets_bytes": 625803264,
+            "committed_bytes": 584257536,
+            "processes_total": 13,
+            "processes_active": 0,
+            "samples": 97,
+            "exited_during_sampling": 0,
+            "largest_sample_gap_s": 0.5160000000614673,
+            "wall_s": 49.35899999993853,
+            "cpu_user_s": 51.25,
+            "cpu_kernel_s": 4.734375,
+            "io_read_bytes": 252839077,
+            "io_write_bytes": 14986909,
+            "system_min_available_bytes": 3700043776,
+            "system_peak_sampled_commit_bytes": 23937265664,
+            "system_limit_at_peak_bytes": 31039041536
+          },
+          {
+            "coverage": "root assigned before resume",
+            "working_sets_mib": 313,
+            "committed_mib": 308,
+            "processes": 1,
+            "working_sets_bytes": 328716288,
+            "committed_bytes": 322777088,
+            "processes_total": 1,
+            "processes_active": 0,
+            "samples": 20,
+            "exited_during_sampling": 0,
+            "largest_sample_gap_s": 0.5160000000614673,
+            "wall_s": 10.047000000020489,
+            "cpu_user_s": 8.265625,
+            "cpu_kernel_s": 0.78125,
+            "io_read_bytes": 37718392,
+            "io_write_bytes": 523,
+            "system_min_available_bytes": 3987451904,
+            "system_peak_sampled_commit_bytes": 23636586496,
+            "system_limit_at_peak_bytes": 31039041536
+          }
+        ],
+        "stored": {
+          "revisions": 87,
+          "records": 1279,
+          "content": "d352c1b3c2bf269c"
+        }
+      }
+    ]
+  },
+  "historical_switch_s2w30": {
+    "profile": "fast",
+    "fixture": {
+      "at160": [
+        "resolve-live-entry",
+        [
+          1,
+          10
+        ],
+        "77b14fa60d4cebb5"
+      ],
+      "last": [
+        "transition",
+        [
+          1,
+          30
+        ],
+        "a68a58972621cf92"
+      ],
+      "positions": 357
+    },
+    "back": 3,
+    "pairs": [
+      {
+        "label": "rc1a",
+        "seconds": {
+          "open": 19.24,
+          "page": 0.86,
+          "fork": 7.2,
+          "to_fork": 3.82,
+          "page_fork": 0.88,
+          "to_parent": 5.38,
+          "page_parent": 1.03,
+          "to_fork_2": 3.63,
+          "page_fork_2": 0.85,
+          "to_parent_2": 5.3,
+          "page_parent_2": 1.13,
+          "restore": 10.16,
+          "page_restore": 0.66
+        },
+        "fingerprints": [
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "d62eb3820bdae5a6d165896a02f7364afd18ba99bbc6855bcef2c81669e510ac",
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "d62eb3820bdae5a6d165896a02f7364afd18ba99bbc6855bcef2c81669e510ac",
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "d62eb3820bdae5a6d165896a02f7364afd18ba99bbc6855bcef2c81669e510ac"
+        ],
+        "memory": {
+          "coverage": "root assigned before resume",
+          "working_sets_mib": 1159,
+          "committed_mib": 1240,
+          "processes": 1,
+          "working_sets_bytes": 1214967808,
+          "committed_bytes": 1300201472,
+          "processes_total": 1,
+          "processes_active": 0,
+          "samples": 126,
+          "exited_during_sampling": 0,
+          "largest_sample_gap_s": 0.5160000000614673,
+          "wall_s": 63.90599999995902,
+          "cpu_user_s": 64.5625,
+          "cpu_kernel_s": 5.6875,
+          "io_read_bytes": 814164358,
+          "io_write_bytes": 2061129,
+          "system_min_available_bytes": 3578429440,
+          "system_peak_sampled_commit_bytes": 23984005120,
+          "system_limit_at_peak_bytes": 31039041536
+        },
+        "stored": {
+          "revisions": 360,
+          "records": 2935,
+          "content": "a77f1dff5208ec10"
+        },
+        "sha": "2d04fbbeb90aa300ec68a82c0df61d5cfab2e044"
+      },
+      {
+        "label": "parenta",
+        "seconds": {
+          "open": 19.04,
+          "page": 0.92,
+          "fork": 17.29,
+          "to_fork": 14.78,
+          "page_fork": 1.02,
+          "to_parent": 16.48,
+          "page_parent": 1.03,
+          "to_fork_2": 15.1,
+          "page_fork_2": 0.98,
+          "to_parent_2": 17.82,
+          "page_parent_2": 2.16,
+          "restore": 27.87,
+          "page_restore": 0.82
+        },
+        "fingerprints": [
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "d62eb3820bdae5a6d165896a02f7364afd18ba99bbc6855bcef2c81669e510ac",
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "d62eb3820bdae5a6d165896a02f7364afd18ba99bbc6855bcef2c81669e510ac",
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "d62eb3820bdae5a6d165896a02f7364afd18ba99bbc6855bcef2c81669e510ac"
+        ],
+        "memory": {
+          "coverage": "root assigned before resume",
+          "working_sets_mib": 1609,
+          "committed_mib": 1625,
+          "processes": 1,
+          "working_sets_bytes": 1687564288,
+          "committed_bytes": 1703501824,
+          "processes_total": 1,
+          "processes_active": 0,
+          "samples": 273,
+          "exited_during_sampling": 0,
+          "largest_sample_gap_s": 0.5469999997876585,
+          "wall_s": 139.14100000006147,
+          "cpu_user_s": 140.46875,
+          "cpu_kernel_s": 6.953125,
+          "io_read_bytes": 814238888,
+          "io_write_bytes": 2061129,
+          "system_min_available_bytes": 1781592064,
+          "system_peak_sampled_commit_bytes": 25272029184,
+          "system_limit_at_peak_bytes": 31039041536
+        },
+        "stored": {
+          "revisions": 360,
+          "records": 2935,
+          "content": "a77f1dff5208ec10"
+        },
+        "sha": "18059f227caa99467b5bb76c3fd728f2d42ea30a"
+      },
+      {
+        "label": "parentb",
+        "seconds": {
+          "open": 23.93,
+          "page": 1.24,
+          "fork": 23.49,
+          "to_fork": 27.1,
+          "page_fork": 1.35,
+          "to_parent": 20.47,
+          "page_parent": 1.14,
+          "to_fork_2": 17.62,
+          "page_fork_2": 2.88,
+          "to_parent_2": 29.31,
+          "page_parent_2": 1.92,
+          "restore": 28.54,
+          "page_restore": 0.94
+        },
+        "fingerprints": [
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "d62eb3820bdae5a6d165896a02f7364afd18ba99bbc6855bcef2c81669e510ac",
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "d62eb3820bdae5a6d165896a02f7364afd18ba99bbc6855bcef2c81669e510ac",
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "d62eb3820bdae5a6d165896a02f7364afd18ba99bbc6855bcef2c81669e510ac"
+        ],
+        "memory": {
+          "coverage": "root assigned before resume",
+          "working_sets_mib": 1600,
+          "committed_mib": 1618,
+          "processes": 1,
+          "working_sets_bytes": 1677873152,
+          "committed_bytes": 1696227328,
+          "processes_total": 1,
+          "processes_active": 0,
+          "samples": 362,
+          "exited_during_sampling": 0,
+          "largest_sample_gap_s": 0.5620000001508743,
+          "wall_s": 184.875,
+          "cpu_user_s": 181.0625,
+          "cpu_kernel_s": 10.625,
+          "io_read_bytes": 814181751,
+          "io_write_bytes": 2061129,
+          "system_min_available_bytes": 546463744,
+          "system_peak_sampled_commit_bytes": 27179560960,
+          "system_limit_at_peak_bytes": 31039041536
+        },
+        "stored": {
+          "revisions": 360,
+          "records": 2935,
+          "content": "a77f1dff5208ec10"
+        },
+        "sha": "18059f227caa99467b5bb76c3fd728f2d42ea30a"
+      },
+      {
+        "label": "rc1b",
+        "seconds": {
+          "open": 22.77,
+          "page": 1.04,
+          "fork": 10.62,
+          "to_fork": 5.56,
+          "page_fork": 1.71,
+          "to_parent": 8.31,
+          "page_parent": 1.15,
+          "to_fork_2": 4.69,
+          "page_fork_2": 1.01,
+          "to_parent_2": 8.89,
+          "page_parent_2": 1.99,
+          "restore": 11.73,
+          "page_restore": 0.8
+        },
+        "fingerprints": [
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "d62eb3820bdae5a6d165896a02f7364afd18ba99bbc6855bcef2c81669e510ac",
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "d62eb3820bdae5a6d165896a02f7364afd18ba99bbc6855bcef2c81669e510ac",
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "d62eb3820bdae5a6d165896a02f7364afd18ba99bbc6855bcef2c81669e510ac"
+        ],
+        "memory": {
+          "coverage": "root assigned before resume",
+          "working_sets_mib": 1161,
+          "committed_mib": 1229,
+          "processes": 1,
+          "working_sets_bytes": 1217646592,
+          "committed_bytes": 1288404992,
+          "processes_total": 1,
+          "processes_active": 0,
+          "samples": 166,
+          "exited_during_sampling": 0,
+          "largest_sample_gap_s": 0.5470000000204891,
+          "wall_s": 84.6569999998901,
+          "cpu_user_s": 85.140625,
+          "cpu_kernel_s": 7.59375,
+          "io_read_bytes": 814115206,
+          "io_write_bytes": 2061129,
+          "system_min_available_bytes": 998031360,
+          "system_peak_sampled_commit_bytes": 26480177152,
+          "system_limit_at_peak_bytes": 31039041536
+        },
+        "stored": {
+          "revisions": 360,
+          "records": 2935,
+          "content": "a77f1dff5208ec10"
+        },
+        "sha": "2d04fbbeb90aa300ec68a82c0df61d5cfab2e044"
+      }
+    ],
+    "additional_confirmation": {
+      "label": "rc2",
+      "seconds": {
+        "open": 19.91,
+        "page": 0.95,
+        "fork": 7.51,
+        "to_fork": 3.7,
+        "page_fork": 0.96,
+        "to_parent": 5.33,
+        "page_parent": 1.05,
+        "to_fork_2": 3.61,
+        "page_fork_2": 0.87,
+        "to_parent_2": 5.55,
+        "page_parent_2": 1.13,
+        "restore": 10.05,
+        "page_restore": 0.64
+      },
+      "fingerprints": [
+        "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+        "d62eb3820bdae5a6d165896a02f7364afd18ba99bbc6855bcef2c81669e510ac",
+        "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+        "d62eb3820bdae5a6d165896a02f7364afd18ba99bbc6855bcef2c81669e510ac",
+        "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+        "d62eb3820bdae5a6d165896a02f7364afd18ba99bbc6855bcef2c81669e510ac"
+      ],
+      "memory": {
+        "coverage": "root assigned before resume",
+        "working_sets_mib": 1160,
+        "committed_mib": 1239,
+        "processes": 1,
+        "working_sets_bytes": 1216442368,
+        "committed_bytes": 1299365888,
+        "processes_total": 1,
+        "processes_active": 0,
+        "samples": 128,
+        "exited_during_sampling": 0,
+        "largest_sample_gap_s": 0.5160000000614673,
+        "wall_s": 65.04700000002049,
+        "cpu_user_s": 65.09375,
+        "cpu_kernel_s": 6.453125,
+        "io_read_bytes": 814331317,
+        "io_write_bytes": 2061128,
+        "system_min_available_bytes": 3610259456,
+        "system_peak_sampled_commit_bytes": 24168644608,
+        "system_limit_at_peak_bytes": 31039041536
+      },
+      "stored": {
+        "revisions": 360,
+        "records": 2935,
+        "content": "a77f1dff5208ec10"
+      },
+      "sha": "fdb1d8a209068b067c368d9ee146e45782e489b8"
+    }
+  },
+  "current_fork_s2w30": {
+    "profile": "fast",
+    "pairs": [
+      {
+        "label": "parentHead",
+        "seconds": {
+          "open": 20.488,
+          "parent_page": 0.97,
+          "preview": 0.053,
+          "execute": 0.067,
+          "open_child": 17.686,
+          "child_page": 1.173,
+          "open_parent": 17.548,
+          "parent_again": 1.154
+        },
+        "memory": {
+          "coverage": "root assigned before resume",
+          "working_sets_mib": 1124,
+          "committed_mib": 1116,
+          "processes": 1,
+          "working_sets_bytes": 1178185728,
+          "committed_bytes": 1170714624,
+          "processes_total": 1,
+          "processes_active": 0,
+          "samples": 123,
+          "exited_during_sampling": 0,
+          "largest_sample_gap_s": 0.5160000000614673,
+          "wall_s": 62.79700000002049,
+          "cpu_user_s": 61.734375,
+          "cpu_kernel_s": 4.046875,
+          "io_read_bytes": 346927863,
+          "io_write_bytes": 2036377,
+          "system_min_available_bytes": 3230445568,
+          "system_peak_sampled_commit_bytes": 24369385472,
+          "system_limit_at_peak_bytes": 31039041536
+        },
+        "fingerprints": [
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "b490238ae097007ffb65090c03dd13d97f5ecb91300456f883444fe68a76a77a"
+        ],
+        "shown": "a68a58972621cf92",
+        "sha": "18059f227caa99467b5bb76c3fd728f2d42ea30a"
+      },
+      {
+        "label": "rc2Head",
+        "seconds": {
+          "open": 20.625,
+          "parent_page": 0.937,
+          "preview": 0.049,
+          "execute": 6.709,
+          "open_child": 3.991,
+          "child_page": 1.179,
+          "open_parent": 3.769,
+          "parent_again": 1.094
+        },
+        "memory": {
+          "coverage": "root assigned before resume",
+          "working_sets_mib": 1080,
+          "committed_mib": 1161,
+          "processes": 1,
+          "working_sets_bytes": 1132871680,
+          "committed_bytes": 1217191936,
+          "processes_total": 1,
+          "processes_active": 0,
+          "samples": 83,
+          "exited_during_sampling": 0,
+          "largest_sample_gap_s": 0.5319999998901039,
+          "wall_s": 41.985000000102445,
+          "cpu_user_s": 41.640625,
+          "cpu_kernel_s": 3.75,
+          "io_read_bytes": 437313143,
+          "io_write_bytes": 2036376,
+          "system_min_available_bytes": 3240382464,
+          "system_peak_sampled_commit_bytes": 24310951936,
+          "system_limit_at_peak_bytes": 31039041536
+        },
+        "fingerprints": [
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "b490238ae097007ffb65090c03dd13d97f5ecb91300456f883444fe68a76a77a"
+        ],
+        "shown": "a68a58972621cf92",
+        "sha": "fdb1d8a209068b067c368d9ee146e45782e489b8"
+      },
+      {
+        "label": "rc2HeadB",
+        "seconds": {
+          "open": 19.71,
+          "parent_page": 0.939,
+          "preview": 0.059,
+          "execute": 6.66,
+          "open_child": 3.95,
+          "child_page": 1.105,
+          "open_parent": 3.823,
+          "parent_again": 1.101
+        },
+        "memory": {
+          "coverage": "root assigned before resume",
+          "working_sets_mib": 1104,
+          "committed_mib": 1162,
+          "processes": 1,
+          "working_sets_bytes": 1157615616,
+          "committed_bytes": 1218052096,
+          "processes_total": 1,
+          "processes_active": 0,
+          "samples": 81,
+          "exited_during_sampling": 0,
+          "largest_sample_gap_s": 0.5779999999795109,
+          "wall_s": 40.98399999993853,
+          "cpu_user_s": 40.046875,
+          "cpu_kernel_s": 3.859375,
+          "io_read_bytes": 437300855,
+          "io_write_bytes": 2036377,
+          "system_min_available_bytes": 3308511232,
+          "system_peak_sampled_commit_bytes": 24181764096,
+          "system_limit_at_peak_bytes": 31039041536
+        },
+        "fingerprints": [
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "b490238ae097007ffb65090c03dd13d97f5ecb91300456f883444fe68a76a77a"
+        ],
+        "shown": "a68a58972621cf92",
+        "sha": "fdb1d8a209068b067c368d9ee146e45782e489b8"
+      },
+      {
+        "label": "parentHeadB",
+        "seconds": {
+          "open": 19.954,
+          "parent_page": 0.971,
+          "preview": 0.051,
+          "execute": 0.067,
+          "open_child": 16.815,
+          "child_page": 1.15,
+          "open_parent": 16.503,
+          "parent_again": 1.126
+        },
+        "memory": {
+          "coverage": "root assigned before resume",
+          "working_sets_mib": 1064,
+          "committed_mib": 1119,
+          "processes": 1,
+          "working_sets_bytes": 1115717632,
+          "committed_bytes": 1173495808,
+          "processes_total": 1,
+          "processes_active": 0,
+          "samples": 119,
+          "exited_during_sampling": 0,
+          "largest_sample_gap_s": 0.5470000000204891,
+          "wall_s": 60.29700000002049,
+          "cpu_user_s": 58.828125,
+          "cpu_kernel_s": 3.703125,
+          "io_read_bytes": 346944247,
+          "io_write_bytes": 2036377,
+          "system_min_available_bytes": 3429584896,
+          "system_peak_sampled_commit_bytes": 24157421568,
+          "system_limit_at_peak_bytes": 31039041536
+        },
+        "fingerprints": [
+          "41a8d85698f18e9f2201dcea00ef960c7163e56bfeef46d8143ba496f294b91e",
+          "b490238ae097007ffb65090c03dd13d97f5ecb91300456f883444fe68a76a77a"
+        ],
+        "shown": "a68a58972621cf92",
+        "sha": "18059f227caa99467b5bb76c3fd728f2d42ea30a"
+      }
+    ],
+    "timing_probe": {
+      "runtime": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+      "units": "seconds, nested",
+      "measured": [
+        [
+          [
+            "fork",
+            "authenticated_lineage"
+          ],
+          0.0190422001760453
+        ],
+        [
+          [
+            "fork",
+            "_verify_ancestor",
+            "_load_head",
+            "_decode",
+            "authenticated_lineage"
+          ],
+          0.02249990007840097
+        ],
+        [
+          [
+            "fork",
+            "_verify_ancestor",
+            "_load_head",
+            "_decode",
+            "check",
+            "_prove_bytes"
+          ],
+          0.10892530018463731
+        ],
+        [
+          [
+            "fork",
+            "_verify_ancestor",
+            "_load_head",
+            "_decode",
+            "check"
+          ],
+          0.1091794001404196
+        ],
+        [
+          [
+            "fork",
+            "_verify_ancestor",
+            "_load_head",
+            "_decode"
+          ],
+          3.8425708001013845
+        ],
+        [
+          [
+            "fork",
+            "_verify_ancestor",
+            "_load_head"
+          ],
+          3.842900700168684
+        ],
+        [
+          [
+            "fork",
+            "_verify_ancestor",
+            "audit_history"
+          ],
+          2.7235290000680834
+        ],
+        [
+          [
+            "fork",
+            "_verify_ancestor"
+          ],
+          6.6005170999560505
+        ],
+        [
+          [
+            "fork"
+          ],
+          6.625834499951452
+        ]
+      ]
+    }
+  },
+  "synthetic_portfolio_restore": {
+    "runtime": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+    "source": "synthetic-w52-entry-portfolio-v1",
+    "seed": 231,
+    "ordinals": [
+      3,
+      9
+    ],
+    "ledger": {
+      "sha256": "fd7c9b9dbdc0f6e1275dc4dcb1956f271c825ee4016e58cf49a20b2c647a15da",
+      "rows": {
+        "l5_meta": 2,
+        "l5_blobs": 252,
+        "l5_branches": 2,
+        "l5_revisions": 33,
+        "l5_drafts": 0
+      }
+    },
+    "profiles": [
+      {
+        "profile": "off",
+        "comparisons": 56,
+        "responses": {
+          "200": 25,
+          "404": 24,
+          "409": 2
+        },
+        "sha256": "bb7442c21c8c83e35ae974b05fa32f5691cf6c41a055aac06056e4150f00afd3"
+      },
+      {
+        "profile": "fast",
+        "comparisons": 56,
+        "responses": {
+          "200": 25,
+          "404": 24,
+          "409": 2
+        },
+        "sha256": "bb7442c21c8c83e35ae974b05fa32f5691cf6c41a055aac06056e4150f00afd3"
+      },
+      {
+        "profile": "fast-verify",
+        "comparisons": 56,
+        "responses": {
+          "200": 25,
+          "404": 24,
+          "409": 2
+        },
+        "sha256": "bb7442c21c8c83e35ae974b05fa32f5691cf6c41a055aac06056e4150f00afd3"
+      },
+      {
+        "profile": "fast, Python",
+        "comparisons": 56,
+        "responses": {
+          "200": 25,
+          "404": 24,
+          "409": 2
+        },
+        "sha256": "bb7442c21c8c83e35ae974b05fa32f5691cf6c41a055aac06056e4150f00afd3"
+      }
+    ],
+    "active": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "switch_cycles": {
+    "runtime": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+    "input": "rc2Head, one more confirmed action on parent, then alternate",
+    "profile": "fast",
+    "series_units": [
+      "seconds including page",
+      "server working set MiB"
+    ],
+    "transfers": 66,
+    "events_min": 21,
+    "events_max": 21,
+    "release": [
+      {
+        "point": "release",
+        "hand": 32,
+        "frozen": 0,
+        "alive": 2,
+        "before": 5249809
+      },
+      {
+        "point": "release",
+        "hand": 64,
+        "frozen": 0,
+        "alive": 1,
+        "before": 4376821
+      }
+    ],
+    "series": [
+      [
+        6.257,
+        1258.25
+      ],
+      [
+        9.315,
+        1314.9
+      ],
+      [
+        5.668,
+        1261.93
+      ],
+      [
+        5.437,
+        1315.48
+      ],
+      [
+        5.282,
+        1311.07
+      ],
+      [
+        5.173,
+        1324.1
+      ],
+      [
+        5.567,
+        1331.93
+      ],
+      [
+        6.309,
+        1329.58
+      ],
+      [
+        5.865,
+        1324.32
+      ],
+      [
+        5.086,
+        1328.89
+      ],
+      [
+        5.591,
+        1339.02
+      ],
+      [
+        5.114,
+        1326.71
+      ],
+      [
+        5.259,
+        1343.29
+      ],
+      [
+        5.105,
+        1340.53
+      ],
+      [
+        5.756,
+        1344.11
+      ],
+      [
+        5.004,
+        1343.76
+      ],
+      [
+        5.163,
+        1348.52
+      ],
+      [
+        5.021,
+        1345.51
+      ],
+      [
+        5.969,
+        1350.95
+      ],
+      [
+        5.24,
+        1353.68
+      ],
+      [
+        5.529,
+        1341.69
+      ],
+      [
+        4.972,
+        1354.49
+      ],
+      [
+        5.817,
+        1355.97
+      ],
+      [
+        5.031,
+        1356.26
+      ],
+      [
+        6.416,
+        1359.68
+      ],
+      [
+        5.223,
+        1359.34
+      ],
+      [
+        5.572,
+        1350.94
+      ],
+      [
+        5.107,
+        1360.03
+      ],
+      [
+        5.519,
+        1362.91
+      ],
+      [
+        5.262,
+        1364.14
+      ],
+      [
+        5.216,
+        1369.32
+      ],
+      [
+        6.451,
+        1183.39
+      ],
+      [
+        5.361,
+        1183.89
+      ],
+      [
+        4.873,
+        1182.84
+      ],
+      [
+        5.16,
+        1180.68
+      ],
+      [
+        4.805,
+        1179.55
+      ],
+      [
+        4.95,
+        1180.29
+      ],
+      [
+        4.907,
+        1180.28
+      ],
+      [
+        5.159,
+        1179.56
+      ],
+      [
+        4.836,
+        1180.67
+      ],
+      [
+        5.261,
+        1179.97
+      ],
+      [
+        4.819,
+        1171.07
+      ],
+      [
+        4.918,
+        1179.51
+      ],
+      [
+        4.799,
+        1179.83
+      ],
+      [
+        4.982,
+        1180.04
+      ],
+      [
+        4.888,
+        1178.79
+      ],
+      [
+        5.181,
+        1179.15
+      ],
+      [
+        4.862,
+        1179.48
+      ],
+      [
+        5.024,
+        1179.36
+      ],
+      [
+        4.841,
+        1179.83
+      ],
+      [
+        4.956,
+        1180.08
+      ],
+      [
+        4.796,
+        1180.08
+      ],
+      [
+        4.984,
+        1180.52
+      ],
+      [
+        4.863,
+        1180.29
+      ],
+      [
+        5.125,
+        1181.3
+      ],
+      [
+        4.878,
+        1181.02
+      ],
+      [
+        5.123,
+        1182.98
+      ],
+      [
+        4.804,
+        1182.34
+      ],
+      [
+        4.987,
+        1183.37
+      ],
+      [
+        5.03,
+        1181.21
+      ],
+      [
+        5.185,
+        1183.19
+      ],
+      [
+        4.912,
+        1183.41
+      ],
+      [
+        5.113,
+        1184.32
+      ],
+      [
+        6.343,
+        1183.14
+      ],
+      [
+        5.12,
+        1181.89
+      ],
+      [
+        4.815,
+        1180.96
+      ]
+    ],
+    "alive_before_switch": [
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "memory": {
+      "coverage": "root assigned before resume",
+      "working_sets_mib": 1473,
+      "committed_mib": 1552,
+      "processes": 5,
+      "working_sets_bytes": 1544372224,
+      "committed_bytes": 1627598848,
+      "processes_total": 5,
+      "processes_active": 0,
+      "samples": 751,
+      "exited_during_sampling": 0,
+      "largest_sample_gap_s": 0.6720000000204891,
+      "wall_s": 383.625,
+      "cpu_user_s": 412.203125,
+      "cpu_kernel_s": 40.203125,
+      "io_read_bytes": 6288566442,
+      "io_write_bytes": 5476210,
+      "system_min_available_bytes": 2545385472,
+      "system_peak_sampled_commit_bytes": 25666392064,
+      "system_limit_at_peak_bytes": 31039041536
+    },
+    "restart": {
+      "coverage": "root assigned before resume",
+      "working_sets_mib": 1029,
+      "committed_mib": 1043,
+      "processes": 1,
+      "working_sets_bytes": 1079316480,
+      "committed_bytes": 1093656576,
+      "processes_total": 1,
+      "processes_active": 0,
+      "samples": 61,
+      "exited_during_sampling": 0,
+      "largest_sample_gap_s": 0.5160000000614673,
+      "wall_s": 30.781000000191852,
+      "cpu_user_s": 29.78125,
+      "cpu_kernel_s": 2.65625,
+      "io_read_bytes": 279570205,
+      "io_write_bytes": 497,
+      "system_min_available_bytes": 3943026688,
+      "system_peak_sampled_commit_bytes": 24108306432,
+      "system_limit_at_peak_bytes": 31039041536
+    },
+    "verified_after_restart": [
+      "0544279ef7ace899a5f1d526d81637194859d92261889af51186b0ff776fcb12",
+      "adae4e64b000438664c88939c577c7f0ddc0b60d83c3ba3d375de96236294ca6"
+    ]
+  },
+  "python_runtime_experiment": {
+    "sha": "2d04fbbeb90aa300ec68a82c0df61d5cfab2e044",
+    "lab": true,
+    "results": [
+      {
+        "python": "3.12.10",
+        "preview_python_runtime": "3.12.3",
+        "shown": "4b0b90f854d26ad4",
+        "stored": {
+          "revisions": 87,
+          "records": 1279,
+          "content": "a369e8bc3f4aa17e"
+        },
+        "active": [
+          0,
+          0
+        ]
+      },
+      {
+        "python": "3.12.10",
+        "preview_python_runtime": "3.12.10",
+        "shown": "4b0b90f854d26ad4",
+        "stored": {
+          "revisions": 87,
+          "records": 1279,
+          "content": "d352c1b3c2bf269c"
+        },
+        "active": [
+          0,
+          0
+        ]
+      }
+    ],
+    "comparison": {
+      "common": 1215,
+      "summary_bodies": [
+        64,
+        64
+      ],
+      "summary_refs": 87,
+      "other_bodies": [
+        1215,
+        1215
+      ],
+      "other_same": true,
+      "differing_normalized_summary_fields": {
+        "cp_hash.state": 87,
+        "k27.health.state": 86
+      }
+    }
+  },
+  "integration_patch": {
+    "from": "4b05cb3725af662b9fc1dec57f4936d1adf1d7d3",
+    "to": "fdb1d8a209068b067c368d9ee146e45782e489b8",
+    "scope": [
+      "src",
+      "tests"
+    ],
+    "abbrev": 9,
+    "patch_sha256": "9a9443dd65dec2a093fb2bde0f5be53021e2cd4ea72167fe80bd77cb7c8e3ab6",
+    "unmodified_context_pass": [
+      "18de24c2ba111a9a5024edf5718417592abf6b9a",
+      "a55592e22325bf1a5cf6d4fbf179fadac92e2e34"
+    ],
+    "viewer": {
+      "target": "62561f9e9187c83455df83ac9a932f897c7d8a5f",
+      "default_context": "failed at closed_seasons.py:13",
+      "with_added_context": "pass",
+      "inserted_context": " from contextvars import ContextVar",
+      "patch_sha256": "f39cd9d913835027e7fe68fbf3a76f564bc6a85ae758e3e6fe7cf3320f190422",
+      "unchanged_additions_and_deletions": true
+    },
+    "changed_external_branches": false,
+    "combined_runtime_executed": false
+  }
+}

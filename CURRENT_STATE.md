@@ -1,3 +1,23 @@
+# Gen II C1/C2 · independent Windows acceptance · 2 January 2027
+
+[Windows evidence and reproduction](docs/testing/GEN2_C1_C2_WINDOWS_20270102.md)
+covers the isolated CP-079 candidate `4b05cb3725af662b9fc1dec57f4936d1adf1d7d3`
+and fixes through `fdb1d8a209068b067c368d9ee146e45782e489b8` on
+`codex/2476-c1-c2-windows-acceptance`. The repaired SQLite page test
+passed in all four profiles on both commits. All 123 targeted test
+executions on the final runtime commit passed. The four modes of the managed
+application agreed on 23 positions and 1,279 authenticated bodies. Both
+branches replayed from the root. Checking the current Fork source before
+writing adds latency to the command. Opening the new Branch was faster on
+the measured FAX S2/W30 fixture.
+
+The [coordinator](https://github.com/Jasmetk0/squash-tour-beta/issues/2476)
+needs the complete repair range after CP-079, including the archived-row
+proof for CP-083. **Integration remains on HOLD** for the assembled runtime,
+final-head checks and owner decision. The earlier failed CP-072 run stands.
+The local runs used the verified MSVC module from the exact parent build.
+This work includes no new compilation, hosted workflow or release approval.
+
 # Gen II central integration candidate · 27 December 2026 · local HOLD
 
 The [P0 acceptance plan for #2478](docs/testing/GEN2_P0_2478_ACCEPTANCE.md)

@@ -12,6 +12,7 @@ from beta_engine.application.calendar_tour_season_summary import (
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourTransition
+from beta_engine.experiment_gen2 import saved_seasons
 from beta_engine.experiment_gen2.edition_inspection import EditionInspection
 from beta_engine.experiment_gen2.l2 import TOUR_KEY
 from beta_engine.experiment_gen2.l5store import (
@@ -169,6 +170,108 @@ def test_foreign_pointer_and_substituted_window_are_rejected(store):
 def test_invalid_saved_prefix_is_rejected_even_with_rehashed_header(store, damage):
     with pytest.raises(G2IntegrityError):
         SavedSeasons().project(_head(store, "broken", 3, damage=damage), ())
+
+
+def _appended(reader, before, after, *, write=None):
+    """One successful append of the Admin, as ``EditionInspection.append_scope`` sees it."""
+    inspection = EditionInspection()
+    inspection.saved_seasons = reader
+    with inspection.append_scope(before):
+        head = after()
+        before.__dict__.update(head.__dict__)
+        if write is not None:
+            write()
+
+
+def test_an_append_reads_only_the_new_transitions(store):
+    rt = _head(store, "saved", 5)
+    reader = SavedSeasons()
+    assert reader.project(rt, ()) == (0, 1)
+    fresh = SavedSeasons()
+    _appended(reader, rt, lambda: _head(store, "next", 7))
+    reads = store.counters.blobs_read
+    assert reader.project(rt, ()) == (0, 1, 2)
+    carried = store.counters.blobs_read - reads
+    assert fresh.project(rt, ()) == (0, 1, 2)
+    assert store.counters.blobs_read - reads - carried == carried + 4  # the four known closed rows
+
+
+@pytest.mark.parametrize("case", ("before", "failed", "external", "restored"))
+def test_only_the_own_successful_append_is_carried(store, case):
+    rt = _head(store, "saved", 5)
+    reader = SavedSeasons()
+    assert reader.project(rt, ()) == (0, 1)
+    digest = rt.closed[NAME].element_digests(store)[0]
+
+    def damage(db=store.db):
+        with db:
+            db.execute("UPDATE l5_blobs SET body=zeroblob(4) WHERE digest=?", (digest,))
+
+    if case == "before":  # an unexpected write of this connection is not acknowledged by a later append
+        damage()
+        _appended(reader, rt, lambda: _head(store, "next", 7))
+    elif case == "failed":
+        with pytest.raises(RuntimeError):
+            _appended(reader, rt, lambda: _head(store, "next", 7),
+                      write=lambda: (damage(), (_ for _ in ()).throw(RuntimeError("lost")))[0])
+    elif case == "external":
+        with closing(sqlite3.connect(store.path)) as other:
+            _appended(reader, rt, lambda: _head(store, "next", 7), write=lambda: damage(other))
+    else:
+        rt.__dict__.update(_head(store, "older", 3).__dict__)  # a Restore is no append
+        damage()
+    with pytest.raises(G2IntegrityError):
+        reader.project(rt, ())
+
+
+@pytest.mark.parametrize("carried", (False, True))
+def test_a_write_during_the_read_ends_the_kept_rows(store, monkeypatch, carried):
+    rt = _head(store, "saved", 5)
+    reader = SavedSeasons()
+    if carried:
+        reader.project(rt, ())
+        _appended(reader, rt, lambda: _head(store, "next", 7))
+    digest = rt.closed[NAME].element_digests(store)[0]
+    read = saved_seasons._closed_indices
+
+    def read_then_damage(*args):
+        result = read(*args)
+        with closing(sqlite3.connect(store.path)) as other, other:
+            other.execute("UPDATE l5_blobs SET body=zeroblob(4) WHERE digest=?", (digest,))
+        return result
+
+    monkeypatch.setattr(saved_seasons, "_closed_indices", read_then_damage)
+    reader.project(rt, ())  # ``attach`` rejects this result by its own data_version check
+    monkeypatch.setattr(saved_seasons, "_closed_indices", read)
+    with pytest.raises(G2IntegrityError):
+        reader.project(rt, ())
+
+
+@pytest.mark.parametrize("field", ("run_id", "branch_id", "calendar"))
+def test_the_kept_rows_belong_to_one_career_and_calendar(store, field):
+    rt = _head(store, "saved", 5)
+    reader = SavedSeasons()
+    reader.project(rt, ())
+    assert reader.holds(rt)
+    other = SimpleNamespace(**rt.__dict__)
+    if field == "calendar":
+        other.signed = SimpleNamespace(week=SimpleNamespace(calendar="other"))
+    else:
+        setattr(other, field, "other")
+    assert not reader.holds(other)
+
+
+def test_a_failed_check_after_the_commit_only_drops_the_rows(store, monkeypatch):
+    rt = _head(store, "saved", 5)
+    reader = SavedSeasons()
+    reader.project(rt, ())
+
+    def broken(runtime):
+        raise sqlite3.OperationalError("disk I/O error")
+
+    monkeypatch.setattr(reader, "_source", broken)
+    reader.carry(rt)
+    assert reader.source is None
 
 
 @pytest.mark.parametrize("external", [False, True])

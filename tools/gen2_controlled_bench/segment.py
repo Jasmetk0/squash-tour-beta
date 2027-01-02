@@ -112,7 +112,7 @@ class Driver(_Driver):
 
         rt = self.rt
         rt._check_head()
-        with rt._step_scope(), rt._patches({}):
+        with rt.inspection_scope():
             view = CalendarTourService(None)._inspection_from_context(
                 rt.mirror.session, "run", "branch", rt._ctx(), rt.state,
                 rt.signed, {id(rt.cp): (rt.cp, rt.cp_fp)},

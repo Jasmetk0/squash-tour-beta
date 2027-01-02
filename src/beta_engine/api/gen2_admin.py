@@ -248,6 +248,9 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
     if on_demand and experimental:
         raise ValueError(f"{closed_seasons.FLAG} belongs to normal Admin reads; disable SQUASH_GEN2_READ_V2")
     edition_history = closed_seasons.ClosedSeasons if on_demand else EditionInspection
+
+    def live_evidence():
+        return LiveEvidence((lambda *closed: app.state.edition_history.offer(*closed)) if on_demand else None)
     path = Path(database).resolve(strict=True)
     selected_header = check_store(path, run_id, branch_id)
     from beta_engine.experiment_gen2.l5store import (
@@ -277,6 +280,8 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
 
     @asynccontextmanager
     async def lifespan(app):
+        # Events another Branch of this career has just left behind, see strict_events.py.
+        decoded, app.state.decoded = getattr(app.state, "decoded", None), None
         with closing(L5Store(path, run_id=run_id)) as store:
             head = store.branch_head(run_id, branch_id)
             header = store.read_header(run_id, *head)
@@ -286,18 +291,19 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
             if sporting != branch_id:
                 store.authenticated_lineage(run_id, branch_id, expected_head=head)
             runtime_source = (
-                L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True)
+                L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True, decoded=decoded)
                 if fax_w3_review is None
                 else fax_w3_review.open(store, expected_head=head)
             )
+            del decoded
             with closing(runtime_source) as runtime:
                 if (runtime.head_id, runtime.head_root) != head:
                     raise ValueError("Saved Branch HEAD changed during Admin startup")
-                app.state.gen2 = runtime
-                app.state.edition_history = edition_history()
-                app.state.live_evidence = LiveEvidence()
-                _open_admin_readers(app, runtime, ranking_web=ranking_web, experimental=experimental)
                 try:
+                    app.state.gen2 = runtime
+                    app.state.edition_history = edition_history()
+                    app.state.live_evidence = live_evidence()
+                    _open_admin_readers(app, runtime, ranking_web=ranking_web, experimental=experimental)
                     yield
                 finally:
                     # FastAPI keeps the routes of a closed app in caches of the
@@ -314,7 +320,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
 
     def inspection(runtime):
         runtime._check_head()
-        with runtime._step_scope(), runtime._patches({}):
+        with runtime.inspection_scope():
             view = CalendarTourService(None)._inspection_from_context(
                 runtime.mirror.session, run_id, runtime.branch_id, runtime._ctx(), runtime.state,
                 runtime.signed, {id(runtime.cp): (runtime.cp, runtime.cp_fp)},
@@ -645,6 +651,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
                 # writer subsequently wins. Keep the existing reader lock and
                 # external data_version guard; never acknowledge external writes.
                 app.state.edition_history = edition_history()
+                app.state.live_evidence = live_evidence()
                 if experimental:
                     session = app.state.active_read
                     session.token = None

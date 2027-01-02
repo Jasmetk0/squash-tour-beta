@@ -170,7 +170,9 @@ def archive_facts(rt):
     mode = os.environ.get(FLAG)
     if mode not in {"1", "verify"} or rt._replay or rt.sink.pending:
         return None
-    store = rt.store
+    store = getattr(rt, "store", None)
+    if store is None:  # a runtime without a saved career, in tests only
+        return None
     if store.archive_facts is None:
         store.archive_facts = ArchiveFacts()
     store.archive_facts.verify = mode == "verify"

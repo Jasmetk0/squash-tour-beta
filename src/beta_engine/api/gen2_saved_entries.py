@@ -4,6 +4,7 @@ from beta_engine.experiment_gen2 import (
     entry_evidence,
     native_entry_portfolio,
     native_qmain,
+    saved_reader,
 )
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
@@ -112,25 +113,45 @@ def shown_entries(probe, edition_id):
 
 
 class ShownEditions:
-    """The list of ``published_entries`` whose rows are read and proven only when a page shows them."""
+    """The list of ``published_entries`` whose rows are read and proven only when a page shows them.
 
-    def __init__(self, probe):
+    The proof reads a complete Saved decision for every listed Edition, so the
+    kept reader of this exact Saved position does it once for the same page.
+    """
+
+    def __init__(self, probe, *, reuse=True):
         self.probe = probe
+        self.reuse = reuse
+        self.editions = self._shown("listed-entry-editions", self._listed)
+
+    def _shown(self, key, build):
+        return saved_reader.shown(self.probe, key, build) if self.reuse else build()
+
+    def _listed(self):
+        probe = self.probe
         first = native_entry_portfolio.inspect_saved_entries(probe, include_applications=False, editions=())
-        self.saved_slot = first.public["saved_slot"] if first is not None else None
-        self.editions = [
+        saved_slot = first.public["saved_slot"] if first is not None else None
+        if saved_slot is None:
+            return ()
+        return tuple(
             spec for spec in probe.native_qmain.editions
             if isinstance(spec, native_entry_portfolio.PortfolioEdition)
             and native_entry_portfolio.is_public(probe, spec, opening_ids=first.opening_ids)
-            and _edition_position(spec, self.saved_slot) is not None
-        ] if self.saved_slot is not None else []
+            and _edition_position(spec, saved_slot) is not None
+        )
 
     def __len__(self):
         return len(self.editions)
 
     def __getitem__(self, part):
-        shown = tuple(self.editions[part])
-        rows = published_entries(self.probe, editions=shown)[0] if shown else []
+        shown = self.editions[part]
+        if not shown:
+            return []
+        key = "entry-editions", tuple(spec.edition_id for spec in shown)
+        return [dict(row) for row in self._shown(key, lambda: self._read(shown))]
+
+    def _read(self, shown):
+        rows = published_entries(self.probe, editions=shown)[0]
         if [row["edition_id"] for row in rows] != [spec.edition_id for spec in shown]:
             raise G2IntegrityError("A listed Entry publication has no exact Saved history")
         return rows

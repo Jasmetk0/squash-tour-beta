@@ -58,7 +58,7 @@ from beta_engine.api.gen2_manual_admin import manual_branch_verified, manual_dir
 from beta_engine.domain.run_containers import RUN_DISPLAY_NAME_MAX_LENGTH
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2 import managed_profiles as profiles
-from beta_engine.experiment_gen2 import saved_reader
+from beta_engine.experiment_gen2 import saved_reader, strict_events
 from beta_engine.experiment_gen2.ledger import G2ConflictError
 from beta_engine.experiment_gen2.managed_registry import (
     ManagedConflictError,
@@ -226,6 +226,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                     await _activate(opened, opened.run.run_id, opened.run.branch_id, tour=True)
                 yield
             finally:
+                strict_events.forget()
                 # Import workers may be awaiting a replacement lease on this loop.
                 await anyio.to_thread.run_sync(job_manager.close)
 
@@ -236,6 +237,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
     async def isolate(request, next_handler):
         if not allowed(request, host, origin):
             return Response(status_code=403)
+        if request.method == "POST":
+            strict_events.forget()  # a command, for example an import, gets the memory
         response = await next_handler(request)
         response.headers.update({
             "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
@@ -382,6 +385,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         except ValueError as exc:
             raise HTTPException(422, "Invalid Viewer publication page") from exc
         async with app.state.lock:
+            published = False
             try:
                 with coordinator.read_lease(run_id, f"viewer-{uuid4().hex[:12]}"):
                     opened = _open_primary(run_id)
@@ -391,13 +395,17 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                     if not profiles.is_imported_key(pkg_key) and not profiles.resolve_profile(pkg_key).entry_portfolio:
                         raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
                     active = app.state.active
-                    if active is not None and active[0] == (run_id, opened.run.branch_id, opened.file_identity):
-                        career = getattr(active[1].state, "gen2", None)
-                        if career is not None and saved_reader.vouch(career, active[2]):
-                            opened = replace(opened, career=career)
-                    return project_local_run_envelope(
+                    career = getattr(active[1].state, "gen2", None) if active and active[0][0] == run_id else None
+                    if (career is not None and active[0][1:] == (opened.run.branch_id, opened.file_identity)
+                            and saved_reader.vouch(career, active[2])):
+                        opened = replace(opened, career=career)
+                    elif career is not None:  # another Branch, it only lends its events
+                        strict_events.lend(strict_events.career_of(opened, opened.sporting_run_id), career)
+                    result = project_local_run_envelope(
                         presenter(opened, **options), local_run_id=run_id, sporting_run_id=opened.sporting_run_id
                     )
+                published = True
+                return result
             except CareerBusyError as exc:
                 raise HTTPException(409, {"code": exc.code, "message": CAREER_BUSY_PUBLIC_MESSAGE}) from exc
             except ViewerContinuationExpired as exc:
@@ -406,6 +414,9 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 raise HTTPException(404, "Saved Viewer publication is unavailable") from exc
             except (OSError, sqlite3.DatabaseError, KeyError, ValueError, ManagedRegistryError) as exc:
                 raise HTTPException(409, "Verified Viewer publication is unavailable") from exc
+            finally:
+                if not published or app.state.active is not None:
+                    strict_events.forget()
 
     @app.get(BASE + "/runs/{run_id}/branches")
     async def branches(run_id: str):
@@ -457,7 +468,13 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                     and current_child.state.gen2.pending):
                 raise _ReviewedFaxDraftPending
         if active is None or active[0] != key:
-            app.state.active = None
+            decoded = None
+            if tour and active is not None and active[0][0] == run_id and hasattr(active[1].state, "gen2"):
+                decoded = strict_events.handed_over(active[1].state.gen2)  # another Branch of the same career
+            elif tour:
+                decoded = strict_events.kept(strict_events.career_of(opened, opened.sporting_run_id))  # the Viewer
+            strict_events.forget()
+            active = app.state.active = None
             await app.state.lifespan.aclose()
             ledger_run_id = opened.sporting_run_id
             if opened.run.package_key == _REVIEWED_FAX:
@@ -466,6 +483,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 )
             else:
                 child = create_gen2_admin_app(opened.path, ledger_run_id, branch_id)
+                child.state.decoded = decoded
+            del decoded
             await app.state.lifespan.enter_async_context(child.router.lifespan_context(child))
             runtime = child.state.gen2 if tour else child.state.manual
             if runtime.store.file_identity != opened.file_identity:

@@ -115,6 +115,7 @@ from beta_engine.experiment_gen2.runtime_l2 import (
     _tour_elements,
     _validation_plan,
 )
+from beta_engine.experiment_gen2.threaded_deflate import Ahead
 
 
 def _official_bytes(value):
@@ -208,6 +209,7 @@ class _Sink:
     def __init__(self, store):
         self.store, self.pending = store, {}
         self.counters = store.counters
+        self.ahead = Ahead()
 
     def put_blob(self, text, digest=None):
         digest = digest or hashlib.sha256(utf8(text)).hexdigest()
@@ -231,13 +233,22 @@ class _Sink:
             out.update(self.store.get_blobs(rest))
         return out
 
+    def deflate_ahead(self):
+        """A Save will store what is staged: compress it while the page is made and read."""
+        if self.store.dense is None:  # that format has bodies of its own
+            self.ahead.start(self.pending, self.store._compression_level)
+
     def flush(self):
         for digest, text in self.pending.items():
-            if type(text) is bytes:
+            body = self.ahead.take(digest, text, self.store._compression_level)
+            if body is not None:
+                self.store._put_body(digest, body)
+            elif type(text) is bytes:
                 self.store._put_utf8(text, digest)
             else:
                 self.store.put_blob(text, digest)
         self.pending = {}
+        self.ahead.clear()
 
 
 class Window:
@@ -627,6 +638,7 @@ class L5Runtime(L2Runtime):
         )
 
         store = self.store
+        self.sink.ahead.clear()
         self.sink = _Sink(store)
         self._absent_matches = ()
         self._closed_results = None
@@ -1852,6 +1864,8 @@ class L5Runtime(L2Runtime):
         if self.state.checkpoint_fingerprint != self.cp_fp:
             raise G2IntegrityError("Tour does not bind the accepted checkpoint (K-21 split invariance broken)")
         self._prune_digests()
+        if not self._replay and not self._replaying_draft:
+            self.sink.deflate_ahead()
 
     def _sync_lists(self):
         """Window objects of every sequence after a step (lifecycle/Health: last weeks)."""
@@ -2606,6 +2620,7 @@ class L5Runtime(L2Runtime):
             from beta_engine.experiment_gen2 import saved_reader
 
             saved_reader.drop(self)
+        self.sink.ahead.clear()
         super().close()
         # They refer back to this runtime. Without them it goes when its owner drops
         # it, and the collection before the next load does not walk its history.

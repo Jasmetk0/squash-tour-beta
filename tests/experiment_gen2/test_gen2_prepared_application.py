@@ -1,6 +1,8 @@
 """One-shot hand-over of a private Preview application. Real SQLite counters, isolated planner."""
 
+import gc
 import sqlite3
+import weakref
 from contextlib import closing
 from types import SimpleNamespace
 
@@ -73,6 +75,26 @@ def preview(rt, service, cmd):
 def execute(rt, service, cmd, impact, *, state=None, authority=None, successor=None):
     shared = sharing.share_application(rt, service, cmd)
     return shared._apply(None, None, state or rt.state, authority, cmd, transition_candidate=(impact, successor))
+
+
+@pytest.mark.parametrize("mode", ["1", "verify"])
+def test_the_shared_service_is_no_cycle(rt, monkeypatch, mode):
+    """The step may freeze the cyclic heap: reference counting must release both services."""
+    monkeypatch.setenv(sharing.FLAG, mode)
+    was_enabled = gc.isenabled()
+    gc.disable()
+    try:
+        service = Service()
+        shared = sharing.share_application(rt, service, command())
+        assert shared is not service and "_apply" not in vars(service)
+        original, wrapped = weakref.ref(service), weakref.ref(shared)
+        del service
+        assert original() is not None  # the wrapper's bound method owns it
+        del shared
+        assert wrapped() is None and original() is None
+    finally:
+        if was_enabled:
+            gc.enable()
 
 
 def test_head_moved_by_another_writer_is_a_conflict_not_a_reload(rt):

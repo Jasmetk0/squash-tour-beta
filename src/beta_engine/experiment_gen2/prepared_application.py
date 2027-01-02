@@ -21,6 +21,7 @@ transitions and the W61 Finals confirmation:
 
 from __future__ import annotations
 
+import copy
 import functools
 import hashlib
 import os
@@ -135,10 +136,13 @@ def _apply(rt, original, session, ctx, state, authority, command, **kwargs):
 
 
 def share_application(rt, service, command):
-    """Bind the hand-over to this one service instance, or return it unchanged."""
+    """This service with the hand-over in front of its application, or the service itself."""
     if (_mode() is None or getattr(rt, "_replay", False) or rt.pending
             or getattr(rt, "_finals_execution", None) is not None
             or getattr(rt.state, "schema_version", None) != TOUR_SCHEMA or not eligible(rt, command)):
         return service
-    service._apply = functools.partial(_apply, rt, service._apply)
-    return service
+    # On a copy: bound to itself the service would be a cycle that refers to the runtime,
+    # and the heap is frozen after each step with everything that such a cycle holds.
+    shared = copy.copy(service)
+    shared._apply = functools.partial(_apply, rt, service._apply)
+    return shared

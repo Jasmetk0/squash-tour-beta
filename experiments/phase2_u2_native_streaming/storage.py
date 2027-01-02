@@ -97,6 +97,10 @@ def statement(table, packed):
 
 
 def meta(db, packed):
+    # A SQLite TEXT PRIMARY KEY may be NULL on ordinary rowid tables. A
+    # NOT IN filter would otherwise hide that row during stock reconstruction.
+    require(db.execute("SELECT 1 FROM l5_meta WHERE key IS NULL LIMIT 1").fetchone()
+            is None, "null metadata key")
     rows = dict(db.execute("SELECT key,value FROM l5_meta WHERE key GLOB 'u2.*' LIMIT 4"))
     if not packed:
         require(not rows, "reserved metadata")

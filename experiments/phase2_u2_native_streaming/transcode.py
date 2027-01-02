@@ -281,6 +281,8 @@ def main():
             sub.add_argument("envelope_sha")
         else:
             sub.add_argument("receipt")
+        if action == "plan":
+            sub.add_argument("--output-dir", type=Path, default=Path(tempfile.gettempdir()))
         if action in ("scan", "pack", "unpack"):
             sub.add_argument("dest", type=Path)
         if action in ("pack", "unpack"):
@@ -304,8 +306,10 @@ def main():
             result = scan(db, packed, codec)
         if not packed:
             result["audit"] = audit_stock(a.source)
+        free = shutil.disk_usage(a.output_dir).free
         result.update(required_disk=RESERVE, source_bytes=a.source.stat().st_size,
-                      disk_cap=disk, cap_sufficient=disk == RESERVE,
+                      disk_cap=disk, available_disk=free, cap_sufficient=disk == RESERVE,
+                      free_sufficient=free >= RESERVE + 64*MIB,
                       address_cap=resource.getrlimit(resource.RLIMIT_AS)[0])
         identity(a.source, a.receipt)
     else:

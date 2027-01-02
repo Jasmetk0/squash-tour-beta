@@ -137,6 +137,7 @@ class Generated(unittest.TestCase):
             "UPDATE l5_branches SET head_root='different'",
             "DELETE FROM u2_bodies WHERE rowid=1",
             "CREATE TABLE foreign_table(k)",
+            "INSERT INTO l5_meta VALUES (NULL,'hidden')",
         )):
             with self.subTest(case=i):
                 bad = self.work / f"bad{i}.u2"

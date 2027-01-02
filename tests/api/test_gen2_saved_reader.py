@@ -20,7 +20,9 @@ from tests.api.test_gen2_native_qmain_season_campaign import (
 
 
 def _pages(runtime, revision, edition):
-    sport = lambda kind, **options: history.saved_sport_history(runtime, revision, kind=kind, **options)
+    def sport(kind, **options):
+        return history.saved_sport_history(runtime, revision, kind=kind, **options)
+
     matches = sport("matches", edition_id=edition)
     ids = [row["match_id"] for row in matches["rows"]]
     player = sport("players")["rows"][0]["player_id"]

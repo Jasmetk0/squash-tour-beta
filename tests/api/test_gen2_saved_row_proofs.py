@@ -1,6 +1,7 @@
 """Saved page caches must still detect a damaged archive row under unchanged SQLite counters."""
 
 import json
+import weakref
 from contextlib import closing
 from dataclasses import replace
 
@@ -105,6 +106,45 @@ def test_first_saved_match_page_still_proves_the_archive_after_an_admin_detail(_
     _fault(runtime.store, digest)
     with pytest.raises(G2IntegrityError):
         saved_sport_history(runtime, runtime.head_id, kind="matches", edition_id=EDITION)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("route", ["edition", "season"])
+def test_first_admin_detail_after_a_saved_match_page_proves_its_own_inputs(_opened, route):
+    runtime = _opened.career
+    reader = closed_seasons.ClosedSeasons()
+    reader.attach(runtime, {"edition_evidence": {}})
+    if route == "season":
+        for eid in reader.catalog:
+            if eid != EDITION:
+                saved_sport_history(runtime, runtime.head_id, kind="matches", edition_id=eid)
+    matches = saved_sport_history(runtime, runtime.head_id, kind="matches", edition_id=EDITION)["rows"]
+    assert len(matches) == 6
+    digest = _slot(runtime, reader, matches)
+    _fault(runtime.store, digest)
+    selection = {"edition_id": EDITION} if route == "edition" else {"season_index": 0}
+    with pytest.raises(G2IntegrityError):
+        reader.detail(runtime, **selection)
+    assert runtime.store.read_trace is None
+    runtime.store.db.execute("DROP VIEW temp.l5_blobs")
+    assert len(reader.detail(runtime, **selection)["edition_evidence"][EDITION]["matches"]) == 6
+
+
+@pytest.mark.pr_critical
+def test_saved_page_does_not_read_an_unrelated_edition_before_the_next_overview(_opened):
+    runtime = _opened.career
+    reader = closed_seasons.ClosedSeasons()
+    # Same connection and source, but the Admin has not yet seen the newly closed Editions.
+    version = runtime.store.db.execute("PRAGMA data_version").fetchone()[0]
+    reader.install(runtime, version, (), (), {})
+    runtime.closed_history = weakref.ref(reader)
+    first, second = runtime.closed["tour.editions"].element_digests(runtime.store)
+    eid = runtime.store.get_json(first)["edition"]["edition_id"]
+    _fault(runtime.store, second)
+    matches = saved_sport_history(runtime, runtime.head_id, kind="matches", edition_id=eid)["rows"]
+    assert matches and not reader.catalog
+    with pytest.raises(G2IntegrityError):
+        reader.attach(runtime, {"edition_evidence": {}})
 
 
 @pytest.mark.pr_critical

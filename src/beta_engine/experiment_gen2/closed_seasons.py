@@ -315,10 +315,13 @@ class ClosedSeasons(EditionInspection):
         finally:
             self.offered = []  # only the overview that no longer showed them may adopt them
 
+    def _current_prefix(self, runtime):
+        return (runtime.closed["tour.editions"].base == len(self.editions)
+                and runtime.closed["cp.events"].base == len(self.events))
+
     def _follow(self, runtime, version):
         same = self._same_source(runtime, version)
-        if (same and runtime.closed["tour.editions"].base == len(self.editions)
-                and runtime.closed["cp.events"].base == len(self.events)):
+        if same and self._current_prefix(runtime):
             return
         editions = _directory(runtime, "tour.editions")
         events = _directory(runtime, "cp.events")
@@ -334,19 +337,30 @@ class ClosedSeasons(EditionInspection):
     def _season(self, season_index):
         return [eid for eid, (_, row) in self.catalog.items() if row["week"]["season_index"] == season_index]
 
-    def _load(self, runtime, wanted, *, saved=False):
+    def _single(self, runtime, eid, *, checked=()):
+        """Only this one persisted projection can be reused in either direction.
+
+        A Saved read alone never fills the Admin's rows or acknowledges a live
+        offer. Its first Admin detail must still prove the stored inputs.
+        """
+        if self.last_proof is not None and self.last_proof[0] == eid:
+            _, row, reads = self.last_proof
+            archive_facts.prove_reads(runtime.store, reads, already_read=checked)
+        else:
+            with archive_facts.record_reads(runtime.store) as reads:
+                row = _project(runtime, {eid: self.catalog[eid][0]}, self.events)[eid]
+            self.last_proof = eid, row, reads
+        return row
+
+    def _load(self, runtime, wanted):
         store = getattr(runtime, "store", None)
         missing = {eid: self.catalog[eid][0] for eid in wanted
-                   if saved or eid not in self.rows or (store is not None and eid in self.awaiting_archive)}
+                   if eid not in self.rows or (store is not None and eid in self.awaiting_archive)}
         if not missing:
             return
         persisted = store is not None and not getattr(runtime.sink, "pending", None)
         if len(wanted) == 1 and persisted:
-            # A season read or a Draft may have used other inputs. Keep the
-            # dependencies of just the last single-Edition projection.
-            with archive_facts.record_reads(store) as reads:
-                projected = _project(runtime, missing, self.events)
-            self.last_proof = wanted[0], reads
+            projected = {wanted[0]: self._single(runtime, wanted[0])}
         else:
             projected = _project(runtime, missing, self.events)
         self.rows.update(projected)
@@ -360,24 +374,18 @@ class ClosedSeasons(EditionInspection):
     def evidence(self, runtime, edition_id):
         """Verified evidence text of one closed Edition, or ``None`` when this cache cannot answer.
 
-        After any write but an append of this Admin only the next overview
-        reads the catalogue again. Until then a page depends on its own Edition alone.
+        Only an Admin request may read a new catalogue. Until then a Saved page
+        depends on its own Edition alone, even after this Admin appended data.
         """
         with self._unchanged(runtime) as version:
-            if not self._same_source(runtime, version) or getattr(runtime.sink, "pending", None):
-                return None
-            self._synchronize(runtime, version)
-            if edition_id not in self.catalog:
+            if (not self._same_source(runtime, version) or not self._current_prefix(runtime)
+                    or getattr(runtime.sink, "pending", None) or edition_id not in self.catalog):
                 return None
             with archive_facts.record_reads(runtime.store) as checked:
                 if (_saved_authority(runtime, edition_id) != self.catalog[edition_id][0]
                         or _directory(runtime, "cp.events") != self.events):
                     raise G2IntegrityError("Saved Edition differs from the open history")
-            if self.last_proof is not None and self.last_proof[0] == edition_id:
-                archive_facts.prove_reads(runtime.store, self.last_proof[1], already_read=checked)
-            else:
-                self._load(runtime, [edition_id], saved=True)
-            return self.rows[edition_id][0]
+            return self._single(runtime, edition_id, checked=checked)[0]
 
     def _compact(self, runtime, wanted):
         counted = counted_sources(runtime.state)

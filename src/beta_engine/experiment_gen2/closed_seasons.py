@@ -22,6 +22,7 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
 )
 from beta_engine.experiment_gen2 import inspection_workers as workers
 from beta_engine.experiment_gen2 import sealed_matches
+from beta_engine.experiment_gen2.archive_facts import prove_reads, record_reads
 from beta_engine.experiment_gen2.edition_inspection import (
     EditionInspection,
     _decode_event,
@@ -243,6 +244,14 @@ def saved_part(runtime, name, build, source):
     return parts[name]
 
 
+def _saved_authority(runtime, edition_id):
+    segment = runtime._segment_element("tour.editions", "ed:" + edition_id)
+    for digest in segment["elements"] if segment is not None else ():
+        if json.loads(_read(runtime, digest))["edition"]["edition_id"] == edition_id:
+            return digest
+    raise G2IntegrityError("Confirmed Edition has no authenticated result")
+
+
 def closed_edition(runtime, edition_id):
     """Strict evidence of one closed Edition of any opened Saved revision.
 
@@ -255,11 +264,8 @@ def closed_edition(runtime, edition_id):
         text = history.evidence(runtime, edition_id)
         if text is not None:
             return json.loads(text)
-    segment = runtime._segment_element("tour.editions", "ed:" + edition_id)
-    for digest in segment["elements"] if segment is not None else ():
-        if json.loads(_read(runtime, digest))["edition"]["edition_id"] == edition_id:
-            return json.loads(_project(runtime, {edition_id: digest}, _directory(runtime, "cp.events"))[edition_id][0])
-    raise G2IntegrityError("Confirmed Edition has no authenticated result")
+    digest = _saved_authority(runtime, edition_id)
+    return json.loads(_project(runtime, {edition_id: digest}, _directory(runtime, "cp.events"))[edition_id][0])
 
 
 class ClosedSeasons(EditionInspection):
@@ -269,6 +275,8 @@ class ClosedSeasons(EditionInspection):
         super().__init__()
         self.catalog = {}  # edition ID: (authority digest, public row), in closing order
         self.offered = []  # (authority, projection) of Editions that just left the live Tour
+        self.awaiting_archive = set()  # live rows still awaiting their first persisted detail
+        self.last_proof = None  # one Edition projected from this exact persisted event prefix
 
     def offer(self, authority, projection):
         """The projection that the last overview made from the live objects of one Edition."""
@@ -279,7 +287,8 @@ class ClosedSeasons(EditionInspection):
 
         The closed authority names the exact fingerprint of the matches, which
         the projection was checked against. So an equal digest means an equal
-        row, and the Edition is not decoded from the archive once more.
+        row. The overview may adopt it immediately. Opening a detail still
+        needs proof that the archived matches are readable.
         """
         rows = {}
         for authority, (evidence, results) in self.offered:
@@ -315,16 +324,34 @@ class ClosedSeasons(EditionInspection):
         events = _directory(runtime, "cp.events")
         extends = same and self._extends(editions, events)
         catalog = self._read_catalog(runtime, editions, self.catalog if extends else {})
-        rows = {**self.rows, **self._adopt(runtime, catalog)} if extends else {}
+        adopted = self._adopt(runtime, catalog) if extends else {}
+        rows = {**self.rows, **adopted} if extends else {}
         self.install(runtime, version, editions, events, rows)
         self.catalog = catalog
+        self.awaiting_archive = self.awaiting_archive.union(adopted) if extends else set()
+        self.last_proof = None
 
     def _season(self, season_index):
         return [eid for eid, (_, row) in self.catalog.items() if row["week"]["season_index"] == season_index]
 
-    def _load(self, runtime, wanted):
-        missing = {eid: self.catalog[eid][0] for eid in wanted if eid not in self.rows}
-        self.rows = {**self.rows, **_project(runtime, missing, self.events)}
+    def _load(self, runtime, wanted, *, saved=False):
+        store = getattr(runtime, "store", None)
+        missing = {eid: self.catalog[eid][0] for eid in wanted
+                   if saved or eid not in self.rows or (store is not None and eid in self.awaiting_archive)}
+        if not missing:
+            return
+        persisted = store is not None and not getattr(runtime.sink, "pending", None)
+        if len(wanted) == 1 and persisted:
+            # A season read or a Draft may have used other inputs. Keep the
+            # dependencies of just the last single-Edition projection.
+            with record_reads(runtime.store) as reads:
+                projected = _project(runtime, missing, self.events)
+            self.last_proof = wanted[0], reads
+        else:
+            projected = _project(runtime, missing, self.events)
+        self.rows.update(projected)
+        if persisted:
+            self.awaiting_archive.difference_update(projected)
 
     def _refresh(self, runtime, version):
         self._synchronize(runtime, version)
@@ -337,12 +364,19 @@ class ClosedSeasons(EditionInspection):
         reads the catalogue again. Until then a page depends on its own Edition alone.
         """
         with self._unchanged(runtime) as version:
-            if not self._same_source(runtime, version):
+            if not self._same_source(runtime, version) or getattr(runtime.sink, "pending", None):
                 return None
             self._synchronize(runtime, version)
             if edition_id not in self.catalog:
                 return None
-            self._load(runtime, [edition_id])
+            with record_reads(runtime.store) as checked:
+                if (_saved_authority(runtime, edition_id) != self.catalog[edition_id][0]
+                        or _directory(runtime, "cp.events") != self.events):
+                    raise G2IntegrityError("Saved Edition differs from the open history")
+            if self.last_proof is not None and self.last_proof[0] == edition_id:
+                prove_reads(runtime.store, self.last_proof[1], already_read=checked)
+            else:
+                self._load(runtime, [edition_id], saved=True)
             return self.rows[edition_id][0]
 
     def _compact(self, runtime, wanted):

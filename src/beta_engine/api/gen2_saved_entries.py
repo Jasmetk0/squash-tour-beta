@@ -115,8 +115,8 @@ def shown_entries(probe, edition_id):
 class ShownEditions:
     """The list of ``published_entries`` whose rows are read and proven only when a page shows them.
 
-    The proof reads a complete Saved decision for every listed Edition, so the
-    kept reader of this exact Saved position does it once for the same page.
+    The kept reader parses a complete Saved decision once for the same page.
+    It authenticates the underlying rows again on every read.
     """
 
     def __init__(self, probe, *, reuse=True):
@@ -125,7 +125,7 @@ class ShownEditions:
         self.editions = self._shown("listed-entry-editions", self._listed)
 
     def _shown(self, key, build):
-        return saved_reader.shown(self.probe, key, build) if self.reuse else build()
+        return saved_reader.shown_verified(self.probe, key, build) if self.reuse else build()
 
     def _listed(self):
         probe = self.probe

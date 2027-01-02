@@ -8,6 +8,7 @@ from beta_engine.application.calendar_tour_season_summary import (
 )
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourTransition
 from beta_engine.experiment_gen2 import k27
+from beta_engine.experiment_gen2.archive_facts import prove_row, record_reads
 from beta_engine.experiment_gen2.l2 import TOUR_KEY
 from beta_engine.experiment_gen2.l5store import ClosedSeq, digest_text, u_text
 from beta_engine.experiment_gen2.ledger import GENESIS, G2IntegrityError
@@ -67,13 +68,19 @@ def _saved_directory(runtime):
 
 
 def _closed_indices(runtime, known):
-    """``(indices, what each closed transition adds to them)``. ``known`` ones are not read again."""
+    """Carry parsed transition results only while their stored bytes still verify."""
     rows = {}
-    for digest in _saved_directory(runtime):
-        rows[digest] = known[digest] if digest in known else completed_season_indices(
-            SimpleNamespace(week=runtime.signed.week, transitions=(
-                CalendarTourTransition.model_validate_json(runtime.store.get_blob(digest)),)))
-    return tuple(index for added in rows.values() for index in added), rows
+    prefix = _saved_directory(runtime)
+    with record_reads(runtime.store) as reads:
+        for digest in prefix:
+            if digest in known:
+                indices, packed = known[digest]
+                prove_row(runtime.store, digest, packed)
+            else:
+                transition = CalendarTourTransition.model_validate_json(runtime.store.get_blob(digest))
+                indices = completed_season_indices(SimpleNamespace(week=runtime.signed.week, transitions=(transition,)))
+            rows[digest] = indices, reads[digest]
+    return tuple(index for added, _ in rows.values() for index in added), rows
 
 
 class SavedSeasons:

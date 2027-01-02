@@ -26,6 +26,7 @@ import os
 from contextlib import contextmanager
 
 from beta_engine.experiment_gen2 import strict_events
+from beta_engine.experiment_gen2.archive_facts import prove_reads, record_reads
 from beta_engine.experiment_gen2.ledger import G2ConflictError
 
 FLAG = "SQUASH_GEN2_SAVED_READER"
@@ -58,6 +59,23 @@ def shown(probe, key, build):
             facts.pop(next(iter(facts)))
         facts[key] = value
     return facts[key]
+
+
+def shown_verified(probe, key, build):
+    """Keep the projection, checking the same archived rows on every page."""
+    store = getattr(probe, "store", None)
+    if store is None or probe.shown_facts is None:
+        return shown(probe, key, build)
+
+    def project():
+        with record_reads(store) as reads:
+            return build(), reads
+
+    known = key in probe.shown_facts
+    value, reads = shown(probe, key, project)
+    if known:
+        prove_reads(store, reads)
+    return value
 
 
 def _is_live(runtime, owner, saved):

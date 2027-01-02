@@ -555,6 +555,37 @@ def test_live_evidence_is_projected_again_for_any_change_but_the_confirmation(mo
     assert released == [(confirmed, first[0])]
 
 
+def test_one_edition_in_the_window_never_reads_the_others(monkeypatch):
+    """Each tournament of the window costs a fingerprint of all its matches, so only the wanted one is asked for."""
+    from beta_engine.api import gen2_managed_history
+
+    class Checkpoint:
+        events = ()
+
+        @property
+        def tournaments(self):
+            raise AssertionError("every tournament of the window was read")
+
+        def tournaments_for(self, ids):
+            asked.append(set(ids))
+            return tuple(SimpleNamespace(tournament_id=eid) for eid in ids)
+
+    asked, shown = [], []
+    runtime = SimpleNamespace(
+        cp=Checkpoint(), sink=SimpleNamespace(store=None),
+        history_edition=lambda eid: SimpleNamespace(result_confirmed=True))
+    projection = SimpleNamespace(
+        rows={}, add=lambda events, slots: shown.extend(event.tournament_id for event in events), join_split=lambda: None)
+    monkeypatch.setattr(closed_seasons, "_Projection", lambda *_: projection)
+    for module in (closed_seasons, gen2_managed_history):
+        monkeypatch.setattr(module, "configured_writer", lambda store: None)
+    monkeypatch.setattr(gen2_managed_history, "project_edition", lambda authority, event, slots: (event.tournament_id, ()))
+
+    closed_seasons._window_rows(runtime, {"wanted": "digest"})
+    assert shown == ["wanted"] and gen2_managed_history._read_played(runtime, "wanted") == "wanted"
+    assert asked == [{"wanted"}, {"wanted"}]
+
+
 @pytest.mark.pr_critical
 def test_segment_keys_select_and_never_replace_the_complete_check(monkeypatch):
     # The names of this history stand for no stored Edition, which a sealed page would read first.

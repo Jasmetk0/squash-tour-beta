@@ -17,13 +17,11 @@ from beta_engine.application.calendar_tour_evidence import (
     append_contributions,
     counted_sources,
 )
-from beta_engine.domain.tournaments.calendar_global_slots import (
-    global_replay_projection_scope,
-)
 from beta_engine.experiment_gen2 import inspection_workers as workers
 from beta_engine.experiment_gen2 import sealed_matches
 from beta_engine.experiment_gen2.edition_inspection import (
     EditionInspection,
+    _closed_week,
     _decode_event,
     _directory,
     _event,
@@ -36,6 +34,7 @@ from beta_engine.experiment_gen2.edition_inspection import (
 from beta_engine.experiment_gen2.history_lookup import read_all, without_other_matches
 from beta_engine.experiment_gen2.l5store import u_text
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
+from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
 FLAG = "SQUASH_GEN2_HISTORY_ON_DEMAND"
@@ -141,14 +140,14 @@ def _selected_rows(runtime, ids, events):
     sealed = _sealed_rows(runtime, ids, parts, promised) if len(ids) == 1 and sealed_matches.mode() else None
     if sealed and sealed_matches.mode() == "1":
         return sealed
-    rows = _strict_rows(runtime, ids, parts, whole)
+    rows = _strict_rows(runtime, ids, parts, whole, few=len(promised) < workers.FEW_MATCHES)
     if sealed and sealed != rows:
         raise G2IntegrityError("Sealed matches differ from their strict decoding")
     return rows
 
 
-def _strict_rows(runtime, ids, parts, whole):
-    rows = workers.segment_rows(runtime, ids, parts) if whole else None
+def _strict_rows(runtime, ids, parts, whole, *, few):
+    rows = workers.segment_rows(runtime, ids, parts) if whole and not few else None
     if rows is not None:
         return rows
     projection = _Projection(runtime, ids)
@@ -165,8 +164,9 @@ def _absent(ids, rows):
 
 def _window_rows(runtime, ids):
     projection = _Projection(runtime, ids)
-    with global_replay_projection_scope():
-        projection.add(runtime.cp.tournaments, runtime.cp.events)
+    # Without the other tournaments of the window: each would be fingerprinted again for every click.
+    with _closed_week(), active_writer(configured_writer(runtime.sink.store)):
+        projection.add(runtime.cp.tournaments_for(ids), runtime.cp.events)
     return projection.rows
 
 

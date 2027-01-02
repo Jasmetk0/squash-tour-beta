@@ -92,6 +92,36 @@ def test_spawned_readers_authenticate_payloads_and_never_see_drafts(tmp_path, mo
             L5Store.inspection_reader(store.path, store.run_id, (-1, -1))
 
 
+def test_a_long_season_with_few_matches_is_read_without_spawning(tmp_path, monkeypatch):
+    """52 weekly markers and one small tournament once started four readers for nine matches."""
+    monkeypatch.setattr(workers, "_workers", lambda: 4)
+    started = []
+    monkeypatch.setattr(workers, "run_segments", lambda source, parts, count: started.append(parts) or {})
+    for played, expected in ((9, None), (workers.FEW_MATCHES - 1, None), (workers.FEW_MATCHES, {})):
+        with closing(L5Store(tmp_path / f"{played}.sqlite", create=True)) as store:
+            sequence = ClosedSeq("cp.events")
+            for week in range(52):
+                values = [f'{{"schema_version":"calendar_native_sporting_week.v1","i":{week}}}']
+                keys = []
+                if week == 4:
+                    values.append('{"accepted":[]}')
+                    keys = [f"match:event:{i}" for i in range(played)]
+                sequence.append(store, [store.put_blob(v) for v in values], keys, start=sequence.base)
+            runtime = SimpleNamespace(run_id="run", branch_id="branch", store=store, stream=None,
+                                      closed={"cp.events": sequence}, sink=_Sink(store))
+            events = tuple(sequence.element_digests(store))
+            assert workers.parallel_rows(runtime, {}, events) == expected
+            with pytest.raises(G2IntegrityError, match="segments differ"):
+                workers.parallel_rows(runtime, {}, events[::-1])
+    assert len(started) == 1 and len(started[0]) == 52
+
+
+def test_an_unknown_amount_of_matches_counts_as_much():
+    week, slots = (0, ("a",), ()), (1, ("b", "c"), ())
+    assert workers.few_matches([week]) and not workers.few_matches([week, slots])
+    assert workers.few_matches([week, (1, ("b", "c"), ("cmd:x", "match:e:1"))])
+
+
 @pytest.mark.pr_critical
 def test_tournament_and_award_hash_exact_original_bytes_and_owner():
     from beta_engine.domain.run_packages import canonical_hash

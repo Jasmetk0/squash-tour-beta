@@ -44,7 +44,7 @@ def test_a_confirmed_edition_is_shown_by_its_fingerprint_or_decoded_strictly(tmp
     monkeypatch.setattr(runtime_l2, "SHARE", True)
     monkeypatch.setattr(sealed_matches, "_known", {})
     strict, real_strict = [], closed_seasons._strict_rows
-    monkeypatch.setattr(closed_seasons, "_strict_rows", lambda *args: strict.append(1) or real_strict(*args))
+    monkeypatch.setattr(closed_seasons, "_strict_rows", lambda *args, **few: strict.append(1) or real_strict(*args, **few))
     with (closing(L5Store(career.database, run_id=career.run)) as store,
           closing(L5Runtime(store, career.run, career.source)) as runtime):
         runtime._load_head(semantic=True)

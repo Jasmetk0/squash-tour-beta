@@ -35,6 +35,8 @@ PARENT_GROWTH_MIB = 256
 WEEKLY_MIB = 1280  # an ordinary weekly reader, as reader_limit() budgets it
 CHAIN_MIB = 1920  # measured at the end of a second FAX season: about 1,880 MiB per reader
 POLL_SECONDS = 1.0
+# A reader first imports the whole engine, which takes as long as reading about 40 matches.
+FEW_MATCHES = 64
 _progress = None  # in a reader: the counter it shares with the parent
 
 
@@ -123,8 +125,24 @@ def _keyed_segments(runtime, events):
     return parts
 
 
+def few_matches(parts):
+    """Whether this process reads ``(start, digests, keys)`` sooner than readers start.
+
+    Counts of events say little: every week has its marker, played or not. The
+    keys are hints for the time only. Without them a close of several events
+    may hold any number of matches.
+    """
+    played = sum(key.startswith("match:") for _, _, keys in parts for key in keys)
+    return played < FEW_MATCHES and (played > 0 or all(len(values) < 2 for _, values, _ in parts))
+
+
 def _segments(runtime, events):
     return [(start, values) for start, values, _ in _keyed_segments(runtime, events)]
+
+
+def reader_parts(runtime, events):
+    """The same parts, or none where readers are not worth their start."""
+    return () if few_matches(_keyed_segments(runtime, events)) else _segments(runtime, events)
 
 
 def _collect(chunks):
@@ -211,7 +229,7 @@ def parallel_rows(runtime, ids, events):
     give_way(runtime.store)
     if _workers() < 2:
         return None
-    return segment_rows(runtime, ids, _segments(runtime, events))
+    return segment_rows(runtime, ids, reader_parts(runtime, events))
 
 
 def segment_rows(runtime, ids, parts):

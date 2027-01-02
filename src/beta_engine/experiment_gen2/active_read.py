@@ -261,7 +261,7 @@ async def _parallel_prefix(rt, ids, events):
     count = workers._workers()
     if count < 2:
         return None
-    parts = workers._segments(rt, events)
+    parts = workers.reader_parts(rt, events)
     if len(parts) < 3:
         return None
     source = workers._Source(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity, ids)

@@ -123,7 +123,7 @@ class FinalsAhead:
         digests = [digest for digest, asked in self._waiting.items() if asked == owner]
         if not digests:
             return
-        source = archive_workers._Archive(rt.store.path, *owner, rt.store.file_identity)
+        source = archive_workers.archive_of(rt, *owner)
         context = multiprocessing.get_context("spawn")
         reader, theirs = context.Pipe()
         child = context.Process(target=_validate, args=(source, theirs), daemon=True)

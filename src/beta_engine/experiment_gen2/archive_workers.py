@@ -16,6 +16,7 @@ from concurrent.futures import ProcessPoolExecutor, wait
 from contextlib import closing
 from dataclasses import dataclass
 
+from beta_engine.domain.players.sport_rng_v3 import world_stream
 from beta_engine.experiment_gen2 import history_lookup, slot_parts
 from beta_engine.experiment_gen2.inspection_budget import (
     STALL_SECONDS,
@@ -27,6 +28,7 @@ from beta_engine.experiment_gen2.inspection_budget import (
 )
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from beta_engine.experiment_gen2.match_rng import active_match_rng, current_stream
 
 # A child pays for its imports first. Few events are faster in the parent.
 MIN_EVENTS = 24
@@ -45,6 +47,13 @@ class _Archive:
     run_id: str
     branch_id: str
     identity: tuple
+    stream: object = None  # the sporting stream whose arithmetic the career was played with
+
+
+def archive_of(rt, run_id=None, branch_id=None):
+    """What a child needs to validate the events of a career exactly like this process."""
+    stream = current_stream() or world_stream(getattr(rt, "world", None))
+    return _Archive(rt.store.path, run_id or rt.run_id, branch_id or rt.branch_id, rt.store.file_identity, stream)
 
 
 def validated_match_ids(source, store, digest):
@@ -83,7 +92,8 @@ def validated_row(source, digest):
     with closing(L5Store.inspection_reader(source.path, source.run_id, source.identity)) as store:
         store.read_trace = {}
         try:
-            with saved_load_inputs(), active_writer(configured_writer(store)):
+            with (saved_load_inputs(), active_writer(configured_writer(store)),
+                  active_match_rng(stream=source.stream)):
                 match_ids = validated_match_ids(source, store, digest)
         except Exception:  # the parent repeats this event and reports its failure
             return None
@@ -116,7 +126,7 @@ def absent_events(rt, groups, select_model):
     readers = _readers(rt, count, select_model)
     if readers < 2:
         return None
-    source = _Archive(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity)
+    source = archive_of(rt)
     return _Verdicts(source, groups, readers)
 
 

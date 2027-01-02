@@ -151,7 +151,7 @@ async def _lookup(rt, eid, digest, version, token):
     give_way(rt.store)
     if not rt.pending and not rt.sink.pending and workers._workers() >= 2:
         source = workers._Source(rt.store.path, rt.run_id, rt.branch_id,
-                                 rt.store.file_identity, {eid: digest})
+                                 rt.store.file_identity, {eid: digest}, stream=history.sporting_stream(rt))
         result = await _dispatch(source, [(start, values)], 1)
         _require_same(rt, version, token)
         if result is not None:
@@ -264,7 +264,8 @@ async def _parallel_prefix(rt, ids, events):
     parts = workers.reader_parts(rt, events)
     if len(parts) < 3:
         return None
-    source = workers._Source(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity, ids)
+    source = workers._Source(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity, ids,
+                             stream=history.sporting_stream(rt))
     return await _dispatch(source, parts, count)
 
 
@@ -341,7 +342,8 @@ async def _shared_rows(rt, version, token, indices):
         if len(requested) < 2 or workers._workers() < 2:
             continue
         ids = {eid: digest for eid, (_, digest) in requested.items()}
-        source = workers._Source(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity, ids)
+        source = workers._Source(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity, ids,
+                                 stream=history.sporting_stream(rt))
         rows = await _dispatch(source, [part], 1)
         _require_same(rt, version, token)
         if rows is None:

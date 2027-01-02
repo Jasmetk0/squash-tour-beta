@@ -346,11 +346,15 @@ def _events(rt, match_id, select_model, known_absent, *, accepted=None):
         if digest in known_absent:
             read(rt.sink, digest)
         else:
-            matches = (_accepted(rt, read(rt.sink, digest), select_model)
-                       if accepted is None else accepted(digest))
-            for match in matches:
-                if match.match_id == match_id:
-                    return owned(rt, match), frozenset(absent)
+            # One event at a time, as in ``grouped_matches``: automatic collections would
+            # walk the whole loaded career again and again while this graph grows.
+            with paused_cyclic_gc():
+                matches = (_accepted(rt, read(rt.sink, digest), select_model)
+                           if accepted is None else accepted(digest))
+                for match in matches:
+                    if match.match_id == match_id:
+                        return owned(rt, match), frozenset(absent)
+                del matches
         if len(absent) < 64:
             absent.append(digest)
     raise KeyError(match_id)

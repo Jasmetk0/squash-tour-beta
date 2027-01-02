@@ -1,0 +1,106 @@
+{
+  "schema": "u2.status.1",
+  "scope": "Internal offline generated fixtures",
+  "branch": "lab/phase2-U2-native-streaming",
+  "base": "5dfa8ff8b2110d96994c2e48b497f939a05f2aa2",
+  "i1": "836e2281ea38ac667b2d9be35febacff4c8d0d9d",
+  "buukAtIntake": "18059f227caa99467b5bb76c3fd728f2d42ea30a",
+  "implementation": {
+    "sha": "f579c2f6d0850a4d0f5707677ab1b5f4194611cb",
+    "tree": "4f6cd6a0b3fb435b18e93008878a83dbb9c8a7b6"
+  },
+  "integration": "HOLD",
+  "lab": "PARTIAL",
+  "runtime": "NOT RUN",
+  "blocker": "No remote shell attached to this session. Local execution and Actions excluded.",
+  "evidence": {
+    "v8": {
+      "input": "GitHub readback",
+      "outputsCompared": [
+        "baseline",
+        "capacity",
+        "model",
+        "vectors"
+      ],
+      "model": {
+        "blocks": 3222,
+        "hits": 104912,
+        "layouts": 4358,
+        "eligible": 4213,
+        "differentSubsets": 2004,
+        "ff": 4
+      },
+      "wire": {
+        "valid": 6,
+        "rejected": 10
+      },
+      "exitCode": null
+    },
+    "historicalPairs": "baseline.json",
+    "hypotheses": "capacity.json"
+  },
+  "pending": [
+    {
+      "name": "python",
+      "status": "NOT RUN",
+      "exitCode": null
+    },
+    {
+      "name": "gcc",
+      "status": "NOT RUN",
+      "exitCode": null
+    },
+    {
+      "name": "clang",
+      "status": "NOT RUN",
+      "exitCode": null
+    },
+    {
+      "name": "asan",
+      "status": "NOT RUN",
+      "exitCode": null
+    },
+    {
+      "name": "ubsan",
+      "status": "NOT RUN",
+      "exitCode": null
+    },
+    {
+      "name": "crossBuild",
+      "status": "NOT RUN",
+      "exitCode": null
+    },
+    {
+      "name": "offline",
+      "status": "NOT RUN",
+      "exitCode": null
+    },
+    {
+      "name": "continuation",
+      "status": "NOT RUN",
+      "exitCode": null
+    },
+    {
+      "name": "timing",
+      "status": "NOT RUN",
+      "exitCode": null
+    },
+    {
+      "name": "profile",
+      "status": "NOT RUN",
+      "exitCode": null
+    },
+    {
+      "name": "synthetic",
+      "status": "NOT RUN",
+      "exitCode": null
+    },
+    {
+      "name": "msvc",
+      "status": "NOT RUN",
+      "exitCode": null
+    }
+  ],
+  "newBenchmarkSamples": [],
+  "recommendation": "stock"
+}

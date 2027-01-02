@@ -16,8 +16,10 @@ Only the set object is shared, never a model or a value:
 * The shared sets are private copies. Every call first proves that none of
   them has changed since it was created and fails closed otherwise.
 
-``SQUASH_GEN2_SHARED_FIELD_SETS=1`` enables it where the compiled extension
-offers it; ``verify`` also compares every model's names before and after.
+``SQUASH_GEN2_SHARED_FIELD_SETS=1`` enables it. Without the compiled extension
+Python does the same, because an open window of a late season does not fit into
+a computer with 8 GB otherwise. ``verify`` also compares every model's names
+before and after and requires the extension.
 """
 
 import os
@@ -28,6 +30,7 @@ from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 FLAG = "SQUASH_GEN2_SHARED_FIELD_SETS"
 _SLOT = BaseModel.__dict__["__pydantic_fields_set__"]
+_VALUES = frozenset((float, int, str, bool, type(None)))
 
 
 def _entry(model):
@@ -52,6 +55,40 @@ def _models(root):
             pending.extend(value)
         elif type(value) is dict:
             pending.extend(value.values())
+
+
+def _share_in_python(root, table, base, slot, entry_of):
+    """``share_field_sets`` of the extension, see its native source."""
+    replaced, pending = 0, [root]
+    while pending:
+        value = pending.pop()
+        kind = type(value)
+        if kind in _VALUES:
+            continue
+        if kind is tuple or kind is list:
+            pending.extend(value)
+            continue
+        if kind is dict:
+            pending.extend(value.values())
+            continue
+        if not issubclass(kind, base):
+            continue
+        known = table.get(kind, table)
+        if known is table:
+            known = table[kind] = entry_of(kind)
+        current = getattr(value, "__pydantic_fields_set__", None)
+        if known is not None and type(current) is set:
+            shared = next((names for names in known if names is current or names == current), None)
+            if shared is current:
+                continue  # visited before, and so were its values
+            if shared is None and type(known) is tuple:
+                shared = set(current)
+                table[kind] = (*known, shared)
+            if shared is not None:
+                slot.__set__(value, shared)
+                replaced += 1
+        pending.extend(value.__dict__.values())
+    return replaced
 
 
 class FieldSets:
@@ -90,17 +127,19 @@ class FieldSets:
         """Share the sets of the models below ``root``; returns ``root``."""
         self.require_unchanged()
         before = [(model, frozenset(model.model_fields_set)) for model in _models(root)] if self.verify else ()
-        self.replaced += self._share(root, self._table, BaseModel, _SLOT, _entry)
-        for model, sets in self._table.items():
-            if sets is not None and len(self._expected.get(model, ())) != len(sets):
-                self._expected[model] = tuple(frozenset(names) for names in sets)
+        try:
+            self.replaced += self._share(root, self._table, BaseModel, _SLOT, _entry)
+        finally:  # an interrupted walk has shared sets too, which are not "changed"
+            for model, sets in self._table.items():
+                if sets is not None and len(self._expected.get(model, ())) != len(sets):
+                    self._expected[model] = tuple(frozenset(names) for names in sets)
         if any(model.model_fields_set != names for model, names in before):
             raise G2IntegrityError("Sharing changed the field names of a model")
         return root
 
 
 def configured_field_sets(current=None):
-    """The runtime's ``FieldSets`` under the current switch, or None."""
+    """The runtime's ``FieldSets`` under the current switch, or None without it."""
     mode = os.environ.get(FLAG)
     if mode not in {"1", "verify"}:
         return None
@@ -114,5 +153,5 @@ def configured_field_sets(current=None):
     except (ImportError, AttributeError) as error:
         if mode == "verify":
             raise RuntimeError("Requested verification requires the compiled extension") from error
-        return None
+        share = _share_in_python
     return FieldSets(share, verify=mode == "verify")

@@ -2,6 +2,7 @@
 
 import copy
 import gc
+import os
 import pickle
 import sys
 
@@ -18,7 +19,9 @@ except ImportError:
     native = None
 
 # A module-level skip would precede the selection record of the CI telemetry.
-pytestmark = pytest.mark.skipif(not hasattr(native, "share_field_sets"), reason="Compiled extension is not built")
+needs_native = pytest.mark.skipif(
+    os.environ.get("SQUASH_GEN2_NATIVE") == "0" or not hasattr(native, "share_field_sets"),
+    reason="Compiled extension is not built or switched off")
 
 
 class Leaf(BaseModel):
@@ -45,10 +48,14 @@ def names(model):
     return model.__pydantic_fields_set__
 
 
-@pytest.fixture(params=["1", "verify"])
+@pytest.fixture(params=[pytest.param("1", marks=needs_native), pytest.param("verify", marks=needs_native), "python"])
 def sets(request, monkeypatch):
-    monkeypatch.setenv(sharing.FLAG, request.param)
-    return sharing.configured_field_sets()
+    if request.param == "python":
+        monkeypatch.setenv("SQUASH_GEN2_NATIVE", "0")
+    monkeypatch.setenv(sharing.FLAG, "1" if request.param == "python" else request.param)
+    found = sharing.configured_field_sets()
+    assert (found._share is sharing._share_in_python) is (request.param == "python")
+    return found
 
 
 def tree():
@@ -69,6 +76,40 @@ def test_equal_sets_are_shared_in_every_container_and_values_stay(sets):
     assert len({id(names(leaf)) for leaf in only_a}) == 1 and names(only_a[0]) == {"a"}
     assert names(value.leaves[2]) is names(value.named["x"]) and names(value.leaves[2]) == {"a", "b"}
     assert names(value) is not names(value.child)
+
+
+@needs_native
+def test_python_shares_exactly_what_the_extension_shares():
+    def sharing_of(share):
+        leaf, own = Leaf(a=1), Leaf(a=2)
+        own.__dict__["a"] = (own.a, leaf)  # a place where no annotation expects a model
+        graph = [tree(), leaf, own, (leaf, [{"k": leaf}]), Open(a=1), Open(a=2, leaf=leaf), Open(a=3, leaf=None),
+                 Open.model_construct(_fields_set={"a", "other"}, a=1), 1.5, None, object()]
+        sets = sharing.FieldSets(share)
+        for _ in range(2):
+            sets.share(graph)
+        owners = {}
+        groups = [owners.setdefault(id(names(model)), len(owners)) for model in sharing._models(graph)]
+        found = [sorted(names(model)) for model in sharing._models(graph)]
+        table = {model.__name__: known and (type(known), [sorted(item) for item in known])
+                 for model, known in sets._table.items()}
+        return sets.replaced, groups, found, table
+
+    assert sharing_of(sharing._share_in_python) == sharing_of(native.share_field_sets)
+
+
+def test_every_profile_start_without_the_extension_shares_and_keeps_its_proof(monkeypatch):
+    from beta_engine.experiment_gen2.compact_history import configured_history
+
+    monkeypatch.setenv("SQUASH_GEN2_NATIVE", "0")
+    monkeypatch.setenv(sharing.FLAG, "1")
+    monkeypatch.setenv("SQUASH_GEN2_COMPACT_HISTORY", "1")
+    current = configured_history()
+    first = current.share(Leaf(a=1))
+    assert configured_history(current) is current
+    names(first).add("b")
+    with pytest.raises(G2IntegrityError, match="was changed"):
+        configured_history(current).require_unchanged()
 
 
 def test_sets_are_shared_across_calls_but_not_across_classes(sets):
@@ -134,6 +175,24 @@ def test_changed_shared_set_fails_closed(sets):
         sets.share(Leaf(a=2))
 
 
+def test_an_interrupted_walk_leaves_no_false_alarm(sets):
+    share = sets._share
+
+    def interrupted(*args):
+        share(*args)
+        raise MemoryError
+
+    sets.share(Leaf(a=1))
+    sets._share = interrupted
+    with pytest.raises(MemoryError):
+        sets.share((Leaf(a=1, b=2), tree()))  # one more set of a class that is already known
+    sets._share = share
+    value = sets.share(tree())
+    names(value.child).add("unknown")
+    with pytest.raises(G2IntegrityError):
+        sets.require_unchanged()
+
+
 def test_asking_for_a_set_never_accepts_a_changed_one(sets):
     shared = sets.named(Leaf, {"a"})
     sets.require_unchanged()
@@ -164,6 +223,7 @@ def test_replaced_sets_are_released_and_shared_graphs_are_visited_once(sets):
     assert leaf == Leaf(a=1)
 
 
+@needs_native
 def test_native_function_rejects_a_foreign_slot():
     with pytest.raises(TypeError, match="object slot"):
         native.share_field_sets(Leaf(a=1), {}, BaseModel, Leaf.__dict__.get("missing") or type.__dict__["__basicsize__"],
@@ -179,6 +239,7 @@ def test_native_function_rejects_a_foreign_slot():
             native.share_field_sets(Leaf(a=1), {}, BaseModel, sharing._SLOT, lambda _, entry=entry: entry)
 
 
+@needs_native
 def test_switch_is_opt_in_and_verification_needs_the_extension(monkeypatch):
     monkeypatch.delenv(sharing.FLAG, raising=False)
     assert sharing.configured_field_sets() is None
@@ -191,9 +252,10 @@ def test_switch_is_opt_in_and_verification_needs_the_extension(monkeypatch):
     with pytest.raises(RuntimeError, match="requires the compiled extension"):
         sharing.configured_field_sets()
     monkeypatch.setenv(sharing.FLAG, "1")
-    assert sharing.configured_field_sets() is None
+    assert sharing.configured_field_sets()._share is sharing._share_in_python
 
 
+@needs_native
 def test_runtime_proves_the_shared_sets_before_it_executes_and_starts_anew_on_reload(monkeypatch):
     from types import SimpleNamespace
 

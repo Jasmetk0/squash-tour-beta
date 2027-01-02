@@ -212,5 +212,6 @@ def configured_history(current=None):
     except (ImportError, AttributeError) as error:
         if verify:
             raise RuntimeError("Requested verification requires the compiled extension") from error
-        return shared_field_sets.configured_field_sets()
+        return shared_field_sets.configured_field_sets(
+            current if isinstance(current, shared_field_sets.FieldSets) else None)
     return CompactHistory(compact, shared_field_sets.FieldSets(share, verify=verify_names), verify=verify)

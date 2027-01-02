@@ -2,10 +2,12 @@
 
 import json
 import logging
+import multiprocessing
 import os
 import pickle
 import subprocess
 import sys
+import threading
 import time
 from contextlib import closing
 from pathlib import Path
@@ -15,7 +17,7 @@ import pytest
 
 from beta_engine.domain.matches.models import MatchResult
 from beta_engine.domain.tournaments.calendar_global_slots import slot_match_source
-from beta_engine.experiment_gen2 import match_workers
+from beta_engine.experiment_gen2 import inspection_budget, match_workers
 from beta_engine.experiment_gen2.graph_codec import graph_codec
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
@@ -126,7 +128,7 @@ def test_a_lost_child_is_replaced_by_this_process(workers, caplog, with_stream):
 
 
 @pytest.mark.parametrize("fault", ("damaged", "late"))
-def test_a_damaged_or_missing_answer_is_calculated_here(workers, monkeypatch, fault):
+def test_a_damaged_or_missing_answer_is_calculated_here(workers, monkeypatch, caplog, fault):
     tasks = _tasks(4)
     _wait(workers)
     workers.results(tasks[:2])
@@ -137,15 +139,16 @@ def test_a_damaged_or_missing_answer_is_calculated_here(workers, monkeypatch, fa
         monkeypatch.setattr(child, "late", lambda: bool(child.queue))
     assert workers.results(tasks) == [match_workers._play(*task) for task in tasks]
     assert child not in workers.children
+    assert ("OSError" if fault == "damaged" else "TimeoutError") in caplog.text
 
 
 def _damaged(broken, reply):
     def answer(self):
         if self is not broken:
             return reply(self)
+        assert self.ready
         real = self.connection
-        payloads = [real.recv_bytes(), real.recv_bytes()[:-1] + b"?"]
-        self.connection = SimpleNamespace(recv_bytes=lambda: payloads.pop(0))
+        self.connection = SimpleNamespace(recv_bytes=lambda: real.recv_bytes()[:-1] + b"?")
         try:
             return reply(self)
         finally:
@@ -203,7 +206,7 @@ def test_a_previewed_slot_starts_early_and_is_taken_over_once(workers):
     slot, prepare, prepared, expected = _slot(6)
     _wait(workers)
     workers.begin(slot, slot.remaining, prepare)
-    assert [len(child.queue) for child in workers.children] == [2, 2] and len(prepared) == 6
+    assert [len(child.queue) for child in workers.children] == [3, 3] and len(prepared) == 6
     before = workers.played
     assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
     assert len(prepared) == 6 and workers.played == before + 6
@@ -227,6 +230,178 @@ def test_an_abandoned_preview_never_answers_for_another_slot(workers, change):
     else:
         assert workers.results(_tasks(4)) == expected[::-1]
     assert not any(child.queue for child in workers.children) or workers.results(_tasks(2)) == expected[::-1][:2]
+
+
+def test_a_preview_hands_out_a_limited_number_of_matches(workers):
+    slot, prepare, _, expected = _slot(2 * match_workers.AHEAD + 3)
+    _wait(workers)
+    workers.begin(slot, slot.remaining, prepare)
+    assert [len(child.queue) for child in workers.children] == [match_workers.AHEAD] * 2
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
+
+
+def _all_answered(workers, count):
+    """Until the children have nothing left to play. Their answers stay in the pipes."""
+    deadline = time.monotonic() + 60
+    while sum(child.connection.poll() for child in workers.children) < min(count, len(workers.children)):
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+
+
+def test_the_same_preview_once_more_keeps_what_was_played(workers):
+    slot, prepare, prepared, expected = _slot(6)
+    _wait(workers)
+    workers.begin(slot, slot.remaining, prepare)
+    turn = workers._begun[3]
+    _all_answered(workers, 6)
+    workers.begin(slot, slot.remaining, prepare)
+    assert workers._begun[3] is turn and len(prepared) == 6
+    assert [len(child.queue) for child in workers.children] == [3, 3]
+    before = workers.played
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected and workers.played == before + 6
+
+
+def test_another_preview_does_not_wait_behind_an_abandoned_one(workers):
+    count = 2 * match_workers.AHEAD
+    old, prepare_old, _, _ = _slot(count)
+    slot, prepare, _, expected = _slot(4)
+    _wait(workers)
+    workers.begin(old, old.remaining, prepare_old)
+    abandoned = workers._begun[3]
+    assert not abandoned.waiting
+    deadline = time.monotonic() + 60
+    while sum(turn is abandoned for child in workers.children for turn, _ in child.queue) > 4:
+        assert time.monotonic() < deadline
+        workers.begin(slot, list(slot.remaining), prepare)
+        workers._begun = None  # every time as if for the first time
+        time.sleep(0.05)
+    workers.begin(slot, slot.remaining, prepare)
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected
+
+
+def test_reading_a_preview_for_long_ends_no_child(workers, monkeypatch):
+    old, prepare_old, _, _ = _slot(4)
+    slot, prepare, _, expected = _slot(5)
+    _wait(workers)
+    workers.begin(old, old.remaining, prepare_old)
+    _all_answered(workers, 4)
+    for child in workers.children:
+        child.since -= match_workers.MATCH_SECONDS + 1
+    workers.begin(slot, slot.remaining, prepare)
+    assert len(workers.children) == 2
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == expected and len(workers.children) == 2
+
+
+def _stuck(connection):
+    """A child that stands still after the first bytes of its first answer."""
+    connection.send_bytes(match_workers._READY + match_workers._signature(graph_codec(MatchResult)))
+    connection.recv_bytes()
+    os.write(connection.fileno(), (100_000).to_bytes(4, "big") + b"part")
+    time.sleep(600)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="a pipe of Windows delivers whole messages")
+@pytest.mark.parametrize("step", ["preview", "execute"])
+def test_a_child_that_stands_still_inside_an_answer_never_stops_a_step(monkeypatch, step):
+    monkeypatch.setattr(match_workers, "_serve", _stuck)
+    monkeypatch.setattr(match_workers, "TRANSFER_SECONDS", 0.5)
+    pool = match_workers.MatchWorkers(2, match_workers._settings())
+    old, prepare_old, _, _ = _slot(2)
+    slot, prepare, _, expected = _slot(3)
+    try:
+        processes = [child.process for child in pool.children]
+        _wait(pool)
+        pool.begin(old, old.remaining, prepare_old)
+        deadline = time.monotonic() + 60
+        while not all(child.connection.poll() for child in pool.children):
+            assert time.monotonic() < deadline
+            time.sleep(0.01)
+        started = time.monotonic()
+        if step == "preview":
+            pool.begin(slot, slot.remaining, prepare)
+            assert not pool.children and time.monotonic() - started < 30
+            assert pool.play(slot, slot.remaining, prepare) is None  # the caller plays it itself
+        else:
+            assert _collect(pool.play(old, old.remaining, prepare_old)) == expected[:2]
+        assert not any(process.is_alive() for process in processes)
+    finally:
+        pool.close()
+
+
+def test_matches_are_played_without_a_thread_for_the_time_limit(workers, monkeypatch):
+    def refused(self):
+        raise RuntimeError("can't start new thread")
+
+    _wait(workers)
+    monkeypatch.setattr(threading.Timer, "start", refused)
+    tasks = _tasks(4)
+    assert _text(workers.results(tasks)) == _text([match_workers._play(*task) for task in tasks])
+    assert workers.played == 4 and len(workers.children) == 2
+
+
+@pytest.fixture
+def serving(monkeypatch):
+    """A child as a thread of this process: its pipe and the matches it has begun."""
+    begun, play = [], match_workers._play
+
+    def counted(*task):
+        begun.append(task[1])
+        return play(*task)
+
+    monkeypatch.setattr(match_workers, "_play", counted)
+    ours, theirs = multiprocessing.Pipe()
+    child = threading.Thread(target=match_workers._serve, args=(theirs,), daemon=True)
+    child.start()
+    assert ours.recv_bytes().startswith(match_workers._READY)
+    yield ours, begun, child
+    ours.close()
+    child.join(60)
+    theirs.close()
+    assert not child.is_alive()
+
+
+def test_a_child_plays_on_while_nobody_reads_its_answers(serving):
+    ours, begun, _ = serving
+    tasks = _tasks(5)
+    for task in tasks:
+        ours.send_bytes(pickle.dumps(task))
+    deadline = time.monotonic() + 60
+    while len(begun) < 5:
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+    seeds = [task[1] for task in tasks]
+    assert begun == seeds
+    answers = [ours.recv_bytes() for _ in tasks]
+    assert sum(map(len, answers[1:])) > 65536  # more than a pipe holds
+    codec = graph_codec(MatchResult)
+    for task, answer in zip(tasks, answers, strict=True):
+        body = answer[65:]
+        result = codec.decode(body) if answer[64:65] == match_workers._GRAPH else pickle.loads(body)
+        assert result == match_workers._play(*task)
+
+
+def test_a_child_without_a_parent_drops_the_matches_it_has_not_begun(serving, monkeypatch):
+    ours, begun, child = serving
+    held, going = threading.Event(), threading.Event()
+    play = match_workers._play
+
+    def slow(*task):
+        held.set()
+        assert going.wait(60)
+        return play(*task)
+
+    monkeypatch.setattr(match_workers, "_play", slow)
+    receiver = [thread for thread in threading.enumerate() if "_receive" in thread.name]
+    for task in _tasks(5):
+        ours.send_bytes(pickle.dumps(task))
+    assert held.wait(60)
+    ours.close()
+    for thread in receiver:
+        thread.join(60)
+        assert not thread.is_alive()
+    going.set()
+    child.join(60)
+    assert not child.is_alive() and len(begun) == 1
 
 
 def test_a_caller_that_stops_early_leaves_usable_children(workers):
@@ -276,7 +451,7 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
     class Store:
         pass
 
-    started = []
+    started, room = [], [0]
 
     class Workers:
         def __init__(self, count, settings):
@@ -291,6 +466,7 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
             return items, verify
 
     monkeypatch.setattr(match_workers, "MatchWorkers", Workers)
+    monkeypatch.setattr(match_workers, "_count", lambda: room[0])
     monkeypatch.setattr(match_workers, "_WORKERS", None)
     monkeypatch.setattr(match_workers, "_OWNER", None)
     first, second = (SimpleNamespace(store=Store(), world=None, _replay=False, _field_sets=None) for _ in range(2))
@@ -299,7 +475,9 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
     match_workers.prepare(first)
     monkeypatch.setenv(match_workers.FLAG, "1")
     match_workers.prepare(replay)
-    assert not started
+    match_workers.prepare(first)  # no room now, a later slot asks again
+    assert not started and match_workers._WORKERS is None
+    room[0] = 2
     match_workers.prepare(first)
     match_workers.prepare(first)
     match_workers.prepare(second)
@@ -349,10 +527,35 @@ def test_a_child_never_loads_the_database_layer():
 
 
 @pytest.mark.parametrize("held, readers, expected", [
-    (None, 4, 0), (500, 4, 4), (500, 3, 3), (500, 1, 0), (6400, 4, 0), (6200, 4, 2)])
+    (None, 4, 0), (500, 4, 4), (500, 3, 3), (500, 1, 0), (6500, 4, 0), (6400, 4, 2)])
 def test_the_number_of_children_respects_memory_and_cores(monkeypatch, held, readers, expected):
     monkeypatch.setattr(match_workers, "held_mib", lambda: held)
     monkeypatch.setattr(match_workers, "reader_limit", lambda **_: readers)
+    assert match_workers._count() == expected
+
+
+@pytest.mark.parametrize("free, expected", [(700, 0), (768, 2), (1024, 4), (1700, 4)])
+def test_children_start_beside_a_full_parent_of_a_long_career(monkeypatch, free, expected):
+    """It holds 3.3 GiB, on a computer with 8 GiB only 1 to 2 GiB are free then."""
+    monkeypatch.delenv("SQUASH_GEN2_MAX_READERS", raising=False)
+    monkeypatch.setattr(inspection_budget, "_stalled", False)
+    monkeypatch.setattr(inspection_budget, "_cpu_budget", lambda: 4)
+    monkeypatch.setattr(inspection_budget, "_available", lambda: free * 1024 * 1024)
+    monkeypatch.setattr(match_workers, "held_mib", lambda: 3300)
+    monkeypatch.setattr(match_workers, "resident_mib", lambda: 3300)
+    assert match_workers._count() == expected
+
+
+@pytest.mark.parametrize("held, helpers, free, expected", [
+    (600, 0, 1600, 0), (600, 0, 1792, 2), (2048, 0, 1200, 0), (2048, 0, 1280, 2), (2900, 0, 768, 2),
+    (1600, 640, 1400, 0)])  # the memory of another helper is no growth of the parent
+def test_a_young_career_leaves_the_parent_room_to_grow(monkeypatch, held, helpers, free, expected):
+    monkeypatch.delenv("SQUASH_GEN2_MAX_READERS", raising=False)
+    monkeypatch.setattr(inspection_budget, "_stalled", False)
+    monkeypatch.setattr(inspection_budget, "_cpu_budget", lambda: 4)
+    monkeypatch.setattr(inspection_budget, "_available", lambda: free * 1024 * 1024)
+    monkeypatch.setattr(match_workers, "held_mib", lambda: held + helpers)
+    monkeypatch.setattr(match_workers, "resident_mib", lambda: held)
     assert match_workers._count() == expected
 
 
